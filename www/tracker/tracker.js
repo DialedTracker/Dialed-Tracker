@@ -384,6 +384,7 @@ function mapInit(el, center) {
       m.attributionControl.addAttribution(MAP_ATTR);
       try { layer.getMaplibreMap().on('error', () => {}); } catch (_) {}
       // follow light / dark changes live while the map is open
+      if (typeof MutationObserver === 'undefined') return;
       let mode = dark;
       const obs = new MutationObserver(() => {
         const d = isDark(); if (d === mode) return; mode = d;
@@ -393,7 +394,7 @@ function mapInit(el, center) {
       });
       obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
       m.on('unload', () => obs.disconnect());
-    }).catch(() => { el.classList.remove('tk-vector'); rasterBase(m, el); });
+    }).catch(() => { if (el.querySelector('.leaflet-gl-layer,.maplibregl-canvas')) return; el.classList.remove('tk-vector'); rasterBase(m, el); });
   } else rasterBase(m, el);
   addWorld(m);
   return m;
