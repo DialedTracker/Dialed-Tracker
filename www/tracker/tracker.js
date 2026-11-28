@@ -383,6 +383,16 @@ function mapInit(el, center) {
       const layer = L.maplibreGL({ style: recolorStyle(JSON.parse(JSON.stringify(st)), P), attributionControl: false, fadeDuration: 150 }).addTo(m);
       m.attributionControl.addAttribution(MAP_ATTR);
       try { layer.getMaplibreMap().on('error', () => {}); } catch (_) {}
+      // follow light / dark changes live while the map is open
+      let mode = dark;
+      const obs = new MutationObserver(() => {
+        const d = isDark(); if (d === mode) return; mode = d;
+        if (!el.isConnected) { obs.disconnect(); return; }
+        const Q = MAP_PAL(d); el.classList.toggle('tk-dark', d); el.classList.toggle('tk-light', !d); el.style.background = Q.bg;
+        try { layer.getMaplibreMap().setStyle(recolorStyle(JSON.parse(JSON.stringify(st)), Q)); } catch (_) {}
+      });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+      m.on('unload', () => obs.disconnect());
     }).catch(() => { el.classList.remove('tk-vector'); rasterBase(m, el); });
   } else rasterBase(m, el);
   addWorld(m);

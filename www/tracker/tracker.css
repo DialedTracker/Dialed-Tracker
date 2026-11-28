@@ -6,9 +6,9 @@ body.tk-open{overflow:hidden}
 #trk .tk-map.sum{height:42%}
 #trk .tk-nomap{display:grid;place-items:center;color:#fff8;font-weight:700}
 /* fallback raster map only: dim and tint OSM tiles in dark mode (the vector map is already styled) */
-@media (prefers-color-scheme:dark){#trk .tk-raster .leaflet-tile-pane,#trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.95) saturate(.7)}}
-:root[data-theme=dark] #trk .tk-raster .leaflet-tile-pane,:root[data-theme=dark] #trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:invert(1) hue-rotate(200deg) brightness(.85) contrast(.95) saturate(.7)}
-:root[data-theme=light] #trk .tk-raster .leaflet-tile-pane,:root[data-theme=light] #trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:saturate(.75)}
+@media (prefers-color-scheme:dark){#trk .tk-raster .leaflet-tile-pane,#trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:invert(1) hue-rotate(calc(200deg + var(--hue,0deg))) brightness(.85) contrast(.95) saturate(.7)}}
+:root[data-theme=dark] #trk .tk-raster .leaflet-tile-pane,:root[data-theme=dark] #trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:invert(1) hue-rotate(calc(200deg + var(--hue,0deg))) brightness(.85) contrast(.95) saturate(.7)}
+:root[data-theme=light] #trk .tk-raster .leaflet-tile-pane,:root[data-theme=light] #trk .tk-raster.leaflet-container .leaflet-tile-pane{filter:saturate(.75) hue-rotate(var(--hue,0deg))}
 #trk .leaflet-container{background:#0b0d18;font:inherit}
 #trk .tk-map.tk-light,#trk .tk-light.leaflet-container{background:#f3f3fa}
 /* soft fade where the map meets the sheet */
@@ -128,3 +128,7 @@ body.tk-open{overflow:hidden}
 #runcard .rk2-s span{font-size:12.5px;font-weight:700;color:var(--mute)}
 #runcard .rk2-go{width:100%;justify-content:center;margin-top:10px;min-height:58px}
 #runcard .rk2-l{margin-top:14px}#runcard .rk2-h{display:block;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
+
+/* map follows the Background color slider (Settings): the map, route and your location dot rotate around the color wheel with --hue */
+#trk .tk-vector .leaflet-tile-pane,#trk .tk-vector.leaflet-container .leaflet-tile-pane,#trk .leaflet-overlay-pane,#trk .tk-me{filter:hue-rotate(var(--hue,0deg))}
+#trk .tk-map,#trk .leaflet-container{transition:background-color .3s}
