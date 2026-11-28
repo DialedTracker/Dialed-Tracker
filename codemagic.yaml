@@ -25,11 +25,12 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.dialedtracker.app
-    # Auto-build on every push: turn on after setup by removing the # signs below.
-    # triggering:
-    #   events: [push]
-    #   branch_patterns:
-    #     - pattern: main
+    # Auto-build: every push to main builds the iPhone app and uploads it to TestFlight.
+    triggering:
+      events: [push]
+      branch_patterns:
+        - pattern: main
+      cancel_previous_builds: true
     scripts:
       - name: Install
         script: npm install
