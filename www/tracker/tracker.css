@@ -73,8 +73,8 @@ body.tk-open{overflow:hidden}
 .tk-cl{display:flex;justify-content:space-between;gap:6px;font-size:11px;font-weight:700;color:#fff9;margin-top:4px}
 
 /* map markers */
-.tk-me i{position:absolute;inset:3px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#a855f7);border:3px solid #fff;box-shadow:0 0 0 1px #0003,0 3px 10px #4c1d95aa;z-index:2}
-.tk-me b{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,#7c5cffcc,#2563eb33 60%,transparent 70%);opacity:.5;animation:tkPulse 1.8s ease-out infinite}
+.tk-me i{position:absolute;inset:3px;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--org));border:3px solid #fff;box-shadow:0 0 0 1px #0003,0 3px 10px color-mix(in srgb,var(--org) 60%,transparent);z-index:2}
+.tk-me b{position:absolute;inset:-12px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--org) 80%,transparent),color-mix(in srgb,var(--red) 20%,transparent) 60%,transparent 70%);opacity:.5;animation:tkPulse 1.8s ease-out infinite}
 @keyframes tkPulse{from{transform:scale(.4);opacity:.55}to{transform:scale(1.5);opacity:0}}
 .tk-finish i{position:absolute;inset:0;border-radius:50%;border:3px solid #fff;background:conic-gradient(#111 0 25%,#fff 0 50%,#111 0 75%,#fff 0);box-shadow:0 2px 6px #0008}
 
@@ -129,6 +129,7 @@ body.tk-open{overflow:hidden}
 #runcard .rk2-go{width:100%;justify-content:center;margin-top:10px;min-height:58px}
 #runcard .rk2-l{margin-top:14px}#runcard .rk2-h{display:block;font-weight:800;font-size:13px;color:var(--mute);margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em}
 
-/* map follows the Background color slider (Settings): the map, route and your location dot rotate around the color wheel with --hue */
-#trk .tk-vector .leaflet-tile-pane,#trk .tk-vector.leaflet-container .leaflet-tile-pane,#trk .leaflet-overlay-pane,#trk .tk-me{filter:hue-rotate(var(--hue,0deg))}
+/* map follows the Background color slider (Settings): the map rotates around the color wheel with --hue;
+   the route and your location dot already use the slider's --red / --org colors */
+#trk .tk-vector .leaflet-tile-pane,#trk .tk-vector.leaflet-container .leaflet-tile-pane{filter:hue-rotate(var(--hue,0deg))}
 #trk .tk-map,#trk .leaflet-container{transition:background-color .3s}
