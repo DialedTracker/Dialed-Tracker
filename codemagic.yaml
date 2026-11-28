@@ -36,6 +36,8 @@ workflows:
         script: npm install
       - name: Put your keys into the app
         script: node scripts/apply-config.js
+      - name: Refresh iOS library list
+        script: pod repo update
       - name: Create and configure the iPhone project
         script: |
           export BUNDLE_ID=com.dialedtracker.app
