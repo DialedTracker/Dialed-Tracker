@@ -319,12 +319,72 @@ function addWorld(m) {
 }
 let tilesOK = true;
 const followZoom = () => (tilesOK ? 16 : 4);
-function mapInit(el, center) {
-  if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = '<span>Map unavailable</span>'; return null; }
-  const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
+
+/* Dialed map style: OpenFreeMap vector tiles (free, no key, commercial use allowed), recolored to the app's
+   navy / blue / purple look. Falls back to a dark-tinted raster map if vector maps can't load. */
+const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
+const MAP_ATTR = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
+const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
+const MAP_PAL = dark => dark ? {
+  bg: '#0b0d18', land: '#0d1020', park: '#0f1d22', water: '#17163d', waterLine: '#2b2a72', waterText: '#7a78d8',
+  build: '#141829', buildLine: '#1b2036', road: '#252a47', minor: '#1b1f37', major: '#3b2f78', motorway: '#5a3fb0',
+  casing: '#0b0d18', rail: '#272b45', border: '#3d3a78', label: '#8f95bd', labelMajor: '#e4e5f7', halo: '#0b0d18'
+} : {
+  bg: '#f3f3fa', land: '#eff0f8', park: '#dcefe4', water: '#c8d3fb', waterLine: '#a6b8f7', waterText: '#4d62c4',
+  build: '#e5e6f0', buildLine: '#d7d9e6', road: '#ffffff', minor: '#fbfbfe', major: '#e6ddff', motorway: '#cbb8ff',
+  casing: '#dcdcea', rail: '#cfd1de', border: '#b6aee0', label: '#5d6075', labelMajor: '#23253a', halo: '#ffffff'
+};
+function recolorStyle(st, P) {
+  for (const l of st.layers || []) {
+    const id = l.id.toLowerCase(), t = l.type; l.paint = l.paint || {};
+    const set = (k, v) => { l.paint[k] = v; };
+    if (t === 'background') set('background-color', P.bg);
+    else if (t === 'fill') {
+      if (/water|ocean|lake|sea/.test(id)) set('fill-color', P.water);
+      else if (/ice|glacier/.test(id)) set('fill-color', P.land);
+      else if (/park|wood|forest|grass|landcover|green|cemetery|pitch|golf|garden|wetland|scrub/.test(id)) { set('fill-color', P.park); set('fill-opacity', 1); }
+      else if (/building/.test(id)) { set('fill-color', P.build); set('fill-outline-color', P.buildLine); }
+      else set('fill-color', P.land);
+    } else if (t === 'fill-extrusion') set('fill-extrusion-color', P.build);
+    else if (t === 'line') {
+      const casing = /casing|outline/.test(id);
+      if (/waterway|river|stream|canal|water/.test(id)) set('line-color', P.waterLine);
+      else if (/boundary|admin/.test(id)) set('line-color', P.border);
+      else if (/rail|transit/.test(id)) set('line-color', P.rail);
+      else if (/motorway|trunk/.test(id)) set('line-color', casing ? P.casing : P.motorway);
+      else if (/primary|secondary|major/.test(id)) set('line-color', casing ? P.casing : P.major);
+      else if (/road|street|highway|tertiary|minor|service|track|path|footway|bridge|tunnel|pedestrian/.test(id)) set('line-color', casing ? P.casing : (/path|track|footway|service|pedestrian/.test(id) ? P.minor : P.road));
+    } else if (t === 'symbol' && l.layout && l.layout['text-field'] !== undefined) {
+      set('text-color', /water|ocean|lake|sea|river/.test(id) ? P.waterText : /place|city|town|country|state|capital/.test(id) ? P.labelMajor : P.label);
+      set('text-halo-color', P.halo); set('text-halo-width', 1.4); set('text-halo-blur', 0.4);
+    }
+  }
+  return st;
+}
+let mapStyleCache = null;
+const loadMapStyle = () => mapStyleCache || (mapStyleCache = fetch(MAP_STYLE).then(r => { if (!r.ok) throw new Error('style ' + r.status); return r.json(); }).catch(e => { mapStyleCache = null; throw e; }));
+function rasterBase(m, el) {
+  el.classList.add('tk-raster');
   const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(m);
   if (!NATIVE) tl.on('tileerror', () => { if (!tilesOK) return; tilesOK = false; el.classList.add('tk-world'); if (m.getZoom() > 6) m.setZoom(4); });
+}
+function mapInit(el, center) {
+  if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = '<span>Map unavailable</span>'; return null; }
+  const dark = isDark(), P = MAP_PAL(dark);
+  el.classList.add(dark ? 'tk-dark' : 'tk-light'); el.style.background = P.bg;
+  const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
   m.attributionControl.setPrefix(false);
+  let gl = false;
+  try { gl = !!(window.maplibregl && L.maplibreGL && (!maplibregl.supported || maplibregl.supported())); } catch (_) { gl = false; }
+  if (gl) {
+    el.classList.add('tk-vector');
+    loadMapStyle().then(st => {
+      if (!m._container || !m._container.isConnected) return;
+      const layer = L.maplibreGL({ style: recolorStyle(JSON.parse(JSON.stringify(st)), P), attributionControl: false, fadeDuration: 150 }).addTo(m);
+      m.attributionControl.addAttribution(MAP_ATTR);
+      try { layer.getMaplibreMap().on('error', () => {}); } catch (_) {}
+    }).catch(() => { el.classList.remove('tk-vector'); rasterBase(m, el); });
+  } else rasterBase(m, el);
   addWorld(m);
   return m;
 }

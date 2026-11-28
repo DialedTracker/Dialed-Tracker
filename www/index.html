@@ -923,6 +923,7 @@ ul.rules{margin:0;padding-left:20px;display:grid;gap:6px;font-weight:600}
 .pp s{display:block;color:var(--mute);font-weight:700;font-size:14px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
 <link rel="stylesheet" href="tracker/tracker.css">
 <link rel="stylesheet" href="native.css">
 </head>
@@ -1132,7 +1133,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1795710000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1795740000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3042,6 +3043,8 @@ window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushE
 }
 </script>
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/maplibre/maplibre-gl.js"></script>
+<script src="vendor/maplibre/leaflet-maplibre-gl.js"></script>
 <script src="tracker/tracker.js"></script>
 </body>
 </html>
