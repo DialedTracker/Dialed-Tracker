@@ -1,5 +1,5 @@
 # Codemagic builds Dialed in the cloud, so no Mac is needed.
-# Push to the main branch on GitHub (or press "Start new build" in Codemagic) and:
+# Press "Start new build" in Codemagic (auto-build on push can be turned on below) and:
 #   * iPhone: built, signed and uploaded to TestFlight
 #   * Android: built, signed and uploaded to Google Play (closed testing)
 # One-time setup is in BUILD_WITHOUT_MAC.md.
@@ -26,10 +26,11 @@ workflows:
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.dialed.app
-    triggering:
-      events: [push]
-      branch_patterns:
-        - pattern: main
+    # Auto-build on every push: turn on after setup by removing the # signs below.
+    # triggering:
+    #   events: [push]
+    #   branch_patterns:
+    #     - pattern: main
     scripts:
       - name: Install
         script: npm install
@@ -65,10 +66,11 @@ workflows:
       groups:
         - dialed_config
         - google_play                  # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-    triggering:
-      events: [push]
-      branch_patterns:
-        - pattern: main
+    # Auto-build on every push: turn on after setup by removing the # signs below.
+    # triggering:
+    #   events: [push]
+    #   branch_patterns:
+    #     - pattern: main
     scripts:
       - name: Install
         script: npm install
