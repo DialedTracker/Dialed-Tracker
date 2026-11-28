@@ -1,6 +1,6 @@
 node_modules/
-ios/
-android/
+/ios/
+/android/
 www/vendor/
 .DS_Store
 *.keystore

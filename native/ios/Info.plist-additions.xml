@@ -1,0 +1,27 @@
+<!-- Add inside the top-level <dict> of ios/App/App/Info.plist -->
+
+<!-- Background GPS: keeps recording with the screen locked -->
+<key>UIBackgroundModes</key>
+<array>
+  <string>location</string>
+</array>
+
+<!-- Location permission text shown in the iOS prompts -->
+<key>NSLocationWhenInUseUsageDescription</key>
+<string>Dialed uses your location to map your runs, rides and walks and to measure distance, pace and splits.</string>
+<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+<string>Dialed keeps recording your activity when your screen is locked or you switch apps.</string>
+<key>NSLocationAlwaysUsageDescription</key>
+<string>Dialed keeps recording your activity when your screen is locked or you switch apps.</string>
+
+<!-- Apple Health (only if you use DialedHealthPlugin.swift) -->
+<key>NSHealthShareUsageDescription</key>
+<string>Dialed reads your steps, sleep and weight to update your daily goals.</string>
+<key>NSHealthUpdateUsageDescription</key>
+<string>Dialed saves your meals, workouts, runs, rides, walks and weigh-ins to Apple Health.</string>
+
+<!-- Food scanner camera + photo library (file inputs) -->
+<key>NSCameraUsageDescription</key>
+<string>Dialed uses the camera to scan your food, barcodes and nutrition labels.</string>
+<key>NSPhotoLibraryUsageDescription</key>
+<string>Dialed lets you pick food photos from your library to scan.</string>
