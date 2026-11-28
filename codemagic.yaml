@@ -25,7 +25,7 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.dialed.app
+        bundle_identifier: com.dialedtracker.app
     # Auto-build on every push: turn on after setup by removing the # signs below.
     # triggering:
     #   events: [push]
@@ -38,7 +38,7 @@ workflows:
         script: node scripts/apply-config.js
       - name: Create and configure the iPhone project
         script: |
-          export BUNDLE_ID=com.dialed.app
+          export BUNDLE_ID=com.dialedtracker.app
           node scripts/setup-native.js ios
       - name: Code signing
         script: xcode-project use-profiles

@@ -3,7 +3,7 @@
 Codemagic builds the iPhone and Android apps in the cloud from your GitHub code, then uploads them to
 TestFlight and Google Play. Its free plan includes 500 build minutes a month; one build of each app takes about 15 to 25 minutes.
 
-Bundle ID used everywhere: `com.dialed.app`. If Apple or Google says it's taken, pick another (e.g. `com.yourname.dialed`)
+Bundle ID used everywhere: `com.dialedtracker.app`. If Apple or Google says it's taken, pick another (e.g. `com.yourname.dialed`)
 and change it in `capacitor.config.json` and `codemagic.yaml`.
 
 ## A. Accounts (do these first, some take days)
@@ -23,8 +23,8 @@ Create a **private** repository called `dialed-app` and upload everything in thi
 ## C. Apple setup (on the web, no Mac)
 
 1. developer.apple.com → Certificates, IDs & Profiles → **Identifiers** → + → App IDs → App.
-   Bundle ID `com.dialed.app`, and tick **HealthKit** under Capabilities. Save.
-2. App Store Connect → Apps → + → New App: name **Dialed**, bundle ID `com.dialed.app`, SKU `dialed`.
+   Bundle ID `com.dialedtracker.app`, and tick **HealthKit** under Capabilities. Save.
+2. App Store Connect → Apps → + → New App: name **Dialed**, bundle ID `com.dialedtracker.app`, SKU `dialed`.
 3. App Store Connect → Users and Access → **Integrations → App Store Connect API** → + :
    name `Codemagic`, access **App Manager**. Download the `.p8` file (only once!) and note the Issuer ID and Key ID.
 

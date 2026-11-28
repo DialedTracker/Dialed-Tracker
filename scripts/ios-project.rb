@@ -13,7 +13,7 @@ end
 group.new_reference('App.entitlements') unless group.files.any? { |r| r.path == 'App.entitlements' }
 target.build_configurations.each do |c|
   c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
-  c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('BUNDLE_ID', 'com.dialed.app')
+  c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('BUNDLE_ID', 'com.dialedtracker.app')
   c.build_settings['MARKETING_VERSION'] = ENV.fetch('APP_VERSION', '1.0.0')
   c.build_settings['INFOPLIST_KEY_CFBundleDisplayName'] = 'Dialed'
 end

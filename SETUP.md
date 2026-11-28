@@ -65,7 +65,7 @@ npx cap sync
 
 ```json
 {
-  "appId": "com.dialed.app",
+  "appId": "com.dialedtracker.app",
   "appName": "Dialed",
   "webDir": "www",
   "backgroundColor": "#07080f",
