@@ -64,7 +64,7 @@ workflows:
       groups:
         - dialed_config
         - dialed_android               # signing key (DIALED_KEYSTORE_BASE64, passwords, alias)
-        - google_play                  # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        # - google_play                # turn on once the Google Play key is added (GCLOUD_SERVICE_ACCOUNT_CREDENTIALS)
     # Auto-build on every push: turn on after setup by removing the # signs below.
     # triggering:
     #   events: [push]
@@ -86,14 +86,16 @@ workflows:
       - name: Create and configure the Android project
         script: BUILD_NUMBER=$((BUILD_NUMBER + 100)) node scripts/setup-native.js android
       - name: Build
-        script: cd android && ./gradlew bundleRelease
+        script: cd android && ./gradlew bundleRelease assembleRelease
     artifacts:
       - android/app/build/outputs/bundle/release/*.aab
-    publishing:
-      google_play:
-        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
-        track: alpha                   # "alpha" is Play's closed testing track
-        submit_as_draft: true          # required until the app has been published once
+      - android/app/build/outputs/apk/release/*.apk
+    # Upload to Google Play: turn on (remove the # signs) once the google_play group exists.
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: alpha                 # "alpha" is Play's closed testing track
+    #     submit_as_draft: true        # required until the app has been published once
 
   android-test:
     name: Android test build (no Google Play needed)
