@@ -61,10 +61,9 @@ workflows:
     environment:
       <<: *app_settings
       java: 21
-      android_signing:
-        - dialed_upload_key            # the keystore you generate in Codemagic → Team → Code signing
       groups:
         - dialed_config
+        - dialed_android               # signing key (DIALED_KEYSTORE_BASE64, passwords, alias)
         - google_play                  # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
     # Auto-build on every push: turn on after setup by removing the # signs below.
     # triggering:
@@ -76,6 +75,14 @@ workflows:
         script: npm install
       - name: Put your keys into the app
         script: node scripts/apply-config.js
+      - name: Android signing key
+        script: |
+          if [ -z "$DIALED_KEYSTORE_BASE64" ]; then echo "Missing the dialed_android variables (see BUILD_WITHOUT_MAC.md)"; exit 1; fi
+          echo "$DIALED_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/dialed-upload.keystore"
+          echo "CM_KEYSTORE_PATH=$CM_BUILD_DIR/dialed-upload.keystore" >> $CM_ENV
+          echo "CM_KEYSTORE_PASSWORD=$DIALED_KEYSTORE_PASSWORD" >> $CM_ENV
+          echo "CM_KEY_ALIAS=$DIALED_KEY_ALIAS" >> $CM_ENV
+          echo "CM_KEY_PASSWORD=$DIALED_KEY_PASSWORD" >> $CM_ENV
       - name: Create and configure the Android project
         script: BUILD_NUMBER=$((BUILD_NUMBER + 100)) node scripts/setup-native.js android
       - name: Build
@@ -95,13 +102,22 @@ workflows:
     environment:
       <<: *app_settings
       java: 21
-      android_signing:
-        - dialed_upload_key
+      groups:
+        - dialed_config
+        - dialed_android
     scripts:
       - name: Install
         script: npm install
       - name: Put your keys into the app
         script: node scripts/apply-config.js
+      - name: Android signing key
+        script: |
+          if [ -z "$DIALED_KEYSTORE_BASE64" ]; then echo "Missing the dialed_android variables (see BUILD_WITHOUT_MAC.md)"; exit 1; fi
+          echo "$DIALED_KEYSTORE_BASE64" | base64 --decode > "$CM_BUILD_DIR/dialed-upload.keystore"
+          echo "CM_KEYSTORE_PATH=$CM_BUILD_DIR/dialed-upload.keystore" >> $CM_ENV
+          echo "CM_KEYSTORE_PASSWORD=$DIALED_KEYSTORE_PASSWORD" >> $CM_ENV
+          echo "CM_KEY_ALIAS=$DIALED_KEY_ALIAS" >> $CM_ENV
+          echo "CM_KEY_PASSWORD=$DIALED_KEY_PASSWORD" >> $CM_ENV
       - name: Create and configure the Android project
         script: BUILD_NUMBER=$((BUILD_NUMBER + 100)) node scripts/setup-native.js android
       - name: Build

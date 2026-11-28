@@ -34,7 +34,7 @@ Create a **private** repository called `dialed-app` and upload everything in thi
 2. Team settings → **Integrations → Developer Portal** → connect, name it **Dialed**, and paste the Issuer ID, Key ID and `.p8` file.
 3. Team settings → **codemagic.yaml settings → Code signing identities**:
    - iOS certificates → **Generate certificate** → type *Apple Distribution*. (This replaces the Mac step.)
-   - Android keystores → **Generate keystore**, reference name `dialed_upload_key`. Download a copy and keep it safe forever: Google needs this same key for every update.
+   - Android: Claude made your signing key (file `dialed-android-signing-KEEP-PRIVATE.txt`). Add its 4 values in App settings → Environment variables, group `dialed_android`, each marked Secure. Keep that file safe forever: Google needs this same key for every update.
 4. App settings → **Environment variables**, group `dialed_config`. Add what you have so far; the rest can come later:
    `DIALED_SUPABASE_URL`, `DIALED_SUPABASE_ANON_KEY`, `DIALED_REVENUECAT_IOS`, `DIALED_REVENUECAT_ANDROID`,
    `DIALED_SUPPORT_EMAIL`, `DIALED_PRIVACY_URL`, `DIALED_TERMS_URL`, `DIALED_APP_STORE_ID`, `DIALED_APP_STORE_URL`,
