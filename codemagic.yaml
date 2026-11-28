@@ -85,3 +85,26 @@ workflows:
         credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
         track: alpha                   # "alpha" is Play's closed testing track
         submit_as_draft: true          # required until the app has been published once
+
+  android-test:
+    name: Android test build (no Google Play needed)
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      <<: *app_settings
+      java: 21
+      android_signing:
+        - dialed_upload_key
+    scripts:
+      - name: Install
+        script: npm install
+      - name: Put your keys into the app
+        script: node scripts/apply-config.js
+      - name: Create and configure the Android project
+        script: BUILD_NUMBER=$((BUILD_NUMBER + 100)) node scripts/setup-native.js android
+      - name: Build
+        script: cd android && ./gradlew bundleRelease assembleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+      - android/app/build/outputs/apk/release/*.apk
+
