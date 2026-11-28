@@ -1,0 +1,4 @@
+/* Native-only safe-area padding (notch / Dynamic Island / Android status bar) */
+header{padding-top:calc(30px + env(safe-area-inset-top))!important}
+#onb{padding-top:env(safe-area-inset-top)!important}
+#coolsheet .cd-top,#runsheet .rn-top{top:calc(14px + env(safe-area-inset-top))}

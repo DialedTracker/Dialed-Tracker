@@ -1,0 +1,80 @@
+// Creates and configures the native iPhone / Android project from www/.
+// Runs on Codemagic (no Mac needed on your side), and also works on a Mac or PC.
+//   node scripts/setup-native.js ios
+//   node scripts/setup-native.js android
+// Safe to run more than once.
+const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const root = path.join(__dirname, '..');
+const run = (cmd) => { console.log('> ' + cmd); execSync(cmd, { cwd: root, stdio: 'inherit' }); };
+const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
+const write = (p, s) => fs.writeFileSync(path.join(root, p), s);
+const has = (p) => fs.existsSync(path.join(root, p));
+const pkg = JSON.parse(read('package.json'));
+const VERSION = process.env.APP_VERSION || pkg.version;
+const BUILD = parseInt(process.env.BUILD_NUMBER || '1', 10);
+const platform = process.argv[2];
+if (!['ios', 'android'].includes(platform)) { console.error('Usage: node scripts/setup-native.js ios|android'); process.exit(1); }
+
+// 1. native project
+if (!has(platform)) run(platform === 'ios' ? 'npx cap add ios --packagemanager CocoaPods' : 'npx cap add android');
+
+// 2. icons and splash screen from assets/
+run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#07080f" --iconBackgroundColorDark "#07080f" --splashBackgroundColor "#07080f" --splashBackgroundColorDark "#07080f"`);
+
+if (platform === 'ios') {
+  // 3. Info.plist: permission texts, background GPS, no export-compliance prompt
+  const plistPath = 'ios/App/App/Info.plist';
+  let plist = read(plistPath);
+  const adds = read('native/ios/Info.plist-additions.xml').replace(/<!--[\s\S]*?-->/g, '');
+  const entries = [...adds.matchAll(/<key>([^<]+)<\/key>\s*(<array>[\s\S]*?<\/array>|<string>[\s\S]*?<\/string>|<true\/>|<false\/>)/g)];
+  entries.push([null, 'ITSAppUsesNonExemptEncryption', '<false/>']);
+  for (const [, key, val] of entries) {
+    if (plist.includes(`<key>${key}</key>`)) continue;
+    plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${val.trim()}\n</dict>\n</plist>\n`);
+  }
+  write(plistPath, plist);
+
+  // 4. Apple Health plugin + entitlement
+  for (const f of ['DialedHealthPlugin.swift', 'MainViewController.swift', 'App.entitlements'])
+    fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
+  const sbPath = 'ios/App/App/Base.lproj/Main.storyboard';
+  write(sbPath, read(sbPath).replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
+    'customClass="MainViewController" customModule="App" customModuleProvider="target"'));
+  try { execSync('gem list -i xcodeproj', { stdio: 'ignore' }); } catch { run('gem install xcodeproj --user-install'); }
+  run(`APP_VERSION=${VERSION} ruby scripts/ios-project.rb`);
+}
+
+if (platform === 'android') {
+  // 3. permissions
+  const manPath = 'android/app/src/main/AndroidManifest.xml';
+  let man = read(manPath);
+  const adds = read('native/android/AndroidManifest-additions.xml').replace(/<!--[\s\S]*?-->/g, '');
+  const lines = adds.match(/<uses-(permission|feature)[^>]*\/>/g) || [];
+  const missing = lines.filter((l) => !man.includes(l.match(/android:name="([^"]+)"/)[1] + '"'));
+  if (missing.length) man = man.replace(/(\s*)<application/, `\n    ${missing.join('\n    ')}\n$1<application`);
+  write(manPath, man);
+
+  // 4. version + release signing from Codemagic's keystore (CM_KEYSTORE_* variables)
+  const gPath = 'android/app/build.gradle';
+  let g = read(gPath);
+  g = g.replace(/versionCode \d+/, `versionCode ${BUILD}`).replace(/versionName "[^"]*"/, `versionName "${VERSION}"`);
+  if (!g.includes('signingConfigs {')) {
+    g = g.replace(/android \{/, `android {
+    signingConfigs {
+        release {
+            if (System.getenv("CM_KEYSTORE_PATH")) {
+                storeFile file(System.getenv("CM_KEYSTORE_PATH"))
+                storePassword System.getenv("CM_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("CM_KEY_ALIAS")
+                keyPassword System.getenv("CM_KEY_PASSWORD")
+            }
+        }
+    }`);
+    g = g.replace(/buildTypes \{\s*release \{/, (m) => m + '\n            signingConfig signingConfigs.release');
+  }
+  write(gPath, g);
+}
+
+// 5. copy www/ and plugins into the native project
+run(`npx cap sync ${platform}`);
+console.log(`${platform} project ready (version ${VERSION}, build ${BUILD})`);

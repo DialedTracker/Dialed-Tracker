@@ -1,0 +1,14 @@
+{
+  "appId": "com.dialed.app",
+  "appName": "Dialed",
+  "webDir": "www",
+  "backgroundColor": "#07080f",
+  "ios": {
+    "contentInset": "never",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "android": {
+    "useLegacyBridge": true,
+    "allowMixedContent": false
+  }
+}

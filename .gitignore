@@ -1,0 +1,8 @@
+node_modules/
+ios/
+android/
+www/vendor/
+.DS_Store
+*.keystore
+*.jks
+.env

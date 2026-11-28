@@ -1,0 +1,704 @@
+/* Dialed activity tracker (native build)
+   Strava-style GPS tracking for Run, Bike and Walk.
+   Native: @capacitor-community/background-geolocation keeps recording with the screen locked.
+   Web (dev in a browser): falls back to navigator.geolocation so you can try the UI.
+   Uses the app's own CSS variables (--red, --org, --fire, --bg, --card, --ink) so it looks like Dialed. */
+(() => {
+'use strict';
+
+/* ---------- platform + plugins ---------- */
+const Cap = window.Capacitor;
+const NATIVE = !!(Cap && Cap.isNativePlatform && Cap.isNativePlatform());
+const PLATFORM = Cap && Cap.getPlatform ? Cap.getPlatform() : 'web';
+const PL = n => (Cap && Cap.Plugins && Cap.Plugins[n]) || null;
+const BG = () => (NATIVE ? PL('BackgroundGeolocation') : null);
+const GEO = () => (NATIVE ? PL('Geolocation') : null);
+const PREF = () => (NATIVE ? PL('Preferences') : null);
+const FS = () => (NATIVE ? PL('Filesystem') : null);
+const SHARE = () => (NATIVE ? PL('Share') : null);
+const HAP = () => (NATIVE ? PL('Haptics') : null);
+const AWAKE = () => (NATIVE ? PL('KeepAwake') : null);
+const APP = () => (NATIVE ? PL('App') : null);
+const LN = () => (NATIVE ? PL('LocalNotifications') : null);
+const D = () => window.DialedApp || {};
+
+/* ---------- small helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const toast = t => (D().toast ? D().toast(t) : console.log('[Dialed]', t));
+const haptic = async kind => {
+  try {
+    const h = HAP();
+    if (h) { if (kind === 'success') await h.notification({ type: 'SUCCESS' }); else await h.impact({ style: kind === 'light' ? 'LIGHT' : 'HEAVY' }); }
+    else if (D().buzz) D().buzz(kind === 'light' ? 10 : [30, 40, 30]);
+  } catch (_) {}
+};
+const sound = k => { try { D().play && D().play(k); } catch (_) {} };
+const todayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
+/* ---------- storage: Preferences for small data, Filesystem for routes ---------- */
+const store = {
+  async get(k) { try { if (PREF()) { const r = await PREF().get({ key: k }); return r && r.value ? JSON.parse(r.value) : null; } return JSON.parse(localStorage.getItem(k) || 'null'); } catch (_) { return null; } },
+  async set(k, v) { const s = JSON.stringify(v); try { if (PREF()) await PREF().set({ key: k, value: s }); else localStorage.setItem(k, s); } catch (_) {} },
+  async del(k) { try { if (PREF()) await PREF().remove({ key: k }); else localStorage.removeItem(k); } catch (_) {} }
+};
+const files = {
+  async write(id, obj) { const data = JSON.stringify(obj); if (FS()) { await FS().writeFile({ path: `dialed/activities/${id}.json`, data, directory: 'DATA', encoding: 'utf8', recursive: true }); return; } localStorage.setItem('dl_act_' + id, data); },
+  async read(id) { try { if (FS()) { const r = await FS().readFile({ path: `dialed/activities/${id}.json`, directory: 'DATA', encoding: 'utf8' }); return JSON.parse(r.data); } return JSON.parse(localStorage.getItem('dl_act_' + id) || 'null'); } catch (_) { return null; } },
+  async del(id) { try { if (FS()) await FS().deleteFile({ path: `dialed/activities/${id}.json`, directory: 'DATA' }); else localStorage.removeItem('dl_act_' + id); } catch (_) {} }
+};
+const K = { active: 'dialed.activeActivity', index: 'dialed.activities', settings: 'dialed.trackerSettings' };
+
+/* ---------- activity types + units ---------- */
+const TYPES = {
+  run: { n: 'Run', verb: 'Run', gpx: 'running', maxSpeed: 12, still: 0.6, pace: true },
+  bike: { n: 'Bike', verb: 'Ride', gpx: 'cycling', maxSpeed: 25, still: 1.2, pace: false },
+  walk: { n: 'Walk', verb: 'Walk', gpx: 'walking', maxSpeed: 12, still: 0.4, pace: true }
+};
+const ICON = {
+  run: '<svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="2"/><path d="M8 21l3-6 3 2v5M6 12l3-4h5l3 4M11 15l2-7"/></svg>',
+  bike: '<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8h-7M14 5h3"/></svg>',
+  walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 2 2 1 4M8 13l2-5h3l2 4 3 1M12 8l-1 7"/></svg>'
+};
+let settings = { unit: 'mi', autoPause: true, type: 'run' };
+const UM = () => (settings.unit === 'mi' ? 1609.344 : 1000);
+const UL = () => (settings.unit === 'mi' ? 'mi' : 'km');
+
+const fmtT = ms => { let s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); s %= 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${m}:${String(s).padStart(2, '0')}`; };
+const fmtD = m => (m / UM()).toFixed(2);
+const paceStr = (ms, m) => { if (!m || m < 15) return '–:––'; const p = ms / 1000 / (m / UM()); if (!isFinite(p) || p > 5999) return '–:––'; let mm = Math.floor(p / 60), ss = Math.round(p % 60); if (ss === 60) { mm++; ss = 0; } return `${mm}:${String(ss).padStart(2, '0')}`; };
+const speedStr = (ms, m) => { if (!ms || !m) return '0.0'; return ((m / UM()) / (ms / 3600000)).toFixed(1); };
+const rateStr = (type, ms, m) => (TYPES[type].pace ? paceStr(ms, m) : speedStr(ms, m));
+const rateUnit = type => (TYPES[type].pace ? `/${UL()}` : (settings.unit === 'mi' ? 'mph' : 'km/h'));
+const rateLbl = type => (TYPES[type].pace ? 'pace' : 'speed');
+const elevStr = m => (settings.unit === 'mi' ? `${Math.round(m * 3.281)} ft` : `${Math.round(m)} m`);
+const nameFor = (type, ts) => { const h = new Date(ts).getHours(); const t = h < 5 ? 'Night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 21 ? 'Evening' : 'Night'; return `${t} ${TYPES[type].verb}`; };
+
+/* ---------- geo maths ---------- */
+const hav = (a, b) => { const R = 6371008.8, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); };
+const accentColor = v => { const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c && c !== 'rgba(0, 0, 0, 0)' ? c : '#7c3aed'; };
+
+/* ---------- state ---------- */
+let A = null;           // active activity (persisted every few seconds)
+let ui = null;          // current screen: 'perm' | 'setup' | 'rec' | 'summary' | 'history' | 'detail'
+let gpsFix = null;      // latest raw fix {lat, lon, acc, alt, t}
+let watcherId = null, previewWatch = null, tickIv = 0, saveIv = 0, notifIv = 0, lastNotif = 0;
+let map = null, routeLine = null, routeGlow = null, meMarker = null, startMarker = null, follow = true;
+let rawBuf = [];        // last accepted raw fixes for smoothing
+
+/* moving time = time spent in 'rec' state */
+const nowMs = () => Date.now();
+const movingMs = () => (A ? A.movingMs + (A.state === 'rec' && A.segStart ? nowMs() - A.segStart : 0) : 0);
+const elapsedMs = () => (A ? nowMs() - A.startedAt : 0);
+
+/* ---------- GPS processing ---------- */
+const sigLevel = acc => (acc == null ? 0 : acc <= 6 ? 4 : acc <= 12 ? 3 : acc <= 20 ? 2 : acc <= 25 ? 1 : 0);
+const sigText = l => ['Searching for GPS…', 'Weak GPS', 'Fair GPS', 'Good GPS', 'Strong GPS'][l];
+
+function onFix(f) {
+  if (!f || !isFinite(f.lat) || !isFinite(f.lon)) return;
+  gpsFix = f;
+  updateSignal();
+  if (!A || A.state === 'pause') { if (ui === 'setup') centerOn([f.lat, f.lon]); return; }
+  if (f.acc > 25) return;                                   // too inaccurate
+  const last = A.lastRaw;
+  if (last && f.t <= last.t) return;                        // duplicate / out of order (e.g. overlapping watchers)
+  if (last) {
+    const d = hav([last.lat, last.lon], [f.lat, f.lon]), dt = (f.t - last.t) / 1000;
+    if (dt > 0 && d / dt > TYPES[A.type].maxSpeed) {        // impossible jump
+      /* If several fixes in a row agree with each other but not with the last point, the last point was the outlier: re-anchor there. */
+      const r = A.rej;
+      if (r && hav([r.lat, r.lon], [f.lat, f.lon]) / Math.max(0.5, (f.t - r.t) / 1000) <= TYPES[A.type].maxSpeed) A.rej = { lat: f.lat, lon: f.lon, t: f.t, n: r.n + 1 };
+      else A.rej = { lat: f.lat, lon: f.lon, t: f.t, n: 1 };
+      if (A.rej.n < 4) return;
+      A.rej = null; rawBuf = [];
+      if (A.pts.length <= 1) A.pts = []; else A.newSeg = true;
+    } else A.rej = null;
+  }
+  A.lastRaw = { lat: f.lat, lon: f.lon, t: f.t };
+
+  /* light smoothing: accuracy-weighted average of the last 3 good fixes */
+  rawBuf.push(f); if (rawBuf.length > 3) rawBuf.shift();
+  let w = 0, la = 0, lo = 0;
+  rawBuf.forEach(p => { const k = 1 / Math.max(9, p.acc * p.acc); w += k; la += p.lat * k; lo += p.lon * k; });
+  const sp = [+(la / w).toFixed(6), +(lo / w).toFixed(6), f.t, f.alt != null && isFinite(f.alt) ? Math.round(f.alt * 10) / 10 : null];
+
+  const prev = A.pts[A.pts.length - 1];
+  if (prev && !A.newSeg) {
+    const d = hav(prev, sp);
+    if (d < 1.5) { return; }                                // standing still: no new point
+    const dt = Math.max(0.5, (sp[2] - prev[2]) / 1000);
+    if (A.state === 'auto' && d / dt > TYPES[A.type].still) resumeFromAuto();
+    if (A.state !== 'rec') return;
+    A.dist += d;
+    A.lastMove = nowMs();
+    elevation(sp[3]);
+    splitsCheck();
+  } else {
+    A.lastMove = nowMs();
+    if (A.newSeg) { A.brk.push(A.pts.length); A.newSeg = false; }
+  }
+  A.pts.push(sp);
+  drawRoute(true);
+}
+
+function elevation(alt) {
+  if (alt == null) return;
+  A.altBuf.push(alt); if (A.altBuf.length > 5) A.altBuf.shift();
+  const sm = A.altBuf.reduce((a, b) => a + b, 0) / A.altBuf.length;
+  if (A.altRef == null) A.altRef = sm;
+  if (sm - A.altRef >= 1) { A.gain += sm - A.altRef; A.altRef = sm; } else if (sm < A.altRef) A.altRef = sm;
+}
+
+function splitsCheck() {
+  const U = UM();
+  while (A.dist >= (A.splits.length + 1) * U) {
+    const m = movingMs(), prev = A.splits.reduce((a, s) => a + s.ms, 0);
+    const alt = A.pts.length ? A.pts[A.pts.length - 1][3] : null;
+    A.splits.push({ ms: m - prev, alt, unit: settings.unit });
+    sound('up'); haptic('light');
+  }
+}
+
+/* ---------- auto-pause ---------- */
+function autoPauseCheck() {
+  if (!A || A.state !== 'rec' || !settings.autoPause) return;
+  if (A.lastMove && nowMs() - A.lastMove > 10000) {
+    A.movingMs += A.lastMove - A.segStart; A.segStart = null; A.state = 'auto';
+    haptic('light'); render();
+  }
+}
+function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); render(); }
+
+/* ---------- demo GPS: only in a browser that blocks location (e.g. the claude.ai preview). Never used in the native app. ---------- */
+let demo = false, demoIv = 0, demoPos = [43.6426, -79.3871], demoHead = 0.6, demoN = 0;
+const DEMO_SPEED = { run: 3.2, bike: 7, walk: 1.4 };
+const demoFix = () => onFix({ lat: demoPos[0], lon: demoPos[1], acc: 4, alt: 90 + 6 * Math.sin(demoN / 60), t: Date.now() });
+function demoStep() {
+  if (A && A.state !== 'pause') {
+    demoN++; demoHead += 0.045 + 0.03 * Math.sin(demoN / 25);
+    const v = DEMO_SPEED[A.type] * (0.92 + 0.16 * Math.random()), m = 111320;
+    demoPos = [demoPos[0] + Math.cos(demoHead) * v / m, demoPos[1] + Math.sin(demoHead) * v / (m * Math.cos(demoPos[0] * Math.PI / 180))];
+  }
+  demoFix();
+}
+function enableDemo() {
+  if (NATIVE || demo) return; demo = true;
+  toast('Location is blocked in this preview, so you’ll see a demo route');
+  if (watcherId != null || previewWatch != null) { clearInterval(demoIv); demoIv = setInterval(demoStep, 1000); }
+  demoFix(); updateSignal();
+}
+
+/* ---------- GPS watchers (battery: only while the tracker needs them) ---------- */
+async function startPreview() {
+  if (previewWatch != null || watcherId != null) return;
+  try {
+    if (GEO()) { previewWatch = await GEO().watchPosition({ enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }, (p, err) => { if (p && p.coords) onFix({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude, t: p.timestamp || Date.now() }); }); }
+    else if (demo) { previewWatch = 'demo'; clearInterval(demoIv); demoIv = setInterval(demoFix, 1000); demoFix(); }
+    else if (navigator.geolocation) {
+      previewWatch = navigator.geolocation.watchPosition(p => onFix({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude, t: p.timestamp }), e => { if (e && e.code === 1) enableDemo(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+      setTimeout(() => { if (!gpsFix && previewWatch != null) enableDemo(); }, 7000);
+    } else { previewWatch = 'demo'; enableDemo(); }
+  } catch (_) { if (!NATIVE) { previewWatch = 'demo'; enableDemo(); } }
+}
+async function stopPreview() {
+  if (previewWatch == null) return;
+  clearInterval(demoIv); demoIv = 0;
+  try { if (GEO()) await GEO().clearWatch({ id: previewWatch }); else if (previewWatch !== 'demo') navigator.geolocation.clearWatch(previewWatch); } catch (_) {}
+  previewWatch = null;
+}
+const notifText = () => (A ? `${TYPES[A.type].n} in progress – ${fmtD(A.dist)} ${UL()} – ${fmtT(movingMs())}` : 'Dialed');
+async function addBgWatcher() {
+  return BG().addWatcher({
+    backgroundTitle: 'Dialed', backgroundMessage: notifText(),
+    requestPermissions: false, stale: false, distanceFilter: 3
+  }, (loc, err) => {
+    if (err) { if (err.code === 'NOT_AUTHORIZED') showPermDenied(); return; }
+    if (loc) onFix({ lat: loc.latitude, lon: loc.longitude, acc: loc.accuracy, alt: loc.altitude, t: loc.time || Date.now() });
+  });
+}
+async function startTracking() {
+  await stopPreview();
+  if (watcherId != null) return;
+  try {
+    if (BG()) {
+      watcherId = await addBgWatcher();
+      /* Android: refresh the foreground-service notification text ("Run in progress – 2.4 mi – 18:32").
+         The plugin sets the text when a watcher starts, so we start a fresh watcher, then remove the old one (no gap; duplicates are dropped in onFix). */
+      if (PLATFORM === 'android') { clearInterval(notifIv); notifIv = setInterval(async () => { if (!A || A.state === 'pause') return; try { const old = watcherId; watcherId = await addBgWatcher(); await BG().removeWatcher({ id: old }); } catch (_) {} }, 30000); }
+    } else if (demo || !navigator.geolocation) {
+      watcherId = 'demo'; demo = true; clearInterval(demoIv); demoIv = setInterval(demoStep, 1000);
+    } else if (navigator.geolocation) {
+      setTimeout(() => { if (A && A.pts.length === 0 && watcherId != null && !demo) enableDemo(); }, 7000);
+      watcherId = 'web:' + navigator.geolocation.watchPosition(p => onFix({ lat: p.coords.latitude, lon: p.coords.longitude, acc: p.coords.accuracy, alt: p.coords.altitude, t: p.timestamp }), () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+    }
+  } catch (e) { toast('GPS could not start'); }
+}
+async function stopTracking() {
+  clearInterval(notifIv); notifIv = 0;
+  if (watcherId == null) return;
+  clearInterval(demoIv); demoIv = 0;
+  try { if (watcherId === 'demo') {} else if (String(watcherId).startsWith('web:')) navigator.geolocation.clearWatch(+String(watcherId).slice(4)); else await BG().removeWatcher({ id: watcherId }); } catch (_) {}
+  watcherId = null;
+}
+
+/* ---------- permissions: explain first, then ask; help if denied ---------- */
+async function locationState() {
+  try { if (GEO()) { const r = await GEO().checkPermissions(); return r.location; } } catch (_) {}
+  try { if (navigator.permissions) { const r = await navigator.permissions.query({ name: 'geolocation' }); return r.state === 'granted' ? 'granted' : r.state === 'denied' ? 'denied' : 'prompt'; } } catch (_) {}
+  return 'prompt';
+}
+async function notifState() { try { if (PLATFORM === 'android' && LN()) { const r = await LN().checkPermissions(); return r.display; } } catch (_) {} return 'granted'; }
+
+async function ensurePermissions() {
+  const loc = await locationState();
+  if (loc === 'denied') { if (!NATIVE) { demo = true; return true; } showPermDenied(); return false; }
+  if (loc !== 'granted') { const ok = await explain('location'); if (!ok) return false; }
+  if (PLATFORM === 'android') { const n = await notifState(); if (n !== 'granted' && n !== 'denied') { await explain('notif'); } }
+  if (NATIVE && !(await store.get('dialed.bgExplained'))) { await explain('background'); await store.set('dialed.bgExplained', true); }
+  return true;
+}
+function explain(kind) {
+  return new Promise(resolve => {
+    const copy = {
+      location: { t: 'Map your route', b: 'Dialed uses your location to draw your route and measure distance, pace and splits. Your location stays on your phone.', cta: 'Allow location' },
+      notif: { t: 'Live stats on your lock screen', b: 'Android shows a small notification while you record, like “Run in progress – 2.4 mi – 18:32”, so tracking keeps going when your screen is off.', cta: 'Allow notifications' },
+      background: { t: 'Keep tracking when your screen locks', b: PLATFORM === 'ios' ? 'Lock your phone and keep moving. Dialed keeps recording and you’ll see a location indicator at the top of the screen. If iOS later asks, choose “Change to Always Allow”.' : 'Dialed records with a notification showing, so your run keeps going with the screen off. For the best results, allow Dialed to run without battery restrictions.', cta: 'Got it' }
+    }[kind];
+    ui = 'perm';
+    shell(`<div class="tk-perm"><div class="tk-perm-ic">${kind === 'notif' ? '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 0 0 4 0"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'}</div>
+      <h2>${copy.t}</h2><p>${copy.b}</p><button class="tk-btn p" data-go>${copy.cta}</button><button class="tk-link" data-no>Not now</button></div>`);
+    const el = $('#trk');
+    el.querySelector('[data-go]').onclick = async () => {
+      try {
+        if (kind === 'location') {
+          if (GEO()) { const r = await GEO().requestPermissions({ permissions: ['location'] }); if (r.location !== 'granted') { showPermDenied(); return resolve(false); } }
+          else if (navigator.geolocation) { await new Promise(res => navigator.geolocation.getCurrentPosition(() => res(), () => res(), { timeout: 8000 })); }
+        }
+        if (kind === 'notif' && LN()) await LN().requestPermissions();
+      } catch (_) {}
+      resolve(true);
+    };
+    el.querySelector('[data-no]').onclick = () => { if (kind === 'location') { closeAll(); resolve(false); } else resolve(true); };
+  });
+}
+function showPermDenied() {
+  ui = 'perm';
+  const steps = PLATFORM === 'ios'
+    ? ['Open Settings', 'Tap <b>Location</b>', 'Choose <b>While Using the App</b> or <b>Always</b>', 'Turn on <b>Precise Location</b>']
+    : ['Open Settings', 'Tap <b>Permissions → Location</b>', 'Choose <b>Allow only while using the app</b> or <b>Allow all the time</b>', 'Turn on <b>Use precise location</b>'];
+  shell(`<div class="tk-perm"><div class="tk-perm-ic off"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><path d="M4 4l16 16"/></svg></div>
+    <h2>Location is off for Dialed</h2><p>Dialed can’t map your ${TYPES[settings.type].n.toLowerCase()} without it.</p>
+    <ol class="tk-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
+    ${NATIVE ? '<button class="tk-btn p" data-set>Open Settings</button>' : '<p class="tk-small">In a browser, allow location for this site in your browser settings.</p>'}
+    <button class="tk-link" data-close>Close</button></div>`);
+  const el = $('#trk');
+  const s = el.querySelector('[data-set]'); if (s) s.onclick = async () => { try { await BG().openSettings(); } catch (_) {} };
+  el.querySelector('[data-close]').onclick = closeAll;
+}
+
+/* ---------- map (Leaflet + OpenStreetMap) ---------- */
+/* Where map images are blocked (the claude.ai preview), draw a world map from country outlines built into the app (no network needed).
+   Outlines: Natural Earth data (public domain), via Apache ECharts' world map, simplified to ~0.1°. */
+const WORLD_A = '!#$%&()*+-./0123456789:<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[]^_abcdefghijklmnopqrstuvwxyz{|}~';
+const WORLD = 'w9o%7!b#8-+3=.6=9.!6+4#4.[#)2..%(@+!-##5]#Z$JLT#DFJ-1-4!q#8?6&20?!e#e#,|%o0|#!A.A:.2!)%)$2.2$.22E28I0$!(8*?&&(0!+($B)-)(%*D!#(3#!-&%@-*-9%#%-!D5!5,z(o0}#!##$!!Fh#!!V#/%/-&Bv#!!-$:.20=%#$$86.E4+0:,w-Y77(#)*)!))!<0)&(++!-+&.(!$&)$*&#.2)0#0*!%2(#%$###2(+&&#%%&%(*0/-*#-3#,yFw4-%H#7/+5/1$-<!+13((/$-*(1&/($%%#1$--#5N-D!F.88#.5$!2%6)+*&!++&%&++&28*+$+$!+A.)44&&)K*+(4++%&.2!!)..0#!*)!%3)*G4)#!%8&&%-!$%,Q+p%G$&6+$2$!*=!!P+-!9E$&$!NL!!b#&/=7Z#*F&/+~#!3+B%$A&)0O+00.&A3K+)!)/A-66&g#!)()903,q(T$)&)%/-!/(#%4.+,W-a7+(!5.1(-*#$%%#52&!%)):($!)++$#)!,m>q/$1((#)%#!1&#-%*>V#)7=!&.(.&C!MK&*,ZD|=$Q#+*%!#%)!61:-8%(%7#P$,t@t.i#@&*/3*7Q#(&).#8:$22#&/#37-5/!%%!LP!-(3!9%##/$-##&*:1#/0(!/3<1(_#/<&!*&%(3&-%%<(>.%%$<0(0)&/*%-+-%2(7/!1(*!(/!1(13$(2/4#)%#(*%+#F9(5-%*)!#(#0%/(*-&!&--#.#01D+J!-.$45!(0#062$)&$#.&++)!+&$%.)&#++)()-&4!$&/&$.%0$$(&!2+)%?&)!4&!$2.)(4!8$)2+%6.6&$$6($$)*4$$(+$.&$$0+&%6)6..+2.&(.&)%4&)%+))6++8%&88+(=#)/+4:!8<2-,W9q5*!(0(!<./$#+$&(+E&&%#!.(%#$%.(#%(!6*!1,gD_:+$!#%#$#4&)#%%/!+##%5&*%!0&+&*,{h#j6?*K)$>#&(/!/%$$&%$#%%&#*%!#*5$!$&$(!*+(2)(!$(&*4#2)#,ke#Z4.%1%5&4))#,cb#X(2&&%---)#+&%,Uh#f(#()(+F&%.)41$B.-&1#1)($*8*)*:-$%%#47&3)%$++*&&$98/AJ#<.B/J#3*71--1-@/3(F*(D#731!)##(70$)-((&+&%&-%)#</7+9!7./2#414)!!&9%)0*4*53#$)+!$2+0!+$$%./73*-1$(*$-)+!(0*2-$%.$&-)5&/!9.J%J/@!F115>#3&B%**J19$B2!4+#)+!C/:%C18%43:$!$$&-&$(6&%!(&$$(&!!+3C+8#4)2$/02M:2!G2.!A+4:.+%0&+2209!.&#$&*+$)=%*$&+###&!))&+#(&&&+#%++&!&$%)!$..%).0(21#/...#$($))%!&&$*++4.)#)++!&)%+.$%8!)&!./$(&&$c#76+%*)!$%&!$+.%*7/#$/-7[#H4%&*4*.$)&.6)A#?$6)&%)))&=+&)9)%,s*U:$51!)%(#$*-(9#*%L)(+7#(%/&%#-&#&!&&$.(&)0%=)4%%0.&&))!!&6%++K*,}8q5/$128%)/,U:Q7676-3#%5--!*(!/.)$%&&&()B3!25+)!$&-)#&&$-)$!%&)$=(&&-+&&6/.#40,{1T#%-+#!(57-#%?%+$$0%&.2#,m$U<0(//$*(!/)#+1%$&-$/.(!()6).%:)4(#*,o#a(#()33B%##X#9%&$(2$O%)#0-+$0.+0!+.!)+&41,&u)!*&-4/%!!*0*.$$%#%)**-/!-**!3&((P$!D*.@%52&A6.#+)$#)$&6!$+&#+0.!$)=.8#,eM{/$&)*&!&&$5Q##.((!*1*#%*&/!$&%)2)!+T#($##$-%+%=*./(%+#0!%($)%%-&**/#$$)(#$+*1#.#/(&%?%$#+$01).0+$3.)0!&.*,Q1y7#(*!%1*%.-3$/#-(!(%#/#3+D($+10&$!+.+/0).)%#(Y##E.C-,o+e8)!%-.**!)*-#!%#!-(!*3)(.DA$+.%0)I%)%,u0i>?%$%2$2%#(&%%(83!%+!.-/%1$#%)%&13#(%#*%#%&5#%&*%3&%#/)>$@!3*$.-)2.*:4!=+)#($+06+(!$+8$.),dM[*(!$O)!)+&$&(%D/1,f?X-!+5.Z#(-7*D#&9!*3(0<$*)771!(C*+$)%$#+&$#)&)-+#6-646*&%.&+%+.0%.$4)+5C6#O==&!B&-41?()(2%)(2!0(&>(!+*!3K!#50()1/B&((%,j:%=#*9*!!%($((1!(0&$%&&0+&0#,V@Q$$-((#5)76-)$&))#6.:##+$&)#2&6-))6%AO)%.L&(.#$-57-(1>1%4!82&5)%:)(7+4.+&#&$#+)+2#!&K3&(&&+%&*(%$#)&!%(3.2$!#(4+K-C!C3?<I*0F!7-</--33/%(!$/>**(+%%%3&R#(>!--/#><D!31((/7#%)!(@#!%5--!5*93%*%$##%!)%(%!-$5%@53<J93#)4)2:!$*#(+$*#*1/#3/51/#!!.+.10@4*+*%!)32*%*$GI&!!&608.$4%01$+E*&3%%?%+/&*%<&&:*4)&%)0C(2/)$6J!!4*+)!%?/)1!()1&()>)32%.!C<%N<-$@!$E3/5!%.3$&+7A))#+2+#+)8:08)4#0e#%2-+!26$#+/!$0E!!))(.+)*!-&!0*0&&(++6+&+0)!&/$%:/24*2!+(&+G.++#).$&%#/+#,oNo0!%.(#*F!-%3&()46.&)#$#6!)%!#,i/T+6F8/$*+!!/)-8%!%+%<-95(/5-*7<!<+%%(/517!$6*4*)!^#8!!q#Q#)+-0.:&,e.}&29#70#&*0%)($*:3$-0*)/J&*(3!5(-!-/H+*)1)53!39&5%*<#076-C!0%$)).6)).!.+)(4+8!.2#&?&A=$)2++#,t@y8&$%(+$&&%!+)+#$(5(1$!..0.&#1/*,~AW9I#-%!%-$!&%#*!3++.#()(,|Fg8:++0:0E+88?0M0A!0((#)##(7*/&3%6#&%0$)#//.!#(+/0!%%+#6(4)0($%%!.#X#/!%*$(!!(<3%$*&#)).%#G4)(!&2&B!0+($%(9*%$$$*(7$!+*$!A*&1#()33(3//*!%(f#!,TAa:<$B2E%:*!%,v_#Q<G(234(23/!<+)+#%/#(&&$*!$&/!!&+$7&#&1!!)+!!&/#%&+&2(,Z>e<-%&(57#*0.!%2$/*&$%%4#$$%*6+$%4!!%/(.#*(:&#%3*)!(%&%4.(/+)$(*3-#!./%+.*.(-!$*#*--!#$:2/!%%-!&$!&5%B$3#%$!)8.5$+$$#).+#!&%&+$#&6?80.#,_c#m=.#(()!$)+$(3(#*$)!*&()$+)#,VIcA&%!%-*-&!)+)+!,]JoA!(7-1!%).+A$,lKqB+&W#5)*%%:$.(1(@&#&3&>33%*0@#))0&#.)6.++%!%)%,dGSD0##1F%*+206!,]Q#oD:(.*.#9(_#+%$!$8&!).#%)+$+(,|Fg81%@<L!*#)/(%l#7*)!)0)+8-G7.$&-$#+/!%+l#A9(B&*#7&*)5#5&(0($!*p0!#))$*#$+((-&!$&#&$(!$+-(-&(+&.%**!!$##-!($.$/!$$#)/%/))+2$/!*%%&$.+&2(-+&)##1*(-(+.)*#&.(##)1+)&!#8(3)#$)&-#/-1+)++$-!(&4:%$%-#8F.FK@4%)($5#(*3(%)D6$&5#7$!^&I%K-M(/))!($4+0!$&.%(%m#48$$%f#3/*)#%$2!#)6)2$$(6.=)(%)!=.-$&&4(634#)!%&0+%!+&&*)#%(4!.+6![$5I!A-9((%)#Y##U#).(0!$()&0(!%-!=1*)!).#36&&A&0+H(##7$+)O).#)*6(8!=*k#!.$%):-))7!-.?$+%0!((2&*1)%+!##+!!%7$0-%)0!$+*+&)4$?.-+%%-!.)%&2$#%&)3!F)/+))+!!&/$$+)&.#&&-$=+8(4*#*A11!%#.#5(8%2$%#8!3%2*#*+%68:*+/-!!(634)8=2$%!&)-$#0a##&#*#0(4!/(0!$%>(+(&$!(2*%*J1@0(#6%)-1!7+9#!#2(B3-!F0F!C#6-M#971%<$$#(!!(/#_#.$%A%(#2$4()(1(7!.%1#%%)#1&)%1()#/(/5(#!<%%2*!*&+6!4@**K+M*A5K-+%%%)&=!C%&(%/)*%32/%%)!6-&(-(4&4-*++++*&)()0.1A$)12K0=6$2(4*)>222$)+#%$&)($$!%)&$($&&/!24-&#.2)E(!#.$2%6+8*#(0!&#%#0!(%.%:#)%.$$%**$(7#8#!/+!%*($*%C$)%&%%(/(0&++$%%%))$*$&=0+*!+0)($)$#&.#*$!)+!%$++)!$#*%.$$*$$)(##.%/#4!#%+%/*6&1-4&.(!(-#0##%2%#(9$4(%#.!(%)!!%:%$(**4&+#**.+.*4$0(</H()%%%E24$*!$$4!)**%&#4)2/!/-#0!(#)(>/B%@7H%7&r##*%-15#@7>):(#->5/#9---3%)%1(,RY#QF6$)&.$C(/(&#C+-)2!=*05+#.)5=&&C#:*8<#-6-.#$&M/!*<$*#!#5!.##(:)$-7%P$$&>$*&1*N(n#%-)#+]#&12Y#&c#!P+r##1)!$c#.X##($.&>$$&2)($+&m#4+#$%*-,xT#WFD0)&?$2%!(1*,VIiFS#%81n#!*+/$!+?!,bL^E8&4%$0<+0&8%-)&$1!()))8%<):+W#&.#:35-0&(/8)%$)$4#!(+#(&&)=%7)2&O#0*3-8+2#7(.!(-.+2&**.&.(#&+&G*(%9(K)#(9*0$#*+.:&A%$#F-?&%%)#0+2(&(3$>(O!.%!#F!/#=!#(@$Y#*(%$%2&%-.)!%+$$(!&.$#%+!2%#(1$G%1*E&2(##/!.%7!$%.%/!&%(%3)$%(!+##*%(1)!&((328.@($&*#5.(!$(1&2-%#>).#!%)#!%)!.%%#0-$&+()&0(%#+#-#+(.!##+%(--0$-+*-!$(9.%#()!%<0&(<)4-O7#(T#+9.<$($&$*!1)0&5$$&(#70&&/!%%/+%!&(7!<(9)#+2)$)C()*$&*)Q#&32Q#:9:-!!)-%/)&&J(!)8&5))&5#&&1!%+-!3+(%.%!%]#$4*1&1#3&Z#!-$#+@(7)10U##Z#.#6=88)G&:%9*1/.3=-D*,fR#mF4%M$&#/%)#9-4$.*.$&#*(&-7%/$#&$-7!@49$7..)6*=&*)2!F).$.%-+8!!$,bOsF^#*F7N!+#&(**7!/6!46!*&$$I&,d[#qF.$$%0&8!M/$%n#1-*1#*19#@(50H)MI5.g#&K(##,hOUG#(5#N+0+:&8%+*,fS#kG&#/#1!)$7!&$/&G$.(,dQ#uG%1.#$(/!&(($#%N!(&+!/&C)n##2):#*!-)+$/$2$C-%&0!5$+$3&8$6#&&8%,ZV#mG0#(%4$)%&):#$(/-9%D&p#1<$/&Y#)0)X#%%&+$-!%%($!%<#J&))Q#&N#Q#)F$.&A!7$4&4!+(:!E1Q#!!&7&+&3)=+0#&/,xO}G:#(*Q#)4%5!O%N#O*(%2#)&Y#(!$O)G!K%4(5(8#5!!(D#3!3+!(5#v#!#)9%7!(&/#50&.50P#1&)$<$.$*&8$C%,jY#YH1(.%-!+%9%%%3$$+5((*-&$(*#-#*+*%>!#&(#s#=S#!%&.!6#,jT#SH/$3.C*#%,dPcHQ##%%V#!%&2$,ZW#iH6!>(2!!(P#3$!+[#&,zV#uH)*p#!S#+:!,rPqH?#*%+#N(1)4$9$(.O(,~S#SI4*6&0(C%+19#3+D&N!#&?#*$0$3$!&1%&&3!!&O$,tNyI?-A#)(2#()4!%(6%((8!)#+$0(L(/(*)!-1$#*<+.*3$(%H&*&6!@$(&+!5$^#.r##/&?&>!5&%&Q##)&9#7&6$*)M#D&.&G$5&S#%,lDsJe##N%m#&A#+(I#%%Z%5u#&X$99$+(H#C!3(b#$6#$(l#!?(:!#%v#$y#(*(B!=%1(N##*/%J!9&+%3!)#S#!.(2$)%]#/%)B&)%F!(&#(3#@)%%3&!%5!#+!*5$#):)E$5&(+=$O-8!8+9(B$%)?)1!$)3*/!)&F#40I$G#C&X#!4$]#2#.^##M-=#+$5!L0u$0H$I+x#1J#2&P(P&i#+V##P(<&[#$E)V$((&2$-!O&]##0&H$m#+e##D&G&S#($$c#(_#.2$*$=!#&S##B&Y#!E*+$B+[#!G(1&0&K%%&E#,a&i9#(2#)$!*(!!*3)(1/0**5#()!&3%$+66C$$&6(!%,pD|==##%)#)(5$!)(!%#&%%$/)$&&!,VF_=2(1($&*##)-&6!,XD|<#PH$@):&.%/+!&+)$*%!$#=-)&7)%&4.5!#))&($.!.)&%0!,xF_:#5%!#)&)*-*$&)%$+$#&)++#!(,hFX8(%)/(#/2.&$))(,jFp7/$+A.#$(#((#+(**,jCb.&%*75*((&*%(&3%()--%*1--(5&5*%#/%##-)*##+3#()##5%#-5&51*#(!7)3-(#1%!!3%(&>*(!1)%##&/#-0%#%3!.%)(*($*(%&-%#!**(%*$-%##(51$/)/6!#3.-K!E*3&D/%7(#5)%&.&$($)+&$&9(%*/)++=&<$*/-).)5#(..#8)&(#%&$#+$$(&*$0(5%1))$!)5&(++!$)4-$+((%)&!/))&)!(&!&.!(&&+(-%$$4)$-!#.=#(+-(-)0$*&)&#+1$!&-%$%(&4.%)6$&+&!%1*#+!)+#3&2#+4!-)!&2+!&/&)0#)))!)&&%&+##+($.+%%-&%(*!*2):)&&0(2%=$$+!0E+.&6).!0&+%O+8%20?)?&[#%)).&A(e#.$!.+&+/$5.*%($(%#$*&##(+*)B2!,eW#U-$(5>/%3)!400?$$$&#,ab#a7/.%/*!**5!)*%%@)139*31*$5(D5#&0&$)-!!$88-./#119**/1#*$(/&(:(&(#*)%.$...$4(:#*/*&9*$%%!#(*$$%51%-:-0>!(+(0/%#<+-%2$81&*9-/%)$$%2&4*/*+$!-*$&%%*$(-!*(#/-1-$)-*%*!&%)$!/*!$%(!#((#$%5#)(1/-!*17%($(%%&#(/!-0%%&1*#!$#(*#%&#(*$(%/#*(%$%*)*%%*$%.&0(&-(-.#((!3!1+#.&)7$-+/-/!%(()#%%&(*-+***$%%&-!/-!#0-(-!%.1$)6/&%2$&<%$)#0&.60!6!4*!%0-)((!%((>+/*7#-((->$!0*$!)(&(#9)*%/3#2%$7(7)%%(&#%(+/!$)*!/)#)-!D:/!%(H:()*#!2(.)$&%)$#2%&%0&+/&(65$-)*#(&#0@.2)%&#6-&-#%0!&)&$+4)!&4$$(0$00=$0.C+!2)&#$+&*6$0/&I+4%$)(&2EI*2)&&%0&.4$).8&$%%#+%##8/.!4(27!1(-&(Y#(=-2##(:>a$%2(C*4$!%.#I2Y#&8)0.6+!$-0.2G*82:$.&+02$$&A&:#%.<41!*(/&5%*+)$!+6==(A0!&#$6=0.!./!!&6.Y#&M-2/0>+*!()%!*+%C%2-+!+<C!0+=)+##(&(/*(911#*%#7)5-)1!1%-1%$%,Q]#^.%1/4#86?0))(-H*/,d$q&2/A&.*&>((*<&7&#!**&#(3&<#&#3#D/!A%$%)1))+#2&!&.(&$&.#!&(&&)#)%$#..+2(!&)!!++!&-+&+#,S*e%9B&#$>+(!-85$/#/B.X$!$6(2$$!&(%*&#.*!.?::)#&&0122#&+80.6O60!2*&#2+#)-)1!<0/B!%(:9+3!(,g0a$41.$.#.&=<%5.%$(@<(P*(#-%%)1$H)3#/210<J(!(-*&@%721+#!&)!!<%&/%/63)*0**3$1)!+5%!)*&F(#=*.!Q#<!!+1#*#%5F#/4(:()f#!1#(&)$!0)+)$)%)$!&2&!-)#?:&4!42862)W#.C!4.02&4/I*.0.!6)4!+)K%,g+m#-B(V#5117!3%3>9($!.1%!%(#/+3/5:+++%!+*.$.4!!+&$+-.#&))*+0$?/+!0..%.7%$8?!C-.I6&:%,dEe(1%151D0#+3#3.-K!25C&+#(5#309//)!+*)<%!!.(+-*()!(D!#/0!$*5#!1.*&1/b#(+*!0:5.*#*$*%1!3=-&/47)-)%%5&(+-&30&&&!!04)2=%!!&#%#)&.%4))(+$+-0$.)#)+(.$&03#264+$$2%#68.#%#$#).4!E:+#&(%#,~J}&)/21(%!(&%(/$%(.($&(*&$&#+5+#)-))*%%-)%+$+%&))G-)&,XJk.M(.-0!:/$$+((!$#&$&(=%$##(4!2-5(X#!0.#&5&*)%.1!9.-!%&#%-$(&+$#&5!1--!#(5!0&#)+)2)C&,y2Q4A%9*/$#)!$+$,s)W<&$?($#%%+(+$#&4##%8%&*7/1##%J+**1!>4/6&#O2#$.#,e&{=)##%:#%($#.#=0:(&(+%$-((.*&*%()*!*%%*&$#N1%$05:/!%(!%(-%&/3&<(/&%(*)<&#%5!!0.4@&*)&)*&&.*.&$$+()6&#$))(&)$&0#&&&2!$%&$&%$.0!0(5+!)($+$(+8#,o7[((-9!!224&#+))/5-2#,s(c>*(&%(#!*%!%+*!(.0)&($))$+!!(,e&{=7$#.-&$8.#&&)!$)(!-(%&)&4$0+0$(90%#%-!#((#$!*($%%(&%,jEs+#02$8%)*.!*%6%+(**/&F#*1/8)$$.,s%m4&>%-1/!*4<2*.J%#.5$X#*(#%03)1=(.3R$X#F@T#-($&)%.@.-+#)f&w$!AE6.!$&:&+.A.%&!.4$$)E!&.(&(.#C*).$?2+#80^#.8!.(=.+%)$!$2%2!**,ZG#(!)-$*%$%/99<*(-#$*<(*($(+-&*#$&#&)$#.)&)0#.#*#$((/+$+#4+.&!%&.0#0=+!)=1)*6%&&8-,k3Y22F1F74/A%*.701.>=N0/(#&5=5h$!!&(%t$!!^%(8).#0)+M(K/M44#&%%&#%)%$&+%E$,m6c)1+<&/%-.(3(+3%#4.=$4+!$&4))+2N.3$+)-8*./.*&*2***($BC,Hs7+%##6(=#$$2%!%0!=!!-9/9%((&#(#59$*+(1-(-$%5%-/R##3(***&*+&)%#-.-#!.+.())0-0.$!+&$#22.(&#&D##)-%#&&)#&%!$&(&!&G.+#?!?%[#!,^.o?2#5(*(&)($!&2$,s0S@&#3/$/)(**5!@03%&.1!()&$($$)M+W##,g5k)2&$#8#0(ED/3!1:!%*$*=<c#78!d#d#>!1/7(1#*+7*(*@$<45$%)#.*$/?345+).4$&Q#)&&%$&&604+&+C4&)*)4.-,Y1cD/#+#((&(0#2*538<*##*&#%#.%#*.%!%-(C3(*j#L>#$&3(]#-&&(&*%$+<&&8(+%20)%&4$&):+842$!0/&#&*#-.).*)$)%$$.1+R#08)4/6#0&8%4++2E+A*&%-(&%,Sx#z*)($*1%1&!&&+4$,wx#b***)$!%1!-(%&$&A+,d@d<8$//3%($4)*$+$*&)#,t?_<.!#%&#!&)!&%5(!%-$$%(#%&.+!&&&,h<y#<J5&((-&+.&0*2#2088*0-!#&#$(&&$-,a&g7$1*1*&%42)$)$%,o$i:.!+(A%-3!//#7>4&&-%%)(-(+(#-2##*@17)<&31$-<!(&7&##<$5)$$*&)&+:#!$40-(.*&&!#01&()$&%&.!3$$&*$B&*&+&($+!/&E).(?&-80!&(6#0$($$&A0$04&)()!0-.##%2&$*6(,S)Q##78&&---!/0*#>*/(+%(-$*.%#!*3!#-+-!**&**@A+!-$/:)(&!%$!&%!*2&#+)$2+(&&-$%))!!+G!!?M#,v$m=*!*)(((!-)622$.#)(%%+#%!$%/%,d#m?5-$%%%M$)%351%0#1(*$=#6*.5:/##)*3$8*$#*(:$0%#13*$#-#8#!%9*F$/(7$*#(*-&5*-$A::!2.5(9)3!!&8+&&#+/#+)=&!$+#*&)0*!*+$).&L%%&..%+)!%)*($)(%%/##&.#)+2-(*&+&%!))%&&$#&$&+!%&$$)$!)G$&#!#,S9y6+%(%9)(#D#/+<#&.(2B20$8(=!8-!#2$2!.%#(4(%%$%,#S(!*.*%3)##/)*%B23((/!R#79))$!&%)%8+=))%4#MQ##))&#,X(o(#%&%+&&(+).%+)!&+#&1+((*+!!-)%#3&#$(%()%!%-$#%)%%--$%*%#*&!6(&5%&+%0-2<#*--*#+($!+1)*2(#+28&%.$$$+?*8$,n*}(!&$&)%8&7%%):!+&?**%7+/(!#7#,])m(##&-7%(/#&##(++&*$+)3%!$*&$$-&C)C!#*,W(C!-@!-$+4!+&#?!!1,y.W4)$&%?#$%.&#(@#()5$!&$&&%,w/i65)>($(+(/&&(-)&*1.!&(#!-23##!&(!&(-#2%2/!*-)-#.-(#-&.9-+(((.%((+$)/.2+8(+$3)>!(.)$*!12&!&$#&+$).!&E)&&G)4*0$&$$)+#!%/1,|<uD2#$%F(/$.$#!9&$&.!-&+&:#0(,j/[E!%3%H!++I$+#,d8aJJ&-+U#%!*,n1QK{#(v$(W%&0(a#(B(T%%Y$#4(=)I$$-J3m#4O%A+K!^#(d#-!%R#%6%/#_#!3(=3N-/74&A%!#<!.%I##-L$N%2#+(A#0*!/7$9(/$.#2$$-.++!2-#%>%>$$+*(&(G%#(H%J.-%3)2*>%<$4%9#m#)O-(3H+-.N(K&&(-(+$[#1-($%$&.$)75!!+(-/$1$/0>+<!?#$(7%F!+##%7(W#$7*&#+&C&g#*D(&#/!!%5#$#/(3%z#*$%*!>)$*7*757*1$)(3(#&%%*$5(225$+#(**$)(L#0((%<!$%)!.*/(3$8%!**%**3$0%((7!2##*&(-%)#*3((5$2%$(%%1$)#%#-$&+*(3&!&0)/(/&#&&+7*>!+&/!!&-$*)#)0&3#!&1)!&.)/%94!+=&>##$))6&.(#)*$-+)*-%#&//*8%$A.B(/$$+(!Q#6R#3$.8)7!-&$):)O%/&&$>!@(.2A#)!))7%<$4+8%2&$$*#$+4$3!44L$F)-)G$O*/&!)-$4!*$D$$):&D#)&/0%#+--#!%1#5&)..)3%!$)$($2$&)7$+)3))&*)7!6+R#6+$(&Z#.N&N(D$)%@$@)A)D!!)5%-&c#+G#(+Z#%9&+$<!B+))4$q$0840$X#!()Y#0C#$)C#04C![#-Z#0Y$+4%$-00O*A!@.6$e$1.0@){#$V$$#&g#&G%6&Q#(-+8$i%$,jM[*0#!&+(5/#-55>)3.$0#&.4?!!)76+!!.I!!J,~>i$#-/%%1.1)!$-273$1-($%((#*&-)(8$6))#.*$$0#$/!12))#+4+(.62%)C9%7).+#4/!1,~Ju)5(-&15(&((-#$**(%!%+(!!.1!5.&&$.=4C#+&G%.*(!)%)!#&+**#,m+y8$-+%(##%(&H&/(-&#*E@)-1.5$32)$-)#.(&(!*-*26!&&&%.!!&+&#)2)C1:$,jEs+#-(#&(!((&>$-(/.)&A(+&*.$)1)&&A%&-,S.Q:4-5*5<-%7$<*/!F:+$#+)$(&2!!)2%6!$&=$.+E#,k[#]&4/#%(#3.-$#&)$2!,y^#_&1/3%$2)))#0.&##%$(,w]#z%H(9!#&$)2&4*0$)#0.$%%(,sZ#t%2!&**!$#(##&>*($!.+$4(&$*.)!$%,gY#r%)%/*!&/+6!,}e#t%3#+42&&(-/,wU#r$6(+-G#+.+(?%)1&#:$)%!/&*>.H!P03#L+!)<).))02%&&+#,q_#d#)(!%-%/+!)4!,Qb#_#4%)-#(70(%/)*%*&%(!)))E!,YU#F+3+##-1)%01&++&#&&$%,Ug#X#!|$76$)1(%&(%&0*).$/))!-0!.%!$$%!!&30N+-+&&5$()$+((#--%#43.2!.+.%&.D#(&#+5&).:.E()1%($/)-$))1+%0+.22&!)2)M3=(,u^#8--/%3&T#!*%#503+$..+#=)&%!%-$/15(67$(#*.-$(3##(*!!210&2*$*%$3#@$-3!%)&?#./$#2)&&0&8&&$%#40:)#.+G-:$=4$%(-,Sa#4&!)0.&!-**0-5)#%$-+112#8%)&2++#*$-((!%,gZ#{###)*1#8>((=7-%/)$%-1$71*%&$(--$!#()%#%%#!-(->/%4%!!&/(#)(!()%*5(%23%!&/#(G1.$&(&&+*+$2+4&$$*41?$20+!2*)&0$).!)+&#++$&=4&:%,yPc$8!23$(A547+(#)&$./.(+/0%**2)+%$(*%!*)(2#$3)(#-)&+!01%-#P*)%%-&!*b#[#18/A/4-+/C5.#+/4/&36*0!)+!6*,[Gq2)!$.0$)+.!0/+&+*!%&(!1+$)(E5/-(5Y#>0#4$.%$(.%+!&%Q#%$C.&&#$76(.&c##)..)8$0+?*#(&%5$93!-*-#($#/<3&$7-9%$##*G(!#/%#%&!#%0&++$+2)!-)P$#6%%%!(+!#(!()!%(/4-*#-/2(#/$*&#&B%!%##.!*-!$+())(**3(%(&*%*/%$%9#!%&!>>F<#-7((-*$(%%/&D#&##&%/N$#!5-!*1$(+#7#(1/(54(8/C3=-K5E/W#$0%#!&&!%$#+&6(4.)/#&)%!$&&!/$$%(()(((>-/+9=$$&#6)).3(-!/+%++)/(!).$$)8#=&*?-&!0/)$+44+(:)+40&.6+&$)20!42.,v$m=#%)7-/&#1!9*($$%-#5#&&/#.)1#+)-$0$#$)$4&9#80<&!$+$%$)$($!&%&E##$.)1$.+0&!(++)%93.()!))+(+!,}8q5+!C4)(%%&%(#0-)!)36%81:#E)&##.4&206!$$4!&%6(8%854!&9%/**&%*%!*+%(*&5!16#$-77:@6(!5.##-@-%7%#5)##@$F+(8()/!>/9&<65)(&*83:-%/.#**#-.!.(!$4-2<.#+/0$00.#+))5&/?%$!)*&&+#$(8+!&+630#,s8s3#!#/0/$*=-.1#3)!!-.-@!/5H$X#KF4>&$)%#%:Q#8+=#4A8A#&(+&2<6%(($*--,R*UC6&-(+##%+!#%6#%#&*>1r#5B&($$$3$B#!).#2+/#.)-#*)B$O$$&1!2&Z#$0!%)4!-!)$($+!#&:(!&-$+$/!&$.!8*!((!0*)))!).2($)0$2-%.2%+&2!!&)$2(,^4y2%#!%-$#(!*&!(*0$/L1G))0E)!.)#1,U*c5-1&*%*/$N8)+:%I&,c&m6&*%>-!#%*#%)$0(:+!0++*,U)Q9&!#%)(###&*!5*#%)%((&-=/+5.-2(8!(*O3.-%**.7&*30($*/%#**--$06-:1&%.-#&$-$(+/!B:-$$$1.(6@.3--#$+1$$.*).)()&&8$++0/)24(!+)!$).#&&8$&*?%((,VHe+8($(1$((/&-+$$6$,u5m2N/87--1#119&0g#&$8*M:&9)#%#,ob#^3.!%(+!$*(**9%!!#*($2%#!*-&&&#.+.#&(+!($%%$(%#.)%*):2.(,Ud#m3&#$*-//)(#-/($#.*#0+)+)%2+.!,Yg#w6)!#1+*&5-7-(!7*5)-*%#(/(!+))($#/-&*1$+%$--9!&&*##+(*+*/#/1/.!)))1&D-3!%-*)3#$++!C:S#&$%0$&&!)00$2.$**)(:+:6+4)2#)(!)+#)+&!+)!$*+$$)*$$&)#,ch#S86%2+(/&*.$5*5#35>05(-)%(6--!/*%=.+!)8!+=#6&$K@,qLa:-#(-3#%-&/%%1(H+1D)%#(3&H*0%#/+5*%$#(%!-90N&>%B+/%#/<+7#*-F3/-!(/&$&%&<!%4-!$8(#54-#T##76T#=X#/!p#/!-23)7%/($8>+!)-2-)$$:#-++.I#*))0!2/$*%5)J/#%1)$&+!365!%.*&!+)+%&$).2)!0-.!%2E20+.%6&+%2!4-.-!.:*4+6#+&0!:/0+4%.&&+D08+%+&):!5))&-$&+2#Y#.0#+)[#+!&4&=%.$.1#*:$&*&&0#.!*($(.&.#80A)#(($$%A1OV#2.+#!%)!$(8!6).%+/2#&-8#.)#%2-,S4g$+#$-&(6#?3?#)+8++*2$5<!p#.3/((-*%#/5@D=!.p#M!=:C#4-2!.*.??!#,QF{5*%*$()1%(&<#!.2&0%+)2#A05&-.(*<.80($++8$=*$00&C*?&O%:/!%H/((<#///##)1##%3(%-<#,gT#s&-)(#$)%&(%#0/=%6&!22E$?-#+&&)$+(0+%/)1#79-!%-#)3*&3##*-#,ca#k58B!7&!%/(*/!#%1$!(($#(#!!)1-%+)$%!#+.2(4($)&+%$$*6..6!+),Q:}01!(.5$062$&#$**%+!)5,eS#Y.01$$$#!*&*.%.&.(%%.*(*/$#*=/!(A@&-&!.-%%.-(1/(()(#%%$*5)!$))$:34!458/$///+51($+A#.1$!0%&%#$)+)$++)$*0!(:&&+#,a4Y3-((!.:+++$&-%**!#*,x%g%&1(*2(&(&#!@D2T#IAE0%!5+%&$&+&#,g/e2(*$/(-)7!X&7!!-n%u#H310B)-4<)(2/4$&+)%2&.#A-60))+#2&&=2!44(8!K-.7O-?/0&+.%4&+C2C(&*E%)(,cIg&)!+*27.9(55*/&%0%A+A)#*),Q1p1%!(-(!*)(2026)41(/-%,o/m=#&<*3!#)/&!.%&@&%4:)M#4$&%0#6*#*)!5**/)#%#,u0i>-(7#F23#L$9($2046$814)#04&A/8!)%%-&$)*!*,w0q8#$$8#+9=*$6&E-!-899$#-*-(!,i:n(+10R#(/(.%!$7*1!9P|$-(B-<0(2!4*:&8)&0?!.*:!6+2$.G.&%$++)&%)0$$!()+&#%)&+#)+!.+$.#)++)(,VQ#w//D#J!*.-#(!)*+0>23&/.-#!2#2-O.+!$%+!&$#)2.)E0)I)2%#&+!&*5D)!(%&#*7#.33(!#%H!!-*!85!(>!-3$%#/FE-&+(1&$$($##&#@-D)7.L294B)-.7.3:+&%&))!+*.%09?50)#!$-$(.&!1+%!$&(#%$!)))%&92%)$+/$985G$.J2)JGD&/+(+3&##)&%)505!/)%$&)#01#(-(*2F=!4(0/+%)*%@82&&%%&).583+*87GU#&#%s#<^#!!.I!A<.5?104=!0/.543!*+1G-)$,W.[72/#*>*5!%+$0&&C&,{#q+#Z#/7P#*(1#7$<-#(-!*/%$#*%#*&*($((#$*5-%@-%%$#+*!!*(!!%1)(%()!.*!)+*)%2*$!%*(-&*(%)*%%&$2%.%#()$0(0)!.40*&&?$!&$%s#!$4%)7w%I!q$t#$(.*A-&-%()#4$,}R#w-*(#**%#*/$!(*!%(5#%%#5(#&%$-23)1&$((!1*%!%6>!1.<39%1#2+8(!!C*4#(#8%&%:$0(#%0()#1*%%)$*-%*-#+#((!!+%(!0--+E/G#**.)%&&*+$$*&%%!.(%$$%)!(*.#.$$)#!2$$)#&+#))+#84%0=#$$)+.!.:40!)%%+28.(&/+!!3!55/%-$/#(=&#%&10%(52#&-.!.)!%,s+s7:/%!!((!#$**!(52$++)$!!&&#,yW#y75*/-7(X#%H1-$!&3#B+1)_$&9?$)1$<.X#)%)).!218F.52.06!80S#42(=!)/C!?(60!&-.).40g#1&38*4!?)?%.(2#$%0*O%O+C4:*4$.%5<!*(#$%)%6&0%+)2!=3&-9$@%#%1#*/-%9#71F+-1./!#,m2X0#S#1O::$0.2(:).#GF23!%8c#8+/4&$5(-69!%&!#.&++$$=18/.%=)0=$+%2$+#.+0#?.2+$%%/&>%*&!!B&$!(#/57!#1/J139-%73($$30<!1&)!##D$!!(-/L3*-&(&&#13!,f$e*#3r#!#&!%>#%%/+(%(1/+18-!*.J#(1.O%:(+&$#!&216#(!.w#!%C0.0&!W#i#!!?u#R#H!8v%&(,{3](*!%/$72127#9/*!17?).!2#&3%58)+!..+%&#2$.+)3=8($&)%)-!5+-,eS#w$83)-!L+(.<(&!#-%PE!+/2/U#&)4-!/.))#&+,gZ#{#9&3%%<*#$**%!((-/#(%1+*!1/>#78$$)%?*%&&4&!$)C.:A0/$+#))&$-&!%..&%).&4A$*)+.-!-##.&$%#%+$6-*(/!#%)*3###,o.~*?$0(9%/-*.P(!p#7!!|$3*5!5&!+()1/9=3g#!IZ#Q$#4C&4*Q$!0*G%[#+,oq#X-8/G>$%-!D814#+$#,w)g.&B4<(*%b#997@&11(*(L&5-3$7+1(323&3%/%%1((!332*%!((+$&#&-#/+!+&!30%.!+2$+)Q#$))+?!OE+GAS$Y#C(2/4+,U%}()#6)4*4#6.M%:0./$1+%!15/->(%#/*%3J*(/2%%($99-<(&$(7#%&$%(##)$(($*%/)%0$)(!)$*!125$&&7%!M$0&$4C(6&)#2))&2A+4%./,~J}&(%1)(#1)##LK2!))#+.$)))%46+%?+%%&-*7$5#)%%$-##$(%()*,{#c<3$6!*)0.)0?.:#%/(#)%(($#5%)(#*%#$%(!$+3)3#,Y*YD.)&(-%F%:+$+.)%1,S2sD!(1$#%9*%&.)%&@+<%*%*13*7&/%5$30-#!%7!&%(*F&*//$<1)(7/$%7%!331+#!(#%<!/*%()7#/2(%(*#)-#*3-$(%*3)%0*3/$$#B5<#>.#..#)$-$.+<(!+8&-$0.)!#%.)3%91$..!*$%&.)-##+I$&#!$0$($$$%%N!#&)$*&!&I!@!%)4&2!-!)&?!%$.$>#6+8(*++$%&&$Q###$2&%$)$%!<--&828+(!&&2&)#+&3!00)$%$=&5#$+4&($+&?$7$0)0($&-$$&*##$4$(&2$)(#+A$9$E2&)0%(&:)#*2.%/0&#+4$0%/+?&2*#&:.#$+&:#33G4#-+$.)($+&4#-(+!#-02?%4*N%4#&(:$,w-sH+!)*=#*#I%R#-$)H#4+B0A$,o*aI8##*2&)(K%4*F#b#LR#0*)a#+]##*&i#+/$+&@%!)1##(@%H46#%+5%-+$)a#$$%<#2!2(0.G3-2+)0#,i-gIA%&+.$$(=&Y#%)(D-Z#%!&L!<&:$N$*$0$7$A!++=(,QMa0&*%(P&%&*!-&#)-&3#/$X#A)4+++#&)0!E9.!$(0(+!#(0!)*$&)%&&.(8$#3,qu#t64+#*&))!(%+$((!(&!9>/($#%#0%!%/&%%(&&%7*#/#!$#*1$%B15!%&1)3#&&*!!&.$%$&$(!&&)#%)6+!&0.2$:4+$))!%.:+)&0.+)!%%)#$-,uu#x3$$2-&$)/%!+-#-4*!2)%)5=*2+.#%5(##-*$*#%*&#(-371**&!&(#02!.@44.)8(2$#&$*&(+&#!+-)&-16&&%%()$&-.)$)-,o>c/27G-03+%!(>H(!!&(*%-$17%*35%*37!7*9U#c#80M*2!))6.&%$!2&$$()),[Fu4!-3/47$5:5$%)!!(0%1-!31/#(*%-5/%*39(*)33#*0(!/.%+><%7$#(/%*!*+#0-$!)*+%#+#H%/&/%J!&8A.$.-$!65)9AG-E!O.$6..2#&$#&0)2%+)#.)04)*2=!#.02*6806&,XH}%#%)-(*($#--6)))((+(!!##&/+*!(*1*.11(%$%0%(*.7&%%#&)0%&$.+%)-)$#$.(?+.+C*2-,ZF|$1*$*((8@%*4#&-6!40#D8!6B(*#3&--/&*%*&-+%35$(*%!--#50%+n#K34-2&.7?!+*+<[#<I92&.*6!+44&$$-(#$%#%+$.%)*)#)++=$#).=+::&0&##+(..!0*)-.%4<2!+&+#+$6-/9+!)-3$7(9/(7$*,^_#[&)(%*+*$7*(!/*8#!(/)1**#.(%3.#0&+-+%!#*()(%%)-5#$&62)..+(!*+&&+)!&+&#$$)!!4.-,}]#W&12.)$4)$)%*5$/%%,aZ#w%!)KI+4$35/*/95,o^#W()$$%!*)-%##&!*%&!0*$#0)%,q]#^(+%)$#%(-3*$=%)0(,{^#q()(!/&/1)!./+#+6#,y[#W).#)(!-(*5=+$,S]#g+2(.&#3)/*5-(%/+9+(!&+&)#&*&).((%)-)#!*%$!&/$#+/.#!$132-(-)%#!+)+()!*%!(+(A0%!C&6.$,{m#R%(%*&#+*+#.+%69,Sl#|#.!!-*($*/#((1*3!@0$&A!).$-2$+++$#2)#,Ug#V&!}$m#<?7#/K1&/3#&/61.70$$-2%%#$%6%*#&%(%-)L)32!)*$/6B.*%*)&**#$%9#($6()-3(D&,kl#X$(&!.*.D6$$=183$(#*,q.i=+91-.(!1+*!*@5$-<)H%*+(%-.1$($$&3$$%*#*)&&#$>)%#$.(+&)%+-+))#.)#!&*&y#4.#*!+(y#!0(!%,RCc+.!**<!!.:#,ab#a7&%-#*-#3N9%/8/*(5!---#()*(*&&&-!+..$*$&2/)%%%+..:+24A(&&(+6!+++!&00-,b%{4*%<!&+#8&!-!#).+(**$4M%80)$(E$$%)%1-$1%#!*-#./(/)(*-!-,f?X-+3%9=%+&0%&*&>4&+%-R#79-$%(P)+804%+N85&7258+E.8[#)6-!*,y3^2)+%!$2)!&(#1/#,a<Y/*$#2.4&($3(-,w0q80(0&)##-/!$&%#(<B.D-X#$$)-)&&%$*%1)$$#$$&1)!&/+6&6=:0C%+%E0+#:<$*#7$#,{g#s=.@#5$-Ab#105!-B05)!$*%*#01$-3(0+C(4&4$E-.!0$82$&.*+.$,o-W>A%&%!-f#$++.$+)((0#!+,rx#aD6#4-)!/)e#5#(0##1+#$%)&!()&*&$)-&6!.!#($&2!-$=%?/##4#1%%(1&)(F&0%#%*#.%5%)!#%.%-$#%(!!&*#5)3$-&%.7$>#-.&!&+*%%&%%*!#(+*/*!u#&#,y:gD@--$#.6&:(,{s#oD>).$8#%(,i@uD#%3!/&-+.&C/,ax#YE%)?+!-9%,_x#kEA*V#%!.:$,W>aF:#(*1(#/=3:*-#1$$#J$<&4&3&!&B!*$$.:&&+($4$#)M$,WE[F1#!+6$2(5#,og#mF:(&*]#)5#?.:!,kX#wF/(>)0$?#,si#^GE!&%Q#!%(7#>!P+++)%,of#gG4%2.u#/@->)&+/!#(6*/%-&F%/&/(7$<.+!!++$#&?&:*,wCoGz$59(&#3(-$%%-!$(3%!%-!&#-(Z#!-+4&2+4$-$6+1$4!&)4#.+^#+)&i#$g#0=(9-,eb#[7(+2&&.!2(26.8(&$$+22):0+%)$)*$<(/*B!*=*!1.B&*&!+(&!)*+/?10L.X#%5-!%0!!-/-5<$#!%@/F.3#9+B3N*N&/+#&1$-)>&>(3!7+%4f#23/(-.-!%5/>)B!(0<!1)R#37/5!%(/#3.$&-(7$%.1$*0-&5(7!#)(!!&*$1-NW#@2#&)#$)@(7/-$-%#)+)-!/$%%%+9#$+-2-#<&3%!%Z#**(/$X#-1$%*.#(%6(9!%(&*7*E/%*-%3&/*90/!*%5$3*9+!--.3.1!*&5%-&/*D1&1-!/.(!-1#(&%(*!*+%&-6!45*!#%2(-%!%9(#$#-110*&-$)#5:<3/-$/.9+$)3)#%($1#!$7.<!7)1!<4N6)$%$&!)#+$)00$1.2$#$6)(&3%&..)6!&+*)+&(&+)!)H.(%/.3%7&(09)#+)$1.>!(%(!%2(&$&2#0&-.*!!&74&)%&$)1&1##&9&*2(!&.*&++()#040#+&#4):!D+#)1%k#M)+B4.)!&-&$+-&&$%$$++$7=641+/$%)))*$G.$&2#!)0#.$!&8(3!&%:#*(0&Q##a$B+-%*9-@%z#.>&()7$I3(#?($%**07U#/2)#&3$/+#$+)a#/0&/.!)U#68#.#%%0#)6/++85+Y#%41<!/*8-0#=&&06$!&g#0+#)$*$C+2!1#$-/#E#.+G!M+)(((0!&)0!+)102&i#(^#/A/22/!-.*$-$%#+:/$#)G0??K#?%%11-4-#L8--(!*>3*!$(3%($)$F$&%:(E#K4)+2+*0&+K&2-!10%:!>&$+)$(0F)P#%224<40+?)%2+$./*(!1S##2(4$Z#0*)6$6%+&1&2&=!S#1C!5*#1!%20$*(*+#!&0&-0)0@0>&!+*)&+y$)9-6(3+G)D.=$@&+&4!.&-&[%2<!+&S#!.!*%4!Q#):%(%+$#&7+^##1&$+c#2O(J(g#%7*?!.&g#!2%%#2!$(0&)*)!((9&=(3-d#1!#D-5#P3A)k#+8&<!0)?!*!&%2#6&+(%#)%*-0%-&2.*&I&o#%*!#(A%W##6$+&#.8$:*2$)%+&2!A*-%2%5%6#$%-#9&:-)$)%1!8/8#&(8.228-8!A&I-#$.$*$)&I#(+($4&7!#$M)()i$-B!-%W#$1*$&*$!(1!$%6$=.Q##.(7%E%-(C$.((!2%{#)[#(0-(*=($-)#*-2+#.G)o#%:&+*8%)(6!.&*0*!).^#(Y#$k#/2(!t#B-D./#2!&###7&D(E&)%(#?&!*)#)#&&.1(#8-##)(-*N.&%n#5-(%$!%-%H1%*<0L%5-%$).>*#(-)*%*$(%#-<5#(+*)&.#**!-.%!--#%$+)(!/**/+1-(3!1((*&1*$5(%$$##-*/@39}#+A40&&%)C&s#W#E+#$+)%&+4+&4#7)9#(1)%%#1$D5/%&+/!.61%*&F#f#L%(6#&%<#/$/(-$7#%&=$7+3#5)-%$#*!##)!(#P&-(*&T#!/%H5*-F375T#<!%0#6!#3.!#+0$*%.%-*2$.+(-)!&+!+8!G7%(*$.(%*+%//*3$1*DD@5>H@35J35&!+*%!&11-$$%#%,uS#SI--A)?(&(n$-OA2#$$.#,WO[I>$%&Y##9%,eQ#gI!*6)C(*-1!6(B%j#)3)9$K0[#$,k9uI8#)%7&D*<&W#),^AsI#%7%B!!+Y#!,y:uIA%_#(&%>#&$>$W#&$):$,y=yIa#(_##1&2&,wAqI3&Q#)0(L%,yPyIA(5()%n#(P+I+/$W#+?%,^?SJ4#1!#%R#$S#&,y19)-!15!%-3&)6+))#0+,W9[16#)-2!+3?7#!&*%%07)-.!#()!8@Y#%+1/Lb#7b#*3*39(%*+D$<#-&%#!1*(-8-./4*:90*0(6$2/:70(.#.J[#/$+?:%222$..78O0?%G3Y#JI#,u4Q.+5#7)>:3(*3(#%*!#3-<$3*B*%/3%5#%%&(%%<%!!23.$C-!!%/!&($/<>*#30*%#(-%%(3!#)<#361#*-(5*%/$$81:!+()%:/$+.#.++#+.0!)&&6!!}#8!!Mu$!)&!%i$!,i3a&!73#(-6*430<HF-$5*()/!*(9:-%-$-#32(0/+#.94#+()/&%++&)6+.2$45=$$(4!&).&$)+&4/+$=?#0%)0!!&.!#B4-!1&!,l(s))/#/)(&$&-!-7#1&!$N$B(#$+$(!$04!!$0)8*+&>+*%9!%)&$%!*0(&2.0==&2#+-.!27+(,x4l=4%.-(#309)6#,oo#Z&0#+-7$%)&&,z&^&)1%*)&$%<@7.!+*!*0+&(!!&$$%$.++.=$+/,nMk)6-)$.%%//!D..2&!,j=o#%3(--)1%($#%&*/!18#.(!-2&20&)8:(!&)$C%*7$1+-,[.a:*1D$-*<##%5!1&%+&+2$++=)+*I&6(,i*W95($(*%#(/)%%3!&&*0)&4#+&:$$&+*,q+^?(#$(3-&&%.+&0!,Q/{BH$#(5(&%-(+(1/P1(%&#/!$(/#&(%($%(!##&52#6/$%7*0!((>*3#2#%#!5*3-/7$/*$(##>!$)-0)!#$&&-)7A%$#0.#&+#)4.$+(.+$&)1)$0(842=!$&!)*$42!48&#&80()2..&0#+0G%)+%&.!S#/2*#-&##(+((-.-,i2v/&3#-5&())4)).(,^7y491$3*<z#N7+&:+!&+%.*#%8$))#++$02%4)=%?+C&&%,{.y+!r#5!%%!(-/$***$-*-0#&9)(!**$1*#(@<>%$%-17!3*()-*-!!)*49:&)C!/0!=(2(.*$-0%28A::&c#)+3=%C8+o%t#,6Q(#/.*$/&(#N)1/%14&C(+$0($&4-+!+8#,iR#[-&$&%!/2#$-(B&!620*000#67!343#<*((&D#11%!0J(.3+5$$2*&/*!73J$7.!&1)(&9%0#%&*0(.!01%*($-(!03.%(*.#.%!16*##00K4:-=!25?!&+&!2))%#(214#.%&)$$6&&6$&)+!!)0#,^E^6*%/&1%!-=$)%2&)(+#A&&3.$.%$5&%%%/&/%!&($F3(+&4(!!+/$--!(1!%-*&5(%&!)02()!+1)!))$4#.0*$2!#+&&)#2)+(*(0%,[C}41)%(3%(3@-!*3%7+%83!767&5)%&H#1/3%!E%)-$!)+##+-$!%(0&08*.$#$+$!&/+(03##3*00)8&4(.1E!!0)&.$&).%()+&4-0##%)%#*I(09?3I78%#1,y^#_&#)$&%$))I))#P9,q&e2%%$11/-K1+3=!+20&.%?++:+$%+$&-2+!%/1./$*99)*+!!%)$&*)!!1<3,s7s6)-#%$*0#.(%$%**!)7$#%*+%&/-#%)>$*(%&B%>*<&3(1&#/-*%$#+++%&/(1&7/5%@43$%/1#-$%+B!2)5!&&*.$)5)$))(+&(&&&(+&&3$$+.+S#!%$&$4&1$!)Q##80:)E$)*4!)*+$E-8&6#=.8#&&2*,i0S7.$&*6*#%B!>5$&.)3$02%+4))%,e37q#L!-E<*@25%-$-#*)3$34--(B//$-**$1#*&5#*.!6(.(&#%7)J43E-+*I$+.$68!)*&$+)$$&#.(.k#$,y19/*($)Q#A=#)-&$8+)0!)(6+.#.++-!-.1$39B!<j##,c5e9T#-3-)&#$*%&-.*:$%(5!D1*&$.9)=.#&9!1&&$*&4#&$/!%0$/(&3%/1/%$*($/%/))!+.$.:#7:!.D.V#3*&@&(%3.!&+.)!#.A6!+-04+A!?#0(&$4%+&&%6$&%&$$+)&[#)2-(#$*:()/8%4&0-)&I-!(*()%*%+(%*5!-(%-,]?R2#))++#+&41!(+&+*A32/**!/$!*19-3$-#7+/!/0!2))#8+8,rm#o+($#0&00(+-3-,TP^:&(6%6$+(8%0$?%:)m#@&*0!$*+!$##%8-.F*7/(!(+(m#8)&(0+$M!IAm#!&)+!00)444)(2$+%!@+#!*)!$*9**$!%(!!)*/7%/7&%*()#)*+!#)&*3%!&-%$&($#*@#9-!+$(**)##/!&17%#$&/+$))&-*0<5<&4%!!+*!!&)!($$&#$&$#$))1%&5($+*5)&.((!%8-%%/.4/!%%#(&.*7&0#&(.!.9*6$/(&-(#&!%0!!(&)$%**3$.%(((&$%.!$%5%#$!%-/#)!(3%*-!&#(/*1%$###%$$%13#/)72>!/#0#%#.$*0D!7*//#!&&!-.(&(.&&%#!+%%-2)+($!(#$$:>=>**+$&%#1&+!%$5%&)((1#&$%+#(3!1%-&((&#.&#%&#&$!%(%2**%!&3)$%#%%&*%-&$!!)1&*%5&/#!)#(5()$(!$)(#$(**5-&$/$&%3*$#(%$##**&)($1)-(#F.*2!+34-6/0<!/3>2-6@=H!!-]#!r#=$&T#%*4/+(!#)N0#.<=$0/)#)$))(%.4$5!#(-&$&32#6/0):*?+6$W#4!5$&+%&)$(!/AK($%*-&!#$.+%($(%!%%)!))&0(&$$(&&&()k0!!+)#$(,_q#Q>+(F(#&+)8$,jb#[>%(%&*%!&&+)&)-,rc#m>+!83*!0(#-70$$!&1&.$-$$),bd#U?+1#-()$&*$$&(&(%!)+&+#,hl#^?.!##)#1#&%7%$#*%&&*$#%*.0)+*#0)%)))%,pd#g?$%)$)#!%(!)#$%1&#(%!10)&&#+$,Zd#g?.#+--++//*!.*6&%,hr#g@+#$*-#>+?&,|t#{A=$2(6#7(9+3!#)&#,Tg#^D!x%8#6$#%E5&(4))+6$)#&(A3?>##)###)(G-#9*%%!%+)$*2$$3%%*%$!&++&!/&/21$#+.!*&)$-#()$+((/)/6#%+73&#+&$*$!%3&##8*-(J8>))&!)&*$&&!*&7(7&!&(#T#!3)&+-(1$&&5!&$%$!&)!D%#$&&3*)#(%0!*-7$%(#$<13!%$!$6+-#*$..!+8)?#7)2)P-51-!)(-%$#/#-*4%!%5-$#3%@/%*H/%#)#%##$9/#&D*!$&!($/-(!%$#%*$%(!)E4.$)!##&#.!%&&)A0&#!&+)4&%&$++$(&.)&+(%9(()$$)!1!!/%!1.%#-)7*1#+&$)*!&./2++1*$(9%*$>00+.##%+&)%)&-$)!B!&&*&(%(&$&*&+!($.$#&.++!&&%#!)+$!&:%8.=$)&%.-$0&!&%$1#7**)$(/&>#9$302$J+G+4!%&?)6!(!#*)#[#$5&/+$$4*A#%&7!-$&)H$/.Z#4+!&.S#$M?%#:$6)&($&+!1$+&I$A.6(-%$#4)8(G$)#%%0!##Y#!y#-W#!G(!5,[EY7)!7/=-)+.-6%@/7!(&+)*)1(($%%$*1!+#-/3$(#!(2(!*)(/7>$$27&H8>4/:H)$+(&$&/$3.*%)(-&%(-#(%!/7!!q#Y#0U#<85U#$.$63)$#7.!&3=!+-)#!)0.G4,l@c$$(**F-%**)1!3+01&90#!%/(%*5***%)/%/+(=*+(!00/:$4)6*$B%16J!-.$4*4/$2E262&1(+5-5.3+&$.*4!.A.)!!&*##)))+14#+%)1K$)(4%A+/$U#$7%&%!%$$)*&&+*$)4-*3*!)%:&+(53$()##%3($*((21,UV#u-/%%*-$$(33*569#%A@&!45.B$>#&#%!5%*F5()#(($&%(!)%%%-).-##1++/1(*-(!!8)+1+.$$+4$+%(4.$!&:.$8(2+=-.&&-.%!%.@A!)<0$+0#)+-+&&-)-%-&%+!+#$##/2++.*)+0(&)0!0..*8#%($-?-,W=k*3(#/5-L//-1#<-9%1-7%-$/Q#%)$$!:+)!2&$.%=$E#+*)&4:4+c#+:T#,g2x.&/#B1&*/!*.*+#)!!.6!*@%*73>JD>>51(/$%(/!%%P&3*>#-(<+!)(!!%#0-6+)#4He#20)(!*6%6!4+!q#+(+3%3:#62)0&&=*=!+86.)0MAO#0D,c0l101)!).2&)0#&3.3(/1$(,S3b&07*(#-$1&%-*!-(*)*&!b#7&/5#/(#-5*99B&/)>#<8%0!c#M!!O+%!(6&!*2(4#+++/4(050&&%!=(!!%*$12&8%A.+!)K)&*O7,[2X.J&*&!&7&(.!0*!#+705GG%6:6+$.0)6$!*4!G1$F(-)9-1#/99,oFW330#63840!.6#2&0#0(!/)%+$+3**5%@)(#%*$()!%(&%%%,qHu2*+*%/0-!(*/##-5&!)(!*+&)%&&)(!#+.+A(6&=4&!)50%%*&/&%$1(#*$';
+let worldGeo = null;
+function worldRings() {
+  if (worldGeo) return worldGeo;
+  const A = WORLD_A, H = 44, idx = {}; for (let i = 0; i < A.length; i++) idx[A[i]] = i;
+  worldGeo = WORLD.split(',').map(s => { const v = []; let i = 0; while (i < s.length) { let z = 0, m = 1, c; while ((c = idx[s[i++]]) >= H) { z += (c - H) * m; m *= H; } z += c * m; v.push(z & 1 ? -(z + 1) / 2 : z / 2); }
+    const r = []; let x = 0, y = 0; for (let k = 0; k < v.length; k += 2) { x += v[k]; y += v[k + 1]; r.push([y / 10, x / 10]); } return r; });
+  return worldGeo;
+}
+function addWorld(m) {
+  if (NATIVE) return;
+  try { m.createPane('world'); m.getPane('world').style.zIndex = 150; m.getPane('world').style.pointerEvents = 'none';
+    L.polygon(worldRings(), { pane: 'world', interactive: false, color: '#6b76a3', weight: 1, fillColor: '#2a3150', fillOpacity: 1 }).addTo(m);
+    m.attributionControl.addAttribution('Outlines: Natural Earth');
+  } catch (_) {}
+}
+let tilesOK = true;
+const followZoom = () => (tilesOK ? 16 : 4);
+function mapInit(el, center) {
+  if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = '<span>Map unavailable</span>'; return null; }
+  const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
+  const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(m);
+  if (!NATIVE) tl.on('tileerror', () => { if (!tilesOK) return; tilesOK = false; el.classList.add('tk-world'); if (m.getZoom() > 6) m.setZoom(4); });
+  m.attributionControl.setPrefix(false);
+  addWorld(m);
+  return m;
+}
+function routeLayers() {
+  const c1 = accentColor('--org'), c2 = accentColor('--red');
+  routeGlow = L.polyline([], { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5, interactive: false }).addTo(map);
+  routeLine = L.polyline([], { color: c1, weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5, interactive: false }).addTo(map);
+  meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<i></i><b></b>', iconSize: [22, 22] }), interactive: false, keyboard: false });
+}
+const segments = act => { const out = []; let cur = []; const br = new Set(act.brk || []); act.pts.forEach((p, i) => { if (br.has(i) && cur.length) { out.push(cur); cur = []; } cur.push([p[0], p[1]]); }); if (cur.length) out.push(cur); return out; };
+function drawRoute(live) {
+  if (!map || !A) return;
+  const segs = segments(A);
+  routeLine.setLatLngs(segs); routeGlow.setLatLngs(segs);
+  const last = A.pts[A.pts.length - 1], first = A.pts[0];
+  if (first && !startMarker) startMarker = L.circleMarker([first[0], first[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+  const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : last ? [last[0], last[1]] : null;
+  if (here) { meMarker.setLatLng(here); if (!map.hasLayer(meMarker)) meMarker.addTo(map); if (follow && live) map.panTo(here, { animate: true, duration: 0.5 }); }
+}
+function centerOn(ll) {
+  if (!map) return;
+  if (!map.hasLayer(meMarker)) meMarker.addTo(map);
+  meMarker.setLatLng(ll);
+  if (follow) map.setView(ll, Math.max(map.getZoom(), followZoom()), { animate: true });
+}
+
+/* ---------- UI shell ---------- */
+function shell(html) {
+  let el = $('#trk');
+  if (!el) { el = document.createElement('div'); el.id = 'trk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
+  el.hidden = false; el.innerHTML = html;
+  document.body.classList.add('tk-open');
+  return el;
+}
+function destroyMap() { if (map) { try { map.remove(); } catch (_) {} } map = null; routeLine = routeGlow = meMarker = startMarker = null; }
+
+async function closeAll() {
+  if (A && A.state !== 'done') { minimize(); return; }
+  destroyMap(); await stopPreview(); await stopTracking(); clearInterval(tickIv); tickIv = 0;
+  const el = $('#trk'); if (el) el.hidden = true; document.body.classList.remove('tk-open'); ui = null;
+  try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {}
+  renderCard();
+}
+/* hide the recorder while an activity keeps recording; a pill brings it back */
+function minimize() {
+  destroyMap(); const el = $('#trk'); if (el) el.hidden = true; document.body.classList.remove('tk-open'); ui = null;
+  try { AWAKE() && AWAKE().allowSleep(); } catch (_) {}
+  pill();
+}
+function pill() {
+  let p = $('#tk-pill');
+  if (!A || A.state === 'done') { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('button'); p.id = 'tk-pill'; p.onclick = () => openRecorder(); document.body.appendChild(p); }
+  p.innerHTML = `<i class="${A.state === 'rec' ? 'on' : ''}"></i>${TYPES[A.type].n} · ${fmtD(A.dist)} ${UL()} · ${fmtT(movingMs())}`;
+}
+
+/* ---------- screens ---------- */
+function render() { if (ui === 'setup' || ui === 'rec') renderRecorder(); }
+
+function renderRecorder() {
+  const rec = !!A, st = A ? A.state : 'ready', type = A ? A.type : settings.type;
+  const el = shell(`<div class="tk-map" id="tkmap"></div>
+  <div class="tk-top"><button class="tk-x" data-close aria-label="${rec ? 'Minimize' : 'Close'}">${rec ? '⌄' : '×'}</button>
+    <span class="tk-sig" id="tksig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="tx"></span></span>
+    ${st === 'auto' ? '<span class="tk-chip warn">Auto-paused</span>' : st === 'pause' ? '<span class="tk-chip">Paused</span>' : ''}</div>
+  <button class="tk-recenter" data-recenter aria-label="Re-center on my position" ${follow ? 'hidden' : ''}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+  <div class="tk-sheet">
+    ${!rec ? `<div class="tk-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${settings.type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
+      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause ${settings.autoPause ? 'on' : 'off'}</button><button data-hist>History</button></div>` : ''}
+    <div class="tk-big"><b id="tkDist">${fmtD(A ? A.dist : 0)}</b><span>${settings.unit === 'mi' ? 'miles' : 'kilometres'}</span></div>
+    <div class="tk-grid">
+      <div><b id="tkMov">${fmtT(movingMs())}</b><span>Moving time</span></div>
+      <div><b id="tkCur">–</b><span>Current ${rateLbl(type)} ${rateUnit(type)}</span></div>
+      <div><b id="tkAvg">${A ? rateStr(type, movingMs(), A.dist) : '–'}</b><span>Avg ${rateLbl(type)} ${rateUnit(type)}</span></div>
+      <div><b id="tkEla">${fmtT(elapsedMs())}</b><span>Elapsed</span></div>
+      <div><b id="tkEle">${elevStr(A ? A.gain : 0)}</b><span>Elev. gain</span></div>
+      <div><b id="tkSpl">${A && A.splits.length ? fmtT(A.splits[A.splits.length - 1].ms) : '–'}</b><span>Last split</span></div>
+    </div>
+    <div class="tk-ctl">${!rec ? `<button class="tk-start" data-start>START</button>`
+      : st === 'pause' ? `<button class="tk-btn" data-resume>Resume</button><button class="tk-btn p" data-finish>Finish</button>`
+      : `<button class="tk-btn big" data-pause>Pause</button>`}</div>
+  </div>`);
+
+  const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
+  destroyMap();
+  map = mapInit($('#tkmap'), here);
+  if (map) {
+    routeLayers();
+    map.on('dragstart', () => { follow = false; const b = el.querySelector('[data-recenter]'); if (b) b.hidden = false; });
+    if (A && A.pts.length) { drawRoute(false); if (!follow) {} else map.setView(here || A.pts[A.pts.length - 1].slice(0, 2), Math.max(map.getZoom(), followZoom())); }
+    else if (here) centerOn(here);
+  }
+  updateSignal(); tick();
+
+  el.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { settings.type = b.dataset.type; saveSettings(); haptic('light'); renderRecorder(); });
+  const q = s => el.querySelector(s);
+  q('[data-close]').onclick = closeAll;
+  if (q('[data-unit]')) q('[data-unit]').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderRecorder(); };
+  if (q('[data-auto]')) q('[data-auto]').onclick = () => { settings.autoPause = !settings.autoPause; saveSettings(); renderRecorder(); };
+  if (q('[data-hist]')) q('[data-hist]').onclick = () => openHistory();
+  if (q('[data-recenter]')) q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
+  if (q('[data-start]')) q('[data-start]').onclick = startActivity;
+  if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
+  if (q('[data-resume]')) q('[data-resume]').onclick = resumeActivity;
+  if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox('Finish this activity?', 'It saves automatically, then you can rename or export it.', 'Finish', finishActivity);
+}
+
+function updateSignal() {
+  const el = $('#tksig'); if (!el) return;
+  const l = gpsFix ? sigLevel(gpsFix.acc) : 0;
+  el.className = 'tk-sig l' + l;
+  if (demo) { el.className = 'tk-sig l4'; el.querySelector('.tx').textContent = 'Demo GPS'; return; }
+  el.querySelector('.tx').textContent = A && A.state !== 'pause' ? (l >= 2 ? 'GPS' : sigText(l)) : sigText(l);
+}
+
+function tick() {
+  if (A) { autoPauseCheck(); pill(); }
+  if (ui !== 'rec' && ui !== 'setup') return;
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  if (!A) return;
+  const type = A.type;
+  set('tkDist', fmtD(A.dist)); set('tkMov', fmtT(movingMs())); set('tkEla', fmtT(elapsedMs()));
+  set('tkAvg', rateStr(type, movingMs(), A.dist)); set('tkEle', elevStr(A.gain));
+  set('tkSpl', A.splits.length ? fmtT(A.splits[A.splits.length - 1].ms) : '–');
+  /* current pace/speed over the last 20 s of points */
+  const P = A.pts; let cur = '–';
+  if (P.length > 1 && A.state === 'rec') { const tEnd = P[P.length - 1][2]; let i = P.length - 1, d = 0; while (i > 0 && tEnd - P[i - 1][2] <= 20000) { d += hav(P[i - 1], P[i]); i--; } const span = tEnd - P[i][2]; if (span > 4000 && d > 5) cur = rateStr(type, span, d); }
+  set('tkCur', cur);
+}
+
+/* ---------- lifecycle ---------- */
+async function openRecorder() {
+  const p = $('#tk-pill'); if (p && (!A || A.state === 'done')) p.remove();
+  if (!A) { const ok = await ensurePermissions(); if (!ok) return; }
+  ui = A ? 'rec' : 'setup'; follow = true;
+  try { AWAKE() && (await AWAKE().keepAwake()); } catch (_) {}
+  renderRecorder();
+  if (!A) startPreview(); else startTracking();
+  clearInterval(tickIv); tickIv = setInterval(tick, 1000);
+}
+
+async function startActivity() {
+  const t = nowMs();
+  A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
+  rawBuf = []; ui = 'rec';
+  haptic('heavy'); sound('up');
+  await startTracking();
+  if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
+  persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
+  renderRecorder();
+}
+function pauseActivity() {
+  if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
+  A.segStart = null; A.state = 'pause'; A.newSeg = true; A.lastRaw = null; rawBuf = [];
+  haptic('heavy'); persist(); renderRecorder();
+}
+function resumeActivity() {
+  A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
+  haptic('heavy'); persist(); renderRecorder();
+}
+async function finishActivity() {
+  if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
+  A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
+  await stopTracking(); clearInterval(saveIv); persist();
+  haptic('success'); sound('win');
+  await autoSave(buildRecord(A));
+}
+/* Every finished activity saves itself: no Save button, nothing to lose */
+async function autoSave(r) {
+  if (!(r.dist > 0 || r.moving >= 60000)) { await clearActive(); toast('Nothing recorded, so nothing was saved'); closeAll(); return; }
+  await recordActivity(r);
+  showSummary(r, false, true);
+}
+async function recordActivity(r) {
+  await files.write(r.id, r);
+  const idx = (await index()).filter(x => x.id !== r.id);
+  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
+  await store.set(K.index, idx.slice(0, 1000));
+  await clearActive();
+  toast(`${TYPES[r.type].n} saved · ${fmtD(r.dist)} ${UL()}`);
+  try { if (r.dist >= 800) D().autoDaily && D().autoDaily(3); } catch (_) {}
+  try { if (r.dist >= 400 && D().pushEvent) D().pushEvent(`${r.type === 'bike' ? 'rode' : r.type === 'walk' ? 'walked' : 'ran'} ${fmtD(r.dist)} ${UL()}`); } catch (_) {}
+  try { D().hkWorkout && D().hkWorkout({ type: r.type === 'bike' ? 'bike' : r.type === 'walk' ? 'walk' : 'run', name: r.name, start: new Date(r.start).toISOString(), end: new Date(r.end).toISOString(), meters: Math.round(r.dist), route: r.pts.map(p => [p[0], p[1]]) }); } catch (_) {}
+  renderCard();
+}
+const buildRecord = a => ({ id: a.id, type: a.type, name: nameFor(a.type, a.startedAt), start: a.startedAt, end: a.endedAt || nowMs(), moving: a.movingMs, elapsed: (a.endedAt || nowMs()) - a.startedAt, dist: a.dist, gain: a.gain, pts: a.pts, brk: a.brk, splits: a.splits, unit: a.unit });
+
+/* crash-safe: the in-progress activity is written every 5 s and whenever the app goes to the background */
+async function persist() { if (A) await store.set(K.active, A); }
+async function clearActive() { A = null; await store.del(K.active); const p = $('#tk-pill'); if (p) p.remove(); }
+
+/* ---------- confirm dialog (built in; system dialogs are avoided) ---------- */
+function confirmBox(title, body, ok, fn, danger) {
+  const d = document.createElement('div'); d.className = 'tk-confirm';
+  d.innerHTML = `<div class="tk-cbox" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p><div class="tk-crow"><button class="tk-btn" data-n>Cancel</button><button class="tk-btn p ${danger ? 'danger' : ''}" data-y>${esc(ok)}</button></div></div>`;
+  document.body.appendChild(d);
+  d.querySelector('[data-n]').onclick = () => d.remove();
+  d.querySelector('[data-y]').onclick = () => { d.remove(); fn(); };
+}
+
+/* ---------- summary / detail ---------- */
+function statsHTML(r) {
+  const type = r.type;
+  return `<div class="tk-stats">
+    <div><b>${fmtD(r.dist)}</b><span>${UL()}</span></div>
+    <div><b>${rateStr(type, r.moving, r.dist)}</b><span>Avg ${rateLbl(type)} ${rateUnit(type)}</span></div>
+    <div><b>${fmtT(r.moving)}</b><span>Moving time</span></div>
+    <div><b>${fmtT(r.elapsed)}</b><span>Elapsed</span></div>
+    <div><b>${elevStr(r.gain)}</b><span>Elev. gain</span></div>
+    <div><b>${maxRate(r)}</b><span>${TYPES[type].pace ? 'Best pace' : 'Max speed'}</span></div></div>`;
+}
+function maxRate(r) {
+  const P = r.pts || []; if (P.length < 3) return '–';
+  let best = TYPES[r.type].pace ? Infinity : 0, j = 0;
+  for (let i = 0; i < P.length; i++) { let d = 0; j = i; while (j < P.length - 1 && P[j + 1][2] - P[i][2] <= 30000) { d += hav(P[j], P[j + 1]); j++; } const dt = P[j][2] - P[i][2]; if (dt >= 15000 && d > 20) { const v = d / dt; best = TYPES[r.type].pace ? Math.min(best, dt / d) : Math.max(best, v); } }
+  if (!isFinite(best) || !best) return '–';
+  return TYPES[r.type].pace ? paceStr(best * UM(), UM()) : ((best * 3600000) / UM()).toFixed(1);
+}
+function splitsHTML(r) {
+  if (!r.splits || !r.splits.length) return '';
+  const ms = r.splits.map(s => s.ms), best = Math.min(...ms), worst = Math.max(...ms);
+  let prevAlt = r.pts && r.pts[0] ? r.pts[0][3] : null;
+  return `<h3 class="tk-h">Splits</h3><table class="tk-splits"><thead><tr><th>${UL() === 'mi' ? 'Mile' : 'Km'}</th><th>${TYPES[r.type].pace ? 'Pace' : 'Speed'}</th><th></th><th>Elev</th></tr></thead><tbody>
+  ${r.splits.map((s, i) => { const w = worst === best ? 100 : 45 + 55 * (worst - s.ms) / (worst - best); const de = s.alt != null && prevAlt != null ? s.alt - prevAlt : null; prevAlt = s.alt != null ? s.alt : prevAlt;
+    return `<tr><td>${i + 1}</td><td>${TYPES[r.type].pace ? fmtT(s.ms) : speedStr(s.ms, UM())}</td><td><i style="width:${w}%"></i></td><td>${de == null ? '–' : (de >= 0 ? '+' : '') + elevStr(de)}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function chartHTML(r) {
+  const P = r.pts || []; if (P.length < 6) return '';
+  const vals = []; let acc = 0, t0 = P[0][2], seg = 0; const SEG = Math.max(80, UM() / 10);
+  for (let i = 1; i < P.length; i++) { const d = hav(P[i - 1], P[i]); acc += d; seg += d; if (seg >= SEG) { const dt = P[i][2] - t0; if (dt > 0) vals.push(TYPES[r.type].pace ? dt / 1000 / (seg / UM()) : (seg / UM()) / (dt / 3600000)); t0 = P[i][2]; seg = 0; } }
+  const v = vals.filter(x => isFinite(x) && x > 0 && (TYPES[r.type].pace ? x < 2400 : x < 90)); if (v.length < 3) return '';
+  const W = 340, H = 110, inv = TYPES[r.type].pace, mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
+  const pts = v.map((x, i) => [i / (v.length - 1) * W, inv ? 10 + (x - mn) / rg * (H - 20) : H - 10 - (x - mn) / rg * (H - 20)]);
+  const d = 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' L');
+  const avg = v.reduce((a, b) => a + b, 0) / v.length, ay = inv ? 10 + (avg - mn) / rg * (H - 20) : H - 10 - (avg - mn) / rg * (H - 20);
+  const lab = x => (inv ? `${Math.floor(x / 60)}:${String(Math.round(x % 60)).padStart(2, '0')}` : x.toFixed(1));
+  return `<h3 class="tk-h">${inv ? 'Pace' : 'Speed'}</h3><div class="tk-chart"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="tkcg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--org)" stop-opacity=".45"/><stop offset="1" style="stop-color:var(--org)" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L${W} ${H} L0 ${H}Z" fill="url(#tkcg)"/><line x1="0" x2="${W}" y1="${ay}" y2="${ay}" class="avg"/><path d="${d}" class="ln"/></svg>
+    <div class="tk-cl"><span>${inv ? 'Fastest' : 'Top'} ${lab(inv ? mn : mx)} ${rateUnit(r.type)}</span><span>Avg ${lab(avg)}</span><span>${inv ? 'Slowest' : 'Low'} ${lab(inv ? mx : mn)}</span></div></div>`;
+}
+
+function showSummary(r, isNew, justSaved) {
+  ui = isNew ? 'summary' : 'detail';
+  const el = shell(`<div class="tk-map sum" id="tkmap"></div>
+  <div class="tk-top"><button class="tk-x" data-close aria-label="Close">×</button>${justSaved ? '<span class="tk-chip ok">✓ Saved</span>' : ''}<span class="tk-chip">${TYPES[r.type].n} · ${new Date(r.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div>
+  <div class="tk-sheet scroll">
+    <input class="tk-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name">
+    ${statsHTML(r)}${chartHTML(r)}${splitsHTML(r)}
+    <div class="tk-ctl col">${isNew ? `<button class="tk-btn p" data-save>Save ${TYPES[r.type].n.toLowerCase()}</button><button class="tk-btn" data-gpx>Export GPX</button><button class="tk-link danger" data-discard>Discard</button>`
+      : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn" data-gpx>Export GPX</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
+  </div>`);
+  destroyMap(); map = mapInit($('#tkmap'));
+  if (map && r.pts && r.pts.length) {
+    const c1 = accentColor('--org'), c2 = accentColor('--red'), segs = segments(r);
+    L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
+    const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
+    const a = r.pts[0], z = r.pts[r.pts.length - 1];
+    L.circleMarker([a[0], a[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+    L.marker([z[0], z[1]], { icon: L.divIcon({ className: 'tk-finish', html: '<i></i>', iconSize: [22, 22] }) }).addTo(map);
+    map.fitBounds(ln.getBounds(), { padding: [36, 36] });
+  }
+  const q = s => el.querySelector(s);
+  const nameVal = () => (q('#tkName').value || r.name).trim().slice(0, 50);
+  const leave = async () => { if (!isNew && nameVal() !== r.name) await renameActivity(r.id, nameVal()); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {} renderCard(); } else openHistory(); };
+  q('[data-close]').onclick = () => (isNew ? confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true) : leave());
+  const nm = q('#tkName'); if (nm && !isNew) nm.addEventListener('change', async () => { const v = nameVal(); if (v && v !== r.name) { await renameActivity(r.id, v); r.name = v; } });
+  if (q('[data-gpx]')) q('[data-gpx]').onclick = () => exportGPX({ ...r, name: nameVal() });
+  if (q('[data-save]')) q('[data-save]').onclick = () => saveActivity({ ...r, name: nameVal() });
+  if (q('[data-discard]')) q('[data-discard]').onclick = () => confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true);
+  if (q('[data-done]')) q('[data-done]').onclick = leave;
+  if (q('[data-del]')) q('[data-del]').onclick = () => confirmBox('Delete this activity?', 'This can’t be undone.', 'Delete', async () => { await deleteActivity(r.id); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; renderCard(); } else openHistory(); }, true);
+}
+
+/* ---------- history ---------- */
+async function index() { return (await store.get(K.index)) || []; }
+const preview = pts => { if (!pts || pts.length < 2) return []; const n = Math.ceil(pts.length / 60); return pts.filter((_, i) => i % n === 0 || i === pts.length - 1).map(p => [p[0], p[1]]); };
+function routeSVG(pts, w, h) {
+  if (!pts || pts.length < 2) return `<svg viewBox="0 0 ${w} ${h}" class="tk-rsvg"></svg>`;
+  const la = pts.map(p => p[0]), lo = pts.map(p => p[1]), c = Math.cos(((Math.min(...la) + Math.max(...la)) / 2) * Math.PI / 180);
+  const x0 = Math.min(...lo), y0 = Math.min(...la), sx = (Math.max(...lo) - x0) * c || 1e-9, sy = (Math.max(...la) - y0) || 1e-9, k = Math.min((w - 10) / sx, (h - 10) / sy), ox = (w - sx * k) / 2, oy = (h - sy * k) / 2;
+  const d = 'M' + pts.map(p => (ox + (p[1] - x0) * c * k).toFixed(1) + ' ' + (h - oy - (p[0] - y0) * k).toFixed(1)).join(' L');
+  return `<svg viewBox="0 0 ${w} ${h}" class="tk-rsvg"><path d="${d}"/></svg>`;
+}
+async function saveActivity(r) {
+  await files.write(r.id, r);
+  const idx = await index();
+  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
+  await store.set(K.index, idx.slice(0, 1000));
+  await clearActive();
+  toast(`${TYPES[r.type].n} saved · ${fmtD(r.dist)} ${UL()}`);
+  try { if (r.dist >= 800) D().autoDaily && D().autoDaily(3); } catch (_) {}
+  try { if (r.dist >= 400 && D().pushEvent) D().pushEvent(`${r.type === 'bike' ? 'rode' : r.type === 'walk' ? 'walked' : 'ran'} ${fmtD(r.dist)} ${UL()}`); } catch (_) {}
+  try { D().hkWorkout && D().hkWorkout({ type: r.type === 'bike' ? 'bike' : r.type === 'walk' ? 'walk' : 'run', name: r.name, start: new Date(r.start).toISOString(), end: new Date(r.end).toISOString(), meters: Math.round(r.dist), route: r.pts.map(p => [p[0], p[1]]) }); } catch (_) {}
+  destroyMap(); const el = $('#trk'); if (el) el.hidden = true; document.body.classList.remove('tk-open'); ui = null;
+  try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {}
+  renderCard();
+}
+async function discardActivity() { await stopTracking(); await clearActive(); haptic('heavy'); closeAll(); }
+async function renameActivity(id, name) { const idx = await index(); const it = idx.find(x => x.id === id); if (it) it.name = name; await store.set(K.index, idx); const r = await files.read(id); if (r) { r.name = name; await files.write(id, r); } toast('Renamed'); }
+async function deleteActivity(id) { await files.del(id); await store.set(K.index, (await index()).filter(x => x.id !== id)); toast('Activity deleted'); renderCard(); }
+
+async function openHistory() {
+  ui = 'history'; destroyMap();
+  const idx = await index();
+  const el = shell(`<div class="tk-hist"><div class="tk-hhead"><button class="tk-x" data-close aria-label="Close">×</button><h2>Activities</h2></div>
+    ${idx.length ? idx.map(a => `<button class="tk-hi" data-id="${esc(a.id)}">${routeSVG(a.preview, 96, 72)}<div><b>${esc(a.name)}</b><small>${TYPES[a.type] ? TYPES[a.type].n : ''} · ${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>
+      <span>${fmtD(a.dist)} ${UL()} · ${rateStr(a.type, a.moving, a.dist)} ${rateUnit(a.type)} · ${fmtT(a.moving)}</span></div></button>`).join('') : '<p class="tk-empty">No activities yet. Record your first run, ride or walk.</p>'}</div>`);
+  el.querySelector('[data-close]').onclick = closeAll;
+  el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.id); if (r) showSummary(r, false); else toast('Could not open that activity'); });
+}
+
+/* ---------- GPX export ---------- */
+function gpx(r) {
+  const iso = t => new Date(t).toISOString(), br = new Set(r.brk || []);
+  let segs = '<trkseg>';
+  r.pts.forEach((p, i) => { if (br.has(i) && i > 0) segs += '</trkseg><trkseg>'; segs += `<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${p[3] != null ? `<ele>${p[3]}</ele>` : ''}<time>${iso(p[2])}</time></trkpt>`; });
+  segs += '</trkseg>';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dialed" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(r.name)}</name><time>${iso(r.start)}</time></metadata><trk><name>${esc(r.name)}</name><type>${TYPES[r.type].gpx}</type>${segs}</trk></gpx>`;
+}
+async function exportGPX(r) {
+  if (!r.pts || r.pts.length < 2) { toast('No GPS route to export'); return; }
+  const name = `Dialed-${new Date(r.start).toISOString().slice(0, 10)}-${r.type}.gpx`, data = gpx(r);
+  try {
+    if (FS() && SHARE()) {
+      const w = await FS().writeFile({ path: name, data, directory: 'CACHE', encoding: 'utf8' });
+      await SHARE().share({ title: r.name, text: `${r.name} – ${fmtD(r.dist)} ${UL()}`, url: w.uri, files: [w.uri], dialogTitle: 'Export GPX' });
+      return;
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/gpx+xml' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('Export failed'); }
+}
+
+/* ---------- Train tab card ---------- */
+async function renderCard() {
+  const el = document.getElementById('runcard'); if (!el) return;
+  const idx = await index(), now = new Date(), dw = (now.getDay() + 6) % 7, mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dw);
+  const wk = idx.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0), mv = wk.reduce((s, a) => s + a.moving, 0);
+  const allRuns = wk.length && wk.every(a => a.type === 'run'), noun = n => allRuns ? `run${n === 1 ? '' : 's'}` : `activit${n === 1 ? 'y' : 'ies'}`;
+  const goBtn = A && A.state !== 'done' ? '<span class="pbi rec" aria-hidden="true"></span><span>Back to your run</span>' : '<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span><span>Start run</span>';
+  el.innerHTML = `<div class="rk2"><span class="cool-k">Live run</span>
+  ${wk.length ? `<h3 class="rk2-t">This week</h3><div class="rk2-s"><div><b>${fmtD(dist)}</b><span>${settings.unit === 'mi' ? 'miles' : 'km'}</span></div><div><b>${wk.length}</b><span>${noun(wk.length)}</span></div><div><b>${fmtT(mv)}</b><span>time</span></div></div>`
+    : `<h3 class="rk2-t">Track your run</h3><p class="rk2-p">GPS maps your route, distance and pace. Runs save automatically.</p>`}
+  <button class="btn p playbtn rk2-go" id="tkGo">${goBtn}</button></div>
+  ${idx.length ? `<div class="rk2-l"><span class="rk2-h">Recent</span><div class="runl">${idx.slice(0, 3).map(a => `<button class="runi" data-tkid="${esc(a.id)}">${routeSVG(a.preview, 74, 52)}<div><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small><span>${fmtD(a.dist)} ${UL()} · ${fmtT(a.moving)}</span></div></button>`).join('')}</div></div>` : ''}
+  <div class="runf"><button class="lnk" id="tkAll">Run history</button><button class="lnk" id="tkUnit">Show in ${settings.unit === 'mi' ? 'km' : 'miles'}</button></div>`;
+  el.querySelector('#tkGo').onclick = () => openRecorder();
+  el.querySelector('#tkAll').onclick = () => openHistory();
+  el.querySelector('#tkUnit').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderCard(); };
+  el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) showSummary(r, false); });
+}
+
+async function saveSettings() { await store.set(K.settings, settings); }
+
+/* ---------- startup: restore an activity that was in progress ---------- */
+async function boot() {
+  settings = { ...settings, ...((await store.get(K.settings)) || {}) };
+  const saved = await store.get(K.active);
+  if (saved && saved.v === 1 && saved.state !== 'done') {
+    A = saved; rawBuf = [];
+    if (A.state === 'rec') { A.lastRaw = null; A.newSeg = true; }  // don't draw a straight line across any gap
+    setInterval(persist, 5000);
+    await openRecorder();
+    toast(`${TYPES[A.type].n} restored · ${fmtD(A.dist)} ${UL()}`);
+  } else if (saved && saved.state === 'done') {
+    A = saved; await autoSave(buildRecord(saved));
+  }
+  renderCard();
+  try {
+    if (APP()) APP().addListener('appStateChange', ({ isActive }) => { if (!isActive) persist(); else if (ui === 'rec' && A) { drawRoute(false); tick(); } });
+  } catch (_) {}
+  clearInterval(tickIv); tickIv = setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+}
+
+window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, _debug: { get A() { return A; }, onFix, gpx, hav } };
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();

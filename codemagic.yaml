@@ -1,0 +1,87 @@
+# Codemagic builds Dialed in the cloud, so no Mac is needed.
+# Push to the main branch on GitHub (or press "Start new build" in Codemagic) and:
+#   * iPhone: built, signed and uploaded to TestFlight
+#   * Android: built, signed and uploaded to Google Play (closed testing)
+# One-time setup is in BUILD_WITHOUT_MAC.md.
+
+definitions:
+  app_settings: &app_settings
+    groups:
+      - dialed_config          # your keys: DIALED_SUPABASE_URL, DIALED_REVENUECAT_IOS, ... (see BUILD_WITHOUT_MAC.md)
+    vars:
+      APP_VERSION: 1.0.0       # bump this for each App Store / Play release
+    node: 22
+
+workflows:
+  ios-testflight:
+    name: iPhone → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Dialed            # the API key name you add in Codemagic → Team → Integrations
+    environment:
+      <<: *app_settings
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.dialed.app
+    triggering:
+      events: [push]
+      branch_patterns:
+        - pattern: main
+    scripts:
+      - name: Install
+        script: npm install
+      - name: Put your keys into the app
+        script: node scripts/apply-config.js
+      - name: Create and configure the iPhone project
+        script: |
+          export BUNDLE_ID=com.dialed.app
+          node scripts/setup-native.js ios
+      - name: Code signing
+        script: xcode-project use-profiles
+      - name: Build number
+        script: cd ios/App && agvtool new-version -all $((BUILD_NUMBER + 100))
+      - name: Build
+        script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  android-play:
+    name: Android → Google Play testing
+    instance_type: linux_x2
+    max_build_duration: 60
+    environment:
+      <<: *app_settings
+      java: 21
+      android_signing:
+        - dialed_upload_key            # the keystore you generate in Codemagic → Team → Code signing
+      groups:
+        - dialed_config
+        - google_play                  # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    triggering:
+      events: [push]
+      branch_patterns:
+        - pattern: main
+    scripts:
+      - name: Install
+        script: npm install
+      - name: Put your keys into the app
+        script: node scripts/apply-config.js
+      - name: Create and configure the Android project
+        script: BUILD_NUMBER=$((BUILD_NUMBER + 100)) node scripts/setup-native.js android
+      - name: Build
+        script: cd android && ./gradlew bundleRelease
+    artifacts:
+      - android/app/build/outputs/bundle/release/*.aab
+    publishing:
+      google_play:
+        credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+        track: alpha                   # "alpha" is Play's closed testing track
+        submit_as_draft: true          # required until the app has been published once
