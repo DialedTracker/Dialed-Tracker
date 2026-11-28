@@ -2,6 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* test builds only: show any error on screen so it can be photographed */
+(function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return}catch(_){return}
+var on=function(){var c=window.DIALED_CONFIG||{};return !c.revenuecatIos&&!c.revenuecatAndroid};
+function show(m){try{if(!on())return;var d=document.getElementById('dlerr');if(!d){d=document.createElement('div');d.id='dlerr';d.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:2147483647;background:#b91c1c;color:#fff;font:600 13px/1.35 -apple-system,system-ui,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto;box-shadow:0 8px 30px #0008';d.onclick=function(){d.remove()};d.dataset.n='0';(document.body||document.documentElement).appendChild(d);d.textContent='Test build error (tap to hide). Send Claude a photo of this:'}
+var n=+d.dataset.n+1;d.dataset.n=n;if(n<=6)d.textContent+='\n\n'+n+'. '+String(m).slice(0,400)}catch(_){}}
+window.__dlErr=show;
+window.addEventListener('error',function(e){if(e&&e.message)show(e.message+' @ '+String(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});
+window.addEventListener('unhandledrejection',function(e){var r=e&&e.reason;show('Promise: '+(r&&(r.message||r.errorMessage)||String(r)))});})();</script>
+
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dialed</title>
@@ -1123,7 +1132,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1795700000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1795710000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2828,7 +2837,7 @@ const renderMus=()=>{const el=$('stMus');if(!el)return;el.innerHTML=Object.entri
 document.addEventListener('click',e=>{const pb=e.target.closest('[data-mplay]');if(pb){const k=pb.dataset.mplay;document.querySelectorAll('.mplay.playing').forEach(x=>x.classList.remove('playing'));playMus(k,true);pb.classList.add('playing');setTimeout(()=>pb.classList.remove('playing'),3200);buzz(10);return}const b=e.target.closest('[data-mus]');if(!b)return;musSel=b.dataset.mus;S.set('mus',musSel);renderMus();const nb=document.querySelector(`[data-mus="${musSel}"]`);if(musSel!=='off'){if(!snd)toast('Sound effects are off. Previewing anyway');playMus(musSel,true);nb.classList.add('playing');setTimeout(()=>nb.classList.remove('playing'),2600)}buzz(10)});
 renderMus();
 const MTIME={victory:[1.02,1.36,1.71,3.7]};
-const getDialed=()=>{const tm=(musSel!=='off'&&MTIME[musSel])||[1,1.25,1.5,3.3];$('onb').hidden=true;show('today');document.getElementById('getd')?.remove();
+const getDialed=()=>{const tm=(musSel!=='off'&&MTIME[musSel])||[1,1.25,1.5,3.3];$('onb').hidden=true;try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();setTimeout(()=>{const g=document.getElementById('getd');if(g){g.remove();try{show('today');renderTodayWO()}catch(_){}}},(tm[3]+3)*1000);
 const src=SPLASH.querySelector('.si .dk').innerHTML.replace(/id="(\w+)"/g,'id="$1_gd"').replace(/url\(#(\w+)\)/g,'url(#$1_gd)');
 const o=document.createElement('div');o.id='getd';o.setAttribute('role','status');o.setAttribute('aria-label',"Let's get Dialed");
 let sp='';const cols=['#2563eb','#7c5cff','#a855f7','#ffffff'];for(let i=0;i<26;i++){const a=Math.PI*2*i/26,r=110+Math.random()*90;sp+=`<i class="spark" style="--x:${(Math.cos(a)*r).toFixed(0)}px;--y:${(Math.sin(a)*r).toFixed(0)}px;--d:${(.75+Math.random()*.2).toFixed(2)}s;background:${cols[i%4]}"></i>`}

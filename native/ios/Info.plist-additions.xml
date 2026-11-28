@@ -25,3 +25,6 @@
 <string>Dialed uses the camera to scan your food, barcodes and nutrition labels.</string>
 <key>NSPhotoLibraryUsageDescription</key>
 <string>Dialed lets you pick food photos from your library to scan.</string>
+<!-- Video posts recorded from the camera include sound -->
+<key>NSMicrophoneUsageDescription</key>
+<string>Dialed records sound when you film a video for a post.</string>

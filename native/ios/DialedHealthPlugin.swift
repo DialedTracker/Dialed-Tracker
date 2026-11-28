@@ -41,8 +41,9 @@ public class DialedHealthPlugin: CAPPlugin, CAPBridgedPlugin {
     private var writeTypes: Set<HKSampleType> {
         [q(.dietaryEnergyConsumed), q(.dietaryProtein), q(.dietaryCarbohydrates), q(.dietaryFatTotal),
          q(.bodyMass), q(.activeEnergyBurned), q(.distanceWalkingRunning), q(.distanceCycling),
-         HKObjectType.workoutType(), HKSeriesType.workoutRoute(),
-         HKCorrelationType.correlationType(forIdentifier: .food)!]
+         HKObjectType.workoutType(), HKSeriesType.workoutRoute()]
+        // No food correlation type here: iOS crashes if an app asks to share a correlation type.
+        // Saving a meal correlation only needs the four nutrient types above.
     }
     private var readTypes: Set<HKObjectType> {
         [q(.stepCount), q(.bodyMass), HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!]
