@@ -375,7 +375,9 @@ function mapInit(el, center) {
   const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
   m.attributionControl.setPrefix(false);
   let gl = false;
+  const why = m => { try { window.__dlErr && window.__dlErr('Map fell back to basic map: ' + m); } catch (_) {} };
   try { gl = !!(window.maplibregl && L.maplibreGL && (!maplibregl.supported || maplibregl.supported())); } catch (_) { gl = false; }
+  if (!gl && NATIVE) why(!window.maplibregl ? 'map engine file missing from build' : !L.maplibreGL ? 'map plugin file missing from build' : 'WebGL not supported');
   if (gl) {
     el.classList.add('tk-vector');
     loadMapStyle().then(st => {
@@ -394,7 +396,7 @@ function mapInit(el, center) {
       });
       obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
       m.on('unload', () => obs.disconnect());
-    }).catch(() => { if (el.querySelector('.leaflet-gl-layer,.maplibregl-canvas')) return; el.classList.remove('tk-vector'); rasterBase(m, el); });
+    }).catch(e => { if (el.querySelector('.leaflet-gl-layer,.maplibregl-canvas')) return; if (NATIVE) why('map style download failed (' + (e && e.message || e) + ')'); el.classList.remove('tk-vector'); rasterBase(m, el); });
   } else rasterBase(m, el);
   addWorld(m);
   return m;
