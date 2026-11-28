@@ -165,8 +165,12 @@ public class DialedHealthPlugin: CAPPlugin, CAPBridgedPlugin {
         group.enter()
         let sleepStart = cal.date(byAdding: .hour, value: -6, to: dayStart)!, sleepEnd = cal.date(byAdding: .hour, value: 12, to: dayStart)!
         let sleepQ = HKSampleQuery(sampleType: HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!, predicate: HKQuery.predicateForSamples(withStart: sleepStart, end: sleepEnd), limit: HKObjectQueryNoLimit, sortDescriptors: nil) { _, results, _ in
-            let asleep: Set<Int> = [HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, HKCategoryValueSleepAnalysis.asleepCore.rawValue,
-                                    HKCategoryValueSleepAnalysis.asleepDeep.rawValue, HKCategoryValueSleepAnalysis.asleepREM.rawValue]
+            // Sleep stages (core, deep, REM) exist from iOS 16; older phones only report plain "asleep" (raw value 1).
+            var asleep: Set<Int> = [1]
+            if #available(iOS 16.0, *) {
+                asleep.formUnion([HKCategoryValueSleepAnalysis.asleepUnspecified.rawValue, HKCategoryValueSleepAnalysis.asleepCore.rawValue,
+                                  HKCategoryValueSleepAnalysis.asleepDeep.rawValue, HKCategoryValueSleepAnalysis.asleepREM.rawValue])
+            }
             let secs = (results as? [HKCategorySample] ?? []).filter { asleep.contains($0.value) }.reduce(0.0) { $0 + $1.endDate.timeIntervalSince($1.startDate) }
             out["sleepHours"] = secs / 3600
             group.leave()
