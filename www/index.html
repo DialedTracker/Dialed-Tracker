@@ -1123,7 +1123,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1795664600';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1795700000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2484,7 +2484,7 @@ $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.targ
 const openPay=after=>{payAfter=after||null;$('onb').hidden=false;renderPay()};
 $('obbody').addEventListener('click',e=>{const pl=e.target.closest('[data-plan]');
 if(pl){paySel=pl.dataset.plan;play('up');buzz(12);burst(pl.querySelector('.rd'),10);renderPay();return}
-if(e.target.id==='paygo'){if(isNativeApp()&&!IAP()){toast('The store isn\'t set up yet');return}if(friendOn()&&IAP()){const b=e.target;b.disabled=true;buyWithFriend(paySel).then(r=>{b.disabled=false;if(r==='ok'){renderMember();try{refreshPro()}catch(_){}$('onb').hidden=true;party('Welcome to Dialed','Your 20% friend discount is applied.')}else if(r==='redeem'){toast('Finish in the App Store, then come back')}else renderPay()});return}if(IAP()){const b=e.target;b.disabled=true;b.textContent='Opening the store…';iapBuy(paySel).then(r=>{if(r==='ok'){renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;party('Welcome to Dialed','You picked '+PLANS[paySel].name+'. Time to get after it.')}}else renderPay()});return}renderCard();play('up');buzz(12);return}
+if(e.target.id==='paygo'){if(isNativeApp()&&storeOff()){S.set('membership',{plan:paySel,at:today,test:true});renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast('Test build: unlocked free (store not connected yet)')}return}if(friendOn()&&IAP()){const b=e.target;b.disabled=true;buyWithFriend(paySel).then(r=>{b.disabled=false;if(r==='ok'){renderMember();try{refreshPro()}catch(_){}$('onb').hidden=true;party('Welcome to Dialed','Your 20% friend discount is applied.')}else if(r==='redeem'){toast('Finish in the App Store, then come back')}else renderPay()});return}if(IAP()){const b=e.target;b.disabled=true;b.textContent='Opening the store…';iapBuy(paySel).then(r=>{if(r==='ok'){renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;party('Welcome to Dialed','You picked '+PLANS[paySel].name+'. Time to get after it.')}}else renderPay()});return}renderCard();play('up');buzz(12);return}
 if(e.target.id==='payrestore'){iapRestore().then(()=>{if(isPro()){if(payAfter){const f=payAfter;payAfter=null;f()}else $('onb').hidden=true}});return}
 const lg=e.target.closest('[data-legal]');if(lg){openLegal(lg.dataset.legal);return}
 if(e.target.id==='payfree'){S.set('membership',{plan:'free',at:today,ends:addDays(today,FREE_DAYS)});renderMember();play('up');buzz(12);try{refreshPro()}catch(_){}if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast(`Free for ${FREE_DAYS} days. Upgrade anytime in Settings`)}return}
@@ -2861,6 +2861,7 @@ if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))openPay()}else{$
 
 /* ===== Store payments (RevenueCat) — real purchases in the iPhone/Android app; the claude.ai preview keeps the demo checkout ===== */
 const RC={ios:(window.DIALED_CONFIG||{}).revenuecatIos||'appl_YOUR_REVENUECAT_IOS_KEY',android:(window.DIALED_CONFIG||{}).revenuecatAndroid||'goog_YOUR_REVENUECAT_ANDROID_KEY',entitlement:'pro'};
+const storeOff=()=>{try{const k=RC[Capacitor.getPlatform()];return !IAP()||!k||/YOUR_/.test(k)}catch(_){return true}};
 const IAP=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.Purchases)||null}catch(_){return null}};
 let iapReady=null;
 const iapInit=()=>{const P=IAP();if(!P)return Promise.resolve(null);if(iapReady)return iapReady;const key=RC[Capacitor.getPlatform()];
