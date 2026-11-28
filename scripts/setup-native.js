@@ -16,7 +16,7 @@ const platform = process.argv[2];
 if (!['ios', 'android'].includes(platform)) { console.error('Usage: node scripts/setup-native.js ios|android'); process.exit(1); }
 
 // 1. native project
-if (!has(platform)) run(platform === 'ios' ? 'npx cap add ios --packagemanager CocoaPods' : 'npx cap add android');
+if (!has(platform)) run(platform === 'ios' ? 'npx cap add ios --packagemanager SPM' : 'npx cap add android');
 
 // 2. icons and splash screen from assets/
 run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#07080f" --iconBackgroundColorDark "#07080f" --splashBackgroundColor "#07080f" --splashBackgroundColorDark "#07080f"`);

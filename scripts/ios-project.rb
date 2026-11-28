@@ -4,13 +4,18 @@ require 'xcodeproj'
 proj_path = 'ios/App/App.xcodeproj'
 project = Xcodeproj::Project.open(proj_path)
 target  = project.targets.find { |t| t.name == 'App' } or abort('App target not found')
-group   = project.main_group['App'] or abort('App group not found')
-%w[MainViewController.swift DialedHealthPlugin.swift].each do |f|
-  next if group.files.any? { |r| r.path == f }
-  ref = group.new_reference(f)
-  target.source_build_phase.add_file_reference(ref)
+group   = project.main_group['App']
+if group.respond_to?(:files)
+  %w[MainViewController.swift DialedHealthPlugin.swift].each do |f|
+    next if group.files.any? { |r| r.path == f }
+    ref = group.new_reference(f)
+    target.source_build_phase.add_file_reference(ref)
+  end
+  group.new_reference('App.entitlements') unless group.files.any? { |r| r.path == 'App.entitlements' }
+else
+  # Newer Xcode layout: the App folder is synced automatically, so the copied files are already included.
+  puts 'App folder is synchronized by Xcode; skipping file references'
 end
-group.new_reference('App.entitlements') unless group.files.any? { |r| r.path == 'App.entitlements' }
 target.build_configurations.each do |c|
   c.build_settings['CODE_SIGN_ENTITLEMENTS'] = 'App/App.entitlements'
   c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('BUNDLE_ID', 'com.dialedtracker.app')

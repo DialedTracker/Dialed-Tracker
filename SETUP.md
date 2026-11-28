@@ -16,7 +16,7 @@ dialed-app/
   native/android/         AndroidManifest additions
 ```
 
-You need: Node 20+, Xcode 16+ with CocoaPods (Mac, for iOS), and Android Studio with SDK 34+ (for Android).
+You need: Node 20+, Xcode 16+ (Mac, for iOS; plugins install through Swift Package Manager), and Android Studio with SDK 34+ (for Android).
 
 ## 1. Install
 
