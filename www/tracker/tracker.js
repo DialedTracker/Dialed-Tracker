@@ -60,7 +60,25 @@ const ICON = {
   bike: '<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8h-7M14 5h3"/></svg>',
   walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 2 2 1 4M8 13l2-5h3l2 4 3 1M12 8l-1 7"/></svg>'
 };
-let settings = { unit: 'mi', autoPause: true, type: 'run' };
+let settings = { unit: 'mi', autoPause: true, type: 'run', voice: true };
+/* ---------- voice cues (spoken split and status updates, like a running coach) ---------- */
+const spokenT = ms => { let s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); s %= 60; const P = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; return [h ? P(h, 'hour') : '', m ? P(m, 'minute') : '', s || (!h && !m) ? P(s, 'second') : ''].filter(Boolean).join(' '); };
+function say(t) {
+  if (!settings.voice) return;
+  try { const S = window.speechSynthesis; if (!S || typeof SpeechSynthesisUtterance === 'undefined') return; S.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.03; u.pitch = 1; S.speak(u); } catch (_) {}
+}
+const unitWord = n => (settings.unit === 'mi' ? (n === 1 ? 'mile' : 'miles') : (n === 1 ? 'kilometre' : 'kilometres'));
+function spokenRate(type, ms, m) {
+  if (!m) return '';
+  if (TYPES[type].pace) return `${spokenT(ms / (m / UM()))} per ${unitWord(1)}`;
+  return `${speedStr(ms, m)} ${settings.unit === 'mi' ? 'miles per hour' : 'kilometres per hour'}`;
+}
+function splitFlash(n, ms) {
+  const host = document.getElementById('tkmap'); if (!host || !host.parentNode) return;
+  const f = document.createElement('div'); f.className = 'tk-flash';
+  f.innerHTML = `<span>${UL() === 'mi' ? 'Mile' : 'Km'} ${n}</span><b>${TYPES[A.type].pace ? fmtT(ms) : speedStr(ms, UM())}</b><small>${TYPES[A.type].pace ? 'split' : rateUnit(A.type)}</small>`;
+  host.parentNode.appendChild(f); setTimeout(() => f.classList.add('out'), 3200); setTimeout(() => f.remove(), 3800);
+}
 const UM = () => (settings.unit === 'mi' ? 1609.344 : 1000);
 const UL = () => (settings.unit === 'mi' ? 'mi' : 'km');
 
@@ -156,7 +174,10 @@ function splitsCheck() {
     const m = movingMs(), prev = A.splits.reduce((a, s) => a + s.ms, 0);
     const alt = A.pts.length ? A.pts[A.pts.length - 1][3] : null;
     A.splits.push({ ms: m - prev, alt, unit: settings.unit });
-    sound('up'); haptic('light');
+    sound('up'); haptic('medium');
+    const n = A.splits.length;
+    splitFlash(n, m - prev);
+    say(`${n} ${unitWord(n)}. Time ${spokenT(m)}. ${TYPES[A.type].pace ? 'Split pace' : 'Split speed'} ${spokenRate(A.type, m - prev, UM())}.`);
   }
 }
 
@@ -165,10 +186,10 @@ function autoPauseCheck() {
   if (!A || A.state !== 'rec' || !settings.autoPause) return;
   if (A.lastMove && nowMs() - A.lastMove > 10000) {
     A.movingMs += A.lastMove - A.segStart; A.segStart = null; A.state = 'auto';
-    haptic('light'); render();
+    haptic('light'); say('Auto paused'); render();
   }
 }
-function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); render(); }
+function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); say('Resumed'); render(); }
 
 /* ---------- demo GPS: only in a browser that blocks location (e.g. the claude.ai preview). Never used in the native app. ---------- */
 let demo = false, demoIv = 0, demoPos = [43.6426, -79.3871], demoHead = 0.6, demoN = 0;
@@ -428,7 +449,7 @@ function centerOn(ll) {
 function shell(html) {
   let el = $('#trk');
   if (!el) { el = document.createElement('div'); el.id = 'trk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
-  el.hidden = false; el.innerHTML = html;
+  el.hidden = false; el.classList.remove('tk-rec'); el.innerHTML = html;
   document.body.classList.add('tk-open');
   return el;
 }
@@ -457,6 +478,12 @@ function pill() {
 /* ---------- screens ---------- */
 function render() { if (ui === 'setup' || ui === 'rec') renderRecorder(); }
 
+const CTL = {
+  play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1.3"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4"/></svg>',
+  flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5M6 4.5h10.2l-1.9 3.75 1.9 3.75H6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
 function renderRecorder() {
   const rec = !!A, st = A ? A.state : 'ready', type = A ? A.type : settings.type;
   const el = shell(`<div class="tk-map" id="tkmap"></div>
@@ -466,8 +493,8 @@ function renderRecorder() {
   <button class="tk-recenter" data-recenter aria-label="Re-center on my position" ${follow ? 'hidden' : ''}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   <div class="tk-sheet">
     ${!rec ? `<div class="tk-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${settings.type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
-      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause ${settings.autoPause ? 'on' : 'off'}</button><button data-hist>History</button></div>` : ''}
-    <div class="tk-big"><b id="tkDist">${fmtD(A ? A.dist : 0)}</b><span>${settings.unit === 'mi' ? 'miles' : 'kilometres'}</span></div>
+      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause ${settings.autoPause ? 'on' : 'off'}</button><button data-voice aria-pressed="${settings.voice}">Voice ${settings.voice ? 'on' : 'off'}</button><button data-hist>History</button></div>` : ''}
+    ${rec ? `<div class="tk-big"><b id="tkDist">${fmtD(A ? A.dist : 0)}</b><span>${settings.unit === 'mi' ? 'miles' : 'kilometres'}</span></div>
     <div class="tk-grid">
       <div><b id="tkMov">${fmtT(movingMs())}</b><span>Moving time</span></div>
       <div><b id="tkCur">–</b><span>Current ${rateLbl(type)} ${rateUnit(type)}</span></div>
@@ -475,12 +502,13 @@ function renderRecorder() {
       <div><b id="tkEla">${fmtT(elapsedMs())}</b><span>Elapsed</span></div>
       <div><b id="tkEle">${elevStr(A ? A.gain : 0)}</b><span>Elev. gain</span></div>
       <div><b id="tkSpl">${A && A.splits.length ? fmtT(A.splits[A.splits.length - 1].ms) : '–'}</b><span>Last split</span></div>
-    </div>
-    <div class="tk-ctl">${!rec ? `<button class="tk-start" data-start>START</button>`
-      : st === 'pause' ? `<button class="tk-btn" data-resume>Resume</button><button class="tk-btn p" data-finish>Finish</button>`
-      : `<button class="tk-btn big" data-pause>Pause</button>`}</div>
+    </div>` : ''}
+    <div class="tk-ctl">${!rec ? `<button class="tk-start" data-start aria-label="Start ${TYPES[type].n.toLowerCase()}">${CTL.play}<span>START</span></button>`
+      : st === 'pause' ? `<button class="tk-rb" data-resume aria-label="Resume">${CTL.play}<span>Resume</span></button><button class="tk-rb stop" data-finish aria-label="Finish">${CTL.flag}<span>Finish</span></button>`
+      : `<button class="tk-rb" data-pause aria-label="Pause">${CTL.pause}<span>Pause</span></button><button class="tk-rb stop" data-stop aria-label="Stop">${CTL.stop}<span>Stop</span></button>`}</div>
   </div>`);
 
+  el.classList.toggle('tk-rec', rec);
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
   destroyMap();
   map = mapInit($('#tkmap'), here);
@@ -498,6 +526,8 @@ function renderRecorder() {
   if (q('[data-unit]')) q('[data-unit]').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderRecorder(); };
   if (q('[data-auto]')) q('[data-auto]').onclick = () => { settings.autoPause = !settings.autoPause; saveSettings(); renderRecorder(); };
   if (q('[data-hist]')) q('[data-hist]').onclick = () => openHistory();
+  if (q('[data-voice]')) q('[data-voice]').onclick = () => { settings.voice = !settings.voice; saveSettings(); if (settings.voice) say('Voice cues on'); renderRecorder(); };
+  if (q('[data-stop]')) q('[data-stop]').onclick = () => { pauseActivity(true); confirmBox(`Finish your ${TYPES[A.type].n.toLowerCase()}?`, 'Your time is paused. Finish to save it, or keep going.', 'Finish', finishActivity, false, 'Keep going', resumeActivity); };
   if (q('[data-recenter]')) q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
   if (q('[data-start]')) q('[data-start]').onclick = startActivity;
   if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
@@ -543,26 +573,28 @@ async function startActivity() {
   const t = nowMs();
   A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
   rawBuf = []; ui = 'rec';
-  haptic('heavy'); sound('up');
+  haptic('heavy'); sound('up'); say(`${TYPES[A.type].n} started`);
   await startTracking();
   if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
   persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
   renderRecorder();
 }
-function pauseActivity() {
+function pauseActivity(quiet) {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.state = 'pause'; A.newSeg = true; A.lastRaw = null; rawBuf = [];
-  haptic('heavy'); persist(); renderRecorder();
+  haptic('heavy'); if (quiet !== true) say('Paused'); persist(); renderRecorder();
 }
 function resumeActivity() {
+  if (!A || A.state === 'done') return;
   A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
-  haptic('heavy'); persist(); renderRecorder();
+  haptic('heavy'); say('Resumed'); persist(); renderRecorder();
 }
 async function finishActivity() {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();
   haptic('success'); sound('win');
+  if (A.dist > 0) say(`${TYPES[A.type].n} complete. ${fmtD(A.dist)} ${unitWord(2)} in ${spokenT(A.movingMs)}. ${TYPES[A.type].pace ? 'Average pace' : 'Average speed'} ${spokenRate(A.type, A.movingMs, A.dist)}. Nice work.`);
   await autoSave(buildRecord(A));
 }
 /* Every finished activity saves itself: no Save button, nothing to lose */
@@ -590,11 +622,11 @@ async function persist() { if (A) await store.set(K.active, A); }
 async function clearActive() { A = null; await store.del(K.active); const p = $('#tk-pill'); if (p) p.remove(); }
 
 /* ---------- confirm dialog (built in; system dialogs are avoided) ---------- */
-function confirmBox(title, body, ok, fn, danger) {
+function confirmBox(title, body, ok, fn, danger, noLbl, onNo) {
   const d = document.createElement('div'); d.className = 'tk-confirm';
-  d.innerHTML = `<div class="tk-cbox" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p><div class="tk-crow"><button class="tk-btn" data-n>Cancel</button><button class="tk-btn p ${danger ? 'danger' : ''}" data-y>${esc(ok)}</button></div></div>`;
+  d.innerHTML = `<div class="tk-cbox" role="alertdialog" aria-modal="true"><h3>${esc(title)}</h3><p>${esc(body)}</p><div class="tk-crow"><button class="tk-btn" data-n>${esc(noLbl || 'Cancel')}</button><button class="tk-btn p ${danger ? 'danger' : ''}" data-y>${esc(ok)}</button></div></div>`;
   document.body.appendChild(d);
-  d.querySelector('[data-n]').onclick = () => d.remove();
+  d.querySelector('[data-n]').onclick = () => { d.remove(); if (onNo) onNo(); };
   d.querySelector('[data-y]').onclick = () => { d.remove(); fn(); };
 }
 
