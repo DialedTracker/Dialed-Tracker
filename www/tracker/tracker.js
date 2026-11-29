@@ -186,7 +186,7 @@ function autoPauseCheck() {
   if (!A || A.state !== 'rec' || !settings.autoPause) return;
   if (A.lastMove && nowMs() - A.lastMove > 10000) {
     A.movingMs += A.lastMove - A.segStart; A.segStart = null; A.state = 'auto';
-    haptic('light'); say('Auto paused'); render();
+    haptic('light'); render();
   }
 }
 function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); say('Resumed'); render(); }
@@ -582,7 +582,7 @@ async function startActivity() {
 function pauseActivity(quiet) {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.state = 'pause'; A.newSeg = true; A.lastRaw = null; rawBuf = [];
-  haptic('heavy'); if (quiet !== true) say('Paused'); persist(); renderRecorder();
+  haptic('heavy'); persist(); renderRecorder();
 }
 function resumeActivity() {
   if (!A || A.state === 'done') return;
