@@ -931,7 +931,7 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 .aiav{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--red),var(--org));flex:none}
 .ainame{flex:1;text-align:left;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;min-width:0}.ainame b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ainame small{color:var(--mute);font-size:12px}
 .aimsgs{flex:1;overflow-y:auto;padding:14px 2px;display:flex;flex-direction:column;gap:8px;-webkit-overflow-scrolling:touch}
-.aim{max-width:84%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.aim{max-width:84%;padding:10px 13px;border-radius:18px;font-size:15.5px;font-weight:600;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:-.005em}
 .aim.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:6px}
 .aim.u{align-self:flex-end;background:linear-gradient(135deg,var(--red),var(--org));color:#fff;border-bottom-right-radius:6px}
 .aim.dots{display:flex;gap:5px}.aim.dots i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:aid 1s infinite}.aim.dots i:nth-child(2){animation-delay:.15s}.aim.dots i:nth-child(3){animation-delay:.3s}
@@ -1072,7 +1072,7 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1152,7 +1152,7 @@ const assets={upload:async blob=>{const sb=await load(),me=await uid();const id=
  delete:async id=>{const sb=await load();await sb.storage.from('posts').remove([id])}};
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
 const sample={limits:async()=>({images:true}),json:async(text,o={})=>{const sb=await load();const images=await Promise.all((o.images||[]).slice(0,3).map(async b=>({type:b.type||'image/jpeg',data:await b64(b)})));
-  const{data,error}=await sb.functions.invoke('ai-scan',{body:{prompt:text,images,mode:o.mode==='assistant'?'assistant':'scan'}});
+  const{data,error}=await sb.functions.invoke('ai-scan',{body:{prompt:text,images,mode:['assistant','judge'].includes(o.mode)?o.mode:'scan'}});
   if(error){let m='Scan failed. Try again.';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}return data}};
 window.DIALED_NATIVE_BACKEND=true;
 window.claude={use:async n=>({db,user,assets,sample})[n]||null};
@@ -1160,7 +1160,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1795747000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1795748000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1663,7 +1663,7 @@ Estimate A: ${JSON.stringify(a)}
 Estimate B: ${JSON.stringify(b)}
 For each item decide which grams are more realistic given the plate, utensils and food density, fix any wrong identifications, keep hidden fats that are really there, and drop items that aren't in the photo.
 Reply with JSON only in the same format: ${SCHEMA2}`;
-const askImgs=async(text,imgs)=>{if(!await aiConsent())throw new Error(NOAI);const o=imgs&&imgs.length?{images:imgs}:{};if(typeof sample.json==='function')return await sample.json(text,o);const r=await sample(text,o);return JSON.parse(r.text.match(/\{[\s\S]*\}/)[0])};
+const askImgs=async(text,imgs,mode)=>{if(!await aiConsent())throw new Error(NOAI);const o=imgs&&imgs.length?{images:imgs}:{};if(mode&&window.DIALED_NATIVE_BACKEND)o.mode=mode;if(typeof sample.json==='function')return await sample.json(text,o);const r=await sample(text,o);return JSON.parse(r.text.match(/\{[\s\S]*\}/)[0])};
 const normV2=r=>{const items=(r.items||[]).filter(i=>i&&i.name).map(i=>{const g=Math.max(0,+i.grams||0),k=Math.max(0,+i.kcal100||0),P=Math.max(0,+i.p100||0),C=Math.max(0,+i.c100||0),F=Math.max(0,+i.f100||0);
 let p=P*g/100,c=C*g/100,f=F*g/100,cal=k*g/100;const atw=4*p+4*c+9*f;if(atw>20&&Math.abs(cal-atw)>Math.max(25,.2*atw))cal=(cal+atw)/2;
 const cook=i.cooking&&!/^(raw|none|n\/a)$/i.test(i.cooking)&&!String(i.name).toLowerCase().includes(String(i.cooking).toLowerCase())?` (${i.cooking})`:'';
@@ -1678,8 +1678,8 @@ const ok=runs.filter(x=>x.status==='fulfilled'&&x.value&&x.value.food!==false).m
 if(!ok.length){const rej=runs.find(x=>x.status==='rejected');if(rej)throw rej.reason;throw{msg:'No food found. Try again closer, with the whole plate in frame.'}}
 let A=normV2(ok[0]),agree=0;if(ok.length===1){A.conf=avgConf(A)*.85;return A}
 const B=normV2(ok[1]),ta=totCal(A),tb=totCal(B),mean=(ta+tb)/2||1,diff=Math.abs(ta-tb)/mean;
-if(diff<=.18){const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));if(!best.qs.length)best.qs=(best===A?B:A).qs;best.conf=Math.min(.97,avgConf(best)*.6+.4*(1-diff/.18));return best}
-try{const j=await askImgs(JUDGE(ok[0],ok[1],n),imgs);if(j&&j.food!==false){const J=normV2(j);J.conf=Math.max(.35,avgConf(J)*.8);if(!J.qs.length)J.qs=A.qs.length?A.qs:B.qs;return J}}catch(_){}
+if(diff<=.25){const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));if(!best.qs.length)best.qs=(best===A?B:A).qs;best.conf=Math.min(.97,avgConf(best)*.6+.4*(1-diff/.25));return best}
+try{const j=await askImgs(JUDGE(ok[0],ok[1],n),imgs,'judge');if(j&&j.food!==false){const J=normV2(j);J.conf=Math.max(.35,avgConf(J)*.8);if(!J.qs.length)J.qs=A.qs.length?A.qs:B.qs;return J}}catch(_){}
 const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));best.conf=.4;return best};
 const confLabel=c=>c>=.78?'High':c>=.55?'Medium':'Low';
 const confRange=(cal,c)=>Math.max(15,Math.round(cal*(c>=.78?.08:c>=.55?.15:.25)/5)*5);
@@ -1701,7 +1701,7 @@ const PRO_SCANS=25;
 const scanOK=()=>{S.set('scanTried',1);if(isPro()){const k='scans_'+today,n=S.get(k,0);if(n>=PRO_SCANS){toast(`You've hit today's ${PRO_SCANS} AI scans. Search or describe food until tomorrow`);return false}S.set(k,n+1);return true}const k='scans_'+today,n=S.get(k,0);if(n>=FREE_SCANS){toast(FREE_SCANS===1?"You've used today's free AI scan":`You've used today's ${FREE_SCANS} free AI scans`);openPay(()=>{$('onb').hidden=true;refreshPro()});return false}S.set(k,n+1);if(n+1===FREE_SCANS)setTimeout(()=>toast(FREE_SCANS===1?'That was your free AI scan for today':'Last free AI scan today'),900);return true};
 const startScan=async(file,label,more)=>{closeM();show('meals');if(sample&&canImg&&!scanOK())return;
 if(!sample||!canImg){msg((window.DIALED_NATIVE_BACKEND?'Photo scanning needs an internet connection.':'Photo scanning works when Dialed is opened on claude.ai.')+' Use Food database or Describe meanwhile.',1);toast('AI scanning unavailable here');return}
-try{const toBlob=async f=>{const c=await toCanvas(f,label?1280:1536);return await new Promise(r=>c.toBlob(r,'image/jpeg',.9))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
+try{const toBlob=async f=>{const c=await toCanvas(f,label?1280:1152);return await new Promise(r=>c.toBlob(r,'image/jpeg',label?.88:.84))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
 const m=addMeal({name:'Analyzing…',status:'analyzing',start:Date.now(),img:sm.toDataURL('image/jpeg',.72),cal:0,p:0,c:0,f:0,mode:label==='bar'?'bar':label?'label':'photo'});blobs[m.id]=blob;msg('');play('up');buzz(15);
 setTimeout(()=>document.querySelector(`.mcard[data-id="${m.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),60);
 if(label)analyze(m.id,label==='bar'?BARCODE:LABEL,blob);else{blobs[m.id]=[blob,...extra];analyzePhoto(m.id,[blob,...extra])}}catch(_){msg("Couldn't read that image. Try a JPG or PNG.",1)}};
@@ -1710,7 +1710,7 @@ $('cam').addEventListener('change',onFile(false));$('up').addEventListener('chan
 
 $('mbody').addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q||ms.mode!=='nut')return;e.stopPropagation();const[qi,oi]=q.dataset.qa.split(':').map(Number);const d=ms.draft;d.qa={...(d.qa||{}),[qi]:oi};applyQA(d);recalc(d);play('up');buzz(10);renderM()},true);
 $('angle').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||ms.mode!=='nut')return;const id=ms.id;
-try{const c=await toCanvas(f,1536);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
+try{const c=await toCanvas(f,1280);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
 $('msheet').hidden=true;ms={mode:''};upd8(id,m=>{m.status='analyzing';m.start=Date.now()});renderMeals();toast(prev.length?'Re-checking with both angles':'Re-checking with the new photo');analyzePhoto(id,imgs)}catch(_){toast("Couldn't read that photo")}});
 
 /* ===== live auto-scan camera: hold the phone steady over food and it captures by itself ===== */
@@ -1736,7 +1736,7 @@ else if(diff<5.5){LC.steady+=120;if(auto)lcSetMsg('Hold still…','Scanning in a
 else{LC.steady=Math.max(0,LC.steady-240);lcSetMsg('Point at your food',auto?'Hold steady and it scans by itself':'Tap the button to scan')}
 const need=1100,pr=auto?Math.min(1,LC.steady/need):0;if(ring)ring.style.strokeDashoffset=(226.2*(1-pr)).toFixed(1);LC.el.classList.toggle('steady',pr>0);
 if(auto&&LC.steady>=need)lcCapture()};
-const lcCapture=()=>{if(!LC||LC.done)return;LC.done=true;const v=LC.v,c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);LC.el.classList.add('snap');play('up');buzz([20,30,20]);
+const lcCapture=()=>{if(!LC||LC.done)return;LC.done=true;const v=LC.v,c=document.createElement('canvas');{const k=Math.min(1,1152/Math.max(v.videoWidth,v.videoHeight));c.width=Math.round(v.videoWidth*k);c.height=Math.round(v.videoHeight*k);c.getContext('2d').drawImage(v,0,0,c.width,c.height)}LC.el.classList.add('snap');play('up');buzz([20,30,20]);
 c.toBlob(b=>{setTimeout(()=>{lcClose();if(b)startScan(b,false)},260)},'image/jpeg',.92)};
 document.addEventListener('click',e=>{const sb=e.target.closest('#scanbtn,label.tile[for="cam"]');if(sb&&lcSupported()&&!e.target.closest('#livecam')){e.preventDefault();openLive();return}
 if(!LC)return;if(e.target.closest('[data-lcx]')){lcClose();return}if(e.target.closest('[data-lcx2]')){setTimeout(lcClose,50);return}if(e.target.closest('[data-lcshut]')){lcCapture();return}
@@ -2932,14 +2932,16 @@ const AI_NAMES=['Coach','Nova','Ace','Max','Sage','Rex'];
 const aiName=()=>S.get('aiName','')||'Coach';
 const aiHist=()=>S.get('aichat',[])||[];
 const aiSet=()=>{const n=aiName();$('aititle').textContent=n;const l=$('aisetlbl');if(l)l.textContent='Ask '+n;$('aibtn').setAttribute('aria-label','Ask '+n);$('aiin').placeholder='Ask '+n+' anything'};
-const AI_GUIDE=`Dialed app guide (only describe features listed here):
-- Tabs: Today, Food, Train, Compete, Stats.
-- Today: 5 daily goals (protein, calories, steps, workout or active recovery, sleep). Hitting 4 of 5 counts the day for your streak. Weigh-ins are weekly.
-- Food: AI food scan (camera or photo, nutrition labels, barcodes), food database, saved foods, describe a meal in words, meal prep with recipes and a shopping list you can share or order online.
-- Train: your workout plan by day, log sets and weights, PR challenges, Live run (GPS run tracker with map, pace, splits, history).
-- Compete: friends, leaderboards and photo posts. Report or block from the ⋯ menu.
-- Stats: weight trend and the consistency calendar.
-- Settings (gear, top right): Appearance (light/dark, Background color slider), Features, leaderboard name, Refer a friend (friends get 20% off), Reminders, Edit my workout plan, Change goal & rebuild plan, Membership / Manage subscription / Restore purchases, Help > Contact support, Delete account & data.`;
+const AI_GUIDE=`DIALED APP GUIDE (the full app; only describe what's here, and say "I'm not sure" rather than invent features)
+LAYOUT: tabs Today, Food, Train, Compete, Stats. Top right: the sparkle button opens you (the assistant), the gear opens Settings. The + button adds food fast.
+TODAY: Daily goals (5): protein target, calorie target (cutting: stay within; bulking: eat at least; maintaining: about), steps, workout (or active recovery on rest days: easy 20-30 min walk or stretch), sleep (7+ hours by default). Tap a goal to lock it in; they reset every morning. Hitting 4 of 5 counts the day toward your streak. "Adjust goals" changes the step and sleep targets. Calories-left ring and today's workout are here too. Daily goal points: 15 per goal plus a 25 bonus for a full day.
+FOOD: Ways to log: "Snap it" (photo; up to 3 photos of one meal for accuracy), Search (food database and your saved foods), "Type it" / Describe (write what you ate and AI estimates it), More > Barcode or nutrition label scan. There's also a live camera scanner (Settings > Features). After a scan you can tap the meal to fix items, portions or tell the AI a correction. Photo estimates are usually within 10-20%; a confidence level (High/Medium/Low) shows on each scan. Full plan: up to 25 AI photo scans a day; free plan: 1 AI scan a day. Meal prep: pick recipes and days, get cooking steps ("How to make it") and a combined shopping list. Shopping list: share/copy it to Notes or Messages, or order online (pick Canada or US and a store such as Walmart; items open in one store tab, added one at a time) or shop in person with a checklist.
+TRAIN: Your training split (workout plan by day) with sets, reps and weights; log each set. Progression rule: hit the top of the rep range on every set, then add 5 lb (upper body) or 10 lb (lower body). Edit plan: Train > Edit plan or Settings > Edit my workout plan. Change goal & rebuild plan in Settings rebuilds everything. Live run: GPS tracking for runs, rides and walks on a map with distance, time, pace, splits and elevation; works with the screen locked; saves when you finish; run history and a km/mi switch on the run card. Rest timer and optional cooldowns (Settings > Features > Show cooldowns). Your daily targets (weight, activity, deficit) are set at the bottom of Train.
+COMPETE: Weekly challenge (most points wins, resets weekly), leaderboards (Points, Steps, Lifted, PR attempts), cheer friends, PR challenges, and photo posts. Report or block someone from the ⋯ menu; manage Blocked people in Settings. Leaderboard name and "Show me on leaderboards" are in Settings > Compete. Meals, photos and weight stay private unless you turn on "Share % progress to goal weight".
+STATS: Consistency calendar (days you hit your goals; streak), milestones, personal records, weigh-ins and weight trend. Weigh in about once a week (or daily and judge the 7-day average). If losing more than 2 lb/week for 2+ weeks or lifts drop two sessions in a row, add 150-200 calories. Weekly calorie check-ins can auto-adjust your calories.
+SETTINGS: Appearance (light/dark, Background color slider that recolors the app and map), Features (workouts, AI food tracking, meal plans, sound, vibration, intro, cooldowns, live camera scanner), Compete, Reminders (daily goal reminders, evening check-in, morning kickoff and time, preview), Subscription (membership, manage, restore purchases), Legal, Help (ask the assistant, Contact support, community rules), Account (start setup over, delete account & data). Apple Health sync on iPhone (meals, workouts, runs, weight; "Stop syncing" turns it off).
+PLANS: Free plan for 3 days (food log and search, 1 AI scan a day, your first workout, weigh-ins). Full plan: $15 CAD a month, or $119.99 CAD a year (about $10 a month) with a 3-day free trial; billed by the App Store or Google Play; cancel anytime in your phone's subscription settings at least 24 hours before renewal. Restore purchases in Settings. Refer a friend (Compete or Settings): friends get 20% off with your code; you get a free month for each friend who joins (up to 12 a year). Creator codes can be entered on the plan screen.
+PRIVACY & SUPPORT: AI features send photos/text to the AI only when you use them, after you agree. Delete everything in Settings > Account > Delete account & data. Problems or billing questions: Settings > Help > Contact support.`;
 const aiCtx=()=>{const o=[];try{const p=S.get('plan',{})||{};if(p.goal)o.push('goal: '+p.goal);if(p.cw)o.push('weight '+p.cw+(p.gw?', goal weight '+p.gw:''));if(p.days)o.push(p.days+' workout days a week');if(p.lvl)o.push('level: '+p.lvl);if(p.eq)o.push('equipment: '+[].concat(p.eq).join(', '));if(p.diet&&[].concat(p.diet).length)o.push('diet: '+[].concat(p.diet).join(', '));if(p.injury&&p.injury!=='none')o.push('injury or limits: '+(p.injNote||p.injury))}catch(_){}
  try{const t=calc(),T=totals(today);o.push(`daily targets ${t.c} cal and ${t.p} g protein; eaten today ${Math.round(T.cal)} cal and ${Math.round(T.p)} g protein`)}catch(_){}
  try{const a=S.get('d_'+today,[])||[];o.push(`daily goals done today: ${a.slice(0,NG).filter(Boolean).length} of ${NG}`)}catch(_){}
@@ -2948,7 +2950,7 @@ const aiPrompt=q=>{const n=aiName(),h=aiHist().slice(-12).map(m=>(m.r==='u'?'Use
  return `You are ${n}, the friendly assistant inside the Dialed fitness app. You help people use the app and answer questions about training, running, food and habits.
 ${AI_GUIDE}
 About this person: ${aiCtx()}.
-Rules: Be warm, direct and encouraging. Keep answers short (under 120 words) in plain text; use short "- " lists only when they help. Only describe app features from the guide; if you're not sure where something is, say so and suggest Settings > Help > Contact support. You are not a doctor: for pain, injury, illness, pregnancy or medication questions, give general safe advice and suggest seeing a professional. Never suggest eating under 1200 calories a day, crash diets, or training through sharp pain. If someone mentions self-harm, disordered eating or a crisis, respond with care and encourage them to talk to someone they trust or a professional; in Canada or the US they can call or text 988. Don't make up numbers about this person beyond what's given.
+Rules: Be warm, direct and encouraging. Keep answers short (usually under 80 words) in plain text; use short "- " lists only when they help. For any question about Dialed, answer from the app guide with the exact taps (for example "Food > Snap it" or "Settings > Reminders"). Only describe features in the guide; if something isn't there, say Dialed doesn't have it yet or suggest Settings > Help > Contact support. You are not a doctor: for pain, injury, illness, pregnancy or medication questions, give general safe advice and suggest seeing a professional. Never suggest eating under 1200 calories a day, crash diets, or training through sharp pain. If someone mentions self-harm, disordered eating or a crisis, respond with care and encourage them to talk to someone they trust or a professional; in Canada or the US they can call or text 988. Don't make up numbers about this person beyond what's given.
 Conversation so far:
 ${h||'(none)'}
 User: ${q}
