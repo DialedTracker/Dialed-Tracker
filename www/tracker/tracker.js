@@ -573,7 +573,7 @@ async function startActivity() {
   const t = nowMs();
   A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
   rawBuf = []; ui = 'rec';
-  haptic('heavy'); sound('up'); say(`${TYPES[A.type].n} started`);
+  haptic('heavy'); sound('up');
   await startTracking();
   if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
   persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
@@ -594,7 +594,6 @@ async function finishActivity() {
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();
   haptic('success'); sound('win');
-  if (A.dist > 0) say(`${TYPES[A.type].n} complete. ${fmtD(A.dist)} ${unitWord(2)} in ${spokenT(A.movingMs)}. ${TYPES[A.type].pace ? 'Average pace' : 'Average speed'} ${spokenRate(A.type, A.movingMs, A.dist)}. Nice work.`);
   await autoSave(buildRecord(A));
 }
 /* Every finished activity saves itself: no Save button, nothing to lose */
