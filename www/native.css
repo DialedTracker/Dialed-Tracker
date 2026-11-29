@@ -4,3 +4,5 @@ header{padding-top:calc(30px + env(safe-area-inset-top))!important}
 #coolsheet .cd-top,#runsheet .rn-top{top:calc(14px + env(safe-area-inset-top))}
 /* Settings button: sit below the status bar / Dynamic Island, lined up with the Dialed wordmark */
 header .gearb{top:calc(env(safe-area-inset-top) + 42px)!important;right:calc(max(4vw,16px) + env(safe-area-inset-right))!important}
+/* AI assistant button: next to Settings, same line */
+header .aib{top:calc(env(safe-area-inset-top) + 42px)!important;right:calc(max(4vw,16px) + env(safe-area-inset-right) + 52px)!important}
