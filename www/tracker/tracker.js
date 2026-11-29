@@ -677,8 +677,8 @@ function showSummary(r, isNew, justSaved) {
   <div class="tk-sheet scroll">
     <input class="tk-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name">
     ${statsHTML(r)}${chartHTML(r)}${splitsHTML(r)}
-    <div class="tk-ctl col">${isNew ? `<button class="tk-btn p" data-save>Save ${TYPES[r.type].n.toLowerCase()}</button><button class="tk-btn" data-gpx>Export GPX</button><button class="tk-link danger" data-discard>Discard</button>`
-      : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn" data-gpx>Export GPX</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
+    <div class="tk-ctl col">${isNew ? `<button class="tk-btn p" data-save>Save ${TYPES[r.type].n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
+      : `<button class="tk-btn p" data-done>Done</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
   </div>`);
   destroyMap(); map = mapInit($('#tkmap'));
   if (map && r.pts && r.pts.length) {
@@ -695,7 +695,6 @@ function showSummary(r, isNew, justSaved) {
   const leave = async () => { if (!isNew && nameVal() !== r.name) await renameActivity(r.id, nameVal()); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {} renderCard(); } else openHistory(); };
   q('[data-close]').onclick = () => (isNew ? confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true) : leave());
   const nm = q('#tkName'); if (nm && !isNew) nm.addEventListener('change', async () => { const v = nameVal(); if (v && v !== r.name) { await renameActivity(r.id, v); r.name = v; } });
-  if (q('[data-gpx]')) q('[data-gpx]').onclick = () => exportGPX({ ...r, name: nameVal() });
   if (q('[data-save]')) q('[data-save]').onclick = () => saveActivity({ ...r, name: nameVal() });
   if (q('[data-discard]')) q('[data-discard]').onclick = () => confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true);
   if (q('[data-done]')) q('[data-done]').onclick = leave;
@@ -740,27 +739,6 @@ async function openHistory() {
   el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.id); if (r) showSummary(r, false); else toast('Could not open that activity'); });
 }
 
-/* ---------- GPX export ---------- */
-function gpx(r) {
-  const iso = t => new Date(t).toISOString(), br = new Set(r.brk || []);
-  let segs = '<trkseg>';
-  r.pts.forEach((p, i) => { if (br.has(i) && i > 0) segs += '</trkseg><trkseg>'; segs += `<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}">${p[3] != null ? `<ele>${p[3]}</ele>` : ''}<time>${iso(p[2])}</time></trkpt>`; });
-  segs += '</trkseg>';
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Dialed" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>${esc(r.name)}</name><time>${iso(r.start)}</time></metadata><trk><name>${esc(r.name)}</name><type>${TYPES[r.type].gpx}</type>${segs}</trk></gpx>`;
-}
-async function exportGPX(r) {
-  if (!r.pts || r.pts.length < 2) { toast('No GPS route to export'); return; }
-  const name = `Dialed-${new Date(r.start).toISOString().slice(0, 10)}-${r.type}.gpx`, data = gpx(r);
-  try {
-    if (FS() && SHARE()) {
-      const w = await FS().writeFile({ path: name, data, directory: 'CACHE', encoding: 'utf8' });
-      await SHARE().share({ title: r.name, text: `${r.name} – ${fmtD(r.dist)} ${UL()}`, url: w.uri, files: [w.uri], dialogTitle: 'Export GPX' });
-      return;
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: 'application/gpx+xml' })); a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  } catch (e) { if (!/cancel/i.test(String(e && e.message))) toast('Export failed'); }
-}
-
 /* ---------- Train tab card ---------- */
 async function renderCard() {
   const el = document.getElementById('runcard'); if (!el) return;
@@ -803,6 +781,6 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
 
-window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, _debug: { get A() { return A; }, onFix, gpx, hav } };
+window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
