@@ -956,6 +956,19 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 #hqov{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#05060f 50%,#0c0d10 50%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#hqov[hidden]{display:none}#hqov iframe{border:0;width:100%;height:100%;display:block;background:#0c0d10}html.hqon,html.hqon body{overflow:hidden}
 .apponly{display:none}html.capnative .apponly{display:block}html.capnative .webonly{display:none}
 .pra-i span b{display:inline!important;font-size:inherit}#chcount{margin-left:8px}.prx-ed{margin-left:auto;border:0;background:none;color:var(--org);font:800 14px/1 inherit;padding:8px 4px;cursor:pointer}.prx-ed[hidden]{display:none}.pra-i span+span{display:block}.prx-del{flex:none}.prx-del.arm,.prx-all.arm{background:#dc2626!important;color:#fff!important;border-color:transparent!important}.prx-all{width:100%;margin-top:12px;color:var(--err,#ef4444)}
+html[data-theme=dark] body>nav [data-t],html[data-theme=dark] body>nav [data-t] span{color:#fff!important;-webkit-text-fill-color:#fff!important}html[data-theme=dark] body>nav [data-t][aria-selected=true]{background:none!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+.clsub{display:block;margin-top:4px;font-size:14px;font-weight:700;color:var(--mute)}
+.mcsub{display:block;font-size:12px;font-weight:700;color:var(--mute);margin:2px 0 6px}
+.fdh{margin:18px 0 8px!important;align-items:baseline}.fdh .note{margin-left:auto;font-weight:700}
+.mgh{display:flex;justify-content:space-between;align-items:baseline;margin:14px 4px 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:800}.mgh b{color:var(--ink);font-weight:900}
+.mgh:first-child{margin-top:0}
+.noimg svg{width:34px;height:34px;color:#fff;opacity:.95}
+.mm .mp i,.mm .mcb i,.mm .mf i{font-style:normal;font-weight:900;font-size:11px;display:inline-grid;place-items:center;width:18px;height:18px;border-radius:6px;color:#fff}
+.mm .mp i{background:var(--err,#ef4444)}.mm .mcb i{background:#f59e0b}.mm .mf i{background:var(--red)}
+.fdtip{text-align:center;margin:6px 8px 0;color:var(--mute)!important;opacity:1!important}
+html[data-theme=dark] body>nav [data-t]{opacity:1!important}
+#meals{padding-bottom:8px!important}
+.mcard.ni{grid-template-columns:76px minmax(0,1fr)!important}.mcard.ni .noimg svg{width:28px;height:28px}
 .hqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.hqh b{font-weight:800}.hqh span{color:var(--mute);font-size:13px;font-weight:600;flex:1}
 .hqt{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:900 italic 17px Archivo,sans-serif;text-transform:uppercase}
 .hqk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hqk .stat .v{font-size:24px}
@@ -1079,10 +1092,10 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </div>
 <div class="card ca-cal"><div><div class="big" id="cleft">0</div><div class="cl" id="cleftl">Calories left</div></div><div id="cring"></div></div>
 <div class="mac3" id="mac3"></div>
-<div class="cadj" id="cadjnote" hidden></div><div class="qlog"><label class="ql p" for="cam" id="scanbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg><b>Snap it</b><span>Photo</span></label><button class="ql" data-ql="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><b>Search</b><span>Food list</span></button><button class="ql" data-ql="describe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg><b>Type it</b><span>Describe</span></button><button class="ql" data-ql="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><b>More</b><span>Barcode, label</span></button></div><div class="card" id="todayplan" hidden></div><div class="rhead"><h3>What you ate</h3></div>
+<div class="cadj" id="cadjnote" hidden></div><div class="rhead fdh"><h3>Log food</h3></div><div class="qlog"><label class="ql p" for="cam" id="scanbtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><circle cx="12" cy="12" r="3.5"/></svg><b>Snap it</b><span>AI photo scan</span></label><button class="ql" data-ql="db"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg><b>Search</b><span>Food database</span></button><button class="ql" data-ql="describe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg><b>Type it</b><span>Describe a meal</span></button><button class="ql" data-ql="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg><b>More</b><span>Barcode & label</span></button></div><div class="card" id="todayplan" hidden></div><div class="rhead fdh"><h3>What you ate</h3><span class="note" id="mlsum"></span></div>
 <div id="mlist"></div>
 <p class="note" id="aimsg"></p>
-<p class="note" style="text-align:center">Tap a meal to change it. Photo estimates are usually within 10–20%.</p>
+<p class="note fdtip">Tap a meal to fix the name, portion or numbers. Photo estimates are usually within 10–20%.</p>
 <input type="file" id="cam" accept="image/*" class="hid">
 <input type="file" id="up" accept="image/*" multiple class="hid">
 <input type="file" id="angle" accept="image/*" capture="environment" class="hid">
@@ -1161,7 +1174,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8497) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8945) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1251,7 +1264,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796098497';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796098945';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1663,11 +1676,13 @@ $('mstreak').innerHTML=ICON.flame+streak();
 const days=[];for(let i=6;i>=0;i--){const d=new Date(today+'T12:00');d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
 $('strip').innerHTML=days.map(d=>{const x=ds(d),has=S.get('m_'+d,[]).length>0;return`<button class="dayb${has?' has':''}" data-d="${d}" ${d===vd?'aria-current="date"':''}><span>${x.toLocaleDateString(undefined,{weekday:'narrow'})}</span><b>${x.getDate()}</b></button>`}).join('');
 $('cleft').textContent=Math.abs(left).toLocaleString();$('cleft').style.color=left<0?'var(--err)':'';
-$('cleftl').innerHTML=(left<0?'Calories over':'Calories left')+` <span>· ${T.cal.toLocaleString()} eaten</span>`;
+$('cleftl').innerHTML=(left<0?'Calories over':'Calories left')+`<span class="clsub">${T.cal.toLocaleString()} eaten · ${t.c.toLocaleString()} goal</span>`;
 $('cring').innerHTML=ring(T.cal/t.c,104,11,'url(#fg2)',ICON.flame)+'<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="fg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--red)"/><stop offset="1" stop-color="var(--org)"/></linearGradient></defs></svg>';
-const mc=(k,v,g,l,col)=>{const lf=g-v;return`<div class="mc"><b>${Math.abs(lf)}g</b><span>${l} ${lf<0?'over':'left'}</span>${ring(v/g,64,7,col,ICON[k])}</div>`};
+const mc=(k,v,g,l,col)=>{const lf=g-v;return`<div class="mc"><b>${Math.abs(lf)}g</b><span>${l} ${lf<0?'over':'left'}</span><small class="mcsub">${v} of ${g}g</small>${ring(v/g,64,7,col,ICON[k])}</div>`};
 $('mac3').innerHTML=mc('p',T.p,t.p,'Protein','var(--err)')+mc('c',T.c,t.cb,'Carbs','#f59e0b')+mc('f',T.f,t.f,'Fats','var(--red)');
-$('mlist').innerHTML=M.length?[...M].reverse().map(cardHTML).join(''):`<button class="empty" id="emptyadd"><b>Nothing logged yet</b><span>Snap a photo, search or type it in. One tap and it's logged.</span></button>`;
+const MT=['Breakfast','Lunch','Dinner','Snack'],grp={};M.forEach(m=>{const k=MT.includes(m.type)?m.type:'Snack';(grp[k]=grp[k]||[]).push(m)});
+$('mlsum').textContent=M.length?`${M.length} item${M.length===1?'':'s'} · ${T.cal.toLocaleString()} cal`:'';
+$('mlist').innerHTML=M.length?MT.filter(k=>grp[k]).map(k=>`<div class="mgh"><b>${k==='Snack'?'Snacks':k}</b><span>${grp[k].reduce((a,m)=>a+(m.status==='done'||!m.status?(m.cal||0):0),0).toLocaleString()} cal</span></div>`+grp[k].map(cardHTML).join('')).join(''):`<button class="empty" id="emptyadd"><b>Nothing logged yet</b><span>Snap a photo, search or type it in. One tap and it's logged.</span></button>`;
 const TT=totals(today),tl=t.c-TT.cal;$('hs2').textContent=Math.max(0,tl).toLocaleString();
 $('todayfood').innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><div><b>${TT.cal.toLocaleString()} / ${t.c.toLocaleString()} cal</b> · <b>${TT.p} / ${t.p} g protein</b><div class="note">${getMeals(today).length} meal${getMeals(today).length===1?'':'s'} logged today</div></div><button class="btn" id="gomeals">Log a meal</button></div>`;
 if(TT.p>=t.p)autoDaily(0);else autoDaily(0,false);if(TT.cal>=t.c*.9&&TT.cal<=t.c*1.05)autoDaily(1);else autoDaily(1,false);try{renderTodayPlan()}catch(_){}};
@@ -1684,10 +1699,10 @@ document.addEventListener('click',e=>{const q=e.target.closest('[data-ql]');if(q
 const b=e.target.closest('[data-tp]');if(!b)return;const id=b.dataset.tp,M=getMeals(today),ex=M.find(m=>m.plan===id);
 if(ex){setMeals(M.filter(m=>m!==ex),today);play('down');buzz(10);renderMeals();toast('Removed');return}
 const x=todaysPlan().find(y=>y.r.id===id);if(!x)return;vd=today;addMeal({name:x.r.name,type:x.r.cat==='Snacks'?'Snack':x.r.cat,cal:x.cal,p:x.p,c:x.c,f:x.fat,img:'',plan:id});const nb=document.querySelector(`[data-tp="${id}"]`);if(nb)burst(nb,14)});
-const cardHTML=m=>{const th=m.img?`<img src="${m.img}" alt="">`:`<div class="noimg">${esc((m.name||'?')[0])}</div>`;
+const cardHTML=m=>{const th=m.img?`<img src="${m.img}" alt="">`:`<div class="noimg">${ICON.flame}</div>`;
 if(m.status==='analyzing')return`<div class="mcard an" data-id="${m.id}"><div class="mth">${th}<div class="ov">${ring(0,54,5,'#fff','<b class="pc">0%</b>')}</div></div><div class="mbd"><b>Analyzing food…</b><i class="sk"></i><i class="sk s2"></i><span class="note">We'll log it as soon as it's done</span></div></div>`;
 if(m.status==='error')return`<div class="mcard" data-id="${m.id}"><div class="mth">${th}</div><div class="mbd"><b>Couldn't analyze</b><span class="note">${esc(m.err||'Tap to retry or enter it manually')}</span><div class="row" style="margin-top:6px"><button class="btn sm" data-retry="${m.id}">Retry</button><button class="btn sm" data-del="${m.id}">Remove</button></div></div></div>`;
-return`<button class="mcard" data-id="${m.id}"><div class="mth">${th}</div><div class="mbd"><div class="mt"><b>${esc(m.name)}</b><span>${m.t}</span></div><div class="kc">${ICON.flame}${m.cal.toLocaleString()} calories</div><div class="mm"><span>${ICON.p}${m.p}g</span><span>${ICON.c}${m.c}g</span><span>${ICON.f}${m.f}g</span></div></div></button>`};
+return`<button class="mcard${m.img?'':' ni'}" data-id="${m.id}"><div class="mth">${th}</div><div class="mbd"><div class="mt"><b>${esc(m.name)}</b><span>${m.t}</span></div><div class="kc">${ICON.flame}${m.cal.toLocaleString()} calories</div><div class="mm"><span class="mp"><i>P</i>${m.p}g</span><span class="mcb"><i>C</i>${m.c}g</span><span class="mf"><i>F</i>${m.f}g</span></div></div></button>`};
 const upd8=(id,fn,d=vd)=>{const M=getMeals(d),m=M.find(x=>String(x.id)===String(id));if(!m)return null;fn(m);setMeals(M,d);return m};
 const recalc=m=>{if(m.items&&m.items.length&&!m.manual){m.per={cal:m.items.reduce((a,i)=>a+i.cal,0),p:m.items.reduce((a,i)=>a+i.p,0),c:m.items.reduce((a,i)=>a+i.c,0),f:m.items.reduce((a,i)=>a+i.f,0)}}
 const s=m.sv||1,P=m.per||{cal:m.cal,p:m.p,c:m.c,f:m.f};m.cal=Math.round(P.cal*s);m.p=Math.round(P.p*s);m.c=Math.round(P.c*s);m.f=Math.round(P.f*s);return m};
