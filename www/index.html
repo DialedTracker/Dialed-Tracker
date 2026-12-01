@@ -951,6 +951,15 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 .ainm .go{height:48px;border-radius:99px;border:0;color:#fff;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--red),var(--org));cursor:pointer}
 .ainm .err{color:var(--err);font-size:13px;min-height:16px}
 
+/* ===== Dialed HQ ===== */
+.hqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.hqh b{font-weight:800}.hqh span{color:var(--mute);font-size:13px;font-weight:600;flex:1}
+.hqt{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:900 italic 17px Archivo,sans-serif;text-transform:uppercase}
+.hqk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hqk .stat .v{font-size:24px}
+.hqbars{display:flex;align-items:flex-end;gap:4px;height:70px;margin-top:10px;padding:8px;border-radius:14px;background:var(--card)}.hqbars i{flex:1;border-radius:4px 4px 2px 2px;background:var(--fire);min-height:3px}
+.hqcap{margin:6px 0 0;font-size:12px}
+.hqpill{font:800 12px Inter,system-ui,sans-serif;font-style:normal;text-transform:none;padding:4px 10px;border-radius:99px}.hqg{background:#16a34a22;color:var(--ok)}.hqa{background:#f59e0b22;color:#d97706}.hqx{background:#dc262622;color:var(--err)}.hqn{background:var(--line);color:var(--mute)}
+.hqtab{border-radius:14px;overflow:hidden;background:var(--card)}.hqrw{display:grid;grid-template-columns:1.6fr .8fr .8fr 1fr;gap:6px;padding:10px 12px;border-top:1px solid var(--line);font-size:14px;font-weight:700;align-items:center}
+.hqhd{border-top:0;color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}.hqtab small{display:block;color:var(--mute);font-weight:600;font-size:12px}
 /* ===== Liquid Glass ===== */
 :root{
   --spring:cubic-bezier(.2,1.45,.4,1);--ease:cubic-bezier(.25,.8,.25,1);
@@ -1148,7 +1157,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1172,8 +1181,9 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 <div class="sgrp" id="remgrp"><div class="slbl">Reminders</div><label class="srow">Daily goal reminders<input type="checkbox" id="stRem"></label><label class="srow rsub">Evening check-in<input type="time" class="rtime" id="stRemT" value="19:00"></label><label class="srow rsub">Morning kickoff<input type="checkbox" id="stRemAM"></label><label class="srow rsub ramt">Morning time<input type="time" class="rtime" id="stRemAMT" value="08:00"></label><button class="srow sbtn rsub" id="stRemTest">Preview a reminder<span>›</span></button><p class="note" id="remnote"></p></div>
 <div class="sgrp" hidden><div id="stMus"></div></div>
 <div class="sgrp"><button class="srow sbtn" data-go="editplan">Edit my workout plan<span>›</span></button><button class="srow sbtn" data-go="goal">Change goal &amp; rebuild plan<span>›</span></button><button class="srow sbtn" data-go="plan">Membership<span id="stPlan">›</span></button><button class="srow sbtn" data-go="intro">Replay intro<span>›</span></button></div>
-<div class="sgrp"><div class="slbl">Subscription</div><button class="srow sbtn" data-go="manage">Manage subscription<span>›</span></button><button class="srow sbtn" data-go="restore">Restore purchases<span>›</span></button></div>
+<div class="sgrp"><div class="slbl">Subscription</div><button class="srow sbtn" data-go="manage">Manage subscription<span>›</span></button><button class="srow sbtn" data-go="restore">Restore purchases<span>›</span></button><button class="srow sbtn" data-go="redeem">Redeem a code<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Legal</div><button class="srow sbtn" data-go="privacy">Privacy Policy<span>›</span></button><button class="srow sbtn" data-go="terms">Terms of Use<span>›</span></button></div>
+<div class="sgrp" id="hqgrp" hidden><div class="slbl">Owner</div><button class="srow sbtn" data-go="hq">Dialed HQ<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Help</div><button class="srow sbtn" data-go="assistant"><span id="aisetlbl">Ask your assistant</span><span>›</span></button><button class="srow sbtn" data-go="support">Contact support<span>›</span></button><button class="srow sbtn" data-go="rules">Community rules<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Account</div><button class="srow sbtn" data-go="restart">Start setup over<span>›</span></button><button class="srow sbtn danger" data-go="delete">Delete account &amp; data</button></div>
 <details class="sgrp hsd"><summary class="srow">Health &amp; safety<span>›</span></summary><div class="disc" style="padding:4px 16px 14px" id="setdisc"></div></details>
@@ -1230,13 +1240,14 @@ const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(S
 const sample={limits:async()=>({images:true}),json:async(text,o={})=>{const sb=await load();const images=await Promise.all((o.images||[]).slice(0,3).map(async b=>({type:b.type||'image/jpeg',data:await b64(b)})));
   const{data,error}=await sb.functions.invoke('ai-scan',{body:{prompt:text,images,mode:['assistant','judge'].includes(o.mode)?o.mode:'scan'}});
   if(error){let m='Scan failed. Try again.';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}return data}};
+window.DIALED_OWNER={claim:async c=>{const sb=await load();await uid();const{data,error}=await sb.rpc('claim_owner',{p_code:c});if(error)throw error;return data||{ok:false}},isOwner:async()=>{try{const sb=await load();await uid();const{data,error}=await sb.rpc('is_owner');if(error)return null;return!!data}catch(_){return null}},stats:async()=>{const sb=await load();await uid();const{data,error}=await sb.rpc('hq_stats');if(error)throw error;return data}};
 window.DIALED_NATIVE_BACKEND=true;
 window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 })();
 </script>
 <script>
 {
-const BUILD='1796103000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796104000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2481,7 +2492,7 @@ $('gear').addEventListener('click',openSet);$('setclose').addEventListener('clic
 $('setsheet').addEventListener('click',e=>{if(e.target.id==='setsheet')return closeSet();
 const th=e.target.closest('[data-th]');if(th){S.set('theme',th.dataset.th);applyTheme();renderSet();play('up');buzz(10);return}
 const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;
-if(k==='editplan'){closeSet();isCustom()?openEditor(false):openDays()}else if(k==='blocked'){closeSet();openBlocked()}else if(k==='refer'){closeSet();openRefer()}else if(k==='lbname'){closeSet();openLbName()}else if(k==='assistant'){closeSet();openAI()}else if(k==='support'){location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('Dialed support')}else if(k==='rules'){closeSet();openFin('Community rules','<p class="note" style="margin:0 0 10px">Compete is for friendly competition. To keep it that way:</p><ul class="rules"><li>Be kind. No bullying, harassment or hate.</li><li>No nudity, sexual content or violence.</li><li>No spam, ads or fake accounts.</li><li>Only post photos and videos you have the right to share.</li><li>Don’t share anyone’s private information.</li></ul><p class="note" style="margin:10px 0 0">Tap ⋯ on any post or person to report or block them. We review reports within 24 hours and remove content or people that break these rules.</p>')}else if(k==='goal'){closeSet();openOb()}else if(k==='plan'){closeSet();openPay()}else if(k==='intro'){closeSet();runSplash()}
+if(k==='editplan'){closeSet();isCustom()?openEditor(false):openDays()}else if(k==='blocked'){closeSet();openBlocked()}else if(k==='refer'){closeSet();openRefer()}else if(k==='lbname'){closeSet();openLbName()}else if(k==='assistant'){closeSet();openAI()}else if(k==='hq'){closeSet();openHQ()}else if(k==='redeem'){closeSet();openRedeem()}else if(k==='support'){location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('Dialed support')}else if(k==='rules'){closeSet();openFin('Community rules','<p class="note" style="margin:0 0 10px">Compete is for friendly competition. To keep it that way:</p><ul class="rules"><li>Be kind. No bullying, harassment or hate.</li><li>No nudity, sexual content or violence.</li><li>No spam, ads or fake accounts.</li><li>Only post photos and videos you have the right to share.</li><li>Don’t share anyone’s private information.</li></ul><p class="note" style="margin:10px 0 0">Tap ⋯ on any post or person to report or block them. We review reports within 24 hours and remove content or people that break these rules.</p>')}else if(k==='goal'){closeSet();openOb()}else if(k==='plan'){closeSet();openPay()}else if(k==='intro'){closeSet();runSplash()}
 else if(k==='manage'){iapManage()}else if(k==='restore'){iapRestore()}else if(k==='privacy'||k==='terms'){closeSet();openLegal(k)}else if(k==='restart'){if(g.dataset.armed){try{Object.keys(localStorage).filter(x=>x.startsWith('cut_')&&!/hint_/.test(x)).forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}else{g.dataset.armed=1;g.firstChild.textContent='Tap again: your plan, logs and settings reset';setTimeout(()=>{if(g.isConnected){delete g.dataset.armed;g.firstChild.textContent='Start setup over'}},4000)}}else if(k==='delete'){closeSet();openDelete()}
 else if(k==='reset'){if(g.dataset.armed){try{Object.keys(localStorage).filter(x=>x.startsWith('cut_')).forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}else{g.dataset.armed=1;g.textContent='Tap again to erase everything';setTimeout(()=>{if(g.isConnected){delete g.dataset.armed;g.textContent='Reset all data'}},4000)}}});
 $('setsheet').addEventListener('change',e=>{const t=e.target;if(t.dataset.sf){if(!t.checked&&Object.values(FEAT).filter(Boolean).length===1){t.checked=true;toast('Keep at least one');return}FEAT[t.dataset.sf]=t.checked;S.set('feat',FEAT);applyFeat();renderTodayWO&&renderTodayWO();return}if(t.id==='stSnd'){snd=t.checked;S.set('snd',snd)}if(t.id==='stBuzz'){vib=t.checked;S.set('vib',vib)}if(t.id==='stIntro')S.set('intro',t.checked);if(t.id==='stLive')S.set('liveCam',t.checked);if(t.id==='stJoin'){cjoined=t.checked;S.set('joined',cjoined);lastSent='';if(cjoined)syncSoon();else if(cdb&&myId){cdb.doc('players/'+myId).delete().catch(()=>{})}try{renderCompete()}catch(_){}toast(cjoined?'You\'re on the leaderboards':'Hidden from leaderboards')}if(t.id==='stShw'){S.set('shareW',t.checked);lastSent='';syncSoon()}if(t.id==='stCool'){S.set('coolOn',t.checked);try{renderTrain()}catch(_){}}});
@@ -2574,6 +2585,46 @@ ccErr='';S.set('creatorCode',v);
 /* When the backend is connected: supabase.rpc('redeem_creator_code',{p_code:v}) checks the code and links the creator. */
 try{const P=IAP();if(P&&P.setAttributes)P.setAttributes({attributes:{creator_code:v}})}catch(_){}
 play('win');buzz([15,30,15]);toast('Creator code '+v+' applied');return true};
+/* ===== owners: one-time owner codes + Dialed HQ ===== */
+const OWNRX=/^OWN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
+const ownerOn=()=>!!S.get('owner',0);
+const setOwner=on=>{S.set('owner',on?1:0);const g=$('hqgrp');if(g)g.hidden=!on;
+  const m=S.get('membership',null);
+  if(on){if(!m||m.plan==='free'||m.lapsed)S.set('membership',{plan:'yearly',at:today,owner:true})}
+  else if(m&&m.owner)S.set('membership',null);
+  try{renderMember()}catch(_){}try{refreshPro()}catch(_){}};
+const claimOwner=async v=>{if(!window.DIALED_OWNER){ccErr='Owner codes work in the Dialed iPhone app.';toast(ccErr);return false}
+  try{const r=await DIALED_OWNER.claim(v);
+    if(r&&r.ok){ccErr='';setOwner(true);play('win');buzz([20,40,20]);
+      if($('onb')&&!$('onb').hidden){$('onb').hidden=true;try{getDialed()}catch(_){}}
+      try{closeFin()}catch(_){}party('Owner access on','Dialed HQ is in Settings. Your own workouts and food stay separate.');return true}
+    ccErr=(r&&r.error)||"That code isn't valid.";toast(ccErr);return false}
+  catch(_){ccErr="Couldn't reach Dialed. Check your connection.";toast(ccErr);return false}};
+/* confirm owner status with the server on launch; only act on a clear yes or no (offline leaves it alone) */
+if(window.DIALED_OWNER)setTimeout(()=>DIALED_OWNER.isOwner().then(o=>{if(o===true&&!ownerOn())setOwner(true);else if(o===false&&ownerOn())setOwner(false);else{const g=$('hqgrp');if(g)g.hidden=!ownerOn()}}),1500);
+const openRedeem=()=>openFin('Redeem a code','<p class="note" style="margin:0 0 12px">Enter a creator code or an owner code.</p><div class="ccrow"><input id="rdin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code"><button class="btn sm p" id="rdgo">Apply</button></div><p class="ccerr" id="rderr" role="alert"></p>');
+document.addEventListener('click',async e=>{if(e.target.id!=='rdgo')return;const v=(($('rdin')||{}).value||'').trim().toUpperCase(),er=$('rderr');
+  if(!v){er.textContent='Enter a code first';return}
+  if(OWNRX.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
+  if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3–24 letters or numbers';return}
+  S.set('creatorCode',v);try{const P=IAP();if(P&&P.setAttributes)P.setAttributes({attributes:{creator_code:v}})}catch(_){}play('win');toast('Creator code '+v+' saved');closeFin()});
+const cad=c=>((+c||0)/100).toLocaleString('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0});
+const hqHTML=d=>{const U=d.users||{},A=d.ai||{},M=d.money||{},C=d.compete||{},F=d.friends||{};
+  const fail=A.total?Math.round(A.failed/A.total*100):0,hl=A.total===0?['Quiet','hqn']:fail<=5?['Healthy','hqg']:fail<=15?['Watch','hqa']:['Problem','hqx'];
+  const sg=d.signups14||[],mx=Math.max(1,...sg.map(x=>x.n));
+  const k=(v,l)=>`<div class="stat"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  return `<div class="hqh"><b>Live from your database</b><span>Updated ${new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span><button class="btn sm" id="hqre">Refresh</button></div>
+  <h3 class="hqt">Users</h3><div class="grid hqk">${k((U.total||0).toLocaleString(),'total')}${k('+'+(U.today||0),'new today')}${k('+'+(U.week||0),'this week')}${k((U.active7||0).toLocaleString(),'active 7 days')}</div>
+  <div class="hqbars" aria-label="Sign-ups, last 14 days">${sg.map(x=>`<i style="height:${Math.max(4,Math.round(x.n/mx*100))}%" title="${x.d}: ${x.n}"></i>`).join('')}</div><p class="note hqcap">Sign-ups, last 14 days</p>
+  <h3 class="hqt">Money</h3><div class="grid hqk">${k(cad(M.mrr_cad_cents),'monthly revenue')}${k(M.paying_subscribers||0,'paying')}${k(M.trials||0,'on trial')}${k(F.purchased||0,'friend sales')}</div>
+  <h3 class="hqt">AI <span class="hqpill ${hl[1]}">${hl[0]}</span></h3><div class="grid hqk">${k(d.scans_today||0,'scans today')}${k((A.chats||0),'coach chats 24h')}${k(fail+'%','errors 24h')}${k(((A.avg_ms||0)/1000).toFixed(1)+'s','avg time')}</div>
+  <h3 class="hqt">Community</h3><div class="grid hqk">${k(C.players||0,'in Compete')}${k(C.posts||0,'posts')}${k(C.reports||0,'reports')}${k(d.owners||0,'owners')}</div>
+  <h3 class="hqt">Creators</h3>${(d.creators||[]).length?`<div class="hqtab"><div class="hqrw hqhd"><span>Creator</span><span>Sign-ups</span><span>Paying</span><span>Owed</span></div>${d.creators.map(c=>`<div class="hqrw"><span><b>${esc(c.name||'')}</b><small>${esc(c.codes||'')}</small></span><span>${c.signups||0}</span><span>${c.paying||0}</span><span>${cad(c.owed)}</span></div>`).join('')}</div>`:'<p class="note">No creators yet.</p>'}`};
+const openHQ=async()=>{if(!window.DIALED_OWNER){openFin('Dialed HQ','<p class="note">Dialed HQ works in the iPhone app.</p>');return}
+  openFin('Dialed HQ','<div id="hqb"><p class="note">Loading live numbers…</p></div>');
+  try{const d=await DIALED_OWNER.stats();const b=$('hqb');if(b)b.innerHTML=hqHTML(d)}
+  catch(e){const b=$('hqb');if(b)b.innerHTML=/not allowed|42501/.test(String(e&&(e.message||e.code)))?'<p class="note">This account isn\'t an owner.</p>':'<p class="note">Couldn\'t load HQ. Check your connection and try again.</p>'}};
+document.addEventListener('click',e=>{if(e.target.id==='hqre'){openHQ()}});
 const renderCard=()=>{const P=PLANS[paySel];$('obbar').style.width='100%';
 $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" aria-label="Back to plans">‹ Plans</button><h2>Secure checkout</h2><p class="lead">You're one step from your full plan.</p>
 <div class="cc"><div class="cc-top"><span class="cc-chip"></span><span class="cc-brand">${brand('wmono')}</span></div><div class="cc-num">•••• •••• •••• ••••</div><div class="cc-row"><span>NAME ON CARD</span><span>MM/YY</span></div></div>
@@ -2590,7 +2641,7 @@ $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" ari
 $('obbody').addEventListener('click',e=>{if(e.target.id==='ckback'){renderPay();play('up')}
 const w=$('ccwrap');if(!w)return;
 if(e.target.id==='ccopen'){ccOpen=true;ccErr='';w.innerHTML=codeBox();setTimeout(()=>{const i=$('ccin');if(i)i.focus()},30);play('up');return}
-if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
+if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(OWNRX.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
 if(e.target.id==='ccrm'){if(friendOn()){S.set('friendCode','');ccOpen=true;renderPay();toast('Code removed');return}S.set('creatorCode','');ccOpen=true;w.innerHTML=codeBox();toast('Code removed');return}});
 $('obbody').addEventListener('keydown',e=>{if(e.target.id==='ccin'&&e.key==='Enter'){e.preventDefault();const b=$('ccapply');if(b)b.click()}});
 $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');try{e.target.setSelectionRange(c,c)}catch(_){}}});
