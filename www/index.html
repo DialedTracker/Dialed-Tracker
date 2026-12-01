@@ -1157,7 +1157,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6234) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1247,7 +1247,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796104000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796096234';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2583,7 +2583,7 @@ const applyCode=()=>{const v=($('ccin').value||'').trim().toUpperCase();
 if(!v){ccErr='Enter a code first';return false}if(!/^[A-Z0-9_-]{3,24}$/.test(v)){ccErr='Codes are 3–24 letters or numbers';return false}
 ccErr='';S.set('creatorCode',v);
 /* When the backend is connected: supabase.rpc('redeem_creator_code',{p_code:v}) checks the code and links the creator. */
-try{const P=IAP();if(P&&P.setAttributes)P.setAttributes({attributes:{creator_code:v}})}catch(_){}
+rcAttr(v);
 play('win');buzz([15,30,15]);toast('Creator code '+v+' applied');return true};
 /* ===== owners: one-time owner codes + Dialed HQ ===== */
 const OWNRX=/^OWN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
@@ -2607,7 +2607,7 @@ document.addEventListener('click',async e=>{if(e.target.id!=='rdgo')return;const
   if(!v){er.textContent='Enter a code first';return}
   if(OWNRX.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
   if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3–24 letters or numbers';return}
-  S.set('creatorCode',v);try{const P=IAP();if(P&&P.setAttributes)P.setAttributes({attributes:{creator_code:v}})}catch(_){}play('win');toast('Creator code '+v+' saved');closeFin()});
+  S.set('creatorCode',v);rcAttr(v);play('win');toast('Creator code '+v+' saved');closeFin()});
 const cad=c=>((+c||0)/100).toLocaleString('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0});
 const hqHTML=d=>{const U=d.users||{},A=d.ai||{},M=d.money||{},C=d.compete||{},F=d.friends||{};
   const fail=A.total?Math.round(A.failed/A.total*100):0,hl=A.total===0?['Quiet','hqn']:fail<=5?['Healthy','hqg']:fail<=15?['Watch','hqa']:['Problem','hqx'];
@@ -3039,6 +3039,7 @@ iapReady=(async()=>{if(!key||/YOUR_/.test(key))return null;await P.configure({ap
 try{if(window.DialedSB){const sb=await window.DialedSB();const{data}=await sb.auth.getUser();if(data&&data.user)await P.logIn({appUserID:data.user.id})}}catch(_){}
 try{const off=await P.getOfferings();const c=off&&off.current;const ps=pk=>pk&&pk.product&&pk.product.priceString;if(c){iapPrices={yearly:ps(c.annual),monthly:ps(c.monthly)};Object.keys(iapPrices).forEach(k=>{if(!iapPrices[k])delete iapPrices[k]});if(!$('onb').hidden&&$('paygo'))renderPay()}}catch(_){}
 return P})().catch(()=>null);return iapReady};
+const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};
 const iapActive=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[RC.entitlement]);
 const iapSync=async()=>{const P=await iapInit();if(!P)return;try{const r=await P.getCustomerInfo();const ci=r&&r.customerInfo;const m=S.get('membership',null);
 if(iapActive(ci)){const pid=String(ci.entitlements.active[RC.entitlement].productIdentifier||'');S.set('membership',{plan:/year|annual/i.test(pid)?'yearly':'monthly',at:(m&&m.at)||today,store:true})}
