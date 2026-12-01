@@ -968,14 +968,17 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 #coolsheet,#trk{--g-fill:color-mix(in srgb,var(--org) 14%,rgba(255,255,255,.09));--g-fill2:color-mix(in srgb,var(--red) 10%,rgba(255,255,255,.03));--g-hair:rgba(255,255,255,.22);--g-glow:rgba(255,255,255,.2);--g-depth:rgba(0,0,0,.35);--g-drop:rgba(0,0,0,.6);--g-ink:#f3f4f8;--g-sh1:.22;--g-sh2:.1}
 
 /* ---- material ---- */
+:root{--g-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 .gl:not(header .gearb):not(header .aib):not(#aibtn){position:relative}
 .gl{isolation:isolate;overflow:hidden;-webkit-tap-highlight-color:transparent;border:0!important;
-  transform:translateZ(0) scale(var(--s,1));transition:transform .55s var(--spring),box-shadow .45s var(--ease)}
+  transform:translateZ(0) translate(var(--px,0px),var(--py,0px)) scale(calc(var(--s,1) * var(--sx,1)),calc(var(--s,1) * var(--sy,1)));transition:transform .55s var(--spring),box-shadow .45s var(--ease)}
 /* smooth shine: a soft wash of light from the top-left that fades out, and a faint bounce light bottom-right. No lines. */
 .gl::before,body>nav::before,.glens::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;
   background:
-    radial-gradient(120% 95% at 12% -18%,rgba(255,255,255,var(--g-sh1)) 0%,rgba(255,255,255,calc(var(--g-sh1)*.35)) 38%,rgba(255,255,255,0) 66%),
-    radial-gradient(70% 80% at 96% 125%,rgba(255,255,255,var(--g-sh2)) 0%,rgba(255,255,255,0) 62%)}
+    radial-gradient(115% 95% at calc(22% + (.5 - var(--lx,.5)) * 70%) calc(-14% - var(--ly,.5) * 22%),rgba(255,255,255,var(--g-sh1)) 0%,rgba(255,255,255,calc(var(--g-sh1)*.32)) 40%,rgba(255,255,255,0) 68%),
+    radial-gradient(70% 80% at calc(88% - (.5 - var(--lx,.5)) * 40%) calc(118% + var(--ly,.5) * 10%),rgba(255,255,255,var(--g-sh2)) 0%,rgba(255,255,255,0) 62%),
+    var(--g-grain);
+  background-size:auto,auto,160px 160px;background-blend-mode:normal,normal,soft-light}
 /* touch light: blooms under the finger */
 .gl::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
   background:radial-gradient(150px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.5),rgba(255,255,255,.1) 45%,transparent 70%);
@@ -987,22 +990,22 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 /* clear glass: secondary buttons, chips, header bubbles */
 .btn:not(.p),.chip2:not([aria-pressed=true]),header .gearb,header .aib,#aibtn{color:var(--g-ink)!important;
   background:linear-gradient(160deg,var(--g-fill),var(--g-fill2))!important;
-  -webkit-backdrop-filter:blur(12px) saturate(190%);backdrop-filter:blur(12px) saturate(190%);
-  box-shadow:inset 0 0 0 .5px var(--g-hair),inset 0 0 22px -8px var(--g-glow),inset 0 -14px 22px -16px var(--g-depth),0 10px 28px -14px var(--g-drop),0 1px 3px -1px var(--g-drop)!important}
+  -webkit-backdrop-filter:blur(14px) saturate(200%) contrast(1.04);backdrop-filter:blur(14px) saturate(200%) contrast(1.04);
+  box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,calc(var(--g-sh1)*1.3)),inset -1px -1px 1px -.5px rgba(255,255,255,calc(var(--g-sh2)*1.4)),inset 2px 0 4px -2px rgba(255,120,230,.22),inset -2px 0 4px -2px rgba(110,200,255,.24),inset 0 0 0 .5px var(--g-hair),inset 0 0 22px -8px var(--g-glow),inset 0 -14px 22px -16px var(--g-depth),0 12px 30px -16px var(--g-drop),0 2px 4px -2px var(--g-drop)!important}
 header .gearb,header .aib,#aibtn{border-radius:50%!important;color:#fff!important;--g-fill:rgba(255,255,255,.18);--g-fill2:rgba(255,255,255,.07);--g-hair:rgba(255,255,255,.45);--g-glow:rgba(255,255,255,.4);--g-sh1:.55;--g-sh2:.2;--g-depth:rgba(20,0,70,.25)}
 
 /* tinted glass: primary actions, translucent colour-wheel tint */
 .btn.p,#paygo,#unlock,.playbtn,.gwgo,.chip2[aria-pressed=true]{color:#fff!important;--g-sh1:.42;--g-sh2:.2;
   background:linear-gradient(115deg,color-mix(in srgb,var(--red) 80%,transparent),color-mix(in srgb,var(--org) 80%,transparent))!important;
   -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.4),inset 0 0 24px -8px rgba(255,255,255,.6),inset 0 -14px 24px -16px rgba(10,0,50,.35),
+  box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.7),inset -1px -1px 1px -.5px rgba(255,255,255,.3),inset 2px 0 4px -2px rgba(255,150,240,.3),inset -2px 0 4px -2px rgba(130,220,255,.3),inset 0 0 0 .5px rgba(255,255,255,.35),inset 0 0 24px -8px rgba(255,255,255,.55),inset 0 -14px 24px -16px rgba(10,0,50,.35),
     0 16px 32px -16px color-mix(in srgb,var(--org) 85%,transparent),0 2px 6px -3px rgba(20,10,60,.3)!important}
 
 /* ---- tab bar: floating glass capsule + sliding tinted lens ---- */
 body>nav{left:16px!important;right:16px!important;bottom:16px!important;border:0!important;border-radius:999px!important;overflow:visible!important;padding:6px!important;
   background:linear-gradient(160deg,var(--g-fill),var(--g-fill2))!important;
   -webkit-backdrop-filter:blur(16px) saturate(200%);backdrop-filter:blur(16px) saturate(200%);
-  box-shadow:inset 0 0 0 .5px var(--g-hair),inset 0 0 24px -8px var(--g-glow),inset 0 -14px 24px -18px var(--g-depth),0 18px 40px -18px var(--g-drop),0 2px 6px -3px var(--g-drop)!important}
+  box-shadow:inset 2px 2px 1px -1px rgba(255,255,255,calc(var(--g-sh1)*1.2)),inset -1.5px -1.5px 1px -1px rgba(255,255,255,calc(var(--g-sh2)*1.3)),inset 3px 0 5px -3px rgba(255,120,230,.2),inset -3px 0 5px -3px rgba(110,200,255,.22),inset 0 0 0 .5px var(--g-hair),inset 0 0 24px -8px var(--g-glow),inset 0 -14px 24px -18px var(--g-depth),0 20px 44px -20px var(--g-drop),0 3px 8px -4px var(--g-drop)!important}
 body>nav .wrap{position:relative;z-index:2;gap:0!important;overflow:visible!important}
 body>nav [data-t]{position:relative;z-index:2;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:999px!important;
   color:var(--g-ink)!important;font-weight:800!important;transition:transform .5s var(--spring),opacity .3s}
@@ -1010,10 +1013,10 @@ body>nav [data-t]:not([aria-selected=true]){opacity:.75}
 body>nav [data-t][aria-selected=true]{background:linear-gradient(100deg,var(--lab1),var(--lab2))!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;transition:opacity .3s ease .2s,transform .5s var(--spring)}
 body>nav [data-t].is-press{transform:scale(1.08)}
 .glens{position:absolute;z-index:1;top:50%;height:48px;margin-top:-24px;left:0;width:60px;border-radius:999px;pointer-events:none;overflow:hidden;
-  translate:var(--lx,0) 0;transition:translate .6s cubic-bezier(.3,1.2,.45,1),width .6s cubic-bezier(.3,1.2,.45,1);
+  translate:var(--lensx,0) 0;transition:translate .6s cubic-bezier(.3,1.2,.45,1),width .6s cubic-bezier(.3,1.2,.45,1);
   --g-sh1:.7;--g-sh2:.3;
   background:linear-gradient(160deg,color-mix(in srgb,var(--org) 14%,rgba(255,255,255,.62)),color-mix(in srgb,var(--red) 12%,rgba(255,255,255,.38)));
-  box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 0 16px -4px rgba(255,255,255,.9),inset 0 -10px 18px -14px color-mix(in srgb,var(--org) 50%,transparent),0 8px 18px -10px color-mix(in srgb,var(--org) 55%,transparent)}
+  box-shadow:inset 1.5px 1.5px 1px -.5px rgba(255,255,255,.95),inset 2px 0 4px -2px rgba(255,120,230,.25),inset -2px 0 4px -2px rgba(110,200,255,.28),inset 0 0 0 .5px rgba(255,255,255,.7),inset 0 0 16px -4px rgba(255,255,255,.9),inset 0 -10px 18px -14px color-mix(in srgb,var(--org) 50%,transparent),0 8px 18px -10px color-mix(in srgb,var(--org) 55%,transparent)}
 :root[data-theme=dark] .glens{--g-sh1:.28;--g-sh2:.12;background:linear-gradient(160deg,color-mix(in srgb,var(--org) 30%,rgba(255,255,255,.12)),color-mix(in srgb,var(--red) 24%,rgba(255,255,255,.05)));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 0 0 16px -4px rgba(255,255,255,.25),0 8px 18px -10px rgba(0,0,0,.6)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .glens{--g-sh1:.28;--g-sh2:.12;background:linear-gradient(160deg,color-mix(in srgb,var(--org) 30%,rgba(255,255,255,.12)),color-mix(in srgb,var(--red) 24%,rgba(255,255,255,.05)));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.25),inset 0 0 16px -4px rgba(255,255,255,.25),0 8px 18px -10px rgba(0,0,0,.6)}}
 .glens.go{animation:glMorph .6s var(--ease)}
@@ -1145,7 +1148,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 1000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1233,7 +1236,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796101000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796103000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3212,19 +3215,23 @@ window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushE
 (()=>{
 const SEL='.btn,.chip2,.playbtn,.gwgo,#paygo,#unlock,header .gearb,header .aib,#aibtn,.tk-start';
 const tag=()=>document.querySelectorAll(SEL).forEach(e=>e.classList.add('gl'));
-tag();let qd=0;new MutationObserver(()=>{if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;tag()})}).observe(document.body,{childList:true,subtree:true});
+tag();let qd=0;new MutationObserver(()=>{if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;tag();light()})}).observe(document.body,{childList:true,subtree:true});
+const light=()=>{const H=innerHeight,W=innerWidth;document.querySelectorAll('.gl,body>nav,.glens').forEach(el=>{const r=el.getBoundingClientRect();if(r.bottom<-50||r.top>H+50)return;el.style.setProperty('--lx',((r.left+r.width/2)/W).toFixed(3));el.style.setProperty('--ly',((r.top+r.height/2)/H).toFixed(3))})};
+let lq=0;const lsched=()=>{if(lq)return;lq=1;requestAnimationFrame(()=>{lq=0;light()})};addEventListener('scroll',lsched,{passive:true,capture:true});addEventListener('resize',lsched);setTimeout(light,60);
 const glOf=t=>t&&t.closest&&(t.closest('.gl')||t.closest('nav [data-t]'));
 const spot=(el,x,y)=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((x-r.left)/r.width*100).toFixed(1)+'%');el.style.setProperty('--my',((y-r.top)/r.height*100).toFixed(1)+'%')};
-let cur=null;
-addEventListener('pointerdown',e=>{const el=glOf(e.target);if(!el)return;cur=el;el.classList.add('is-press');spot(el,e.clientX,e.clientY)},true);
-addEventListener('pointermove',e=>{if(cur)spot(cur,e.clientX,e.clientY)},true);
-const up=()=>{if(!cur)return;const el=cur;cur=null;el.classList.remove('is-press');setTimeout(()=>{el.style.removeProperty('--mx');el.style.removeProperty('--my')},500)};
+let cur=null,ox=0,oy=0;
+addEventListener('pointerdown',e=>{const el=glOf(e.target);if(!el)return;cur=el;ox=e.clientX;oy=e.clientY;el.classList.add('is-press');spot(el,e.clientX,e.clientY)},true);
+addEventListener('pointermove',e=>{if(!cur)return;spot(cur,e.clientX,e.clientY);const dx=Math.max(-40,Math.min(40,e.clientX-ox)),dy=Math.max(-30,Math.min(30,e.clientY-oy));
+  const k=Math.min(1,Math.hypot(dx,dy)/40);cur.style.setProperty('--px',(dx*.18).toFixed(1)+'px');cur.style.setProperty('--py',(dy*.18).toFixed(1)+'px');
+  const ax=Math.abs(dx)>=Math.abs(dy);cur.style.setProperty('--sx',(1+(ax?.05:-.025)*k).toFixed(3));cur.style.setProperty('--sy',(1+(ax?-.03:.05)*k).toFixed(3))},true);
+const up=()=>{if(!cur)return;const el=cur;cur=null;el.classList.remove('is-press');['--px','--py','--sx','--sy'].forEach(p=>el.style.removeProperty(p));setTimeout(()=>{el.style.removeProperty('--mx');el.style.removeProperty('--my')},500)};
 addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
 /* tab lens */
 const wrap=document.querySelector('body>nav .wrap');if(!wrap)return;
 const lens=document.createElement('div');lens.className='glens';wrap.prepend(lens);
 const place=(anim)=>{const b=wrap.querySelector('[data-t][aria-selected=true]');if(!b)return;
-  lens.style.width=b.offsetWidth+'px';lens.style.setProperty('--lx',b.offsetLeft+'px');
+  lens.style.width=b.offsetWidth+'px';lens.style.setProperty('--lensx',b.offsetLeft+'px');
   if(anim){lens.classList.remove('go');void lens.offsetWidth;lens.classList.add('go')}};
 lens.style.transition='none';place(false);requestAnimationFrame(()=>{lens.style.transition=''});
 new MutationObserver(()=>place(true)).observe(wrap,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
