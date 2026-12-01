@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <script>/* test builds only: show any error on screen so it can be photographed */
 (function(){try{var C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return}catch(_){return}
+try{document.documentElement.classList.add('capnative')}catch(_){}
 var on=function(){var c=window.DIALED_CONFIG||{};return !c.revenuecatIos&&!c.revenuecatAndroid};
 function show(m){try{if(!on())return;var d=document.getElementById('dlerr');if(!d){d=document.createElement('div');d.id='dlerr';d.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:2147483647;background:#b91c1c;color:#fff;font:600 13px/1.35 -apple-system,system-ui,sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap;max-height:45vh;overflow:auto;box-shadow:0 8px 30px #0008';d.onclick=function(){d.remove()};d.dataset.n='0';(document.body||document.documentElement).appendChild(d);d.textContent='Test build error (tap to hide). Send Claude a photo of this:'}
 var n=+d.dataset.n+1;d.dataset.n=n;if(n<=6)d.textContent+='\n\n'+n+'. '+String(m).slice(0,400)}catch(_){}}
@@ -953,6 +954,8 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 
 /* ===== Dialed HQ ===== */
 #hqov{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#05060f 50%,#0c0d10 50%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#hqov[hidden]{display:none}#hqov iframe{border:0;width:100%;height:100%;display:block;background:#0c0d10}html.hqon,html.hqon body{overflow:hidden}
+.apponly{display:none}html.capnative .apponly{display:block}html.capnative .webonly{display:none}
+.pra-i span b{display:inline!important;font-size:inherit}#chcount{margin-left:8px}.prx-ed{margin-left:auto;border:0;background:none;color:var(--org);font:800 14px/1 inherit;padding:8px 4px;cursor:pointer}.prx-ed[hidden]{display:none}.pra-i span+span{display:block}.prx-del{flex:none}.prx-del.arm,.prx-all.arm{background:#dc2626!important;color:#fff!important;border-color:transparent!important}.prx-all{width:100%;margin-top:12px;color:var(--err,#ef4444)}
 .hqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.hqh b{font-weight:800}.hqh span{color:var(--mute);font-size:13px;font-weight:600;flex:1}
 .hqt{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:900 italic 17px Archivo,sans-serif;text-transform:uppercase}
 .hqk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hqk .stat .v{font-size:24px}
@@ -1125,7 +1128,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 <section id="log">
 <div class="card rankc" id="rankc"></div>
 <div class="card"><div class="rhead" style="margin:0 0 4px"><h3>Milestones</h3><span class="note" id="mscount"></span></div><div id="msnext" class="msnext"></div><div id="msgrid" class="msgrid"></div></div>
-<div class="card"><h3>Personal records</h3><div id="prlist" class="prlist"></div></div>
+<div class="card" id="prcard"><div class="rhead" style="margin:0 0 6px"><h3>Personal records</h3><span class="note" id="chcount"></span><button class="prx-ed" id="predit" aria-pressed="false">Edit</button></div><div id="prch"></div></div>
 <h2>Weigh-ins</h2>
 <div class="card">
 <div class="form">
@@ -1147,18 +1150,18 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 <button class="card rbanner" id="rbanner"><span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span><b>Give friends 20% off</b><small>Get a free month for every friend who joins</small></span><span class="go">›</span></button>
 <div class="card cnote" id="cjoin" hidden></div>
 <div class="card"><div class="rhead" style="margin:0 0 6px"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
-<div class="card"><div class="rhead" style="margin:0 0 6px"><h3>PR attempts</h3><span class="note" id="chcount"></span></div><div id="prch"></div></div>
+
 <div class="card"><div class="rhead" style="margin:0 0 8px"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">+ Post</label></div>
 <input type="file" id="postfile" accept="image/*,video/*" class="hid">
 <div id="composer" hidden></div><div id="feed"></div></div>
 <div class="card"><h3>Activity</h3><div id="cfeed" class="feed"></div></div>
 <details class="card more2"><summary>How it works</summary><h3 style="margin-top:6px">How you score</h3><table class="pts"><tbody>
 <tr><td>New personal record</td><td class="num">40</td></tr><tr><td>PR attempt hit</td><td class="num">+25</td></tr><tr><td>Each daily goal checked</td><td class="num">15</td></tr><tr><td>All 5 daily goals (bonus)</td><td class="num">+25</td></tr><tr><td>Each set completed</td><td class="num">2</td></tr><tr><td>Full workout finished</td><td class="num">+50</td></tr><tr><td>Meal logged (up to 4 a day)</td><td class="num">5</td></tr></tbody></table><p class="note" style="margin-bottom:0">Points reset every Monday. Last week's winner is crowned at the top.</p>
-<h3 style="margin-top:18px">Invite friends</h3><ol class="inv"><li>Open Dialed on claude.ai and tap <b>Share</b>.</li><li>Invite each friend by email with edit access. Teammates on the same Claude plan can join with Contributor access.</li><li>They open the link, set up their plan and tap <b>Join the challenge</b>.</li></ol><p class="note" style="margin:0">Everyone needs a Claude account. Only points, workouts, streaks and cheers are shared. Your meals, photos and weight stay private unless you turn on weight sharing.</p></details>
+<h3 style="margin-top:18px">Invite friends</h3><div class="webonly"><ol class="inv"><li>Open Dialed on claude.ai and tap <b>Share</b>.</li><li>Invite each friend by email with edit access. Teammates on the same Claude plan can join with Contributor access.</li><li>They open the link, set up their plan and tap <b>Join the challenge</b>.</li></ol><p class="note" style="margin:0 0 8px">Everyone needs a Claude account.</p></div><ol class="inv apponly"><li>Go to <b>Settings → Refer a friend</b> and send them your link.</li><li>They install Dialed and set up their plan.</li><li>They show up on the weekly leaderboard here.</li></ol><p class="note" style="margin:0">Only points, workouts, streaks and cheers are shared. Your meals, photos and weight stay private unless you turn on weight sharing.</p></details>
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7552) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8497) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1248,7 +1251,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796097552';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796098497';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2251,13 +2254,23 @@ const names=async ids=>{try{const P=cuser?await cuser.profiles(ids):{};Object.ke
 
 /* PR attempts: each lift has a goal weight. Tick it when you hit it: hype call, new PR logged, next goal set */
 const mainLifts=()=>{const seen=new Set();Object.values(W).forEach(L=>L.forEach(e=>{if(!isTimed(e)&&/squat|deadlift|bench|press|row|pull|thrust|clean|rdl|romanian/i.test(e[0]))seen.add(e[0])}));return[...seen].slice(0,8)};
-const yeahBuddy=()=>{if(!snd)return;try{play('win')}catch(_){}try{const sy=window.speechSynthesis;if(!sy)return;sy.cancel();const u=new SpeechSynthesisUtterance('Yeah buddy!');u.rate=.95;u.pitch=.55;u.volume=1;const v=sy.getVoices().find(x=>/en(-|_)US/i.test(x.lang)&&/male|alex|daniel|fred|aaron/i.test(x.name))||sy.getVoices().find(x=>/^en/i.test(x.lang));if(v)u.voice=v;sy.speak(u)}catch(_){}};
+const yeahBuddy=()=>{if(!snd)return;try{play('win')}catch(_){}};
+let prEdit=false;
 const renderPRch=()=>{const P=S.get('prs',{}),CH=S.get('prch',{}),names=Object.keys(P);const done=S.get('prchlog',[]).length;
-$('chcount').textContent=done?`${done} hit`:'';
+const ed=$('predit');if(ed){ed.hidden=!names.length;ed.textContent=prEdit?'Done':'Edit';ed.setAttribute('aria-pressed',prEdit)}if(!names.length)prEdit=false;
+$('chcount').textContent=done&&!prEdit?`${done} hit`:'';
 const start=mainLifts().filter(n=>!P[n]);
-$('prch').innerHTML=(names.length?names.sort((a,b)=>P[b].w-P[a].w).map(n=>{const best=P[n].w,t=CH[n]||best+prInc(n);
-return`<div class="pra"><div class="pra-i"><b>${esc(n)}</b><span>Best ${best} lb · Next attempt <b class="gl">${t} lb</b></span></div><button class="pra-ck" data-pra="${esc(n)}" aria-label="I hit ${t} lb on ${esc(n)}"></button></div>`}).join(''):'')+
-(start.length?`<div class="pra-new"><p class="note" style="margin:${names.length?'12px':'0'} 0 8px">${names.length?'Add another lift:':'Set your current best to start your first PR attempt.'}</p>${start.slice(0,names.length?3:5).map(n=>`<div class="pra-add"><span>${esc(n)}</span><input type="number" inputmode="decimal" placeholder="lb" data-prnew="${esc(n)}" aria-label="Current best for ${esc(n)} in lb"><button class="btn sm" data-prset="${esc(n)}">Start</button></div>`).join('')}</div>`:'')};
+const when=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+$('prch').innerHTML=(names.length?names.sort((a,b)=>P[b].w-P[a].w).map(n=>{const v=P[n],best=v.w,t=CH[n]||best+prInc(n);
+return`<div class="pra"><div class="pra-i"><b>${esc(n)}</b><span>Best <b>${best} lb</b>${v.from?` · up from ${v.from}`:''}${v.d?` · ${when(v.d)}`:''}</span><span>Next attempt <b class="gl">${t} lb</b></span></div>${prEdit?`<button class="btn sm prx-del" data-prdel="${esc(n)}" aria-label="Remove ${esc(n)}">Remove</button>`:`<button class="pra-ck" data-pra="${esc(n)}" aria-label="I hit ${t} lb on ${esc(n)}"></button>`}</div>`}).join(''):'')+
+(prEdit?`<button class="btn prx-all" id="prreset">Reset all records</button><p class="note" style="margin:8px 0 0">Clears your bests and next attempts so you can start fresh. Points and milestones you already earned stay.</p>`:
+(start.length?`<div class="pra-new"><p class="note" style="margin:${names.length?'12px':'0'} 0 8px">${names.length?'Add another lift:':'Set your current best on a lift. Tick it when you beat the next attempt.'}</p>${start.slice(0,names.length?3:5).map(n=>`<div class="pra-add"><span>${esc(n)}</span><input type="number" inputmode="decimal" placeholder="lb" data-prnew="${esc(n)}" aria-label="Current best for ${esc(n)} in lb"><button class="btn sm" data-prset="${esc(n)}">Start</button></div>`).join('')}</div>`:(names.length?'':'<p class="note">Enter your weight on an exercise and finish all its sets. Your first time sets a baseline; beat it for a PR.</p>')))};
+document.addEventListener('click',e=>{
+  if(e.target.id==='predit'){prEdit=!prEdit;play('up');renderPRch();return}
+  const d=e.target.closest('[data-prdel]');if(d){if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Tap to remove';d.classList.add('arm');setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='Remove';d.classList.remove('arm')}},3000);return}
+    const n=d.dataset.prdel,P=S.get('prs',{}),CH=S.get('prch',{});delete P[n];delete CH[n];S.set('prs',P);S.set('prch',CH);buzz(12);toast(n+' removed');renderPRch();try{syncMe()}catch(_){}return}
+  if(e.target.id==='prreset'){const b=e.target;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Tap again to reset everything';b.classList.add('arm');setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='Reset all records';b.classList.remove('arm')}},3000);return}
+    S.set('prs',{});S.set('prch',{});S.set('prchlog',[]);prEdit=false;buzz([20,40,20]);toast('Personal records reset');renderPRch();try{syncMe()}catch(_){}}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pra]');if(b){yeahBuddy();buzz([30,40,30,40,90]);const n=b.dataset.pra,P=S.get('prs',{}),CH=S.get('prch',{}),prev=P[n]?P[n].w:0,t=CH[n]||prev+prInc(n);
 b.classList.add('on');burst(b,18);P[n]={w:t,d:today,from:prev};S.set('prs',P);const L=S.get('prlog',[]);L.push({n,w:t,d:today});S.set('prlog',L.slice(-200));const CL=S.get('prchlog',[]);CL.push({n,t,d:today});S.set('prchlog',CL.slice(-200));S.set('prUps',S.get('prUps',0)+1);
 const nx=t+prInc(n);CH[n]=nx;S.set('prch',CH);const lw=S.get('lw',{});lw[n]=String(t);S.set('lw',lw);if(typeof pushEvent==='function')pushEvent(`hit a ${n} PR: ${t} lb`);
@@ -2465,7 +2478,7 @@ const left=nx?Math.max(0,nx.n-H[nx.k]):0,un=nx?(left===1?UNIT[nx.k].replace(/s$/
 $('msnext').innerHTML=nx?`${nxt}<div class="bar"><i style="width:${Math.min(100,H[nx.k]/nx.n*100)}%"></i></div>`:nxt;
 $('msgrid').innerHTML=MS.map(m=>{const ok=!!got[m.id];return`<div class="mb2${ok?'':' lock'}${msNew.has(m.id)?' new':''}" title="${esc(m.p)}"><div class="md">${m.n}</div><b>${m.t}</b><span>${ok?'Unlocked':Math.min(H[m.k],m.n)+'/'+m.n}</span></div>`}).join('');
 const P=Object.entries(S.get('prs',{})).sort((a,b)=>(b[1].d||'').localeCompare(a[1].d||''));
-$('prlist').innerHTML=P.length?P.map(([n,v])=>`<div class="pri"><div><b>${esc(n)}</b><span>${v.from?`Up from ${v.from} lb · `:''}${new Date(v.d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}</span></div><em>${v.w} lb</em></div>`).join(''):'<p class="note">Enter your weight on an exercise and finish all its sets. Your first time sets a baseline; beat it for a PR.</p>';
+try{renderPRch()}catch(_){}
 const tn=$('tnext');if(tn)tn.innerHTML=nx?`${nxt}`:''};
 
 
@@ -3030,7 +3043,7 @@ $('redo').addEventListener('click',openOb);
 {const tw=todaysWO();if(tw.name&&W[tw.name]){day=tw.name;S.set('day',day)}}
 applyFeat();
 renderFuel();renderTrain();renderLog();renderSetup();renderMeals();renderPrep();renderMember();checkMS(true);renderTodayWO();
-if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))openPay()}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb()}
+if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))setTimeout(()=>{if(!S.get('membership',null))openPay()},0)}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb()}
 
 /* ===== Store payments (RevenueCat) — real purchases in the iPhone/Android app; the claude.ai preview keeps the demo checkout ===== */
 const RC={ios:(window.DIALED_CONFIG||{}).revenuecatIos||'appl_YOUR_REVENUECAT_IOS_KEY',android:(window.DIALED_CONFIG||{}).revenuecatAndroid||'goog_YOUR_REVENUECAT_ANDROID_KEY',entitlement:'pro'};
@@ -3074,8 +3087,8 @@ LAYOUT: tabs Today, Food, Train, Compete, Stats. Top right: the sparkle button o
 TODAY: Daily goals (5): protein target, calorie target (cutting: stay within; bulking: eat at least; maintaining: about), steps, workout (or active recovery on rest days: easy 20-30 min walk or stretch), sleep (7+ hours by default). Tap a goal to lock it in; they reset every morning. Hitting 4 of 5 counts the day toward your streak. "Adjust goals" changes the step and sleep targets. Calories-left ring and today's workout are here too. Daily goal points: 15 per goal plus a 25 bonus for a full day.
 FOOD: Ways to log: "Snap it" (photo; up to 3 photos of one meal for accuracy), Search (food database and your saved foods), "Type it" / Describe (write what you ate and AI estimates it), More > Barcode or nutrition label scan. There's also a live camera scanner (Settings > Features). After a scan you can tap the meal to fix items, portions or tell the AI a correction. Photo estimates are usually within 10-20%; a confidence level (High/Medium/Low) shows on each scan. Full plan: up to 25 AI photo scans a day; free plan: 1 AI scan a day. Meal prep: pick recipes and days, get cooking steps ("How to make it") and a combined shopping list. Shopping list: share/copy it to Notes or Messages, or order online (pick Canada or US and a store such as Walmart; items open in one store tab, added one at a time) or shop in person with a checklist.
 TRAIN: Your training split (workout plan by day) with sets, reps and weights; log each set. Progression rule: hit the top of the rep range on every set, then add 5 lb (upper body) or 10 lb (lower body). Edit plan: Train > Edit plan or Settings > Edit my workout plan. Change goal & rebuild plan in Settings rebuilds everything. Live run: GPS tracking for runs, rides and walks on a map with distance, time, pace, splits and elevation; works with the screen locked; saves when you finish; run history and a km/mi switch on the run card. Rest timer and optional cooldowns (Settings > Features > Show cooldowns). Your daily targets (weight, activity, deficit) are set at the bottom of Train.
-COMPETE: Weekly challenge (most points wins, resets weekly), leaderboards (Points, Steps, Lifted, PR attempts), cheer friends, PR challenges, and photo posts. Report or block someone from the ⋯ menu; manage Blocked people in Settings. Leaderboard name and "Show me on leaderboards" are in Settings > Compete. Meals, photos and weight stay private unless you turn on "Share % progress to goal weight".
-STATS: Consistency calendar (days you hit your goals; streak), milestones, personal records, weigh-ins and weight trend. Weigh in about once a week (or daily and judge the 7-day average). If losing more than 2 lb/week for 2+ weeks or lifts drop two sessions in a row, add 150-200 calories. Weekly calorie check-ins can auto-adjust your calories.
+COMPETE: Weekly challenge (most points wins, resets weekly), leaderboards (Points, Steps, Lifted, PR attempts), cheer friends and photo posts. Report or block someone from the ⋯ menu; manage Blocked people in Settings. Leaderboard name and "Show me on leaderboards" are in Settings > Compete. Meals, photos and weight stay private unless you turn on "Share % progress to goal weight".
+STATS: Consistency calendar (days you hit your goals; streak), milestones, personal records (best per lift and the next attempt; tick it when you hit it; Edit removes a lift or resets all records), weigh-ins and weight trend. Weigh in about once a week (or daily and judge the 7-day average). If losing more than 2 lb/week for 2+ weeks or lifts drop two sessions in a row, add 150-200 calories. Weekly calorie check-ins can auto-adjust your calories.
 SETTINGS: Appearance (light/dark, Background color slider that recolors the app and map), Features (workouts, AI food tracking, meal plans, sound, vibration, intro, cooldowns, live camera scanner), Compete, Reminders (daily goal reminders, evening check-in, morning kickoff and time, preview), Subscription (membership, manage, restore purchases), Legal, Help (ask the assistant, Contact support, community rules), Account (start setup over, delete account & data). Apple Health sync on iPhone (meals, workouts, runs, weight; "Stop syncing" turns it off).
 PLANS: Free plan for 3 days (food log and search, 1 AI scan a day, your first workout, weigh-ins). Full plan: $15 CAD a month, or $119.99 CAD a year (about $10 a month) with a 3-day free trial; billed by the App Store or Google Play; cancel anytime in your phone's subscription settings at least 24 hours before renewal. Restore purchases in Settings. Refer a friend (Compete or Settings): friends get 20% off with your code; you get a free month for each friend who joins (up to 12 a year). Creator codes can be entered on the plan screen.
 PRIVACY & SUPPORT: AI features send photos/text to the AI only when you use them, after you agree. Delete everything in Settings > Account > Delete account & data. Problems or billing questions: Settings > Help > Contact support.`;
