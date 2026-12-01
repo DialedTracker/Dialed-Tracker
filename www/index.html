@@ -950,6 +950,83 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 .ainm .row{display:flex;flex-wrap:wrap;gap:8px}.ainm .row button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 14px;font-size:14px;cursor:pointer}
 .ainm .go{height:48px;border-radius:99px;border:0;color:#fff;font-weight:700;font-size:16px;background:linear-gradient(135deg,var(--red),var(--org));cursor:pointer}
 .ainm .err{color:var(--err);font-size:13px;min-height:16px}
+
+/* ===== Liquid Glass ===== */
+/* ===== Dialed Liquid Glass v3: clear, lens-like, no gloss bands (WebKit-safe) ===== */
+:root{
+  --spring:cubic-bezier(.2,1.45,.4,1);
+  --ease:cubic-bezier(.25,.8,.25,1);
+  /* clear glass */
+  --g-fill:rgba(255,255,255,.34);--g-fill2:rgba(255,255,255,.22);
+  --g-rim1:rgba(255,255,255,.95);--g-rim2:rgba(255,255,255,.55);--g-glow:rgba(255,255,255,.55);
+  --g-shade:rgba(30,30,80,.10);--g-drop:rgba(25,25,70,.16);--g-ink:#14151c;
+  /* tinted (brand) glass */
+  --t-a:color-mix(in srgb,var(--red) 74%,transparent);--t-b:color-mix(in srgb,var(--org) 74%,transparent);
+  --lab:linear-gradient(100deg,var(--red),var(--org));
+}
+:root[data-theme=dark]{--g-fill:rgba(255,255,255,.10);--g-fill2:rgba(255,255,255,.05);--g-rim1:rgba(255,255,255,.55);--g-rim2:rgba(255,255,255,.22);--g-glow:rgba(255,255,255,.16);--g-shade:rgba(0,0,0,.35);--g-drop:rgba(0,0,0,.55);--g-ink:#f3f4f8;--lab:linear-gradient(100deg,#7aa2ff,#c9a6ff)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--g-fill:rgba(255,255,255,.10);--g-fill2:rgba(255,255,255,.05);--g-rim1:rgba(255,255,255,.55);--g-rim2:rgba(255,255,255,.22);--g-glow:rgba(255,255,255,.16);--g-shade:rgba(0,0,0,.35);--g-drop:rgba(0,0,0,.55);--g-ink:#f3f4f8;--lab:linear-gradient(100deg,#7aa2ff,#c9a6ff)}}
+
+/* ---- the glass material ---- */
+.gl:not(header .gearb):not(header .aib):not(#aibtn){position:relative}
+.gl{isolation:isolate;overflow:hidden;-webkit-tap-highlight-color:transparent;border:0!important;
+  transform:translateZ(0) scale(var(--s,1));transition:transform .55s var(--spring),box-shadow .45s var(--ease),background-color .3s}
+/* lens edge: thin specular rim, brightest where light hits (top-left), with a faint catch-light bottom-right */
+.gl::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:3;padding:1px;
+  background:conic-gradient(from 200deg at 50% 50%,var(--g-rim1) 0deg,var(--g-rim2) 50deg,transparent 110deg,transparent 160deg,var(--g-rim2) 200deg,var(--g-rim1) 230deg,transparent 290deg,transparent 330deg,var(--g-rim1) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* touch light: blooms from the finger, no gloss band */
+.gl::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;
+  background:radial-gradient(140px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.55),rgba(255,255,255,.12) 45%,transparent 70%);
+  mix-blend-mode:overlay;transition:opacity .5s var(--ease)}
+.gl.is-press{--s:1.045;transition:transform .32s var(--spring),box-shadow .3s var(--ease)}
+.gl.is-press::after{opacity:1;transition:opacity .12s}
+
+/* clear glass: secondary buttons, chips, header bubbles */
+.btn:not(.p),.chip2:not([aria-pressed=true]),header .gearb,header .aib,#aibtn{color:var(--g-ink)!important;
+  background:linear-gradient(var(--g-fill),var(--g-fill2))!important;
+  -webkit-backdrop-filter:blur(10px) saturate(185%) brightness(1.04);backdrop-filter:blur(10px) saturate(185%) brightness(1.04);
+  box-shadow:inset 0 0 14px -2px var(--g-glow),inset 0 -1px 6px var(--g-shade),0 8px 26px -12px var(--g-drop),0 1px 2px var(--g-drop)!important}
+header .gearb,header .aib,#aibtn{border-radius:50%!important;color:#fff!important;--g-fill:rgba(255,255,255,.16);--g-fill2:rgba(255,255,255,.08);--g-rim1:rgba(255,255,255,.9);--g-rim2:rgba(255,255,255,.35);--g-glow:rgba(255,255,255,.35)}
+header .gearb svg,header .aib svg,#aibtn svg{position:relative;z-index:4}
+
+/* tinted glass: primary actions. Translucent brand tint so the page shows through, lens edge, no shine band */
+.btn.p,#paygo,#unlock,.playbtn,.gwgo,.chip2[aria-pressed=true]{color:#fff!important;
+  background:linear-gradient(110deg,var(--t-a),var(--t-b))!important;
+  -webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);
+  --g-rim1:rgba(255,255,255,.85);--g-rim2:rgba(255,255,255,.35);
+  box-shadow:inset 0 0 16px -3px rgba(255,255,255,.45),inset 0 -2px 10px rgba(20,0,90,.18),0 12px 30px -12px color-mix(in srgb,var(--org) 75%,transparent),0 2px 6px -2px rgba(20,10,60,.25)!important}
+.playbtn>*,.btn.p>*{position:relative;z-index:4}
+
+/* ---- tab bar: floating clear capsule with a clear sliding lens ---- */
+body>nav{left:16px!important;right:16px!important;bottom:16px!important;border:0!important;border-radius:999px!important;overflow:visible!important;padding:6px!important;
+  background:linear-gradient(var(--g-fill),var(--g-fill2))!important;
+  -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.05);backdrop-filter:blur(14px) saturate(190%) brightness(1.05);
+  box-shadow:inset 0 0 18px -4px var(--g-glow),inset 0 -1px 8px var(--g-shade),0 16px 40px -16px var(--g-drop),0 2px 6px -2px var(--g-drop)!important}
+body>nav::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+  background:conic-gradient(from 200deg at 50% 50%,var(--g-rim1) 0deg,var(--g-rim2) 40deg,transparent 90deg,transparent 170deg,var(--g-rim2) 200deg,var(--g-rim1) 230deg,transparent 280deg,transparent 340deg,var(--g-rim1) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+body>nav .wrap{position:relative;gap:0!important;overflow:visible!important}
+body>nav [data-t]{position:relative;z-index:2;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:999px!important;
+  color:var(--g-ink)!important;font-weight:800!important;transition:transform .5s var(--spring),opacity .3s}
+body>nav [data-t]:not([aria-selected=true]){opacity:.78}
+body>nav [data-t][aria-selected=true]{background:var(--lab)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+body>nav [data-t].is-press{transform:scale(1.08)}
+.glens{position:absolute;z-index:1;top:50%;height:48px;margin-top:-24px;left:0;width:60px;border-radius:999px;pointer-events:none;
+  translate:var(--lx,0) 0;transition:translate .6s cubic-bezier(.3,1.2,.45,1),width .6s cubic-bezier(.3,1.2,.45,1);
+  background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.30));
+  box-shadow:inset 0 0 12px -2px rgba(255,255,255,.9),inset 0 -1px 5px rgba(30,30,80,.10),0 6px 16px -8px rgba(25,25,70,.35)}
+:root[data-theme=dark] .glens{background:linear-gradient(rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 0 12px -2px rgba(255,255,255,.22),0 6px 16px -8px rgba(0,0,0,.6)}
+.glens::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;
+  background:conic-gradient(from 200deg at 50% 50%,rgba(255,255,255,.95) 0deg,rgba(255,255,255,.4) 50deg,transparent 110deg,transparent 160deg,rgba(255,255,255,.4) 200deg,rgba(255,255,255,.95) 230deg,transparent 290deg,transparent 330deg,rgba(255,255,255,.95) 360deg);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.glens.go{animation:glMorph .6s var(--ease)}
+@keyframes glMorph{0%{scale:1 1}35%{scale:1.22 .86}70%{scale:.97 1.04}100%{scale:1 1}}
+
+/* screens that are always dark (guided workout, run tracker) use the dark glass */
+#coolsheet,#trk{--g-fill:rgba(255,255,255,.12);--g-fill2:rgba(255,255,255,.05);--g-rim1:rgba(255,255,255,.55);--g-rim2:rgba(255,255,255,.22);--g-glow:rgba(255,255,255,.16);--g-shade:rgba(0,0,0,.35);--g-drop:rgba(0,0,0,.55);--g-ink:#f3f4f8}
+@media (prefers-reduced-motion:reduce){.gl,.glens,body>nav [data-t]{transition:none!important;animation:none!important}.gl.is-press{--s:1}}
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1075,7 +1152,7 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 0000) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1163,7 +1240,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796056000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796100000';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3136,6 +3213,31 @@ document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=
 setTM(S.get('trMode','lift'),true);
 window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null};
 }
+</script>
+<script>/* Liquid Glass: press light, finger highlight, sliding tab lens */
+/* Dialed Liquid Glass v2: press states, finger-following highlight, sliding tab lens */
+(()=>{
+const SEL='.btn,.chip2,.playbtn,.gwgo,#paygo,#unlock,header .gearb,header .aib,#aibtn,.tk-start';
+const tag=()=>document.querySelectorAll(SEL).forEach(e=>e.classList.add('gl'));
+tag();let qd=0;new MutationObserver(()=>{if(qd)return;qd=1;requestAnimationFrame(()=>{qd=0;tag()})}).observe(document.body,{childList:true,subtree:true});
+const glOf=t=>t&&t.closest&&(t.closest('.gl')||t.closest('nav [data-t]'));
+const spot=(el,x,y)=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',((x-r.left)/r.width*100).toFixed(1)+'%');el.style.setProperty('--my',((y-r.top)/r.height*100).toFixed(1)+'%')};
+let cur=null;
+addEventListener('pointerdown',e=>{const el=glOf(e.target);if(!el)return;cur=el;el.classList.add('is-press');spot(el,e.clientX,e.clientY)},true);
+addEventListener('pointermove',e=>{if(cur)spot(cur,e.clientX,e.clientY)},true);
+const up=()=>{if(!cur)return;const el=cur;cur=null;el.classList.remove('is-press');setTimeout(()=>{el.style.removeProperty('--mx');el.style.removeProperty('--my')},500)};
+addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);
+/* tab lens */
+const wrap=document.querySelector('body>nav .wrap');if(!wrap)return;
+const lens=document.createElement('div');lens.className='glens';wrap.prepend(lens);
+const place=(anim)=>{const b=wrap.querySelector('[data-t][aria-selected=true]');if(!b)return;
+  lens.style.width=b.offsetWidth+'px';lens.style.setProperty('--lx',b.offsetLeft+'px');
+  if(anim){lens.classList.remove('go');void lens.offsetWidth;lens.classList.add('go')}};
+lens.style.transition='none';place(false);requestAnimationFrame(()=>{lens.style.transition=''});
+new MutationObserver(()=>place(true)).observe(wrap,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+addEventListener('resize',()=>place(false));
+})();
+
 </script>
 <script src="vendor/leaflet/leaflet.js"></script>
 <script src="vendor/maplibre/maplibre-gl.js"></script>
