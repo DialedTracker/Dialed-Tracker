@@ -133,7 +133,7 @@ body.tk-open{overflow:hidden}
    the route and your location dot already use the slider's --red / --org colors */
 #trk .tk-vector .leaflet-tile-pane,#trk .tk-vector.leaflet-container .leaflet-tile-pane{filter:hue-rotate(var(--hue,0deg))}
 #trk .tk-map,#trk .leaflet-container{transition:background-color .3s}
-/* Strava-style round controls in Dialed colors */
+/* Round controls in Dialed colors */
 .tk-start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:20px;letter-spacing:.04em}
 .tk-start svg{width:38px;height:38px;fill:#fff;margin:2px 0 0 4px}
 .tk-ctl:has(.tk-rb){gap:40px;padding-bottom:4px}

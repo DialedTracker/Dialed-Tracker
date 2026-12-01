@@ -1,5 +1,5 @@
 /* Dialed activity tracker (native build)
-   Strava-style GPS tracking for Run, Bike and Walk.
+   GPS tracking for Run, Bike and Walk.
    Native: @capacitor-community/background-geolocation keeps recording with the screen locked.
    Web (dev in a browser): falls back to navigator.geolocation so you can try the UI.
    Uses the app's own CSS variables (--red, --org, --fire, --bg, --card, --ink) so it looks like Dialed. */
