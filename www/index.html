@@ -952,6 +952,7 @@ header .wm2 svg{width:min(clamp(230px,66vw,380px),calc(100vw - max(8vw,32px) - 1
 .ainm .err{color:var(--err);font-size:13px;min-height:16px}
 
 /* ===== Dialed HQ ===== */
+#hqov{position:fixed;inset:0;z-index:2147483000;background:linear-gradient(#05060f 50%,#0c0d10 50%);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}#hqov[hidden]{display:none}#hqov iframe{border:0;width:100%;height:100%;display:block;background:#0c0d10}html.hqon,html.hqon body{overflow:hidden}
 .hqh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.hqh b{font-weight:800}.hqh span{color:var(--mute);font-size:13px;font-weight:600;flex:1}
 .hqt{display:flex;align-items:center;gap:8px;margin:18px 0 8px;font:900 italic 17px Archivo,sans-serif;text-transform:uppercase}
 .hqk{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}.hqk .stat .v{font-size:24px}
@@ -1157,7 +1158,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7091) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7552) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1247,7 +1248,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796097091';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796097552';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2622,10 +2623,10 @@ const hqHTML=d=>{const U=d.users||{},A=d.ai||{},M=d.money||{},C=d.compete||{},F=
   <h3 class="hqt">AI <span class="hqpill ${hl[1]}">${hl[0]}</span></h3><div class="grid hqk">${k(d.scans_today||0,'scans today')}${k((A.chats||0),'coach chats 24h')}${k(fail+'%','errors 24h')}${k(((A.avg_ms||0)/1000).toFixed(1)+'s','avg time')}</div>
   <h3 class="hqt">Community</h3><div class="grid hqk">${k(C.players||0,'in Compete')}${k(C.posts||0,'posts')}${k(C.reports||0,'reports')}${k(d.owners||0,'owners')}</div>
   <h3 class="hqt">Creators</h3>${(d.creators||[]).length?`<div class="hqtab"><div class="hqrw hqhd"><span>Creator</span><span>Sign-ups</span><span>Paying</span><span>Owed</span></div>${d.creators.map(c=>`<div class="hqrw"><span><b>${esc(c.name||'')}</b><small>${esc(c.codes||'')}</small></span><span>${c.signups||0}</span><span>${c.paying||0}</span><span>${cad(c.owed)}</span></div>`).join('')}</div>`:'<p class="note">No creators yet.</p>'}`};
-const openHQ=async()=>{if(!window.DIALED_OWNER){openFin('Dialed HQ','<p class="note">Dialed HQ works in the iPhone app.</p>');return}
-  openFin('Dialed HQ','<div id="hqb"><p class="note">Loading live numbers…</p></div>');
-  try{const d=await DIALED_OWNER.stats();const b=$('hqb');if(b)b.innerHTML=hqHTML(d)}
-  catch(e){const b=$('hqb');if(b)b.innerHTML=/not allowed|42501/.test(String(e&&(e.message||e.code)))?'<p class="note">This account isn\'t an owner.</p>':'<p class="note">Couldn\'t load HQ. Check your connection and try again.</p>'}};
+const openHQ=()=>{if(!window.DialedSB||!window.DIALED_OWNER){openFin('Dialed HQ','<p class="note">Dialed HQ works in the iPhone app.</p>');return}
+  let o=$('hqov');if(!o){o=document.createElement('div');o.id='hqov';document.body.appendChild(o)}
+  o.innerHTML='<iframe src="hq.html?v='+Date.now()+'" title="Dialed HQ"></iframe>';o.hidden=false;document.documentElement.classList.add('hqon');try{play('up')}catch(_){}};
+window.dialedCloseHQ=()=>{const o=$('hqov');if(o){o.hidden=true;o.innerHTML=''}document.documentElement.classList.remove('hqon')};
 document.addEventListener('click',e=>{if(e.target.id==='hqre'){openHQ()}});
 const renderCard=()=>{const P=PLANS[paySel];$('obbar').style.width='100%';
 $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" aria-label="Back to plans">‹ Plans</button><h2>Secure checkout</h2><p class="lead">You're one step from your full plan.</p>
