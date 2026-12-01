@@ -1157,7 +1157,7 @@ body>nav [data-t].is-press{transform:scale(1.08)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6234) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7091) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1247,7 +1247,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796096234';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796097091';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2593,7 +2593,9 @@ const setOwner=on=>{S.set('owner',on?1:0);const g=$('hqgrp');if(g)g.hidden=!on;
   if(on){if(!m||m.plan==='free'||m.lapsed)S.set('membership',{plan:'yearly',at:today,owner:true})}
   else if(m&&m.owner)S.set('membership',null);
   try{renderMember()}catch(_){}try{refreshPro()}catch(_){}};
-const claimOwner=async v=>{if(!window.DIALED_OWNER){ccErr='Owner codes work in the Dialed iPhone app.';toast(ccErr);return false}
+const claimOwner=async v=>{{const r=String(v).replace(/[^A-Z0-9]/gi,'').toUpperCase();if(/^OWN[A-Z0-9]{12}$/.test(r))v='OWN-'+r.slice(3,7)+'-'+r.slice(7,11)+'-'+r.slice(11)}
+  if(!OWNRX.test(v)){ccErr='That owner code looks incomplete. It\'s OWN- then 12 letters and numbers, like OWN-ABCD-EFGH-JKLM.';toast(ccErr);return false}
+  if(!window.DIALED_OWNER){ccErr='Owner codes work in the Dialed iPhone app.';toast(ccErr);return false}
   try{const r=await DIALED_OWNER.claim(v);
     if(r&&r.ok){ccErr='';setOwner(true);play('win');buzz([20,40,20]);
       if($('onb')&&!$('onb').hidden){$('onb').hidden=true;try{getDialed()}catch(_){}}
@@ -2605,7 +2607,7 @@ if(window.DIALED_OWNER)setTimeout(()=>DIALED_OWNER.isOwner().then(o=>{if(o===tru
 const openRedeem=()=>openFin('Redeem a code','<p class="note" style="margin:0 0 12px">Enter a creator code or an owner code.</p><div class="ccrow"><input id="rdin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code"><button class="btn sm p" id="rdgo">Apply</button></div><p class="ccerr" id="rderr" role="alert"></p>');
 document.addEventListener('click',async e=>{if(e.target.id!=='rdgo')return;const v=(($('rdin')||{}).value||'').trim().toUpperCase(),er=$('rderr');
   if(!v){er.textContent='Enter a code first';return}
-  if(OWNRX.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
+  if(/^OWN/.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
   if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3–24 letters or numbers';return}
   S.set('creatorCode',v);rcAttr(v);play('win');toast('Creator code '+v+' saved');closeFin()});
 const cad=c=>((+c||0)/100).toLocaleString('en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:0});
@@ -2641,7 +2643,7 @@ $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" ari
 $('obbody').addEventListener('click',e=>{if(e.target.id==='ckback'){renderPay();play('up')}
 const w=$('ccwrap');if(!w)return;
 if(e.target.id==='ccopen'){ccOpen=true;ccErr='';w.innerHTML=codeBox();setTimeout(()=>{const i=$('ccin');if(i)i.focus()},30);play('up');return}
-if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(OWNRX.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
+if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(/^OWN/.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
 if(e.target.id==='ccrm'){if(friendOn()){S.set('friendCode','');ccOpen=true;renderPay();toast('Code removed');return}S.set('creatorCode','');ccOpen=true;w.innerHTML=codeBox();toast('Code removed');return}});
 $('obbody').addEventListener('keydown',e=>{if(e.target.id==='ccin'&&e.key==='Enter'){e.preventDefault();const b=$('ccapply');if(b)b.click()}});
 $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');try{e.target.setSelectionRange(c,c)}catch(_){}}});
