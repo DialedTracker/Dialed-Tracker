@@ -1187,6 +1187,49 @@ body>nav .wrap{border-radius:24px!important}
 #dbres .dbi:last-child{border-bottom:0!important}
 #coolsheet input,#trk input{background:#ffffff14!important;color:#fff!important;border-color:#ffffff26!important}
 input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;appearance:none;display:none}
+
+/* ===== Dialed Team chat ===== */
+.emo{width:1em;height:1em;display:block}
+.chent .chav{width:44px;height:44px;flex:none}.chent .chav .emo{width:44px;height:44px}
+.chent small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.chent>span:nth-child(2){min-width:0;flex:1}
+.chlive{font-style:normal;font-size:11px;font-weight:800;color:var(--ok);margin-left:6px;vertical-align:2px;letter-spacing:.02em}
+.chlive:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ok);margin-right:4px;vertical-align:1px}
+.chu{flex:none;min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:var(--red);color:#fff;font-weight:800;font-size:12.5px;display:grid;place-items:center}
+nav [data-t="compete"]{position:relative}nav [data-t="compete"].ndot:after{content:"";position:absolute;top:6px;left:calc(50% + 8px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px var(--card)}
+html.chaton,html.chaton body{overflow:hidden}
+#chatov{position:fixed;inset:0;z-index:2147482000;background:var(--bg);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);color:var(--ink)}#chatov[hidden]{display:none}
+.chtop{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--card)}
+.chtop>button{width:40px;height:40px;border:0;background:none;color:var(--ink);display:grid;place-items:center;margin-left:-8px;cursor:pointer}.chtop>button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.chtop .chav{width:36px;height:36px}.chtop .chav .emo{width:36px;height:36px}.chtop b{display:block;font-size:17px;font-weight:800}
+.chtop small{display:block;color:var(--mute);font-size:12.5px;font-weight:600}.chtop small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px;vertical-align:1px}
+#chatlist{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:8px 0 16px;max-width:760px;width:100%;margin:0 auto}
+.chday{display:flex;align-items:center;gap:10px;margin:14px 16px 6px;color:var(--mute);font-size:12.5px;font-weight:800}.chday:before,.chday:after{content:"";flex:1;height:1px;background:var(--line)}
+.chm{display:flex;gap:10px;padding:8px 16px}.chm.grp{padding-top:0}
+.chav{display:block;width:38px;height:38px;flex:none}.chav .emo{width:38px;height:38px}.chav.sp{height:1px}
+.chb{min-width:0;flex:1}.chhd{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.chhd b{font-size:15.5px;font-weight:800}.chhd time{color:var(--mute);font-size:12.5px;font-weight:600}
+.veri{width:16px;height:16px}
+.chx{font-size:16px;line-height:1.45;margin-top:2px;overflow-wrap:anywhere}.chx a{color:var(--red);font-weight:700}
+.iemo{display:inline-block;width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 1px}.iemo .emo{width:100%;height:100%}
+.rxs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.rx,.rxadd{height:32px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:inline-flex;align-items:center;gap:5px;padding:0 10px 0 7px;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+.rx:active,.rxadd:active{transform:scale(.92)}
+.rx .emo,.rx .uemo{width:20px;height:20px;font-size:17px;line-height:20px}.rx b{font-size:13.5px;font-weight:800}
+.rx.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 14%,var(--card));color:var(--red)}
+.rxadd{padding:0 9px;color:var(--mute)}.rxadd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.chdel{margin-left:auto;border:0;background:none;color:var(--mute);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px 0}.chdel.arm{color:var(--err)}
+.chempty{text-align:center;padding:48px 28px;color:var(--mute)}.chempty .chav{margin:0 auto 12px;width:64px;height:64px}.chempty .chav .emo{width:64px;height:64px}.chempty b{color:var(--ink);font-size:18px;display:block;margin-bottom:6px}.chempty p{margin:0;font-size:15px;line-height:1.45}
+#chatro{border-top:1px solid var(--line);background:var(--card);color:var(--mute);font-size:13.5px;font-weight:600;text-align:center;padding:12px 16px}
+.rxi{display:inline-block;border:1px solid var(--line);border-radius:10px;padding:0 6px;font-size:12px}
+#chatcomp{display:flex;align-items:flex-end;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}#chatcomp[hidden]{display:none}
+#chatcomp textarea{flex:1;min-height:42px;max-height:140px;resize:none;border:1px solid var(--line);border-radius:21px;background:var(--card2);color:var(--ink);font:inherit;font-size:16px;padding:10px 14px;line-height:1.35}
+#chatemo{width:42px;height:42px;border:0;background:none;padding:6px;cursor:pointer;flex:none}#chatemo .emo{width:30px;height:30px}
+#chatsend{height:42px;border-radius:21px;padding:0 18px;flex:none}
+#emopick{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow-y:auto;background:var(--card);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:6px 14px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.25)}#emopick[hidden]{display:none}
+.eph{display:flex;justify-content:space-between;align-items:center;padding:8px 2px}.eph b{font-size:17px}.eph button{border:0;background:none;color:var(--red);font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+#emopick h4{margin:8px 2px 6px;color:var(--mute);font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+.epg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.epg.uni{grid-template-columns:repeat(6,1fr)}
+.epg button{border:0;background:none;border-radius:14px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink);font:inherit;cursor:pointer}.epg button:active{background:var(--card2)}
+.epg .emo{width:40px;height:40px}.epg span{font-size:11.5px;font-weight:700;color:var(--mute)}.epg .uemo{font-size:30px;color:inherit}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1211,6 +1254,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 <main class="wrap">
 <section id="today" class="on">
 <div class="trialbar" id="trialbar" hidden></div>
+<button class="card rbanner chent" id="tchat" hidden><span class="chav" aria-hidden="true"><svg class="emo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="url(#dgB)"/><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg></span><span><b>New from the Dialed Team</b><small></small></span><span class="go">›</span></button>
 <div class="card two" id="todaywo"></div>
 <div class="card fin" id="finish" hidden></div>
 <div class="card hero">
@@ -1298,6 +1342,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 
 <section id="compete"><div id="cmplock" class="card"></div><div id="creports" class="card" hidden></div>
 <div class="chero"><div class="mesh" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div><div class="ch-top"><div><span class="ch-k">Weekly challenge</span><h2 id="chtitle">Most points wins</h2><span id="chleft" class="ch-sub"></span></div><div class="ch-me"><b id="chpts">0</b><span>your points</span></div></div><div id="chrank" class="ch-rank"></div></div>
+<button class="card rbanner chent" id="cchat"><span class="chav" aria-hidden="true"><svg class="emo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="url(#dgB)"/><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg></span><span><b>Dialed Team chat <em class="chlive">Live</em></b><small></small></span><span class="chu" hidden></span><span class="go">›</span></button>
 <button class="card rbanner" id="rbanner"><span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span><b>Give friends 20% off</b><small>Get a free month for every friend who joins</small></span><span class="go">›</span></button>
 <div class="card cnote" id="cjoin" hidden></div>
 <div class="card"><div class="rhead" style="margin:0 0 6px"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
@@ -1312,7 +1357,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2556) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3492) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1402,7 +1447,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796252556';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796253492';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2571,9 +2616,120 @@ syncSoon();
 try{cassets=await claude.use('assets')}catch(_){cassets=null}
 cdb.collection('posts').onSnapshot(s=>{postDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));renderFeed()},()=>{});
 cdb.collection('likes').onSnapshot(s=>{likeDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));renderFeed()},()=>{});
+try{chatSub()}catch(_){}
 try{if(cuser&&await cuser.isOwner().catch(()=>false))cdb.collection('reports').onSnapshot(s=>{reportDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));renderCompete()},()=>{})}catch(_){}
 if(cjoined)syncSoon();renderCompete()}catch(_){cdb=null;renderCompete()}})();
 setInterval(()=>{if(cjoined&&cdb)syncMe()},30000);
+const EMODEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
++'<linearGradient id="dgB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#a855f7"/></linearGradient>'
++'<linearGradient id="dgF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#facc15"/></linearGradient>'
++'<linearGradient id="dgG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#eab308"/></linearGradient>'
++'<linearGradient id="dgS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cbd5e1"/><stop offset="1" stop-color="#64748b"/></linearGradient>'
++'<linearGradient id="dgN" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#16a34a"/><stop offset="1" stop-color="#4ade80"/></linearGradient>'
++'<linearGradient id="dgW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#2563eb"/></linearGradient>'
++'</defs></svg>';
+const ev=b=>'<svg class="emo" viewBox="0 0 32 32" aria-hidden="true">'+b+'</svg>';
+const EMO={
+ dialed:{n:'Dialed',s:ev('<circle cx="16" cy="16" r="14" fill="url(#dgB)"/><g fill="#fff" opacity=".85"><circle cx="16" cy="5.5" r="1.3"/><circle cx="23.4" cy="8.6" r="1.3"/><circle cx="26.5" cy="16" r="1.3"/><circle cx="8.6" cy="8.6" r="1.3"/><circle cx="5.5" cy="16" r="1.3"/><circle cx="8.6" cy="23.4" r="1.3"/><circle cx="23.4" cy="23.4" r="1.3"/></g><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/>')},
+ lfg:{n:'LFG',s:ev('<rect x="1.5" y="6" width="29" height="20" rx="6" fill="url(#dgB)"/><text x="16" y="20.6" text-anchor="middle" font-family="system-ui,-apple-system,Arial" font-weight="900" font-size="12.5" fill="#fff" letter-spacing=".3">LFG</text>')},
+ pr:{n:'New PR',s:ev('<path d="M10 2h5l3 9h-5zM22 2h-5l-3 9h5z" fill="url(#dgB)"/><circle cx="16" cy="20" r="10" fill="url(#dgG)"/><circle cx="16" cy="20" r="7.6" fill="none" stroke="#a16207" stroke-width="1" opacity=".5"/><text x="16" y="24" text-anchor="middle" font-family="system-ui,-apple-system,Arial" font-weight="900" font-size="10.5" fill="#713f12">PR</text>')},
+ fire:{n:'Fire',s:ev('<path d="M16 30c-6 0-10-4-10-9.5 0-4.2 2.6-7 4.6-9.4.6 2.4 1.8 3.7 3.2 4.3C13 9.6 15.6 5 19.5 2c-.6 4.4 1.3 7 3.4 9.3C24.8 13.5 26 16.4 26 20.5 26 26 22 30 16 30z" fill="url(#dgF)"/><path d="M16 29c-2.8 0-4.6-1.9-4.6-4.4 0-2.6 2-4.2 3.2-6.2.9 1.8 2 2.6 3.2 3 .4-1.4.4-2.6.2-3.8 2 1.6 2.8 3.6 2.8 5.6 0 3.3-2 5.8-4.8 5.8z" fill="#fef3c7"/>')},
+ flex:{n:'Flex',s:ev('<path d="M4 25.5c0-5 2.4-9.6 5.6-13.2l2.8-6.6c.5-1.2 1.6-1.9 2.9-1.7l3.2.5c1.2.2 1.7 1.6.9 2.5l-3.2 3.4.9 3.4c1.4-1.4 3.4-2.2 5.6-2 3.6.4 6.3 3.4 6.3 7.1 0 4.2-3.4 7.6-7.6 7.6H6.2C5 27.5 4 26.6 4 25.5z" fill="url(#dgB)"/><path d="M14.5 17.5c1.8-1.3 4-1.6 6-.8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none" opacity=".7"/>')},
+ locked:{n:'Locked in',s:ev('<path d="M10 14v-3.5a6 6 0 0 1 12 0V14" fill="none" stroke="url(#dgS)" stroke-width="3.4"/><rect x="5.5" y="13" width="21" height="16" rx="4.5" fill="url(#dgB)"/><circle cx="16" cy="20" r="2.4" fill="#fff"/><path d="M16 21.5v3.3" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>')},
+ iron:{n:'Iron',s:ev('<rect x="13" y="14" width="6" height="4" rx="1" fill="url(#dgS)"/><rect x="4.5" y="7.5" width="5" height="17" rx="2" fill="url(#dgB)"/><rect x="22.5" y="7.5" width="5" height="17" rx="2" fill="url(#dgB)"/><rect x="9" y="10" width="4" height="12" rx="1.4" fill="url(#dgS)"/><rect x="19" y="10" width="4" height="12" rx="1.4" fill="url(#dgS)"/><rect x="1.5" y="13" width="3.4" height="6" rx="1" fill="url(#dgS)"/><rect x="27.1" y="13" width="3.4" height="6" rx="1" fill="url(#dgS)"/>')},
+ w:{n:'Big W',s:ev('<rect x="2" y="2" width="28" height="28" rx="8" fill="url(#dgN)"/><path d="M7.5 10l3.2 12 5.3-9 5.3 9 3.2-12" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')},
+ gains:{n:'Gains',s:ev('<rect x="2" y="2" width="28" height="28" rx="8" fill="url(#dgB)"/><path d="M7 22l6-6 4 4 8-9" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.5 10.5H25V16" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>')},
+ champ:{n:'Champ',s:ev('<path d="M4 11l6 5 6-9 6 9 6-5-2.4 14H6.4z" fill="url(#dgG)"/><rect x="6.2" y="24" width="19.6" height="4" rx="1.4" fill="#ca8a04"/><circle cx="4" cy="10.5" r="2" fill="url(#dgG)"/><circle cx="16" cy="6" r="2" fill="url(#dgG)"/><circle cx="28" cy="10.5" r="2" fill="url(#dgG)"/><circle cx="16" cy="18" r="2.2" fill="url(#dgB)"/>')},
+ shake:{n:'Protein',s:ev('<rect x="10" y="2" width="12" height="6" rx="2" fill="url(#dgB)"/><path d="M8.5 9h15l-1.6 19.2A2 2 0 0 1 19.9 30h-7.8a2 2 0 0 1-2-1.8z" fill="url(#dgS)" opacity=".45"/><path d="M9.4 16h13.2l-1 12.2a2 2 0 0 1-2 1.8h-7.2a2 2 0 0 1-2-1.8z" fill="#c08457"/><path d="M8.5 9h15l-1.6 19.2A2 2 0 0 1 19.9 30h-7.8a2 2 0 0 1-2-1.8z" fill="none" stroke="#64748b" stroke-width="1.4"/><rect x="7.5" y="7.5" width="17" height="3" rx="1.2" fill="url(#dgB)"/>')},
+ sweat:{n:'Sweat',s:ev('<path d="M16 2.5c4.8 6.4 9.5 11.8 9.5 17.4A9.5 9.5 0 0 1 6.5 19.9C6.5 14.3 11.2 8.9 16 2.5z" fill="url(#dgW)"/><path d="M11.4 20.5a4.6 4.6 0 0 0 3.2 4.4" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>')},
+ love:{n:'Love it',s:ev('<path d="M16 28.5S3 21 3 11.6A6.6 6.6 0 0 1 16 8.4a6.6 6.6 0 0 1 13 3.2C29 21 16 28.5 16 28.5z" fill="url(#dgB)"/><path d="M8.6 11.2a3 3 0 0 1 3-2.6" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none" opacity=".7"/>')},
+ run:{n:'On the run',s:ev('<path d="M3 21.5c0-1.6 1.1-2.9 2.6-3.2l5.4-1.1 3.4-6.2c.5-.9 1.6-1.3 2.6-.8l1.4.7-1.3 2.7 2.8 1.2 1.2-2.2 1.6.8c-.3 2 .4 3.4 2.4 4.1l2.4.8c1.6.5 2.5 2.2 2.1 3.8l-.3 1.4H3z" fill="url(#dgB)"/><path d="M2.6 24.4h26.6l-.4 1.8c-.3 1-1.2 1.8-2.3 1.8H5c-1.3 0-2.4-1.1-2.4-2.4z" fill="url(#dgS)"/><path d="M14.5 19.5l2-1M17.3 20.5l2-1" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>')},
+ rest:{n:'Rest day',s:ev('<path d="M24 21.5A11 11 0 0 1 11.2 4.4 11.5 11.5 0 1 0 27.6 20a11 11 0 0 1-3.6 1.5z" fill="url(#dgB)"/><text x="23" y="11" text-anchor="middle" font-family="system-ui,-apple-system,Arial" font-weight="900" font-size="7" fill="#a855f7">z</text><text x="27.5" y="6.5" text-anchor="middle" font-family="system-ui,-apple-system,Arial" font-weight="900" font-size="5.5" fill="#a855f7">z</text>')},
+ hundred:{n:'Hundred',s:ev('<text x="16" y="20" text-anchor="middle" font-family="system-ui,-apple-system,Arial" font-weight="900" font-style="italic" font-size="15" fill="url(#dgF)">100</text><path d="M5 24h22M7 27.5h18" stroke="url(#dgF)" stroke-width="2.2" stroke-linecap="round"/>')}
+};
+const UNI=['👍','😂','🙌','👀','🎉','🙏'];
+
+/* ===== Dialed Team chat: owners post, everyone reacts (live) ===== */
+let newsDocs=[],reactDocs=[],chatOwner=false,chatLoaded=false,chatSeenBoot=0,chatDel='',chatPick='';
+document.body.insertAdjacentHTML('afterbegin',EMODEFS);
+const emoHTML=id=>id.startsWith('u:')?'<span class="uemo">'+esc(id.slice(2))+'</span>':(EMO[id]?EMO[id].s:'');
+const emoOK=id=>id.startsWith('u:')?UNI.includes(id.slice(2)):!!EMO[id];
+const newsMsgs=()=>newsDocs.flatMap(d=>((d.d&&d.d.items)||[]).filter(m=>m&&m.id&&m.x).map(m=>({...m,by:d.id,key:d.id+':'+m.id}))).sort((a,b)=>a.t-b.t);
+const reactMap=()=>{const M={};reactDocs.forEach(d=>{const r=(d.d&&d.d.r)||{};for(const k in r)(Array.isArray(r[k])?r[k]:[]).forEach(e=>{if(!emoOK(e))return;const o=M[k]=M[k]||{};(o[e]=o[e]||[]).push(d.id)})});return M};
+const chatUnread=()=>{const seen=S.get('chatSeen',0);return newsMsgs().filter(m=>m.t>seen&&m.by!==myId).length};
+const chatText=x=>{let h=esc(x).replace(/(https:\/\/[^\s<]+)/g,u=>'<a href="'+u+'" target="_blank" rel="noopener">'+u.replace(/^https:\/\//,'')+'</a>');
+  h=h.replace(/:([a-z]+):/g,(m,k)=>EMO[k]?'<span class="iemo" title="'+EMO[k].n+'">'+EMO[k].s+'</span>':m);return h.replace(/\n/g,'<br>')};
+const chatDay=t=>{const d=new Date(t),n=new Date();const k=x=>x.toDateString();if(k(d)===k(n))return'Today';const y=new Date(n);y.setDate(n.getDate()-1);if(k(d)===k(y))return'Yesterday';
+  return d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})};
+const chatTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+const CHATAV='<span class="chav" aria-hidden="true">'+EMO.dialed.s+'</span>';
+const VERI='<svg class="veri" viewBox="0 0 24 24" aria-label="Verified"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" fill="url(#dgB)"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const renderChatEntry=()=>{const L=newsMsgs(),last=L[L.length-1],u=chatUnread();
+  const sub=!cdb?'Updates from the Dialed team show up here':last?esc(last.x.replace(/:([a-z]+):/g,(m,k)=>EMO[k]?'':m).replace(/\s+/g,' ').trim().slice(0,70)||'New update'):chatOwner?'Post your first update':'No updates yet. Check back soon';
+  const c=$('cchat');if(c){c.querySelector('small').innerHTML=sub;const b=c.querySelector('.chu');b.textContent=u>9?'9+':u;b.hidden=!u}
+  const t=$('tchat');if(t){t.hidden=!u;if(u)t.querySelector('small').innerHTML=sub}
+  const nb=document.querySelector('nav [data-t="compete"]');if(nb)nb.classList.toggle('ndot',u>0)};
+const renderChat=()=>{const o=$('chatov');if(!o||o.hidden)return;const list=$('chatlist');const near=list.scrollHeight-list.scrollTop-list.clientHeight<120;
+  const L=newsMsgs(),R=reactMap();let h='',day='';
+  if(!cdb)h='<div class="chempty">'+CHATAV+'<b>Dialed Team</b><p>Open Dialed with an internet connection to see updates from the team.</p></div>';
+  else if(!chatLoaded)h='<div class="chempty"><p>Loading updates…</p></div>';
+  else if(!L.length)h='<div class="chempty">'+CHATAV+'<b>Welcome to the Dialed Team chat</b><p>'+(chatOwner?'Post the first update. Everyone in Dialed sees it live and can react.':'News, drops and challenges from the team land here. React to let us know what you think.')+'</p></div>';
+  let prev=null;L.forEach(m=>{const d=chatDay(m.t);if(d!==day){day=d;h+='<div class="chday"><span>'+d+'</span></div>';prev=null}
+    const grp=prev&&prev.by===m.by&&m.t-prev.t<5*60000;prev=m;const rx=R[m.key]||{};
+    const pills=Object.keys(rx).sort((a,b)=>rx[b].length-rx[a].length).map(e=>{const mine=rx[e].includes(myId);const nm=e.startsWith('u:')?e.slice(2):EMO[e].n;
+      return'<button class="rx'+(mine?' on':'')+'" data-rx="'+esc(m.key)+'|'+esc(e)+'" aria-pressed="'+mine+'" aria-label="'+esc(nm)+', '+rx[e].length+(mine?', you reacted':'')+'">'+emoHTML(e)+'<b>'+rx[e].length+'</b></button>'}).join('');
+    const del=m.by===myId&&chatOwner?'<button class="chdel'+(chatDel===m.key?' arm':'')+'" data-cdel="'+esc(m.key)+'">'+(chatDel===m.key?'Tap to delete':'Delete')+'</button>':'';
+    h+='<article class="chm'+(grp?' grp':'')+'">'+(grp?'<span class="chav sp"></span>':CHATAV)+'<div class="chb">'+(grp?'':'<div class="chhd"><b>'+esc(m.n||'Dialed Team')+'</b>'+VERI+'<time>'+chatTime(m.t)+'</time>'+del+'</div>')
+      +'<div class="chx">'+chatText(m.x)+'</div>'+(grp&&del?'<div class="chhd">'+del+'</div>':'')
+      +'<div class="rxs">'+pills+'<button class="rxadd" data-add="'+esc(m.key)+'" aria-label="Add reaction"><svg viewBox="0 0 24 24"><circle cx="11" cy="13" r="8"/><path d="M8 15c.8 1.2 1.8 1.8 3 1.8s2.2-.6 3-1.8M8.5 11h0M13.5 11h0M19 1.5v5M16.5 4h5"/></svg></button></div></div></article>'});
+  list.innerHTML=h;$('chatcomp').hidden=!chatOwner;$('chatro').hidden=chatOwner||!cdb;
+  if(near||!list.dataset.did){list.scrollTop=list.scrollHeight;list.dataset.did=1}};
+const chatMarkSeen=()=>{const L=newsMsgs();if(L.length)S.set('chatSeen',Math.max(S.get('chatSeen',0),L[L.length-1].t));renderChatEntry()};
+const buildPick=()=>{const g=Object.entries(EMO).map(([k,v])=>'<button data-emo="'+k+'" title="'+v.n+'">'+v.s+'<span>'+v.n+'</span></button>').join('');
+  return'<div class="eph"><b id="eptitle">React</b><button id="epx" aria-label="Close">Done</button></div><h4>Dialed</h4><div class="epg">'+g+'</div><h4>Classic</h4><div class="epg uni">'+UNI.map(u=>'<button data-emo="u:'+u+'"><span class="uemo">'+u+'</span></button>').join('')+'</div>'};
+const openChat=()=>{let o=$('chatov');if(!o){o=document.createElement('div');o.id='chatov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dialed Team chat');
+  o.innerHTML='<div class="chtop"><button id="chatx" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>'+CHATAV+'<div><b>Dialed Team</b><small id="chatst"><i></i>Live · only the team posts here</small></div></div>'
+   +'<div id="chatlist" aria-live="polite"></div><div id="chatro">Only the Dialed team posts here. Tap <span class="rxi">☺+</span> on a message to react.</div>'
+   +'<form id="chatcomp" hidden><button type="button" id="chatemo" aria-label="Insert a Dialed emoji">'+EMO.dialed.s+'</button><textarea id="chatin" rows="1" maxlength="2000" placeholder="Post an update to everyone"></textarea><button id="chatsend" class="btn p sm">Post</button></form>'
+   +'<div id="emopick" hidden></div>';document.body.appendChild(o);wireChat(o)}
+  o.hidden=false;document.documentElement.classList.add('chaton');$('chatlist').dataset.did='';chatDel='';renderChat();chatMarkSeen();try{play('up')}catch(_){}buzz(10)};
+const closeChat=()=>{const o=$('chatov');if(o)o.hidden=true;$('emopick')&&($('emopick').hidden=true);document.documentElement.classList.remove('chaton');chatMarkSeen()};
+const saveReacts=async r=>{const mine=reactDocs.find(d=>d.id===myId);if(mine)mine.d={r};else reactDocs.push({id:myId,d:{r}});renderChat();
+  try{await cdb.doc('reacts/'+myId).set({r})}catch(_){toast("Couldn't save your reaction")}};
+const toggleReact=(key,e)=>{if(!cdb||!myId){toast('Connect to the internet to react');return}if(canW===false){toast('Open your own copy of Dialed to react');return}if(!emoOK(e))return;
+  const mine=reactDocs.find(d=>d.id===myId);const r=JSON.parse(JSON.stringify((mine&&mine.d&&mine.d.r)||{}));const live=new Set(newsMsgs().map(m=>m.key));
+  for(const k in r)if(!live.has(k))delete r[k];const a=r[key]||[];const i=a.indexOf(e);let on=false;if(i>=0)a.splice(i,1);else{if(a.length>=12)a.shift();a.push(e);on=true}
+  if(a.length)r[key]=a;else delete r[key];buzz(on?[10,20,10]:8);if(on)try{play('up')}catch(_){}saveReacts(r);return on};
+const postNews=async()=>{const ta=$('chatin'),x=ta.value.trim();if(!x)return;if(!cdb||!myId){toast('Connect to the internet to post');return}
+  const mine=newsDocs.find(d=>d.id===myId);const items=[...((mine&&mine.d&&mine.d.items)||[])];items.push({id:Date.now().toString(36),t:Date.now(),x:x.slice(0,2000)});
+  const prevV=ta.value;ta.value='';ta.style.height='';$('chatsend').disabled=true;
+  try{await cdb.doc('news/'+myId).set({items:items.slice(-150)});if(mine)mine.d={items};else newsDocs.push({id:myId,d:{items}});play('win');buzz([15,30,15]);$('chatlist').dataset.did='';renderChat();chatMarkSeen()}
+  catch(e){ta.value=prevV;toast(/Only the Dialed team/.test(String(e&&e.message))?'Only owners can post here':"Couldn't post. Try again")}$('chatsend').disabled=false};
+const delNews=async key=>{const id=key.split(':')[1];const mine=newsDocs.find(d=>d.id===myId);if(!mine)return;const items=((mine.d&&mine.d.items)||[]).filter(m=>m.id!==id);
+  try{await cdb.doc('news/'+myId).set({items});mine.d={items};chatDel='';renderChat();renderChatEntry();toast('Deleted')}catch(_){toast("Couldn't delete")}};
+const wireChat=o=>{o.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('#chatx'))return closeChat();
+  const rx=t.closest('[data-rx]');if(rx){const[k,em]=rx.dataset.rx.split('|');const on=toggleReact(k,em);if(on)burst(rx,8);return}
+  const ad=t.closest('[data-add]');if(ad){chatPick=ad.dataset.add;const p=$('emopick');p.innerHTML=buildPick();p.hidden=false;return}
+  if(t.closest('#chatemo')){chatPick='__ins';const p=$('emopick');p.innerHTML=buildPick();$('eptitle').textContent='Add an emoji';p.querySelector('.uni').previousElementSibling.remove();p.querySelector('.uni').remove();p.hidden=false;return}
+  const em=t.closest('[data-emo]');if(em){const p=$('emopick');p.hidden=true;
+    if(chatPick==='__ins'){const ta=$('chatin'),ins=':'+em.dataset.emo+': ',s0=ta.selectionStart||ta.value.length;ta.value=ta.value.slice(0,s0)+ins+ta.value.slice(s0);ta.focus();return}
+    if(chatPick){const mine=(reactMap()[chatPick]||{})[em.dataset.emo]||[];if(!mine.includes(myId))toggleReact(chatPick,em.dataset.emo);else toast('Already reacted')}return}
+  if(t.closest('#epx')){$('emopick').hidden=true;return}
+  const dl=t.closest('[data-cdel]');if(dl){if(chatDel===dl.dataset.cdel)delNews(chatDel);else{chatDel=dl.dataset.cdel;renderChat()}return}
+  if(chatDel&&!t.closest('.chdel')){chatDel='';renderChat()}});
+  o.querySelector('#chatcomp').addEventListener('submit',e=>{e.preventDefault();postNews()});
+  const ta=o.querySelector('#chatin');ta.addEventListener('input',()=>{ta.style.height='';ta.style.height=Math.min(ta.scrollHeight,140)+'px'});
+  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();postNews()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden){if(!$('emopick').hidden)$('emopick').hidden=true;else closeChat()}})};
+const chatSub=async()=>{if(!cdb)return;try{if(cuser)chatOwner=!!(await cuser.isOwner().catch(()=>false))}catch(_){}
+  let first=true;cdb.collection('news').onSnapshot(s=>{const before=new Set(newsMsgs().map(m=>m.key));newsDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));chatLoaded=true;
+    const fresh=newsMsgs().filter(m=>!before.has(m.key)&&m.by!==myId);const open=$('chatov')&&!$('chatov').hidden;
+    if(!first&&fresh.length&&!open){toast('New update from the Dialed Team');buzz([10,40,10])}first=false;renderChat();if(open)chatMarkSeen();else renderChatEntry()},()=>{chatLoaded=true;renderChat()});
+  cdb.collection('reacts').onSnapshot(s=>{reactDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));renderChat()},()=>{});renderChatEntry()};
+['cchat','tchat'].forEach(id=>{const b=$(id);if(b)b.addEventListener('click',openChat)});
+renderChatEntry();
+
 
 
 /* brand assets placed across the app (ids made unique per copy) */
