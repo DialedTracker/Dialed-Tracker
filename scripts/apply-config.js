@@ -18,6 +18,7 @@ const MAP = {
   friendOfferMonthly: 'DIALED_FRIEND_OFFER_MONTHLY',
   friendOfferAndroid: 'DIALED_FRIEND_OFFER_ANDROID',
   friendRewardOffer: 'DIALED_FRIEND_REWARD_OFFER',
+  giphyKey: 'DIALED_GIPHY_KEY',
 };
 const cfg = {};
 for (const [k, env] of Object.entries(MAP)) if (process.env[env]) cfg[k] = process.env[env];
