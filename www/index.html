@@ -1166,6 +1166,26 @@ body>nav .wrap{border-radius:24px!important}
 .sgrp .slbl+div,.sgrp>b{font-style:normal}
 .pra-pick{display:flex;flex-direction:column;gap:8px}.pra-pick select,.pra-pick input{width:100%;height:46px;padding:0 14px;font:inherit;font-size:16px}.pra-row{display:flex;gap:8px}.pra-row input{flex:1}.pra-row .btn{flex:none;min-width:84px}
 #toast,.toast{font-style:normal!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-family:inherit!important}
+
+/* review pass */
+[hidden]{display:none!important}
+.ring .n small:empty{display:none}
+.ring .n small{max-width:84px!important;text-transform:uppercase}
+.hint{background:color-mix(in srgb,var(--red) 7%,var(--card))!important;border:0!important;border-radius:14px!important;color:var(--ink)!important;font-weight:600!important}
+.hint *{font-style:normal!important}
+.quote blockquote{font-size:15px!important;line-height:1.35!important}
+.quote{margin-top:6px!important}
+
+.items li{border-bottom-style:solid!important}
+.dayb b{border-style:solid!important;border-width:1.5px!important}
+.empty{border:0!important;background:var(--card2)!important;border-radius:var(--r-card)!important}
+.accangle,.rcode{border-style:solid!important}
+
+#coolsheet .btn:not(.p),#trk .btn:not(.p){background:#ffffff14!important;border:1px solid #ffffff1f!important;color:#fff!important}
+#dbres{display:flex;flex-direction:column;gap:0!important;background:var(--card);border-radius:var(--r-card);overflow:hidden}
+#dbres .dbi{border-radius:0!important;margin:0!important;border-bottom:1px solid var(--line)!important;background:var(--card)!important}
+#dbres .dbi:last-child{border-bottom:0!important}
+#coolsheet input,#trk input{background:#ffffff14!important;color:#fff!important;border-color:#ffffff26!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1291,7 +1311,7 @@ body>nav .wrap{border-radius:24px!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7572) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 9502) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1381,7 +1401,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796247572';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796249502';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1550,7 +1570,7 @@ $('daily').innerHTML=items.map((x,i)=>`<li><label><input type="checkbox" data-i=
 upd()};
 const upd=()=>{const n=dcountK(today);$('rn').textContent=n+'/'+NG;$('rp').style.strokeDashoffset=263.9*(1-n/NG);$('rp').style.stroke='url(#fg)';
 let s=0;try{s=dayStreak()}catch(_){}
-$('streak').textContent='Day streak: '+s;$('hs1').textContent=s;try{remSoon()}catch(_){}};
+$('streak').textContent=s?s+'-day streak':'';$('hs1').textContent=s;try{remSoon()}catch(_){}};
 $('daily').addEventListener('change',e=>{const st=S.get('d_'+today,[]);st[e.target.dataset.i]=e.target.checked;S.set('d_'+today,st);upd();if(e.target.checked&&st.slice(0,NG).filter(Boolean).length===NG)setTimeout(dayDone,350)});
 
 /* workouts */
@@ -1744,9 +1764,9 @@ else if(dn)mid=`<div class="bar" style="margin:6px 0 12px"><i style="width:${pct
 else mid=meta;
 {const i0=nx<0?0:nx,g=ex[i0]&&!isTimed(ex[i0])?suggest(ex[i0][0]):null;if(g&&g.w&&!fin)mid+=`<div class="tw-next" style="margin-top:8px">${g.up?'↑ ':''}${esc(ex[i0][0])}: <b>${esc(g.t.replace(' today',''))}</b></div>`}
 el.innerHTML=`<div class="tw-k">Today's workout · ${dow}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn?`<div class="tw-p"><b>${pct}%</b><span>${dn}/${tot} sets</span></div>`:''}</div>${mid}
-<button class="btn p playbtn" data-tw="${esc(t.name)}" style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':dn?'Continue workout':'Start workout'}</span></button>`;
+<button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':dn?'Continue workout':'Start workout'}</span></button>`;
 if(fin)autoDaily(3,true,true)};
-$('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12)});
+$('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===Object.keys(W)[0]))try{openGuided(day)}catch(_){}});
 $('editplan').addEventListener('click',()=>isCustom()?openEditor(false):openDays());
 $('days').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){day=k;S.set('day',k);renderTrain()}});
 $('exlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.w!==undefined){const lw=S.get('lw',{});lw[t.dataset.w]=t.value;S.set('lw',lw);const H=WH();if((H[t.dataset.w]||[]).some(x=>x.d===today)){H[t.dataset.w].forEach(x=>{if(x.d===today)x.w=parseFloat(t.value)||0});S.set('wh',H)}}else if(t.dataset.k){const d=S.get('w_'+today+day,{});d[t.dataset.k]=t.checked;S.set('w_'+today+day,d);if(t.checked&&!S.get('wst_'+today+day,0))S.set('wst_'+today+day,Date.now());{const [ii]=t.dataset.k.split('-').map(Number),ex=W[day][ii],row0=t.closest('.ex'),cnt=row0.querySelectorAll('.sets input:checked').length;recWH(ex[0],S.get('lw',{})[ex[0]],cnt,+ex[1]);if(t.checked){const rem=+ex[1]-cnt;let nxt=rem>0?`Next: set ${cnt+1} of ${ex[1]} · ${ex[0]}`:'';if(!nxt){const n2=W[day].slice(ii+1).find((x,k)=>true);nxt=n2?`Next: ${n2[0]}`:''}if(nxt)startRest(restSecs(ex),nxt)}}const row=t.closest('.ex'),was=row.classList.contains('done');markDone();if(t.checked&&!was&&row.classList.contains('done')){checkPR(row.querySelector('[data-w]').dataset.w);try{caliDone(row.querySelector('[data-w]').dataset.w)}catch(_){}const all=[...document.querySelectorAll('#exlist .ex')].every(r=>r.classList.contains('done'));if(all){autoDaily(3,true,true);{const st=S.get('wst_'+today+day,Date.now()-45*60000);hkWorkout({type:'strength',name:day,start:new Date(st).toISOString(),end:new Date().toISOString()})}if(!GW)setTimeout(()=>party('Workout complete',day+' is in the books. Daily goal ticked.'),300);askReview()}}}});
@@ -1799,7 +1819,7 @@ const ds=d=>{const x=new Date(d+'T12:00');return x};
 const streak=()=>{let s=0;const d=new Date(today+'T12:00');if(!S.get('m_'+today,[]).length)d.setDate(d.getDate()-1);for(;;){const k=d.toISOString().slice(0,10);if(S.get('m_'+k,[]).some(m=>m.status!=='error'))s++,d.setDate(d.getDate()-1);else break}return s};
 const renderMeals=()=>{const t=calc(),T=totals(),left=t.c-T.cal,M=getMeals();
 $('mdate').textContent=vd===today?'Today':ds(vd).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
-$('mstreak').innerHTML=ICON.flame+streak();
+{const k=streak();$('mstreak').innerHTML=ICON.flame+k;$('mstreak').hidden=!k}
 const days=[];for(let i=6;i>=0;i--){const d=new Date(today+'T12:00');d.setDate(d.getDate()-i);days.push(d.toISOString().slice(0,10))}
 $('strip').innerHTML=days.map(d=>{const x=ds(d),has=S.get('m_'+d,[]).length>0;return`<button class="dayb${has?' has':''}" data-d="${d}" ${d===vd?'aria-current="date"':''}><span>${x.toLocaleDateString(undefined,{weekday:'narrow'})}</span><b>${x.getDate()}</b></button>`}).join('');
 $('cleft').textContent=Math.abs(left).toLocaleString();$('cleft').style.color=left<0?'var(--err)':'';
@@ -2503,10 +2523,10 @@ const cur=players.filter(p=>p.d.week===WK&&!isBlk(p.id)).sort((a,b)=>BV(b.d)-BV(
 const ids=[...new Set([...players.map(p=>p.id),...cheerDocs.map(c=>c.id)])];const P=await names(ids);
 const nm=id=>id===myId?'You':(P[id]&&P[id].name)||'Friend';const ini=id=>(id===myId?((P[id]&&P[id].name)||'Y'):nm(id))[0].toUpperCase();
 const myRank=cur.findIndex(p=>p.id===myId);
-$('chrank').innerHTML=(cjoined&&myRank>=0?`<span>#${myRank+1} of ${cur.length}</span>`:'')+`<span>${st.workouts} workout${st.workouts===1?'':'s'}</span><span>${st.streak}-day streak</span>`+(myId?`<span>${cheersFor(myId)} cheers</span>`:'');
+$('chrank').innerHTML=(cjoined&&myRank>=0?`<span>#${myRank+1} of ${cur.length}</span>`:'')+`<span>${st.workouts} workout${st.workouts===1?'':'s'}</span>${st.streak?`<span>${st.streak}-day streak</span>`:''}`+(myId?`<span>${cheersFor(myId)} cheers</span>`:'');
 /* join / status card */
 const J=$('cjoin');{const off=!cdb;['cfeedc','cactc'].forEach(id=>{const e=$(id);if(e)e.hidden=off})}
-if(!cdb){J.hidden=false;J.innerHTML=`<p class="note" style="margin:0">${window.DIALED_NATIVE_BACKEND?'Connecting… Leaderboards need an internet connection.':'Friends show up here when Dialed is opened on claude.ai.'} Your points are counting already.</p>`}
+if(!cdb){J.hidden=true;J.innerHTML=`<p class="note" style="margin:0">${window.DIALED_NATIVE_BACKEND?'Connecting… Leaderboards need an internet connection.':'Friends show up here when Dialed is opened on claude.ai.'} Your points are counting already.</p>`}
 else if(canW===false){J.hidden=false;J.innerHTML=`<p class="note" style="margin:0">You can watch, but your access is view-only. Ask whoever shared Dialed for edit access to compete.</p>`}
 else{J.hidden=true;J.innerHTML=''}
 /* last week's champ */
@@ -2521,7 +2541,7 @@ se.innerHTML=`<div class="stepin"><div><b>${v.toLocaleString()}</b><span>your st
 else if(bm==='vol'){se.innerHTML=`<p class="note" style="margin:0 0 8px">Weight × reps for every set you tick this week. You've lifted <b>${fmtVol(weekVol())} lb</b>.</p>`}else se.innerHTML=''}}
 /* board */
 const owner=cuser?await cuser.isOwner().catch(()=>false):false;
-$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now();return`<div class="lb${p.id===myId?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day on average`:bm==='vol'?`${d.sets||0} sets · ${d.workouts||0} workouts`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'} · ${d.streak||0}-day streak`}</span></div><span class="sc">${BL(d)}${bm==='steps'?'<small>steps</small>':bm==='vol'?'<small>lifted</small>':''}</span>${p.id===myId?`<span class="cheer" style="cursor:default">${ICON.flame}<span>${cheersFor(p.id)}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cheersFor(p.id)}</span></button>`}${p.id!==myId?`<button class="rm umore" data-umore="${esc(p.id)}" data-name="${esc(nm(p.id))}" aria-label="Report or block ${esc(nm(p.id))}">⋯</button>`:''}${owner&&p.id!==myId?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting…':'Open on claude.ai to see your friends here.')}</p>`;
+$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now();return`<div class="lb${p.id===myId?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day on average`:bm==='vol'?`${d.sets||0} sets · ${d.workouts||0} workouts`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'} · ${d.streak||0}-day streak`}</span></div><span class="sc">${BL(d)}${bm==='steps'?'<small>steps</small>':bm==='vol'?'<small>lifted</small>':''}</span>${p.id===myId?`<span class="cheer" style="cursor:default">${ICON.flame}<span>${cheersFor(p.id)}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cheersFor(p.id)}</span></button>`}${p.id!==myId?`<button class="rm umore" data-umore="${esc(p.id)}" data-name="${esc(nm(p.id))}" aria-label="Report or block ${esc(nm(p.id))}">⋯</button>`:''}${owner&&p.id!==myId?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
 try{renderReports(owner)}catch(_){}
 /* feed */
 const F=[];players.forEach(p=>{if(!isBlk(p.id))(p.d.events||[]).forEach(e=>F.push({id:p.id,...e}))});
