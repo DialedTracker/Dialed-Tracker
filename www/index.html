@@ -1312,7 +1312,7 @@ input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-sea
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2252) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2556) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1402,7 +1402,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796252252';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796252556';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1734,7 +1734,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#hkconn')){hkConnect(
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)hkRead()});setTimeout(()=>{try{renderHK();hkRead()}catch(_){}},800);
 /* rest timer between sets */
 let rt={end:0,tot:0,iv:0};
-const restSecs=e=>/Injury prep/.test(e[3]||'')?30:/squat|deadlift|bench|overhead press|row|pull|lunge|thrust|leg press|clean|press/i.test(e[0])?120:75;
+const restSecs=e=>{if(/Injury prep/.test(e[3]||''))return 30;const comp=/squat|deadlift|bench|overhead press|row|pull|chin|dip|lunge|thrust|leg press|clean|press|muscle-up/i.test(e[0]),top=parseInt(String(e[2]).split(/[–-]/).pop());if(comp&&top&&top<=6)return 180;return comp?120:75};
 const rfmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 const restTick=()=>{const el=$('rest');const left=Math.max(0,Math.ceil((rt.end-Date.now())/1000));el.querySelector('.rr b').textContent=rfmt(left);const c=el.querySelector('.rr circle+circle');c.setAttribute('stroke-dashoffset',(125.7*(1-left/rt.tot)).toFixed(1));
 if(left<=0){clearInterval(rt.iv);rt.iv=0;el.hidden=true;play('up');buzz([40,60,40]);toast('Rest done. Next set')}};
@@ -2840,8 +2840,8 @@ document.addEventListener('click',e=>{if(e.target.id==='chplan')openPay()});
 const LIB={
 gym:{squat:'Back squat',hinge:'Deadlift',rdl:'Romanian deadlift',hpush:'Barbell bench press',hpull:'Barbell row',vpush:'Standing overhead press',vpull:'Pull-ups or lat pulldown',lunge:'Walking lunge',quad:'Leg press',ham:'Leg curl',ipush:'Incline dumbbell press',row2:'Seated cable row',glute:'Hip thrust',delt:'Lateral raise',bi:'Dumbbell curl',tri:'Triceps pushdown',calf:'Standing calf raise',core1:'Hanging leg raise',core2:'Cable crunch',core3:'Ab wheel rollout',cond1:'Rower or bike intervals (30 s hard / 60 s easy)',cond2:'Kettlebell swing',cond3:'Farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
 db:{squat:'Goblet squat',hinge:'Dumbbell Romanian deadlift',rdl:'Single-leg dumbbell RDL',hpush:'Dumbbell floor or bench press',hpull:'One-arm dumbbell row',vpush:'Seated dumbbell shoulder press',vpull:'Pull-ups (or dumbbell pullover)',lunge:'Dumbbell reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Incline dumbbell press',row2:'Chest-supported dumbbell row',glute:'Dumbbell hip thrust',delt:'Dumbbell lateral raise',bi:'Hammer curl',tri:'Overhead dumbbell extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Dead bug',core3:'Plank',cond1:'Dumbbell thruster intervals (30 s on / 30 s off)',cond2:'Dumbbell swing',cond3:'Dumbbell farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
-cali:{squat:'Bodyweight squat',hinge:'Glute bridge',rdl:'Glute bridge',hpush:'Push-up',hpull:'Inverted row',vpush:'Pike push-up',vpull:'Pull-up',lunge:'Reverse lunge',quad:'Split squat',ham:'Sliding leg curl',ipush:'Bench dip',row2:'Scapular push-up',glute:'Side-lying hip abduction',delt:'Plank shoulder taps',bi:'Chin-up (or slow negative)',tri:'Bodyweight triceps extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Wrist and shoulder mobility'},
-bw:{squat:'Tempo bodyweight squat',hinge:'Single-leg hip hinge',rdl:'Glute bridge march',hpush:'Push-ups',hpull:'Inverted row under a sturdy table',vpush:'Pike push-up',vpull:'Pull-ups (or towel door row)',lunge:'Reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Decline push-up',row2:'Prone Y-T-W raise',glute:'Single-leg glute bridge',delt:'Plank shoulder taps',bi:'Chin-up negative',tri:'Diamond push-up',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'}};
+cali:{squat:'Bodyweight squat',hinge:'Glute bridge',rdl:'Single-leg hip hinge',hpush:'Push-up',hpull:'Inverted row',vpush:'Pike push-up',vpull:'Pull-up',lunge:'Reverse lunge',quad:'Split squat',ham:'Hamstring walkout',ipush:'Bench dip',row2:'Wide-grip inverted row',glute:'Side-lying hip abduction',delt:'Prone Y-T-W raise',bi:'Underhand inverted row',tri:'Bodyweight triceps extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Wrist and shoulder mobility'},
+bw:{squat:'Tempo bodyweight squat',hinge:'Single-leg hip hinge',rdl:'Hamstring walkout',hpush:'Push-ups',hpull:'Inverted row under a sturdy table',vpush:'Pike push-up',vpull:'Pull-ups (or towel door row)',lunge:'Reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Decline push-up',row2:'Prone Y-T-W raise',glute:'Single-leg glute bridge',delt:'Plank shoulder taps',bi:'Chin-up negative',tri:'Diamond push-up',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'}};
 
 /* Calisthenics: each movement is a skill ladder. Clean sessions (all sets done) on separate days level you up slowly. */
 const CALI={
@@ -2856,12 +2856,12 @@ ham:{t:'Nordic curl',st:[0,1,2],s:[['Sliding leg curl','8–12'],['Single-leg sl
 legr:{t:'Leg raise',st:[0,1,2],s:[['Lying leg raise','10–15'],['Hanging knee raise','10–15'],['Hanging leg raise','8–12'],['Toes-to-bar','6–10'],['Windshield wipers','5–8 each side']]},
 lsit:{t:'L-sit',st:[0,1,2],s:[['Hollow hold','20–40 s'],['Tuck L-sit','10–20 s'],['One-leg L-sit','10–20 s'],['L-sit','10–20 s'],['V-sit progression','5–10 s']]},
 lev:{t:'Front lever',st:[0,0,1],s:[['Plank','30–60 s'],['Tuck front lever hold','10–15 s'],['Advanced tuck front lever','8–12 s'],['One-leg front lever','5–10 s'],['Front lever','3–8 s']]}};
-const CSLOT={hpush:'push',vpull:'pull',hpull:'row',ipush:'dip',vpush:'hs',squat:'sq',quad:'sq',hinge:'hip',rdl:'hip',ham:'ham',core1:'legr',core2:'lsit',core3:'lev'};
+const CSLOT={hpush:'push',vpull:'pull',hpull:'row',ipush:'dip',vpush:'hs',squat:'sq',quad:'sq',hinge:'hip',rdl:'ham',ham:'ham',core1:'legr',core2:'lsit',core3:'lev'};
 const CNEED=()=>((S.get('plan',{})||{}).lvl==='beg'?4:3);
 const caliState=lvl=>{const C=S.get('cali',null)||{};let ch=0;const li=lvl==='beg'?0:lvl==='adv'?2:1;for(const k in CALI)if(!C[k]){C[k]={i:CALI[k].st[li],n:0,last:''};ch=1}if(ch)S.set('cali',C);return C};
 const caliStep=k=>{const C=S.get('cali',{})||{},L=CALI[k],i=Math.min((C[k]||{}).i||0,L.s.length-1);return{i,n:(C[k]||{}).n||0,name:L.s[i][0],reps:L.s[i][1],of:L.s.length,next:L.s[i+1]?L.s[i+1][0]:null}};
 const caliOf=name=>{if(((S.get('plan',{})||{}).eq)!=='cali')return null;for(const k in CALI){const st=caliStep(k);if(st.name===name)return k}return null};
-const TPL={UA:[['hpush','m'],['hpull','m'],['vpush','a'],['vpull','a'],['delt','a'],['core1','c']],LA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],UB:[['ipush','m'],['vpull','m'],['vpush','a'],['row2','a'],['bi','a'],['tri','a'],['core3','c']],LB:[['hinge','m'],['quad','a'],['glute','a'],['ham','a'],['calf','a'],['core1','c']],FA:[['squat','m'],['hpush','m'],['hpull','a'],['rdl','a'],['delt','a'],['core1','c']],FB:[['hinge','m'],['vpush','m'],['vpull','a'],['lunge','a'],['tri','a'],['core2','c']],FC:[['quad','m'],['ipush','m'],['row2','a'],['glute','a'],['bi','a'],['core3','c']],CO:[['cond1','x'],['cond2','a'],['cond3','a'],['core3','c'],['core2','c']],
+const TPL={UA:[['hpush','m'],['hpull','m'],['vpush','a'],['vpull','a'],['delt','a'],['core1','c']],LA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],UB:[['ipush','m'],['vpull','m'],['vpush','a'],['row2','a'],['bi','a'],['tri','a'],['core3','c']],LB:[['hinge','m'],['quad','a'],['glute','a'],['ham','a'],['calf','a'],['core1','c']],FA:[['squat','m'],['hpush','m'],['hpull','a'],['rdl','a'],['delt','a'],['core1','c']],FB:[['hinge','m'],['vpush','m'],['vpull','a'],['lunge','a'],['ipush','a'],['core2','c']],FC:[['quad','m'],['ipush','m'],['row2','a'],['ham','a'],['bi','a'],['core3','c']],CO:[['cond1','x'],['cond2','a'],['cond3','a'],['core3','c'],['core2','c']],
 PA:[['hpush','m'],['vpush','a'],['ipush','a'],['delt','a'],['tri','a'],['core1','c']],PB:[['vpush','m'],['ipush','a'],['hpush','a'],['delt','a'],['tri','a'],['core2','c']],
 LA2:[['vpull','m'],['hpull','a'],['row2','a'],['bi','a'],['core3','c']],LB2:[['hinge','m'],['vpull','a'],['row2','a'],['bi','a'],['core1','c']],
 GA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],GB:[['quad','m'],['glute','a'],['ham','a'],['lunge','a'],['calf','a'],['core3','c']],
@@ -2926,12 +2926,13 @@ for(const name in out){out[name]=out[name].map(e=>{let x=[...e];for(const k of L
 const seen=new Set();out[name]=out[name].filter(e=>{if(seen.has(e[0]))return false;seen.add(e[0]);return true})}return out};
 const needsDoc=p=>!!(p&&p.injDoc)||((p&&p.lim)||[]).some(k=>k==='heart'||k==='preg');
 const build=o=>{const G=GOALS[o.goal],L=LIB[o.eq]||LIB.bw,out={};if(o.eq==='cali')caliState(o.lvl);
-SPLIT[o.days].forEach(([name,k])=>{out[name]=TPL[k].map(([key,role])=>{const ck=o.eq==='cali'&&role!=='x'&&role!=='r'?CSLOT[key]:null,cs=ck?caliStep(ck):null;const n=cs?cs.name:L[key];
+SPLIT[o.days].forEach(([name,k])=>{const usedL=new Set();out[name]=TPL[k].map(([key,role])=>{let ck=o.eq==='cali'&&role!=='x'&&role!=='r'?CSLOT[key]:null;if(ck==='dip'&&(k==='FB'||(k==='UB'&&o.lvl==='beg')))ck='push';if(ck&&usedL.has(ck))ck=null;if(ck)usedL.add(ck);const cs=ck?caliStep(ck):null;const n=cs?cs.name:L[key];
 let [s,r]=role==='x'?[1,'10 rounds']:role==='r'?[1,key==='rec1'?'30–45 min':'10–15 min']:G.rep[role==='m'?'m':role==='a'?'a':'c'];let note='';
 if(role==='m'){note='Main lift: add weight every week';if(o.eq==='bw'){r='10–20';note='Slow 3-second lowering; add reps weekly'}}
 if(o.lvl==='beg'&&role!=='x'&&role!=='r'){s=Math.max(2,s-1);if(role==='m')note='Master form first; stop 2–3 reps short of failure'}
 if(o.lvl==='adv'&&role==='m')s+=1;
 if(timed(n)&&role!=='x'&&role!=='r'){r=/carry/i.test(n)?'40 m':'30–45 s'}
+if(role==='a'&&/^(delt|bi|tri|calf|glute)$/.test(key)&&/^(strength|cutstr)$/.test(o.goal))r='8–12';
 if(/^Core|core/.test(key))note=note||'Abs';
 if(cs){r=cs.reps;note=`Level ${cs.i+1} of ${cs.of}${cs.next?` · next: ${cs.next}`:' · top level'}`}
 return [n,s,r,note]});
