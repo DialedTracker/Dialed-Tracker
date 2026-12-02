@@ -1164,6 +1164,8 @@ body>nav .wrap{border-radius:24px!important}
 
 .ai-in textarea,#aiin,.aiform input{border-width:1.5px!important}
 .sgrp .slbl+div,.sgrp>b{font-style:normal}
+.pra-pick{display:flex;flex-direction:column;gap:8px}.pra-pick select,.pra-pick input{width:100%;height:46px;padding:0 14px;font:inherit;font-size:16px}.pra-row{display:flex;gap:8px}.pra-row input{flex:1}.pra-row .btn{flex:none;min-width:84px}
+#toast,.toast{font-style:normal!important;text-transform:none!important;letter-spacing:0!important;font-weight:700!important;font-family:inherit!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1289,7 +1291,7 @@ body>nav .wrap{border-radius:24px!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6260) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 7572) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1379,7 +1381,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796246260';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796247572';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2397,18 +2399,24 @@ const cheersFor=id=>cheerDocs.reduce((a,c)=>a+((c.d.sent||[]).filter(s=>s.to===i
 const names=async ids=>{try{const P=cuser?await cuser.profiles(ids):{};Object.keys(P||{}).forEach(k=>{if(P[k]&&isBad(P[k].name))P[k]={...P[k],name:'Friend'}});return P||{}}catch(_){return{}}};
 
 /* PR attempts: each lift has a goal weight. Tick it when you hit it: hype call, new PR logged, next goal set */
-const mainLifts=()=>{const seen=new Set();Object.values(W).forEach(L=>L.forEach(e=>{if(!isTimed(e)&&/squat|deadlift|bench|press|row|pull|thrust|clean|rdl|romanian/i.test(e[0]))seen.add(e[0])}));return[...seen].slice(0,8)};
+
 const yeahBuddy=()=>{if(!snd)return;try{play('win')}catch(_){}};
+const PR_COMMON=['Back squat','Front squat','Deadlift','Romanian deadlift','Bench press','Incline bench press','Overhead press','Barbell row','Pull-up','Weighted pull-up','Weighted dip','Hip thrust','Leg press','Power clean','Trap bar deadlift'];
+const prOpts=P=>{const plan=[];Object.values(W||{}).forEach(L=>L.forEach(e=>{if(!isTimed(e)&&!/walk|bike|swim|stretch|mobility|interval|plank|hold|hang|raise|crunch|rollout|ab wheel|dead bug|bird dog|burpee|climber|jump/i.test(e[0]))plan.push(e[0])}));return[...new Set([...plan,...PR_COMMON])].filter(n=>!P[n])};
 let prEdit=false;
 const renderPRch=()=>{const P=S.get('prs',{}),CH=S.get('prch',{}),names=Object.keys(P);const done=S.get('prchlog',[]).length;
 const ed=$('predit');if(ed){ed.hidden=!names.length;ed.textContent=prEdit?'Done':'Edit';ed.setAttribute('aria-pressed',prEdit)}if(!names.length)prEdit=false;
 $('chcount').textContent=done&&!prEdit?`${done} hit`:'';
-const start=mainLifts().filter(n=>!P[n]);
+
 const when=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
 $('prch').innerHTML=(names.length?names.sort((a,b)=>P[b].w-P[a].w).map(n=>{const v=P[n],best=v.w,t=CH[n]||best+prInc(n);
 return`<div class="pra"><div class="pra-i"><b>${esc(n)}</b><span>Best <b>${best} lb</b>${v.from?` · up from ${v.from}`:''}${v.d?` · ${when(v.d)}`:''}</span><span>Next attempt <b class="gl">${t} lb</b></span></div>${prEdit?`<button class="btn sm prx-del" data-prdel="${esc(n)}" aria-label="Remove ${esc(n)}">Remove</button>`:`<button class="pra-ck" data-pra="${esc(n)}" aria-label="I hit ${t} lb on ${esc(n)}"></button>`}</div>`}).join(''):'')+
 (prEdit?`<button class="btn prx-all" id="prreset">Reset all records</button><p class="note" style="margin:8px 0 0">Clears your bests and next attempts so you can start fresh. Points and milestones you already earned stay.</p>`:
-(start.length?`<div class="pra-new"><p class="note" style="margin:${names.length?'12px':'0'} 0 8px">${names.length?'Add another lift:':'Set your current best on a lift. Tick it when you beat the next attempt.'}</p>${start.slice(0,names.length?3:5).map(n=>`<div class="pra-add"><span>${esc(n)}</span><input type="number" inputmode="decimal" placeholder="lb" data-prnew="${esc(n)}" aria-label="Current best for ${esc(n)} in lb"><button class="btn sm" data-prset="${esc(n)}">Start</button></div>`).join('')}</div>`:(names.length?'':'<p class="note">Enter your weight on an exercise and finish all its sets. Your first time sets a baseline; beat it for a PR.</p>')))};
+(`<div class="pra-new"><p class="note" style="margin:${names.length?'14px':'0'} 0 8px">${names.length?'Add a lift':'Pick any lift, enter your current best, and Dialed sets your next attempt.'}</p><div class="pra-pick"><select id="prsel" aria-label="Lift"><option value="" selected disabled>Choose a lift</option>${(()=>{const o=prOpts(P),pl=o.filter(n=>!PR_COMMON.includes(n)),co=o.filter(n=>PR_COMMON.includes(n));return(pl.length?`<optgroup label="From your plan">${pl.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`:'')+(co.length?`<optgroup label="Popular lifts">${co.map(n=>`<option>${esc(n)}</option>`).join('')}</optgroup>`:'')})()}<optgroup label="Something else"><option value="__other">Type a lift name…</option></optgroup></select><input id="prother" type="text" maxlength="40" placeholder="Lift name" aria-label="Lift name" hidden><div class="pra-row"><input id="prw" type="number" inputmode="decimal" placeholder="Current best (lb)" aria-label="Current best in lb"><button class="btn sm p" id="prgo">Add</button></div></div></div>`))};
+document.addEventListener('change',e=>{if(e.target.id==='prsel'){const o=$('prother');o.hidden=e.target.value!=='__other';if(!o.hidden)o.focus()}});
+document.addEventListener('click',e=>{if(e.target.id!=='prgo')return;const sel=$('prsel'),n=(sel.value==='__other'?$('prother').value:sel.value).trim(),w=parseFloat($('prw').value);
+if(!n){toast(sel.value===''?'Choose a lift first':'Name the lift');(sel.value===''?sel:$('prother')).focus();return}if(!(w>0)){toast('Enter your current best');$('prw').focus();return}
+const P=S.get('prs',{}),CH=S.get('prch',{});if(P[n]){toast(n+' is already on your list');return}P[n]={w,d:today};S.set('prs',P);CH[n]=w+prInc(n);S.set('prch',CH);play('up');buzz(12);toast(`${n}: next attempt ${CH[n]} lb`);renderPRch();try{syncMe()}catch(_){}});
 document.addEventListener('click',e=>{
   if(e.target.id==='predit'){prEdit=!prEdit;play('up');renderPRch();return}
   const d=e.target.closest('[data-prdel]');if(d){if(!d.dataset.arm){d.dataset.arm=1;d.textContent='Tap to remove';d.classList.add('arm');setTimeout(()=>{if(d.isConnected){delete d.dataset.arm;d.textContent='Remove';d.classList.remove('arm')}},3000);return}
