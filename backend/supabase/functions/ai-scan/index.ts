@@ -42,7 +42,7 @@ Deno.serve(async (req) => {
 
   let body: { prompt?: string; mode?: string; images?: { type?: string; data?: string }[] } = {};
   try { body = await req.json(); } catch { return reply({ error: "Bad request" }, 400); }
-  const prompt = String(body.prompt || "").slice(0, 8000);
+  const prompt = String(body.prompt || "").slice(0, body.mode === "assistant" ? 20000 : 8000);
   const images = (Array.isArray(body.images) ? body.images : []).slice(0, 3);
   if (!prompt) return reply({ error: "Nothing to scan" }, 400);
   for (const im of images) {
