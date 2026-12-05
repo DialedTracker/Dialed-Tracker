@@ -1525,6 +1525,17 @@ html body header .wm2 svg mask g[fill]:not([fill=none]),html body header .wm2 sv
 html body header .wm2 svg{filter:none!important}
 html body header .gearb,html body header .aib,html body header #aibtn{background:light-dark(#ffffff,#ffffff14)!important;color:var(--chromeInk)!important;border:1px solid var(--chromeLine)!important;box-shadow:light-dark(0 1px 2px #0000000f,none)!important;--g-fill:transparent;--g-fill2:transparent;--g-hair:transparent;--g-glow:transparent}
 html body header .gearb svg{stroke:var(--chromeInk)!important}
+
+/* ===== Light mode: dark grey instead of black ===== */
+html{--dg:light-dark(#2c2c2e,#0b0b0c);--dg2:light-dark(#3a3a3c,#1c1c1e)}
+html:not([data-theme=dark]) body .pbi{background:#2c2c2e!important}
+html:not([data-theme=dark]) body #toast{background:#2c2c2e!important;color:#fff!important}
+html:not([data-theme=dark]) body #coolsheet{background:#2c2c2e!important}
+html:not([data-theme=dark]) body #trk,html:not([data-theme=dark]) body #trk .tk-nomap{background:#2c2c2e!important}
+html:not([data-theme=dark]) body #trk .tk-sheet{background:#3a3a3c!important;border-top-color:#ffffff1a!important}
+html:not([data-theme=dark]) body #trk .tk-x,html:not([data-theme=dark]) body #trk .tk-sig,html:not([data-theme=dark]) body #trk .tk-recenter{background:#3a3a3ce6!important}
+html:not([data-theme=dark]) body #trk .tk-rb.stop{background:#48484a!important}
+html:not([data-theme=dark]) body #trk .tk-types{background:#ffffff14!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1652,7 +1663,7 @@ html body header .gearb svg{stroke:var(--chromeInk)!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3485) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4240) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1743,7 +1754,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796493485';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796494240';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
