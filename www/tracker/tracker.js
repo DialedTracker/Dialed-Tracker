@@ -189,7 +189,7 @@ function autoPauseCheck() {
     haptic('light'); render();
   }
 }
-function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); say('Resumed'); render(); }
+function resumeFromAuto() { A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs(); haptic('light'); render(); }
 
 /* ---------- demo GPS: only in a browser that blocks location (e.g. the claude.ai preview). Never used in the native app. ---------- */
 let demo = false, demoIv = 0, demoPos = [43.6426, -79.3871], demoHead = 0.6, demoN = 0;
@@ -493,7 +493,7 @@ function renderRecorder() {
   <button class="tk-recenter" data-recenter aria-label="Re-center on my position" ${follow ? 'hidden' : ''}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
   <div class="tk-sheet">
     ${!rec ? `<div class="tk-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${settings.type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
-      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause ${settings.autoPause ? 'on' : 'off'}</button><button data-voice aria-pressed="${settings.voice}">Voice ${settings.voice ? 'on' : 'off'}</button><button data-hist>History</button></div>` : ''}
+      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause</button><button data-voice aria-pressed="${settings.voice}">Voice</button><button data-hist>History</button></div>` : ''}
     ${rec ? `<div class="tk-big"><b id="tkDist">${fmtD(A ? A.dist : 0)}</b><span>${settings.unit === 'mi' ? 'miles' : 'kilometres'}</span></div>
     <div class="tk-grid">
       <div><b id="tkMov">${fmtT(movingMs())}</b><span>Moving time</span></div>
@@ -587,13 +587,13 @@ function pauseActivity(quiet) {
 function resumeActivity() {
   if (!A || A.state === 'done') return;
   A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
-  haptic('heavy'); say('Resumed'); persist(); renderRecorder();
+  haptic('heavy'); persist(); renderRecorder();
 }
 async function finishActivity() {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();
-  haptic('success'); sound('win');
+  haptic('success');
   await autoSave(buildRecord(A));
 }
 /* Every finished activity saves itself: no Save button, nothing to lose */
