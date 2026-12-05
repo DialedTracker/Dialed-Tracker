@@ -1352,6 +1352,28 @@ html body header .tag{display:none!important}
 
 #onb .sdemo .sdimg,.sdemo .sdimg{position:absolute;left:50%;top:52%;width:118px;height:118px;margin:-59px 0 0 -59px;border-radius:50%;object-fit:cover;box-shadow:0 10px 24px #0004}
 .sdemo svg{position:relative}
+
+/* ===== Today colour accents ===== */
+#today #todaywo{background:var(--fire)!important;border:0!important;color:#fff!important;position:relative;overflow:hidden}
+#today #todaywo::after{content:'';position:absolute;right:-60px;top:-70px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,#ffffff2e,transparent 70%);pointer-events:none}
+#today #todaywo .tw-k{color:#ffffffc4!important;-webkit-text-fill-color:#ffffffc4!important}
+#today #todaywo .tw-h,#today #todaywo h2{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+#today #todaywo .tw-meta span{background:#ffffff26!important;border-color:#ffffff33!important;color:#fff!important}
+#today #todaywo .tw-p b,#today #todaywo .tw-p span,#today #todaywo .note{color:#fff!important}
+#today #todaywo .bar{background:#ffffff33!important}#today #todaywo .bar i{background:#fff!important}
+#today #todaywo .btn.p{background:#fff!important;background-image:none!important;color:#111!important;position:relative;z-index:1}
+#today #todaywo .btn.p .pbi{background:#111!important;color:#fff!important}
+#today #todaywo .btn.p .pbi svg{fill:#fff!important}
+#today ul#daily li{--gc:#3b82f6}
+#today ul#daily li[data-k=Protein]{--gc:#f43f5e}
+#today ul#daily li[data-k=Calories]{--gc:#f97316}
+#today ul#daily li[data-k=Steps]{--gc:#10b981}
+#today ul#daily li[data-k=Workout],#today ul#daily li[data-k=Recovery]{--gc:#3b82f6}
+#today ul#daily li[data-k=Sleep]{--gc:#8b5cf6}
+#today ul#daily .gi{background:color-mix(in srgb,var(--gc) 14%,var(--card))!important;border-color:color-mix(in srgb,var(--gc) 40%,transparent)!important}
+#today ul#daily .gi svg:not(.gk){stroke:var(--gc)!important}
+#today ul#daily li.on .gi{background:var(--gc)!important;border-color:transparent!important;box-shadow:0 6px 14px color-mix(in srgb,var(--gc) 40%,transparent)}
+#today ul#daily li.on b{color:var(--gc)!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1479,7 +1501,7 @@ html body header .tag{display:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8563) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 9029) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1570,7 +1592,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796458563';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796459029';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1709,7 +1731,7 @@ if(on&&st.slice(0,NG).filter(Boolean).length===NG){setTimeout(dayDone,quiet?900:
 const renderDaily=()=>{const items=dailyItems(),st=S.get('d_'+today,[]);
 const GI={"Protein": "<path d=\"M7 21c0-5 2-8 5-8s5 3 5 8\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "Calories": "<path d=\"M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5\"/>", "Steps": "<path d=\"M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 9c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 16h4M14 21h4\"/>", "Workout": "<path d=\"M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12\"/>", "Recovery": "<path d=\"M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8\"/>", "Sleep": "<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/>"};
 const gv=(x)=>{const k=x[2];if(k==='Workout')return 'Train';if(k==='Recovery')return 'Walk';const m=String(x[0]).match(/[\d][\d,.]*/);if(!m)return k;const v=m[0];if(k==='Protein')return v+'g';if(k==='Sleep')return v+'h';if(k==='Steps'){const n=+v.replace(/,/g,'');return n>=1000?(Math.round(n/100)/10)+'k':v}return v};
-$('daily').innerHTML=items.map((x,i)=>`<li class="${st[i]?'on':''}"><label title="${esc(x[0])}"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''} aria-label="${esc(x[0])}"><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true">${GI[x[2]]||GI.Workout}</svg><svg class="gk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span><b>${gv(x)}</b><small>${x[2]==='Recovery'?'Recover':x[2]}</small></label></li>`).join('');
+$('daily').innerHTML=items.map((x,i)=>`<li data-k="${x[2]}" class="${st[i]?'on':''}"><label title="${esc(x[0])}"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''} aria-label="${esc(x[0])}"><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true">${GI[x[2]]||GI.Workout}</svg><svg class="gk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span><b>${gv(x)}</b><small>${x[2]==='Recovery'?'Recover':x[2]}</small></label></li>`).join('');
 upd()};
 const upd=()=>{const n=dcountK(today);$('rn').textContent=n+'/'+NG;try{$('dgn').textContent=n+'/'+NG;$('dgbi').style.width=Math.round(n/NG*100)+'%'}catch(_){}$('rp').style.strokeDashoffset=263.9*(1-n/NG);$('rp').style.stroke='url(#fg)';
 let s=0;try{s=dayStreak()}catch(_){}
