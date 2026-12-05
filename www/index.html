@@ -1372,8 +1372,9 @@ html body header .tag{display:none!important}
 #today ul#daily li[data-k=Sleep]{--gc:#8b5cf6}
 #today ul#daily .gi{background:color-mix(in srgb,var(--gc) 14%,var(--card))!important;border-color:color-mix(in srgb,var(--gc) 40%,transparent)!important}
 #today ul#daily .gi svg:not(.gk){stroke:var(--gc)!important}
-#today ul#daily li.on .gi{background:var(--gc)!important;border-color:transparent!important;box-shadow:0 6px 14px color-mix(in srgb,var(--gc) 40%,transparent)}
-#today ul#daily li.on b{color:var(--gc)!important}
+#today ul#daily li.on .gi{background:var(--fire)!important;border-color:transparent!important;box-shadow:0 6px 14px color-mix(in srgb,var(--red) 35%,transparent)}
+#today ul#daily li.on b{color:var(--red)!important}
+html.solid body header,html.solid body header.mesh,html.solid body .mesh{background:#111!important;background-image:none!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1501,7 +1502,7 @@ html body header .tag{display:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 9029) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 9635) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1592,7 +1593,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796459029';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796459635';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
