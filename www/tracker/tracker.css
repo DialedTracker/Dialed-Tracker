@@ -186,3 +186,12 @@ body.tk-open{overflow:hidden}
 .tk-rb span{font-size:10px!important;font-weight:800!important;letter-spacing:.1em;text-transform:uppercase}
 .tk-sig,.tk-x,.tk-chip{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .tk-chip{background:var(--tkg)!important;color:#fff!important;border:0!important}
+/* centred icons: label sits under the circle, icon in the exact middle */
+.tk-ctl{padding-bottom:34px!important;align-items:flex-start!important}
+.tk-start,.tk-rb{position:relative!important;overflow:visible!important;display:grid!important;place-items:center!important;gap:0!important}
+.tk-start svg,.tk-rb svg{grid-area:1/1;margin:0!important;display:block}
+.tk-start svg{width:40px!important;height:40px!important}
+.tk-start svg path,.tk-rb:not(.stop) svg path{transform:translateX(-1px)}
+.tk-rb svg{width:30px!important;height:30px!important}
+.tk-start span,.tk-rb span{position:absolute!important;top:100%;left:50%;transform:translateX(-50%);margin-top:9px;white-space:nowrap;color:#d6d4cf!important;font-family:var(--sys,-apple-system),sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase}
+html body #trk .tk-start span{font-family:var(--sys,-apple-system),sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important}
