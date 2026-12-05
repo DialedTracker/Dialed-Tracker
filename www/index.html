@@ -1324,6 +1324,31 @@ html body header .tag{display:none!important}
 #splash .spq figcaption::before{content:'— '}
 @keyframes spqIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .spq{animation:none;opacity:1}}
+
+/* ===== Today as a home page: big card + goal icons ===== */
+#today .hint{display:none!important}
+#today #todaywo{padding:20px!important}
+#today #todaywo .tw-k{margin-bottom:4px!important}
+#today #todaywo .tw-h{font-size:40px!important;line-height:1!important;margin:0 0 10px!important}
+#today #todaywo .tw-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0!important}
+#today #todaywo .tw-meta span{font-size:12px!important;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--card2);color:var(--ink)!important;border:1px solid var(--line)}
+#today #todaywo>p.note,#today #todaywo .tw-next{display:none!important}
+#today .dghead{margin:0 0 8px!important}
+#today ul#daily{display:grid!important;grid-template-columns:repeat(5,1fr);gap:6px;margin:6px 0 0!important;padding:0!important;list-style:none}
+#today ul#daily li{margin:0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
+#today ul#daily label{display:flex!important;flex-direction:column;align-items:center;gap:4px;padding:2px 0!important;margin:0!important;background:none!important;border:0!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#today ul#daily input{position:absolute!important;opacity:0!important;width:1px!important;height:1px!important;pointer-events:none}
+#today ul#daily .gi{display:grid!important;visibility:visible!important;opacity:1!important;flex:none!important;padding:0!important;margin:0!important;position:relative;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--card2);border:1.5px solid var(--line);transition:background .2s,border-color .2s,transform .15s}
+#today ul#daily .gi svg{display:block!important;width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;grid-area:1/1}
+#today ul#daily .gi .gk{opacity:0;stroke:#fff;stroke-width:2.6}
+#today ul#daily label:active .gi{transform:scale(.94)}
+#today ul#daily li.on .gi{background:var(--fire);border-color:transparent}
+#today ul#daily li.on .gi svg:not(.gk){opacity:0}
+#today ul#daily li.on .gi .gk{opacity:1}
+#today ul#daily small,#today ul#daily b{display:block!important}
+#today ul#daily b{font-family:var(--dsp);font-weight:400;font-size:17px;line-height:1;color:var(--ink);margin-top:2px}
+#today ul#daily small{font-size:10px!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+#today ul#daily label input:focus-visible+.gi{outline:2px solid var(--fire);outline-offset:2px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1451,7 +1476,7 @@ html body header .tag{display:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3783) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2674) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1542,7 +1567,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796443783';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796452674';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1679,12 +1704,14 @@ document.body.appendChild(o);play('win');buzz([30,50,90]);const end=()=>{if(o.cl
 const autoDaily=(i,on=true,quiet)=>{const st=S.get('d_'+today,[]),au=S.get('da_'+today,{});if(!!st[i]===on)return;if(!on&&!au[i])return;st[i]=on;S.set('d_'+today,st);au[i]=on;S.set('da_'+today,au);try{renderDaily()}catch(_){}
 if(on&&st.slice(0,NG).filter(Boolean).length===NG){setTimeout(dayDone,quiet?900:500);return}};
 const renderDaily=()=>{const items=dailyItems(),st=S.get('d_'+today,[]);
-$('daily').innerHTML=items.map((x,i)=>`<li><label><input type="checkbox" data-i="${i}" ${st[i]?'checked':''}><div><b>${x[0]}</b><span>${x[1]}</span></div></label></li>`).join('');
+const GI={"Protein": "<path d=\"M7 21c0-5 2-8 5-8s5 3 5 8\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/>", "Calories": "<path d=\"M12 3c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 5\"/>", "Steps": "<path d=\"M8 3c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM16 9c2 0 3 2 3 5s-1 5-3 5-3-2-3-5 1-5 3-5zM6 16h4M14 21h4\"/>", "Workout": "<path d=\"M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12\"/>", "Recovery": "<path d=\"M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8\"/>", "Sleep": "<path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/>"};
+const gv=(x)=>{const k=x[2];if(k==='Workout')return 'Train';if(k==='Recovery')return 'Walk';const m=String(x[0]).match(/[\d][\d,.]*/);if(!m)return k;const v=m[0];if(k==='Protein')return v+'g';if(k==='Sleep')return v+'h';if(k==='Steps'){const n=+v.replace(/,/g,'');return n>=1000?(Math.round(n/100)/10)+'k':v}return v};
+$('daily').innerHTML=items.map((x,i)=>`<li class="${st[i]?'on':''}"><label title="${esc(x[0])}"><input type="checkbox" data-i="${i}" ${st[i]?'checked':''} aria-label="${esc(x[0])}"><span class="gi"><svg viewBox="0 0 24 24" aria-hidden="true">${GI[x[2]]||GI.Workout}</svg><svg class="gk" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span><b>${gv(x)}</b><small>${x[2]==='Recovery'?'Recover':x[2]}</small></label></li>`).join('');
 upd()};
 const upd=()=>{const n=dcountK(today);$('rn').textContent=n+'/'+NG;try{$('dgn').textContent=n+'/'+NG;$('dgbi').style.width=Math.round(n/NG*100)+'%'}catch(_){}$('rp').style.strokeDashoffset=263.9*(1-n/NG);$('rp').style.stroke='url(#fg)';
 let s=0;try{s=dayStreak()}catch(_){}
 $('streak').textContent=s?s+'-day streak':'';$('hs1').textContent=s;try{remSoon()}catch(_){}};
-$('daily').addEventListener('change',e=>{const st=S.get('d_'+today,[]);st[e.target.dataset.i]=e.target.checked;S.set('d_'+today,st);upd();if(e.target.checked&&st.slice(0,NG).filter(Boolean).length===NG)setTimeout(dayDone,350)});
+$('daily').addEventListener('change',e=>{const st=S.get('d_'+today,[]);st[e.target.dataset.i]=e.target.checked;e.target.closest('li')?.classList.toggle('on',e.target.checked);S.set('d_'+today,st);upd();if(e.target.checked&&st.slice(0,NG).filter(Boolean).length===NG)setTimeout(dayDone,350)});
 
 /* workouts */
 let W={
@@ -1863,8 +1890,8 @@ const todaysWO=()=>{const d=DOW[new Date(today+'T12:00').getDay()];const s=sched
 if(hit)return{name:hit.name};const order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],i=order.indexOf(d);
 for(let k=1;k<=7;k++){const dn=order[(i+k)%7],n=s.find(x=>x.dow===dn);if(n)return{rest:true,next:n.name,nextDow:k===1?'Tomorrow':dn}}return{rest:true}};
 const renderTodayWO=()=>{const el=$('todaywo');if(!el)return;const t=todaysWO(),dow=new Date(today+'T12:00').toLocaleDateString(undefined,{weekday:'long'});
-if(t.rest){el.innerHTML=`<div class="tw-k">Today's workout · ${dow}</div><h2 class="tw-h">Rest &amp; recover</h2><p class="note" style="margin:0 0 12px">Muscle is built on rest days. Get your steps in with an easy 30–45 minute walk.</p>${t.next?`<div class="tw-next">Next up: <b>${esc(t.next)}</b> · ${t.nextDow}</div>`:''}`;return}
-if(!isPro()&&t.name!==Object.keys(W)[0]){el.innerHTML=`<div class="tw-k">Today's workout · ${dow}</div>`+lockHTML(t.name);return}
+if(t.rest){el.innerHTML=`<div class="tw-k">${dow}</div><h2 class="tw-h">Rest day</h2><div class="tw-meta"><span>Easy 30-min walk</span>${t.next?`<span>Next: ${esc(t.next)} · ${t.nextDow}</span>`:''}</div>`;return}
+if(!isPro()&&t.name!==Object.keys(W)[0]){el.innerHTML=`<div class="tw-k">${dow}</div>`+lockHTML(t.name);return}
 const ex=W[t.name]||[],done=S.get('w_'+today+t.name,{});let tot=0,dn=0;
 const rows=ex.map((e,i)=>{const n=+e[1]||0;let c=0;for(let s=0;s<n;s++)if(done[i+'-'+s])c++;tot+=n;dn+=c;const ok=n&&c>=n;
 return`<li class="${ok?'ok':''}"><span class="tw-d">${ok?'✓':c?c+'/'+n:''}</span><span class="tw-n">${esc(e[0])}</span><span class="tw-s">${e[1]} × ${esc(e[2])}</span></li>`}).join('');
@@ -1875,8 +1902,8 @@ let mid;
 if(fin)mid=`<div class="tw-next">All ${ex.length} exercises done. Great work.</div>`;
 else if(dn)mid=`<div class="bar" style="margin:6px 0 12px"><i style="width:${pct}%"></i></div><div class="tw-next">Up next: <b>${esc(ex[nx][0])}</b> · ${ex[nx][1]} × ${esc(ex[nx][2])}</div>`;
 else mid=meta;
-{const i0=nx<0?0:nx,g=ex[i0]&&!isTimed(ex[i0])?suggest(ex[i0][0]):null;if(g&&g.w&&!fin)mid+=`<div class="tw-next" style="margin-top:8px">${g.up?'↑ ':''}${esc(ex[i0][0])}: <b>${esc(g.t.replace(' today',''))}</b></div>`}
-el.innerHTML=`<div class="tw-k">Today's workout · ${dow}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn?`<div class="tw-p"><b>${pct}%</b><span>${dn}/${tot} sets</span></div>`:''}</div>${mid}
+{const i0=nx<0?0:nx,g=ex[i0]&&!isTimed(ex[i0])?suggest(ex[i0][0]):null;if(g&&g.w&&!fin&&false)mid+=`<div class="tw-next" style="margin-top:8px">${g.up?'↑ ':''}${esc(ex[i0][0])}: <b>${esc(g.t.replace(' today',''))}</b></div>`}
+el.innerHTML=`<div class="tw-k">${dow}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn?`<div class="tw-p"><b>${pct}%</b><span>${dn}/${tot} sets</span></div>`:''}</div>${mid}
 <button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':dn?'Continue workout':'Start workout'}</span></button>`;
 if(fin)autoDaily(3,true,true)};
 $('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===Object.keys(W)[0]))try{openGuided(day)}catch(_){}});
