@@ -1673,7 +1673,7 @@ html body #compete .chero h1,html body #compete .chero h2,html body #compete .ch
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 1573) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2124) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1764,7 +1764,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796521573';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796522124';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2212,9 +2212,12 @@ const LABEL=`You are reading a photo of a Nutrition Facts label (or packaging) f
 Reply with JSON only: ${SCHEMA}`;
 /* Apple 5.1.2(i): ask before photos or meal descriptions go to the AI partner */
 let aiAsk=null;
-const aiConsent=()=>{if(S.get('aiOK',0))return Promise.resolve(true);if(aiAsk)return aiAsk;
+const aiConsent=(kind)=>{if(S.get('aiOK',0))return Promise.resolve(true);if(aiAsk)return aiAsk;const chat=kind==='chat';
 aiAsk=new Promise(res=>{const done=v=>{aiAsk=null;closeFin();if(v){S.set('aiOK',Date.now());play('up')}res(v)};
-openFin('Before your first scan',`<div class="aic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></div>
+openFin(chat?'Before you chat':'Before your first scan',chat?`<div class="aic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/></svg></div>
+<p class="lead" style="margin:0 0 10px">To answer, Dialed sends your message and your plan details (goal, workouts, today's food and progress) to our AI partner, Anthropic.</p>
+<ul class="rules"><li>Your name and email are never sent.</li><li>It's only used to answer you and isn't used for ads.</li><li>Answers are general guidance, not medical advice.</li></ul>
+<button class="btn p" id="aiyes" style="width:100%;margin-top:16px">Allow and chat</button><button class="btn" id="aino" style="width:100%;margin-top:8px">Not now</button>`:`<div class="aic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></div>
 <p class="lead" style="margin:0 0 10px">To estimate calories, Dialed sends your food photo or meal description to our AI partner, Anthropic.</p>
 <ul class="rules"><li>Only the photo or text you scan is sent. Never your name, email or health data.</li><li>It's used to analyze your meal and isn't used for ads.</li><li>Results are estimates. Check labels when accuracy matters.</li></ul>
 <button class="btn p" id="aiyes" style="width:100%;margin-top:16px">Allow and scan</button><button class="btn" id="aino" style="width:100%;margin-top:8px">Not now</button>
@@ -3837,7 +3840,7 @@ const aiSend=async q=>{q=String(q||'').trim();if(!q||aiBusy)return;const box=$('
  if(!sample){box.insertAdjacentHTML('beforeend',aiMsg('u',q)+aiMsg('a',(window.DIALED_NATIVE_BACKEND?'I need an internet connection to answer.':(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?"I'm not connected in this version of the app yet.":"I work when Dialed is opened on claude.ai or in the app.")+' For help now, use Settings > Help > Contact support.'));box.scrollTop=box.scrollHeight;return}
  aiBusy=true;$('aisend').disabled=true;$('aiin').value='';
  box.insertAdjacentHTML('beforeend',aiMsg('u',q)+'<div class="aim a dots" id="aidots"><i></i><i></i><i></i></div>');$('aichips').innerHTML='';box.scrollTop=box.scrollHeight;
- let ans='';try{if(!await aiConsent())throw new Error(NOAI);const pr=aiPrompt(q);const r=typeof sample.json==='function'?await sample.json(pr,window.DIALED_NATIVE_BACKEND?{mode:'assistant'}:{}):JSON.parse((await sample(pr,{})).text.match(/\{[\s\S]*\}/)[0]);ans=String((r&&(r.reply||r.answer||r.text))||'').trim()}catch(e){ans=e&&e.message===NOAI?'I need your OK to use AI first. Tap Allow when Dialed asks.':(e&&e.message&&/set up|paused|limit|busy/i.test(e.message))?e.message:"Sorry, I couldn't answer that just now. Try again in a moment."}
+ let ans='';try{if(!await aiConsent('chat'))throw new Error(NOAI);const pr=aiPrompt(q);const r=typeof sample.json==='function'?await sample.json(pr,window.DIALED_NATIVE_BACKEND?{mode:'assistant'}:{}):JSON.parse((await sample(pr,{})).text.match(/\{[\s\S]*\}/)[0]);ans=String((r&&(r.reply||r.answer||r.text))||'').trim()}catch(e){ans=e&&e.message===NOAI?'I need your OK to use AI first. Tap Allow when Dialed asks.':(e&&e.message&&/set up|paused|limit|busy/i.test(e.message))?e.message:"Sorry, I couldn't answer that just now. Try again in a moment."}
  if(!ans)ans="Sorry, I couldn't answer that just now. Try again in a moment.";
  const ok=!/^Sorry, I couldn't|^I need your OK/.test(ans);
  if(ok){const h=aiHist();h.push({r:'u',t:q.slice(0,600)},{r:'a',t:ans.slice(0,1500)});S.set('aichat',h.slice(-40))}
