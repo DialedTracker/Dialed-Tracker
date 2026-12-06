@@ -1594,6 +1594,31 @@ html:not([data-theme=dark]) body #onb .ob-brand svg [fill]:not([fill=none]),html
 html:not([data-theme=dark]) body #onb .ob-brand svg mask rect[fill]{fill:#fff}
 html:not([data-theme=dark]) body #onb .ob-brand svg mask g[fill],html:not([data-theme=dark]) body #onb .ob-brand svg mask g rect[fill]{fill:#000}
 html:not([data-theme=dark]) body #onb .ob-top,html:not([data-theme=dark]) body #onb .ob-top *{color:#6e6e73}
+
+/* ===== World / Friends leaderboard ===== */
+.lbscope{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;background:var(--card2);border-radius:14px;margin:4px 0 12px}
+.lbscope button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--mute);font:inherit;font-weight:700;font-size:15px}
+.lbscope button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.lbscope button[aria-pressed=true]{background:var(--brandg);color:#fff;box-shadow:0 4px 12px color-mix(in srgb,var(--red) 25%,transparent)}
+.lbadd{width:34px;height:34px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--red) 45%,var(--line));background:color-mix(in srgb,var(--red) 10%,var(--card));display:grid;place-items:center;flex:none;padding:0}
+.lbadd svg{width:16px;height:16px;fill:none;stroke:var(--red);stroke-width:2.4;stroke-linecap:round}
+.lbfr{width:22px;height:22px;border-radius:50%;background:var(--brandg);display:grid;place-items:center;flex:none}
+.lbfr svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.frfoot{margin-top:12px}.frempty{display:flex;flex-direction:column;gap:4px;text-align:center;padding:14px 8px 4px}.frempty b{font-size:16px}.frempty span{font-size:14px;color:var(--mute)}
+.frbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.frfoot .lnk{display:block;margin:12px auto 0}
+.frlist{list-style:none;margin:0;padding:0}.frlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.frlist li:first-child{border-top:0}.frlist b{flex:1}
+.frlist .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--brandg);color:#fff;font-weight:800}
+
+#cboard .lb{gap:10px!important}
+#cboard .lb .lbn{flex:1;min-width:0}
+#cboard .lb .lbn b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cboard .lb .lbn span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+#cboard .lb .av{width:38px!important;height:38px!important;flex:none}
+#cboard .lb .sc{flex:none}
+#cboard .lb .cheer{flex:none}
+#cboard .lb .lbadd{width:30px;height:30px}
+#cboard .lb .umore{width:26px;flex:none;padding:0}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1709,7 +1734,7 @@ html:not([data-theme=dark]) body #onb .ob-top,html:not([data-theme=dark]) body #
 <button class="card rbanner chent" id="cchat"><span class="chav" aria-hidden="true"><svg class="emo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="url(#dgB)"/><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg></span><span><b>Dialed Live</b><small></small></span><span class="chu" hidden></span><span class="go">›</span></button>
 <button class="card rbanner" id="rbanner"><span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span><b>Give friends 20% off</b><small>Get a free month for every friend who joins</small></span><span class="go">›</span></button>
 <div class="card cnote" id="cjoin" hidden></div>
-<div class="card"><div class="rhead" style="margin:0 0 6px"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
+<div class="card"><div class="rhead" style="margin:0 0 6px"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div class="lbscope" role="tablist" aria-label="Leaderboard"><button data-sc="world" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>World</button><button data-sc="friends" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.2 4.6 2 5 5.4"/></svg>Friends</button></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
 
 <div class="card" id="cfeedc"><div class="rhead" style="margin:0 0 8px"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">+ Post</label></div>
 <input type="file" id="postfile" accept="image/*,video/*" class="hid">
@@ -1721,7 +1746,7 @@ html:not([data-theme=dark]) body #onb .ob-top,html:not([data-theme=dark]) body #
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4250) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 5364) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1812,7 +1837,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796524250';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796525364';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2856,6 +2881,27 @@ setTimeout(()=>{toast(`${t} lb PR! Next attempt: ${nx} lb`);renderPRch();try{syn
 const st=e.target.closest('[data-prset]');if(st){const n=st.dataset.prset,inp=[...document.querySelectorAll('[data-prnew]')].find(x=>x.dataset.prnew===n),w=parseFloat(inp&&inp.value);if(!w||w<=0){toast('Enter your current best first');inp&&inp.focus();return}
 const P=S.get('prs',{}),CH=S.get('prch',{});P[n]={w,d:today};S.set('prs',P);CH[n]=w+prInc(n);S.set('prch',CH);play('up');buzz(12);toast(`First attempt: ${CH[n]} lb`);renderPRch()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bm]');if(b){S.set('boardMode',b.dataset.bm);play('up');renderCompete()}});
+/* ---- friends: World board = everyone, Friends board = you + people you've added ---- */
+const friendIds=()=>(S.get('friends',[])||[]).filter(Boolean);
+const setFriends=L=>S.set('friends',[...new Set(L)].slice(0,500));
+let frSynced=0;const syncFriends=async()=>{if(!window.DIALED_NATIVE_BACKEND||Date.now()-frSynced<60000)return;frSynced=Date.now();try{const sb=await window.DialedSB();const{data,error}=await sb.rpc('my_friends');if(!error&&Array.isArray(data)){const ids=data.map(x=>typeof x==='string'?x:(x&&(x.my_friends||x.friend_id))).filter(Boolean);const before=friendIds().join();setFriends([...ids,...friendIds()]);if(friendIds().join()!==before)renderCompete()}}catch(_){}};
+const addFriendId=async id=>{if(!id||id===myId)return false;if(window.DIALED_NATIVE_BACKEND){try{const sb=await window.DialedSB();await sb.rpc('add_friend',{p_id:id})}catch(_){}}setFriends([...friendIds(),id]);return true};
+const addFriendCode=async raw=>{const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^DIAL[A-Z0-9]{5}$/.test(c))return{ok:false,reason:'Codes look like DIAL followed by 5 letters or numbers.'};
+ if(c===String(S.get('myFriendCode','')).toUpperCase())return{ok:false,reason:'That’s your own code.'};
+ if(window.DIALED_NATIVE_BACKEND){try{const sb=await window.DialedSB();const{data,error}=await sb.rpc('add_friend_by_code',{p_code:c});if(error)return{ok:false,reason:'Couldn’t add a friend right now. Try again soon.'};if(!data||!data.ok)return{ok:false,reason:(data&&data.reason)||'No one has that code.'};setFriends([...friendIds(),data.id]);return{ok:true,id:data.id}}catch(_){return{ok:false,reason:'You’re offline. Try again when you’re connected.'}}}
+ const d=(typeof refDocs!=='undefined'?refDocs:[]).find(x=>String(x.d&&x.d.code||'').toUpperCase()===c);if(!d)return{ok:false,reason:'No one has that code.'};if(d.id===myId)return{ok:false,reason:'That’s your own code.'};setFriends([...friendIds(),d.id]);return{ok:true,id:d.id}};
+const openAddFriend=()=>{openFin('Add a friend',`<p class="note" style="margin:0 0 12px">Ask your friend for their Dialed code. It’s in Settings › Refer a friend. You’ll both show up on each other’s Friends board.</p>
+<form id="frform"><input id="frcode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="DIAL·····" aria-label="Friend's code" style="width:100%;text-transform:uppercase;letter-spacing:.12em;font-weight:700;text-align:center"><p class="note" id="frerr" style="margin:8px 0 0;min-height:1.2em;color:var(--err)"></p><button class="btn p" style="width:100%;margin-top:6px">Add friend</button></form>`);setTimeout(()=>{try{$('frcode').focus()}catch(_){}},250);$('frcode').oninput=()=>{$('frerr').textContent=''};
+ $('frform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;const r=await addFriendCode($('frcode').value);b.disabled=false;if(!r.ok){$('frerr').textContent=r.reason;buzz([30,40,30]);return}
+  closeFin();play('win');buzz([20,40,20]);const P=await names([r.id]);toast(`${(P[r.id]&&P[r.id].name)||'Friend'} added`);S.set('boardScope','friends');renderCompete()}};
+const openManageFriends=async()=>{const ids=friendIds();const P=await names(ids);
+ openFin('Your friends',ids.length?`<ul class="frlist">${ids.map(id=>`<li><div class="av">${esc(((P[id]&&P[id].name)||'F')[0].toUpperCase())}</div><b>${esc((P[id]&&P[id].name)||'Friend')}</b><button class="btn sm" data-frrm="${esc(id)}">Remove</button></li>`).join('')}</ul>`:'<p class="note">No friends yet.</p>')};
+document.addEventListener('click',async e=>{const sc=e.target.closest('[data-sc]');if(sc){S.set('boardScope',sc.dataset.sc);play('up');buzz(8);renderCompete();return}
+ const ad=e.target.closest('[data-addf]');if(ad){ad.disabled=true;await addFriendId(ad.dataset.addf);play('up');buzz(15);burst(ad,10);toast('Added to your friends');renderCompete();return}
+ if(e.target.closest('#fradd')){openAddFriend();return}
+ if(e.target.closest('#frmanage')){openManageFriends();return}
+ if(e.target.closest('#frshare')){try{openRefer()}catch(_){}return}
+ const rm=e.target.closest('[data-frrm]');if(rm){const id=rm.dataset.frrm;setFriends(friendIds().filter(x=>x!==id));if(window.DIALED_NATIVE_BACKEND){try{const sb=await window.DialedSB();await sb.rpc('remove_friend',{p_id:id})}catch(_){}}rm.closest('li').remove();toast('Removed');renderCompete();return}});
 document.addEventListener('submit',e=>{if(e.target.id!=='stepform')return;e.preventDefault();const v=$('stepv').value;if(v===''||isNaN(+v)||+v<0){toast('Enter your steps for today');return}setSteps(v);play('win');buzz(12);toast(`${Math.round(+v).toLocaleString()} steps saved`);renderCompete()});
 
 /* ===== safety for Compete (App Store 1.2): filter, report, block ===== */
@@ -2925,11 +2971,12 @@ $('chleft').textContent=left<=0?'Final day: ends tonight':`Ends Sunday · ${left
 let bm=S.get('boardMode','pts');if(!['pts','steps','vol'].includes(bm))bm='pts';document.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bm===bm));
 const BV=d=>bm==='prs'?(d.prs||0):bm==='steps'?(d.steps||0):bm==='vol'?(d.vol||0):(d.pts||0);
 const BL=d=>bm==='prs'?`${d.prs||0} PR${(d.prs||0)===1?'':'s'}`:bm==='steps'?(d.steps||0).toLocaleString():bm==='vol'?fmtVol(d.vol||0)+' lb':(d.pts||0).toLocaleString();
-const cur=players.filter(p=>p.d.week===WK&&!isBlk(p.id)).sort((a,b)=>BV(b.d)-BV(a.d)||(b.d.pts||0)-(a.d.pts||0));
+let sc=S.get('boardScope','world');if(sc!=='friends')sc='world';document.querySelectorAll('[data-sc]').forEach(x=>{x.setAttribute('aria-selected',String(x.dataset.sc===sc));x.setAttribute('aria-pressed',String(x.dataset.sc===sc))});syncFriends();
+const FR=new Set(friendIds());const cur=players.filter(p=>p.d.week===WK&&!isBlk(p.id)&&(sc==='world'||p.id===myId||FR.has(p.id))).sort((a,b)=>BV(b.d)-BV(a.d)||(b.d.pts||0)-(a.d.pts||0));
 const ids=[...new Set([...players.map(p=>p.id),...cheerDocs.map(c=>c.id)])];const P=await names(ids);
 const nm=id=>id===myId?'You':(P[id]&&P[id].name)||'Friend';const ini=id=>(id===myId?((P[id]&&P[id].name)||'Y'):nm(id))[0].toUpperCase();
 const myRank=cur.findIndex(p=>p.id===myId);
-$('chrank').innerHTML=(cjoined&&myRank>=0?`<span>#${myRank+1} of ${cur.length}</span>`:'')+`<span>${st.workouts} workout${st.workouts===1?'':'s'}</span>${st.streak?`<span>${st.streak}-day streak</span>`:''}`+(myId?`<span>${cheersFor(myId)} cheers</span>`:'');
+$('chrank').innerHTML=(cjoined&&myRank>=0?`<span>#${myRank+1} ${sc==='friends'?'among friends':'in the world'}</span>`:'')+`<span>${st.workouts} workout${st.workouts===1?'':'s'}</span>${st.streak?`<span>${st.streak}-day streak</span>`:''}`+(myId?`<span>${cheersFor(myId)} cheers</span>`:'');
 /* join / status card */
 const J=$('cjoin');{const off=!cdb;['cfeedc','cactc'].forEach(id=>{const e=$(id);if(e)e.hidden=off})}
 if(!cdb){J.hidden=true;J.innerHTML=`<p class="note" style="margin:0">${window.DIALED_NATIVE_BACKEND?'Connecting… Leaderboards need an internet connection.':'Friends show up here when Dialed is opened on claude.ai.'} Your points are counting already.</p>`}
@@ -2947,7 +2994,8 @@ se.innerHTML=`<div class="stepin"><div><b>${v.toLocaleString()}</b><span>your st
 else if(bm==='vol'){se.innerHTML=`<p class="note" style="margin:0 0 8px">Weight × reps for every set you tick this week. You've lifted <b>${fmtVol(weekVol())} lb</b>.</p>`}else se.innerHTML=''}}
 /* board */
 const owner=cuser?await cuser.isOwner().catch(()=>false):false;
-$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now();return`<div class="lb${p.id===myId?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day on average`:bm==='vol'?`${d.sets||0} sets · ${d.workouts||0} workouts`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'} · ${d.streak||0}-day streak`}</span></div><span class="sc">${BL(d)}${bm==='steps'?'<small>steps</small>':bm==='vol'?'<small>lifted</small>':''}</span>${p.id===myId?`<span class="cheer" style="cursor:default">${ICON.flame}<span>${cheersFor(p.id)}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cheersFor(p.id)}</span></button>`}${p.id!==myId?`<button class="rm umore" data-umore="${esc(p.id)}" data-name="${esc(nm(p.id))}" aria-label="Report or block ${esc(nm(p.id))}">⋯</button>`:''}${owner&&p.id!==myId?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
+$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now();return`<div class="lb${p.id===myId?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day on average`:bm==='vol'?`${d.sets||0} sets · ${d.workouts||0} workouts`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'} · ${d.streak||0}-day streak`}</span></div><span class="sc">${BL(d)}${bm==='steps'?'<small>steps</small>':bm==='vol'?'<small>lifted</small>':''}</span>${p.id===myId?`<span class="cheer" style="cursor:default">${ICON.flame}<span>${cheersFor(p.id)}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cheersFor(p.id)}</span></button>`}${sc==='world'&&p.id!==myId&&!FR.has(p.id)&&cdb?`<button class="lbadd" data-addf="${esc(p.id)}" aria-label="Add ${esc(nm(p.id))} as a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:''}${sc==='friends'&&p.id!==myId?`<span class="lbfr" aria-label="Friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>`:''}${p.id!==myId?`<button class="rm umore" data-umore=""${esc(p.id)}" data-name="${esc(nm(p.id))}" aria-label="Report or block ${esc(nm(p.id))}">⋯</button>`:''}${owner&&p.id!==myId?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
+if(sc==='friends'){const n=cur.filter(p=>p.id!==myId).length;$('cboard').insertAdjacentHTML('beforeend',`<div class="frfoot">${n?'':`<div class="frempty"><b>Compete with your friends</b><span>Add friends with their Dialed code, or tap + next to anyone on the World board.</span></div>`}<div class="frbtns"><button class="btn p" id="fradd">Add a friend</button><button class="btn" id="frshare">Share my code</button></div>${n?`<button class="lnk" id="frmanage">Manage friends (${friendIds().length})</button>`:''}</div>`)}
 try{renderReports(owner)}catch(_){}
 /* feed */
 const F=[];players.forEach(p=>{if(!isBlk(p.id))(p.d.events||[]).forEach(e=>F.push({id:p.id,...e}))});
