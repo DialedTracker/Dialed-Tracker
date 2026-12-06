@@ -1586,6 +1586,14 @@ html body .mpamt-in input:focus{background:transparent!important;box-shadow:none
 html body .mpamt-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
 .mpamt-in input::-webkit-outer-spin-button,.mpamt-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .mpamt-in input{-moz-appearance:textfield;appearance:textfield}
+
+.ob-nums3{grid-template-columns:1fr 1fr 1fr!important;margin-top:10px}
+.opts.seg2{grid-template-columns:1fr 1fr!important}
+
+html:not([data-theme=dark]) body #onb .ob-brand svg [fill]:not([fill=none]),html:not([data-theme=dark]) body #onb .ob-top svg [fill]:not([fill=none]){fill:#2c2c2e}
+html:not([data-theme=dark]) body #onb .ob-brand svg mask rect[fill]{fill:#fff}
+html:not([data-theme=dark]) body #onb .ob-brand svg mask g[fill],html:not([data-theme=dark]) body #onb .ob-brand svg mask g rect[fill]{fill:#000}
+html:not([data-theme=dark]) body #onb .ob-top,html:not([data-theme=dark]) body #onb .ob-top *{color:#6e6e73}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1667,7 +1675,7 @@ html body .mpamt-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--re
 <div class="form" style="margin-top:14px">
 <label>Current weight (lb)<input type="number" id="fw" value="175" min="90" max="400"></label>
 <label>Activity level<select id="fa"><option value="13">Desk job, little moving</option><option value="14.5" selected>Lifting 4×/week + some walking</option><option value="16">Very active job or 12k+ steps</option></select></label>
-<label>Calorie plan<select id="fs"><option value="-250">Lean bulk (+250/day)</option><option value="0">Maintain / recomp</option><option value="250">Slow cut (~0.5 lb/wk)</option><option value="500">Steady (~1 lb/wk)</option><option value="750" selected>Aggressive (~1.5 lb/wk)</option><option value="1000">Max, 4 weeks at most (~2 lb/wk)</option></select></label>
+<label>Calorie plan<select id="fs"><option value="auto">Recommended for my goal</option><option value="-250">Lean bulk (+250/day)</option><option value="0">Maintain / recomp</option><option value="250">Slow cut (~0.5 lb/wk)</option><option value="500">Steady (~1 lb/wk)</option><option value="750" selected>Aggressive (~1.5 lb/wk)</option><option value="1000">Max, 4 weeks at most (~2 lb/wk)</option></select></label>
 </div>
 <label class="have" style="margin:14px 0 0"><span>Weekly calorie check-in<small>Adjusts your calories every week from your weigh-ins. Full plan.</small></span><input type="checkbox" id="cadjon" checked></label>
 <div class="grid" style="margin-top:16px" id="targets"></div>
@@ -1713,7 +1721,7 @@ html body .mpamt-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--re
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2989) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3874) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1804,7 +1812,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796522989';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796523874';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -1880,7 +1888,7 @@ const weeklyCheck=(force)=>{if(!isProSafe())return;const CA=S.get('cadj',{on:tru
 if(!force&&CA.last&&(new Date(today)-new Date(CA.last))/864e5<7)return;
 const cut=new Date(new Date(today)-21*864e5).toISOString().slice(0,10),L=S.get('log',[]).filter(x=>x.d>=cut);
 if(L.length<3||(new Date(L[L.length-1].d)-new Date(L[0].d))/864e5<7)return;
-const d=+$('fs').value||0,goal=-d*7/3500,act=slopeWk(L),diff=act-goal;let ch=-Math.round(diff*500/25)*25;ch=Math.max(-200,Math.min(200,ch));
+const d=(()=>{try{return calc().d}catch(_){return +$('fs').value||0}})(),goal=-d*7/3500,act=slopeWk(L),diff=act-goal;let ch=-Math.round(diff*500/25)*25;ch=Math.max(-200,Math.min(200,ch));
 const old=CA.adj||0;let adj=Math.max(-600,Math.min(400,old+(Math.abs(ch)>=50?ch:0)));const changed=adj!==old;
 const r=x=>{const v=Math.round(Math.abs(x)*10)/10;return x<-0.05?`losing ${v} lb a week`:x>0.05?`gaining ${v} lb a week`:'holding steady'};
 CA.adj=adj;CA.last=today;CA.msg=changed?(ch<0?`You're ${r(act)}; your plan aims for ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories lowered by ${-ch} a day.`:`You're ${r(act)}, faster than your plan's ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories raised by ${ch} a day to protect muscle.`):`Right on track: ${r(act)}. Calories stay the same.`;
@@ -1890,7 +1898,18 @@ el.hidden=false;el.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fi
 document.addEventListener('click',e=>{if(e.target.closest('[data-cadjx]')){const CA=S.get('cadj',{});CA.seen=true;S.set('cadj',CA);renderCadj()}});
 setTimeout(()=>{try{refreshPro()}catch(_){}try{const c=$('cadjon');if(c)c.checked=S.get('cadj',{on:true}).on!==false;weeklyCheck();renderCadj()}catch(_){}},400);
 document.addEventListener('change',e=>{if(e.target.id==='cadjon'){const CA=S.get('cadj',{on:true,adj:0});CA.on=e.target.checked;if(!CA.on)CA.adj=0;S.set('cadj',CA);try{renderFuel()}catch(_){}try{renderMeals()}catch(_){}if(CA.on)weeklyCheck(true)}});
-const calc=()=>{const w=+$('fw').value||175,a=+$('fa').value,d=+$('fs').value;const CA=S.get('cadj',{on:true,adj:0});const adj=isProSafe()&&CA.on!==false?(CA.adj||0):0;const m=Math.round(w*a/10)*10,c=Math.max(1500,m-d+adj),gw0=+((S.get('plan',{})||{}).gw)||0,p=Math.min(250,Math.round(d>0&&gw0>=90&&gw0<w?Math.max(gw0,w*0.8):w)),f=Math.round(w*0.3),cb=Math.max(50,Math.round((c-p*4-f*9)/4));return{m,c,p,f,cb,d}};
+/* Calories. With height, age and sex we use the Mifflin-St Jeor equation (the standard dietitians use), times an activity factor
+   from your job and training days. Without them we fall back to a body-weight estimate. The weekly check-in then corrects it from your real weight trend. */
+const GOALPCT={fat:-.25,cutstr:-.15,fit:-.10,muscle:.08,strength:0};
+const bodyProfile=()=>{const p=S.get('plan',{})||{};return p.ht>=48&&p.age>=13&&(p.sex==='m'||p.sex==='f')?p:null};
+const maintCal=w=>{const a=+$('fa').value||14.5,bp=bodyProfile();
+ if(bp){const kg=w*.4536,cm=bp.ht*2.54,bmr=10*kg+6.25*cm-5*bp.age+(bp.sex==='m'?5:-161);const job=a<=13?1.3:a>=16?1.55:1.4;const days=Math.min(6,+bp.days||4);return Math.round(bmr*(job+days*.035)/10)*10}
+ return Math.round(w*a/10)*10};
+const autoDeficit=(m,w)=>{const p=S.get('plan',{})||{};const pct=GOALPCT[p.goal]??-.15;let d=Math.round(-pct*m/10)*10;
+ if(d>0)d=Math.min(d,1000,Math.round(w*5/10)*10);   /* never more than ~1% of body weight a week */
+ if(d<0)d=Math.max(d,-350);return d};
+const calc=()=>{const w=+$('fw').value||175;const CA=S.get('cadj',{on:true,adj:0});const adj=isProSafe()&&CA.on!==false?(CA.adj||0):0;const m=maintCal(w);const fsv=$('fs').value;const d=fsv==='auto'?autoDeficit(m,w):+fsv;
+ const bp=bodyProfile(),floor=bp&&bp.sex==='f'?1200:1500;const c=Math.max(floor,m-d+adj),gw0=+((S.get('plan',{})||{}).gw)||0,p=Math.min(250,Math.round(d>0&&gw0>=90&&gw0<w?Math.max(gw0,w*0.8):w)),f=Math.max(Math.round(w*0.3),Math.round(c*.2/9)),cb=Math.max(50,Math.round((c-p*4-f*9)/4));return{m,c,p,f,cb,d}};
 const renderFuel=()=>{if(typeof renderPrep==='function')renderPrep();const t=calc();$('targets').innerHTML=[['r',t.c.toLocaleString(),'calories / day'],['',t.p+' g','protein'],['',t.cb+' g','carbs'],['',t.f+' g','fat'],['',stepGoal().toLocaleString(),'steps'],['',fmtL(waterGoal())+' L','water']].map(x=>`<div class="stat ${x[0]}"><div class="v">${x[1]}</div><div class="l">${x[2]}</div></div>`).join('');$('fnote').textContent=`Estimated maintenance ≈ ${t.m.toLocaleString()} cal. Run these numbers for 2 weeks, then adjust using your 7-day average weight. Recalculate every 10 lb lost.`;renderDaily()};
 ['fw','fa','fs'].forEach(id=>{const v=S.get(id,null);if(v!==null)$(id).value=v;$(id).addEventListener('input',()=>{S.set(id,$(id).value);renderFuel()})});
 
@@ -1898,7 +1917,7 @@ const renderFuel=()=>{if(typeof renderPrep==='function')renderPrep();const t=cal
 /* daily goals, personalized: targets come from the person's weight, activity, calorie plan and schedule. Each can be adjusted. */
 const DG0={steps:0,water:0,sleep:7,weigh:'weekly',last:''};
 const dgCfg=()=>Object.assign({},DG0,S.get('dgoal',{})||{});
-const dgCut=()=>(+(($('fs')||{}).value)||0)>0,dgBulk=()=>(+(($('fs')||{}).value)||0)<0;
+const fsD=()=>{try{return calc().d}catch(_){return +(($('fs')||{}).value)||0}};const dgCut=()=>fsD()>0,dgBulk=()=>fsD()<0;
 const dgTrainToday=()=>{try{const t=todaysWO();return t&&!t.rest?(t.name||'workout'):''}catch(_){return'workout'}};
 const autoSteps=()=>{const a=+(($('fa')||{}).value)||14.5,lv=((S.get('plan',{})||{}).lvl)||'int';let n=a>=16?11000:a>=14.5?8000:6500;if(dgCut())n+=2000;if(lv==='beg')n-=1000;return Math.max(5000,Math.min(14000,Math.round(n/500)*500))};
 const stepGoal=()=>dgCfg().steps||autoSteps();
@@ -3404,10 +3423,10 @@ document.addEventListener('click',e=>{if(e.target.id==='chplan')openPay()});
 
 /* onboarding: goal → details → generated plan */
 const LIB={
-gym:{squat:'Back squat',hinge:'Deadlift',rdl:'Romanian deadlift',hpush:'Barbell bench press',hpull:'Barbell row',vpush:'Standing overhead press',vpull:'Pull-ups or lat pulldown',lunge:'Walking lunge',quad:'Leg press',ham:'Leg curl',ipush:'Incline dumbbell press',row2:'Seated cable row',glute:'Hip thrust',delt:'Lateral raise',bi:'Dumbbell curl',tri:'Triceps pushdown',calf:'Standing calf raise',core1:'Hanging leg raise',core2:'Cable crunch',core3:'Ab wheel rollout',cond1:'Rower or bike intervals (30 s hard / 60 s easy)',cond2:'Kettlebell swing',cond3:'Farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
-db:{squat:'Goblet squat',hinge:'Dumbbell Romanian deadlift',rdl:'Single-leg dumbbell RDL',hpush:'Dumbbell floor or bench press',hpull:'One-arm dumbbell row',vpush:'Seated dumbbell shoulder press',vpull:'Pull-ups (or dumbbell pullover)',lunge:'Dumbbell reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Incline dumbbell press',row2:'Chest-supported dumbbell row',glute:'Dumbbell hip thrust',delt:'Dumbbell lateral raise',bi:'Hammer curl',tri:'Overhead dumbbell extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Dead bug',core3:'Plank',cond1:'Dumbbell thruster intervals (30 s on / 30 s off)',cond2:'Dumbbell swing',cond3:'Dumbbell farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
-cali:{squat:'Bodyweight squat',hinge:'Glute bridge',rdl:'Single-leg hip hinge',hpush:'Push-up',hpull:'Inverted row',vpush:'Pike push-up',vpull:'Pull-up',lunge:'Reverse lunge',quad:'Split squat',ham:'Hamstring walkout',ipush:'Bench dip',row2:'Wide-grip inverted row',glute:'Side-lying hip abduction',delt:'Prone Y-T-W raise',bi:'Underhand inverted row',tri:'Bodyweight triceps extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Wrist and shoulder mobility'},
-bw:{squat:'Tempo bodyweight squat',hinge:'Single-leg hip hinge',rdl:'Hamstring walkout',hpush:'Push-ups',hpull:'Inverted row under a sturdy table',vpush:'Pike push-up',vpull:'Pull-ups (or towel door row)',lunge:'Reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Decline push-up',row2:'Prone Y-T-W raise',glute:'Single-leg glute bridge',delt:'Plank shoulder taps',bi:'Chin-up negative',tri:'Diamond push-up',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'}};
+gym:{fly:'Cable or dumbbell fly',squat:'Back squat',hinge:'Deadlift',rdl:'Romanian deadlift',hpush:'Barbell bench press',hpull:'Barbell row',vpush:'Standing overhead press',vpull:'Pull-ups or lat pulldown',lunge:'Walking lunge',quad:'Leg press',ham:'Leg curl',ipush:'Incline dumbbell press',row2:'Seated cable row',glute:'Hip thrust',delt:'Lateral raise',bi:'Dumbbell curl',tri:'Triceps pushdown',calf:'Standing calf raise',core1:'Hanging leg raise',core2:'Cable crunch',core3:'Ab wheel rollout',cond1:'Rower or bike intervals (30 s hard / 60 s easy)',cond2:'Kettlebell swing',cond3:'Farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
+db:{fly:'Dumbbell fly',squat:'Goblet squat',hinge:'Dumbbell Romanian deadlift',rdl:'Single-leg dumbbell RDL',hpush:'Dumbbell floor or bench press',hpull:'One-arm dumbbell row',vpush:'Seated dumbbell shoulder press',vpull:'Pull-ups (or dumbbell pullover)',lunge:'Dumbbell reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Incline dumbbell press',row2:'Chest-supported dumbbell row',glute:'Dumbbell hip thrust',delt:'Dumbbell lateral raise',bi:'Hammer curl',tri:'Overhead dumbbell extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Dead bug',core3:'Plank',cond1:'Dumbbell thruster intervals (30 s on / 30 s off)',cond2:'Dumbbell swing',cond3:'Dumbbell farmer carry',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'},
+cali:{fly:'Wide push-up',squat:'Bodyweight squat',hinge:'Glute bridge',rdl:'Single-leg hip hinge',hpush:'Push-up',hpull:'Inverted row',vpush:'Pike push-up',vpull:'Pull-up',lunge:'Reverse lunge',quad:'Split squat',ham:'Hamstring walkout',ipush:'Bench dip',row2:'Wide-grip inverted row',glute:'Side-lying hip abduction',delt:'Prone Y-T-W raise',bi:'Underhand inverted row',tri:'Bodyweight triceps extension',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Wrist and shoulder mobility'},
+bw:{fly:'Wide push-up',squat:'Tempo bodyweight squat',hinge:'Single-leg hip hinge',rdl:'Hamstring walkout',hpush:'Push-ups',hpull:'Inverted row under a sturdy table',vpush:'Pike push-up',vpull:'Pull-ups (or towel door row)',lunge:'Reverse lunge',quad:'Bulgarian split squat',ham:'Sliding leg curl',ipush:'Decline push-up',row2:'Prone Y-T-W raise',glute:'Single-leg glute bridge',delt:'Plank shoulder taps',bi:'Chin-up negative',tri:'Diamond push-up',calf:'Single-leg calf raise',core1:'Lying leg raise',core2:'Hollow hold',core3:'Plank',cond1:'Burpee intervals (30 s on / 30 s off)',cond2:'Jump squat',cond3:'Mountain climbers',rec1:'Easy walk, bike or swim',rec2:'Mobility and stretching flow',rec3:'Plank'}};
 
 /* Calisthenics: each movement is a skill ladder. Clean sessions (all sets done) on separate days level you up slowly. */
 const CALI={
@@ -3427,7 +3446,7 @@ const CNEED=()=>((S.get('plan',{})||{}).lvl==='beg'?4:3);
 const caliState=lvl=>{const C=S.get('cali',null)||{};let ch=0;const li=lvl==='beg'?0:lvl==='adv'?2:1;for(const k in CALI)if(!C[k]){C[k]={i:CALI[k].st[li],n:0,last:''};ch=1}if(ch)S.set('cali',C);return C};
 const caliStep=k=>{const C=S.get('cali',{})||{},L=CALI[k],i=Math.min((C[k]||{}).i||0,L.s.length-1);return{i,n:(C[k]||{}).n||0,name:L.s[i][0],reps:L.s[i][1],of:L.s.length,next:L.s[i+1]?L.s[i+1][0]:null}};
 const caliOf=name=>{if(((S.get('plan',{})||{}).eq)!=='cali')return null;for(const k in CALI){const st=caliStep(k);if(st.name===name)return k}return null};
-const TPL={UA:[['hpush','m'],['hpull','m'],['vpush','a'],['vpull','a'],['delt','a'],['core1','c']],LA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],UB:[['ipush','m'],['vpull','m'],['vpush','a'],['row2','a'],['bi','a'],['tri','a'],['core3','c']],LB:[['hinge','m'],['quad','a'],['glute','a'],['ham','a'],['calf','a'],['core1','c']],FA:[['squat','m'],['hpush','m'],['hpull','a'],['rdl','a'],['delt','a'],['core1','c']],FB:[['hinge','m'],['vpush','m'],['vpull','a'],['lunge','a'],['ipush','a'],['core2','c']],FC:[['quad','m'],['ipush','m'],['row2','a'],['ham','a'],['bi','a'],['core3','c']],CO:[['cond1','x'],['cond2','a'],['cond3','a'],['core3','c'],['core2','c']],
+const TPL={UA:[['hpush','m'],['hpull','m'],['fly','a'],['vpull','a'],['delt','a'],['core1','c']],LA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],UB:[['ipush','m'],['vpull','m'],['vpush','a'],['row2','a'],['bi','a'],['tri','a'],['core3','c']],LB:[['hinge','m'],['quad','a'],['glute','a'],['ham','a'],['calf','a'],['core1','c']],FA:[['squat','m'],['hpush','m'],['hpull','a'],['rdl','a'],['delt','a'],['core1','c']],FB:[['hinge','m'],['vpush','m'],['vpull','a'],['lunge','a'],['ipush','a'],['core2','c']],FC:[['quad','m'],['ipush','m'],['row2','a'],['ham','a'],['bi','a'],['core3','c']],CO:[['cond1','x'],['cond2','a'],['cond3','a'],['core3','c'],['core2','c']],
 PA:[['hpush','m'],['vpush','a'],['ipush','a'],['delt','a'],['tri','a'],['core1','c']],PB:[['vpush','m'],['ipush','a'],['hpush','a'],['delt','a'],['tri','a'],['core2','c']],
 LA2:[['vpull','m'],['hpull','a'],['row2','a'],['bi','a'],['core3','c']],LB2:[['hinge','m'],['vpull','a'],['row2','a'],['bi','a'],['core1','c']],
 GA:[['squat','m'],['rdl','a'],['lunge','a'],['ham','a'],['calf','a'],['core2','c']],GB:[['quad','m'],['glute','a'],['ham','a'],['lunge','a'],['calf','a'],['core3','c']],
@@ -3442,6 +3461,8 @@ muscle:{t:'Build muscle',s:'Add size with a small surplus',rep:{m:[4,'6–10'],a
 strength:{t:'Get stronger',s:'Lift heavier on the big lifts',rep:{m:[5,'3–5'],a:[3,'6–8'],c:[3,'10–12']},fin:0,cal:0},
 fit:{t:'Get fit & athletic',s:'Conditioning, energy and a lean look',rep:{m:[3,'6–8'],a:[3,'10–12'],c:[3,'30 s']},fin:1,cal:500}};
 const timed=n=>/plank|hold|carry|interval|climbers/i.test(n);
+/* existing users who never changed the default calorie plan move to the goal-based recommendation */
+try{const pl=S.get('plan',null),v=S.get('fs',null);if(pl&&GOALS[pl.goal]&&(v===null||String(v)===String(GOALS[pl.goal].cal))){S.set('fs','auto');const el=$('fs');if(el){el.value='auto';try{renderFuel()}catch(_){}}}}catch(_){}
 
 /* sport-specific training: power, speed, conditioning and injury-prevention work layered onto the lifting plan */
 const SPORTS={
@@ -3502,6 +3523,7 @@ if(role==='a'&&/^(delt|bi|tri|calf|glute)$/.test(key)&&/^(strength|cutstr)$/.tes
 if(/^Core|core/.test(key))note=note||'Abs';
 if(cs){r=cs.reps;note=`Level ${cs.i+1} of ${cs.of}${cs.next?` · next: ${cs.next}`:' · top level'}`}
 return [n,s,r,note]});
+{const cap=o.lvl==='beg'?16:24;let tot=out[name].reduce((a,e)=>a+(+e[1]||0),0);for(let pass=0;pass<3&&tot>cap;pass++)for(let i=out[name].length-1;i>=0&&tot>cap;i--){const role=(TPL[k][i]||[])[1];if((role==='a'||role==='c')&&out[name][i][1]>2){out[name][i][1]--;tot--}}}
 if((G.fin||(o.goals||[]).includes('fit'))&&k!=='CO'&&k!=='RC')out[name].push(['Finisher: incline walk, bike or stairs',1,'10 min','Keep it hard but steady'])});return limitize(sportize(out,o),o)};
 const ob=Object.assign({diet:[],lim:[],mode:'build',goal:'cutstr',sport:'gym',cw:175,gw:160,lvl:'int',days:4,eq:'gym'},S.get('plan',{})||{});
 let step=0;
@@ -3569,7 +3591,9 @@ const STEPS=[
 ()=>`<h2>What are you training for?</h2><p class="lead">Search your sport. Your workouts are built for it.</p><div class="ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. hockey, rugby, gym" value="${esc(sportQ)}" aria-label="Search sports"><button class="sx" id="sqx" aria-label="Clear" ${sportQ?'':'hidden'}>×</button></div><div id="sres">${sportResults()}</div>`,
 ()=>`<h2>What are your goals?</h2><p class="lead">Pick all that apply. Your plan blends them.</p><div class="opts">${Object.entries(GOALS).map(([k,g])=>`<button class="opt" data-mg="${k}" aria-pressed="${(ob.goals||[ob.goal]).includes(k)}"><div><b>${g.t}</b><span>${g.s}</span></div><span class="tick"></span></button>`).join('')}</div>`,
 ()=>`<h2>Any dietary needs?</h2><p class="lead">Your meal plans and AI food scans will follow them. Pick all that apply.</p>${(ob.dietSet=1,'')}<div class="chipgrid"><button class="chip2" data-nodiet aria-pressed="${!(ob.diet||[]).length}">No restrictions</button>${dietList().map(([k,v])=>`<button class="chip2" data-ms="diet" data-v="${k}" aria-pressed="${(ob.diet||[]).includes(k)}">${v[0]}</button>`).join('')}</div><label class="slbl2" for="dietx" style="display:block;margin-top:18px">Anything else?</label><input id="dietx" class="dietx" type="text" maxlength="120" autocomplete="off" placeholder="e.g. no pork, mushroom allergy" value="${esc(ob.dietOther||'')}">`,
-()=>`<h2>Your numbers</h2><p class="lead">Used for your calories, protein and progress tracking.</p><div class="ob-nums"><label>Current weight (lb)<input type="number" id="obcw" inputmode="decimal" value="${ob.cw}"></label><label>Goal weight (lb)<input type="number" id="obgw" inputmode="decimal" value="${ob.gw}"></label></div>`,
+()=>`<h2>Your numbers</h2><p class="lead">Used to set your calories and protein accurately.</p><div class="ob-nums"><label>Current weight (lb)<input type="number" id="obcw" inputmode="decimal" value="${ob.cw}"></label><label>Goal weight (lb)<input type="number" id="obgw" inputmode="decimal" value="${ob.gw}"></label></div>
+<div class="ob-nums ob-nums3"><label>Height (ft)<input type="number" id="obhf" inputmode="numeric" min="4" max="7" placeholder="5" value="${ob.ht?Math.floor(ob.ht/12):''}"></label><label>(in)<input type="number" id="obhi" inputmode="numeric" min="0" max="11" placeholder="10" value="${ob.ht?ob.ht%12:''}"></label><label>Age<input type="number" id="obage" inputmode="numeric" min="13" max="90" placeholder="25" value="${ob.age||''}"></label></div>
+<div class="obq">Body type for the calorie formula</div><div class="opts seg3 seg2">${opt('sex','m','Male','')}${opt('sex','f','Female','')}</div>`,
 ()=>`<h2>Any injuries or physical limits?</h2><p class="lead">Describe them in your own words. Your workouts will be built around them.</p><textarea id="injtxt" rows="5" maxlength="400" placeholder="e.g. Torn ACL in my left knee last year, lower back gets sore with deadlifts, bad right shoulder">${esc(ob.injury||'')}</textarea><p class="note" style="margin-top:10px">Leave blank if you have none.</p>`,
 ()=>`<h2>Your training</h2><p class="lead">So your plan fits your level, schedule and equipment.</p><div class="obq">Experience</div><div class="opts seg3">${opt('lvl','beg','Beginner','Under 1 year')}${opt('lvl','int','Intermediate','1–3 years')}${opt('lvl','adv','Advanced','3+ years')}</div><div class="obq">Days per week</div><div class="opts row3 tight">${[2,3,4,5,6,7].map(d=>opt('days',d,d,'')).join('')}</div><div class="obq">Where you train</div><div class="opts seg3 seg4">${opt('eq','gym','Full gym','All equipment')}${opt('eq','db','Dumbbells','At home')}${opt('eq','bw','Bodyweight','No equipment')}${opt('eq','cali','Calisthenics','Bar and dip bars')}</div>${ob.days===7?'<p class="note" style="margin-top:10px">Day 7 is built in as active recovery.</p>':''}`,
 ()=>`<h2>Before you start</h2><div class="disc">${DISC}</div>${(needsDoc(ob)||/surgery|torn|tear|fracture|heart|pregnan|blood pressure/i.test(ob.injury||''))?'<div class="docwarn">Because of the condition you selected, get your doctor\'s OK before your first workout.</div>':''}<label class="agree"><input type="checkbox" id="agree" ${S.get('agree',null)?'checked':''}><span>I've read this and agree. I'll check with my doctor before starting.</span></label>`];
@@ -3585,7 +3609,7 @@ if(o){ob[o.dataset.k]=o.dataset.k==='days'?+o.dataset.v:o.dataset.v;
 if(o.dataset.k==='goal'){ob.gw=ob.goal==='muscle'?Math.round(ob.cw+10):ob.goal==='strength'?ob.cw:Math.round(ob.cw*0.9)}
 o.parentElement.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b===o));play('up');buzz(15);burst(o,10);return}
 if(!n)return;
-if($('obcw')){ob.cw=+$('obcw').value||ob.cw;ob.gw=+$('obgw').value||ob.gw}
+if($('obcw')){ob.cw=+$('obcw').value||ob.cw;ob.gw=+$('obgw').value||ob.gw;const hf=+$('obhf').value||0,hi=+$('obhi').value||0,ag=+$('obage').value||0;ob.ht=hf>=4&&hf<=7?hf*12+Math.min(11,Math.max(0,hi)):(ob.ht||0);ob.age=ag>=13&&ag<=90?ag:(ob.age||0)}
 if($('injtxt'))ob.injury=$('injtxt').value.trim().slice(0,400);if($('dietx'))ob.dietOther=$('dietx').value.trim().slice(0,120);
 if(n.dataset.nav==='next'&&$('agree')){if(!$('agree').checked){toast('Tick the box to continue');$('agree').closest('.agree').classList.add('shake');setTimeout(()=>$('agree')?.closest('.agree')?.classList.remove('shake'),500);return}S.set('agree',{at:today,v:1})}
 if(n.dataset.nav==='back'){step=Math.max(0,stepFrom(step,-1));return renderOb()}
@@ -3780,7 +3804,7 @@ ${Object.entries(p.W).map(([n,ex],i)=>`<div class="pday"><h3>${n}<small>${dlabel
 <div class="ob-nav"><button class="btn p" id="obgo">Let's go</button></div>`;$('onb').scrollTop=0;party('Plan ready',`${p.days} workouts a week, built for: ${goalLabel(p).toLowerCase()}.`)};
 $('obbody').addEventListener('click',e=>{if(e.target.id==='obgo'){$('onb').hidden=true;show(FEAT.w?'train':FEAT.f||FEAT.m?'meals':'today')}});
 const applyPlan=p=>{W=p.W;day=Object.keys(W)[0];S.set('day',day);
-$('fw').value=p.cw;S.set('fw',p.cw);$('fs').value=String(GOALS[p.goal].cal);S.set('fs',$('fs').value);
+$('fw').value=p.cw;S.set('fw',p.cw);$('fs').value='auto';S.set('fs','auto');
 $('lg').value=p.gw;S.set('goal',p.gw);
 {const tw=todaysWO();if(tw.name&&W[tw.name]){day=tw.name;S.set('day',day)}}renderFuel();renderMeals();renderTrain();renderLog();planText(p);renderTodayWO()};
 const planText=p=>{if(!p)return;const G=GOALS[p.goal];
