@@ -195,3 +195,13 @@ body.tk-open{overflow:hidden}
 .tk-rb svg{width:30px!important;height:30px!important}
 .tk-start span,.tk-rb span{position:absolute!important;top:100%;left:50%;transform:translateX(-50%);margin-top:9px;white-space:nowrap;color:#d6d4cf!important;font-family:var(--sys,-apple-system),sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important;text-transform:uppercase}
 html body #trk .tk-start span{font-family:var(--sys,-apple-system),sans-serif!important;font-size:11px!important;font-weight:700!important;letter-spacing:.12em!important}
+/* share sticker */
+.tk-share{display:flex!important;align-items:center;justify-content:center;gap:10px}
+.tk-share svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tk-stk .tk-cbox{max-width:420px;width:calc(100% - 32px)}
+.tk-stkseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#ffffff12;margin:12px 0}
+.tk-stkseg button{min-height:40px;border:0;border-radius:10px;background:transparent;color:#d6d4cf;font:inherit;font-weight:700;font-size:14px}
+.tk-stkseg button[aria-pressed=true]{background:var(--tkg);color:#fff}
+.tk-stkseg button:disabled{opacity:.4}
+.tk-stkprev{border-radius:16px;overflow:hidden;margin:0 0 14px;background:repeating-conic-gradient(#3a3a3c 0 25%,#2c2c2e 0 50%) 0 0/22px 22px;display:grid;place-items:center;padding:14px}
+.tk-stkprev img{width:100%;height:auto;max-height:52vh;object-fit:contain;display:block}

@@ -694,6 +694,99 @@ function chartHTML(r) {
     <div class="tk-cl"><span>${inv ? 'Fastest' : 'Top'} ${lab(inv ? mn : mx)} ${rateUnit(r.type)}</span><span>Avg ${lab(avg)}</span><span>${inv ? 'Slowest' : 'Low'} ${lab(inv ? mx : mn)}</span></div></div>`;
 }
 
+
+/* ---------- Share sticker: a transparent PNG (route + stats) to drop on a story or photo. Dialed's own design. ---------- */
+const STK_W = 1080, STK_H = 1800;
+async function stickerFont() { try { await document.fonts.load('120px DialedDisplay'); } catch (_) {} return document.fonts && document.fonts.check && document.fonts.check('40px DialedDisplay') ? 'DialedDisplay' : 'Impact, "Arial Narrow", sans-serif'; }
+function stkRoute(ctx, r, box) {
+  const pts = (r.pts || []).filter(p => isFinite(p[0]) && isFinite(p[1]));
+  if (pts.length < 2) return false;
+  const lat0 = pts[0][0], k = Math.cos(lat0 * Math.PI / 180);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  pts.forEach(p => { const x = p[1] * k, y = -p[0]; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const sc = Math.min(box.w / Math.max(1e-9, x1 - x0), box.h / Math.max(1e-9, y1 - y0));
+  const ox = box.x + (box.w - (x1 - x0) * sc) / 2, oy = box.y + (box.h - (y1 - y0) * sc) / 2;
+  const P = p => [ox + (p[1] * k - x0) * sc, oy + (-p[0] - y0) * sc];
+  const c1 = accentColor('--red'), c2 = accentColor('--org');
+  const g = ctx.createLinearGradient(box.x, box.y + box.h, box.x + box.w, box.y); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  const br = new Set(r.brk || []);
+  const path = () => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = P(p); if (i === 0 || br.has(i)) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 26; path(); ctx.stroke(); ctx.restore();
+  ctx.strokeStyle = g; ctx.lineWidth = 15; path(); ctx.stroke();
+  const [sx, sy] = P(pts[0]), [ex, ey] = P(pts[pts.length - 1]);
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 17, 0, 7); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ex, ey, 17, 0, 7); ctx.fill(); ctx.fillStyle = c2; ctx.beginPath(); ctx.arc(ex, ey, 9, 0, 7); ctx.fill();
+  return true;
+}
+async function makeSticker(r, style) {
+  const F = await stickerFont();
+  const cv = document.createElement('canvas'); cv.width = STK_W; cv.height = STK_H; const ctx = cv.getContext('2d');
+  const shadow = on => { ctx.shadowColor = on ? 'rgba(0,0,0,.45)' : 'transparent'; ctx.shadowBlur = on ? 22 : 0; ctx.shadowOffsetY = on ? 3 : 0; };
+  const T = TYPES[r.type];
+  let top = 80;
+  if (style === 'route' && stkRoute(ctx, r, { x: 150, y: 70, w: 780, h: 640 })) top = 770;
+  else top = 20;
+  ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; shadow(true);
+  // distance: the hero number
+  ctx.font = `${style === 'route' ? 230 : 300}px ${F}`;
+  ctx.fillText(fmtD(r.dist), STK_W / 2, top + (style === 'route' ? 200 : 260));
+  ctx.font = `700 46px -apple-system, "SF Pro Text", Inter, Arial, sans-serif`;
+  const unitW = settings.unit === 'mi' ? 'MILES' : 'KILOMETRES';
+  const y2 = top + (style === 'route' ? 262 : 336);
+  ctx.save(); ctx.globalAlpha = .9; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '10px'; ctx.fillText(`${unitW} · ${T.verb.toUpperCase()}`, STK_W / 2, y2); ctx.restore();
+  // stat row: three columns separated by thin rules
+  const cols = [[rateStr(r.type, r.moving, r.dist), T.pace ? `PACE /${UL().toUpperCase()}` : (settings.unit === 'mi' ? 'MPH' : 'KM/H')], [fmtT(r.moving), 'TIME'], [elevStr(r.gain || 0).replace(' ', ''), 'CLIMB']];
+  const y3 = y2 + 140, cw = 300, x0 = STK_W / 2 - cw;
+  cols.forEach(([v, l], i) => {
+    const cx = x0 + i * cw; shadow(true);
+    ctx.font = `110px ${F}`; ctx.fillStyle = '#fff'; ctx.fillText(v, cx, y3);
+    ctx.font = `700 30px -apple-system, "SF Pro Text", Inter, Arial, sans-serif`; ctx.save(); ctx.globalAlpha = .85; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px'; ctx.fillText(l, cx, y3 + 52); ctx.restore();
+    if (i) { shadow(false); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(cx - cw / 2 - 1.5, y3 - 92, 3, 140); }
+  });
+  // Dialed mark
+  shadow(true); ctx.font = `64px ${F}`; ctx.fillStyle = '#fff';
+  ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore();
+  const c1 = accentColor('--red'), c2 = accentColor('--org'); const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  shadow(false); ctx.fillStyle = g; ctx.fillRect(STK_W / 2 - 90, y3 + 214, 180, 8);
+  // trim empty space at the bottom
+  const used = Math.min(STK_H, y3 + 260); const out = document.createElement('canvas'); out.width = STK_W; out.height = used; out.getContext('2d').drawImage(cv, 0, 0);
+  return out;
+}
+async function shareSticker(cv, r) {
+  const name = `dialed-${r.type}-${new Date(r.start).toISOString().slice(0, 10)}.png`;
+  const blob = await new Promise(res => cv.toBlob(res, 'image/png'));
+  try {
+    if (FS() && SHARE()) {
+      const data = cv.toDataURL('image/png').split(',')[1];
+      const w = await FS().writeFile({ path: name, data, directory: 'CACHE' });
+      await SHARE().share({ title: 'My ' + TYPES[r.type].n.toLowerCase(), files: [w.uri] });
+      return;
+    }
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; }
+    const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); toast('Image saved');
+  } catch (e) { if (!/cancel|abort/i.test(String(e && (e.message || e)))) toast('Couldn’t share the image'); }
+}
+async function openSticker(r) {
+  const d = document.createElement('div'); d.className = 'tk-confirm tk-stk';
+  let style = r.pts && r.pts.length > 1 ? 'route' : 'stats';
+  d.innerHTML = `<div class="tk-cbox" role="dialog" aria-modal="true" aria-label="Share image"><h3>Share image</h3><p>A see-through sticker for your story or photo.</p>
+    <div class="tk-stkseg" role="tablist"><button data-s="route" ${r.pts && r.pts.length > 1 ? '' : 'disabled'}>Route + stats</button><button data-s="stats">Stats only</button></div>
+    <div class="tk-stkprev"><img alt="Preview of your share image"></div>
+    <div class="tk-crow"><button class="tk-btn" data-n>Close</button><button class="tk-btn p" data-y>Share</button></div></div>`;
+  document.body.appendChild(d);
+  let cv = null;
+  const draw = async () => { d.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style))); cv = await makeSticker(r, style); d.querySelector('img').src = cv.toDataURL('image/png'); };
+  d.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b && e.target === d) { d.remove(); return; } if (!b) return;
+    if (b.dataset.s) { style = b.dataset.s; haptic('light'); await draw(); return; }
+    if (b.hasAttribute('data-n')) { d.remove(); return; }
+    if (b.hasAttribute('data-y') && cv) { haptic('medium'); await shareSticker(cv, r); }
+  });
+  await draw();
+}
+
 function showSummary(r, isNew, justSaved) {
   ui = isNew ? 'summary' : 'detail';
   const el = shell(`<div class="tk-map sum" id="tkmap"></div>
@@ -702,7 +795,7 @@ function showSummary(r, isNew, justSaved) {
     <input class="tk-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name">
     ${statsHTML(r)}${chartHTML(r)}${splitsHTML(r)}
     <div class="tk-ctl col">${isNew ? `<button class="tk-btn p" data-save>Save ${TYPES[r.type].n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
-      : `<button class="tk-btn p" data-done>Done</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
+      : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn tk-share" data-stk>${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'}Share image</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
   </div>`);
   destroyMap(); map = mapInit($('#tkmap'));
   if (map && r.pts && r.pts.length) {
@@ -722,6 +815,7 @@ function showSummary(r, isNew, justSaved) {
   if (q('[data-save]')) q('[data-save]').onclick = () => saveActivity({ ...r, name: nameVal() });
   if (q('[data-discard]')) q('[data-discard]').onclick = () => confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true);
   if (q('[data-done]')) q('[data-done]').onclick = leave;
+  if (q('[data-stk]')) q('[data-stk]').onclick = () => openSticker({ ...r, name: nameVal() });
   if (q('[data-del]')) q('[data-del]').onclick = () => confirmBox('Delete this activity?', 'This can’t be undone.', 'Delete', async () => { await deleteActivity(r.id); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; renderCard(); } else openHistory(); }, true);
 }
 
