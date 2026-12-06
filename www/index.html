@@ -1775,6 +1775,14 @@ html body #log #chartbox{height:150px!important}
 html body #compete .lb .cheer .ic,html body #compete .lb .cheer .ic path{color:#f97316!important;fill:#f97316!important}
 html body #compete .lbscope button[aria-selected=true]{background:light-dark(var(--card),color-mix(in srgb,var(--ink) 16%,var(--card2)))!important}
 html body #log #chartbox.empty{height:56px!important;min-height:0!important;max-height:56px!important}
+
+/* Dialed Live: replies tucked under each update */
+html body .chrs{margin-top:10px!important;padding-top:2px!important;border-top:0!important}
+html body .chrs .chmore{display:flex;align-items:center;gap:8px;padding:6px 0!important;color:var(--mute)!important;font-weight:600!important;font-size:13px!important}
+html body .chrs .chmore i{display:block;width:22px;height:1px;background:var(--line)}
+html body .chrs.open{border-left:2px solid var(--line);padding-left:12px!important;margin-left:2px}
+html body .chrs.open .chmore i{display:none}
+html body .chrs .chr:first-of-type{padding-top:4px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1905,7 +1913,7 @@ html body #log #chartbox.empty{height:56px!important;min-height:0!important;max-
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r1) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r2) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1996,7 +2004,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='r1';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='r2';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3243,7 +3251,7 @@ const chatDay=t=>{const d=new Date(t),n=new Date();const k=x=>x.toDateString();i
 const chatTime=t=>new Date(t).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
 const CHATAV='<span class="chav" aria-hidden="true">'+EMO.dialed.s+'</span>';
 const VERI='<svg class="veri" viewBox="0 0 24 24" aria-label="Verified"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" fill="url(#dgB)"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-const canReply=()=>chatOwner||(typeof isPro==='function'&&isPro());
+const canReply=()=>true;
 const rName=id=>id===myId?'You':((chatNames[id]&&chatNames[id].name)||'Member');
 const loadNames=async()=>{const ids=[...new Set(replyDocs.map(d=>d.id))].filter(i=>i!==myId&&!chatNames[i]);if(!ids.length||typeof names!=='function')return;try{Object.assign(chatNames,await names(ids));renderChat()}catch(_){}};
 const renderChatEntry=()=>{const L=newsMsgs(),last=L[L.length-1],u=chatUnread();
@@ -3265,17 +3273,17 @@ const renderChat=()=>{const o=$('chatov');if(!o||o.hidden)return;const list=$('c
     const pills=Object.keys(rx).sort((a,b)=>rx[b].length-rx[a].length).map(e=>{const mine=rx[e].includes(myId);const nm=e.startsWith('u:')?e.slice(2):EMO[e].n;
       return'<button class="rx'+(mine?' on':'')+'" data-rx="'+esc(m.key)+'|'+esc(e)+'" aria-pressed="'+mine+'" aria-label="'+esc(nm)+', '+rx[e].length+(mine?', you reacted':'')+'">'+emoHTML(e)+'<b>'+rx[e].length+'</b></button>'}).join('');
     const del=m.by===myId&&chatOwner?'<button class="chdel'+(chatDel===m.key?' arm':'')+'" data-cdel="'+esc(m.key)+'">'+(chatDel===m.key?'Tap to delete':'Delete')+'</button>':'';
-    const openR=chatOpenR.has(m.key),shown=openR?rp:rp.slice(-2);
+    const openR=chatOpenR.has(m.key),shown=openR?rp:[];
     h+='<article class="chm'+(grp?' grp':'')+(chatReplyTo===m.key?' rto':'')+'"><div class="chb">'+(grp?(del?'<div class="chhd nb">'+del+'</div>':''):'<div class="chhd"><b>'+esc(m.n||'Dialed')+'</b>'+VERI+'<time>'+chatTime(m.t)+'</time>'+del+'</div>')
       +(m.x?'<div class="chx">'+chatText(m.x)+'</div>':'')+gifHTML(m.g)
       +'<div class="rxs">'+pills+'<button class="rxadd" data-add="'+esc(m.key)+'" aria-label="Add reaction"><svg viewBox="0 0 24 24"><circle cx="11" cy="12.5" r="7.5"/><path d="M8.3 14.5c.7 1 1.6 1.5 2.7 1.5s2-.5 2.7-1.5M8.8 10.5h.01M13.2 10.5h.01M19.5 3v5M17 5.5h5"/></svg></button>'
-      +'<button class="rply" data-reply="'+esc(m.key)+'"><svg viewBox="0 0 24 24"><path d="M10 8L5 12.5l5 4.5"/><path d="M5.5 12.5H14a5 5 0 0 1 5 5V19"/></svg>Reply'+(rp.length?' · '+rp.length:'')+(canReply()?'':'<i class="rlock" aria-label="Members only"><svg viewBox="0 0 24 24"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M9 11V8.5a3 3 0 0 1 6 0V11"/></svg></i>')+'</button></div>'
-      +(rp.length?'<div class="chrs">'+(rp.length>2&&!openR?'<button class="chmore" data-more="'+esc(m.key)+'">View all '+rp.length+' replies</button>':'')+shown.map(r=>replyHTML(r,own)).join('')+(openR&&rp.length>2?'<button class="chmore" data-more="'+esc(m.key)+'">Show fewer</button>':'')+'</div>':'')
+      +'<button class="rply" data-reply="'+esc(m.key)+'"><svg viewBox="0 0 24 24"><path d="M10 8L5 12.5l5 4.5"/><path d="M5.5 12.5H14a5 5 0 0 1 5 5V19"/></svg>Reply</button></div>'
+      +(rp.length?'<div class="chrs'+(openR?' open':'')+'"><button class="chmore" data-more="'+esc(m.key)+'" aria-expanded="'+openR+'"><i></i>'+(openR?'Hide replies':'View '+(rp.length===1?'1 reply':rp.length+' replies'))+'</button>'+shown.map(r=>replyHTML(r,own)).join('')+'</div>':'')
       +'</div></article>'});
   list.innerHTML=h;
   const tm=chatReplyTo&&L.find(m=>m.key===chatReplyTo);if(chatReplyTo&&!tm)chatReplyTo='';
   const comp=$('chatcomp');const showComp=chatOwner||!!chatReplyTo;comp.hidden=!showComp||!cdb;$('chatro').hidden=showComp||!cdb;
-  $('chatro').innerHTML=canReply()?'Only the Dialed team posts updates. Tap <b>Reply</b> on any update to respond.':'Only the Dialed team posts updates. Members can reply, and everyone can react.';
+  $('chatro').innerHTML='Only the Dialed team posts here. React or tap <b>Reply</b> on any update.';
   const rt=$('chatrto');if(tm){rt.hidden=false;rt.querySelector('span').textContent='Replying to: '+((tm.x||'GIF').replace(/:([a-z]+):/g,'').replace(/\s+/g,' ').trim().slice(0,60))}else rt.hidden=true;
   $('chatin').placeholder=chatReplyTo?'Write a reply':'Write an update';$('chatin').maxLength=chatReplyTo?300:2000;
   $('chatgif').hidden=!GIPHYKEY();
@@ -3332,7 +3340,7 @@ const wireChat=o=>{o.addEventListener('click',e=>{const t=e.target;
   if(t.closest('#chatx'))return closeChat();
   const rx=t.closest('[data-rx]');if(rx){const[k,em]=rx.dataset.rx.split('|');const on=toggleReact(k,em);if(on)burst(rx,8);return}
   const ad=t.closest('[data-add]');if(ad){chatPick=ad.dataset.add;const p=$('emopick');p.classList.remove('gifs');p.innerHTML=buildPick();p.hidden=false;return}
-  const rp=t.closest('[data-reply]');if(rp){if(!canReply()){toast('Replies are for Dialed members');setTimeout(()=>{closeChat();try{openPay()}catch(_){}},350);return}if(!cdb||!myId){toast('Connect to the internet to reply');return}
+  const rp=t.closest('[data-reply]');if(rp){if(!canReply()){toast('Replies are for Dialed members');setTimeout(()=>{closeChat();try{openPay()}catch(_){}},350);return}if(!cdb||!myId){toast('Connect to the internet to reply');return}chatOpenR.add(rp.dataset.reply);
     chatReplyTo=rp.dataset.reply;renderChat();setTimeout(()=>$('chatin').focus(),50);return}
   if(t.closest('#chatrtox')){chatReplyTo='';chatGif=null;renderChat();return}
   const mo=t.closest('[data-more]');if(mo){const k=mo.dataset.more;chatOpenR.has(k)?chatOpenR.delete(k):chatOpenR.add(k);renderChat();return}
