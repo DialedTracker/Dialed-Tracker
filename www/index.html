@@ -1574,6 +1574,18 @@ html body #compete .chero h1,html body #compete .chero h2,html body #compete .ch
 .shop2 input:focus-visible+.ck{outline:2.5px solid var(--red);outline-offset:2px}
 .shop2 .sl-i{display:flex;flex-direction:column}.shop2 .snm{font-weight:600}.shop2 .sq{font-size:12px;color:var(--mute)}
 .shop2 li.off .snm{text-decoration:line-through;color:var(--mute)}
+
+.mpamt{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:6px 6px 6px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.mpamt>span:first-child{font-weight:600;font-size:15px}
+.mpamt-in{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:12px;padding:0 12px;min-height:48px}
+.mpamt-in i{font-style:normal;font-weight:700;font-size:18px;color:var(--mute)}
+.mpamt-in em{font-style:normal;font-size:13px;color:var(--mute)}
+html body .mpamt-in input{width:76px;border:0!important;background:transparent!important;box-shadow:none!important;min-height:44px;font-size:20px!important;font-weight:700;padding:0;text-align:right}
+
+html body .mpamt-in input:focus{background:transparent!important;box-shadow:none!important}
+html body .mpamt-in:focus-within{box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 30%,transparent)}
+.mpamt-in input::-webkit-outer-spin-button,.mpamt-in input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.mpamt-in input{-moz-appearance:textfield;appearance:textfield}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1701,7 +1713,7 @@ html body #compete .chero h1,html body #compete .chero h2,html body #compete .ch
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2692) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2989) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1792,7 +1804,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796522692';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796522989';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2642,7 +2654,7 @@ if(opts.some(o=>!o.length))return null;let best=null,cheap=null;
 const rec=(k,acc)=>{if(k===cats.length){const ids=acc.map(o=>o[0][0]);const f=mpScale(ids);const need=mpNeeds(acc.flat(),f),wk=mpCost(need),cost=mpShop(need,have);const variety=acc.reduce((a,o)=>a+o.length,0);const prot=acc.flat().reduce((a,[id,n])=>a+RECIPES.find(r=>r.id===id).p*n,0);const sc=variety*1000+prot-cost;const c={picks:acc.flat(),cats:acc,f,cost,wk};if(!cheap||cost<cheap.cost)cheap=c;if(cost<=budget&&(!best||sc>best.sc))best={...c,sc};return}for(const o of opts[k])rec(k+1,[...acc,o])};rec(0,[]);
 return best?{...best,fits:true}:{...cheap,fits:false}};
 const WDS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
-let mpS=S.get('mprep',null),mpStore=(S.get('mpsend',{store:'instacart'})||{}).store||'instacart',mpBud=S.get('mpbud',175),mpHave=S.get('mphave',false);
+let mpS=S.get('mprep',null),mpStore=(S.get('mpsend',{store:'instacart'})||{}).store||'instacart',mpBud=S.get('mpbud',160),mpHave=S.get('mphave',false);
 const mpList=pl=>{const need=mpNeeds(pl.picks,pl.f);return Object.entries(need).map(([k,{P,amt}])=>{const packs=Math.max(1,Math.ceil(amt/P[2]-.05));const sz=P[1]==='ea'?(P[2]===1?'':`${P[2]} ct`):P[1]==='scoop'?`${P[2]} servings`:P[2]>=1000?(P[2]/1000)+(P[1]==='g'?' kg':' L'):P[2]+' '+P[1];
 const use=P[1]==='ea'?Math.ceil(amt)+(P[2]===1?'':' needed'):P[1]==='scoop'?Math.ceil(amt)+' scoops':Math.round(amt/10)*10+' '+P[1];return{k,group:P[5],pantry:!!P[6],packs,label:P[2]===1&&P[1]==='ea'?`${packs}`:`${packs} × ${sz}`,use,price:packs*P[3]}}).sort((a,b)=>GORD.indexOf(a.group)-GORD.indexOf(b.group)||a.k.localeCompare(b.k))};
 
@@ -2667,8 +2679,8 @@ const openMP=(view)=>{mpView='list';$('mpsheet').hidden=false;$('mpsheet').query
 const closeMP=()=>{$('mpsheet').hidden=true;renderPrep();try{renderTodayPlan()}catch(_){}};
 const MPT=[[110,'Tight','Simple staples'],[160,'Standard','Good variety'],[220,'Flexible','More fish & steak'],[280,'Generous','Most variety']];
 const renderMPBudget=()=>{$('mptitle').textContent='Meal prep';$('mpbody').innerHTML=`<p class="lead" style="margin:6px 0 14px">What’s your weekly food budget?</p>
-<div class="mpt">${MPT.map(([v,t,d])=>`<button data-bud="${v}" aria-pressed="${Math.abs(v-mpBud)<25}"><b>$${v}</b><span>${t}</span><small>${d}</small></button>`).join('')}</div>
-<details class="mpcust"${MPT.some(([v])=>Math.abs(v-mpBud)<25)?'':' open'}><summary>Custom amount</summary><div class="bud"><b id="budv">$${mpBud}</b><span>per week</span></div><input type="range" class="budr" id="budr" min="60" max="400" step="5" value="${mpBud}" aria-label="Weekly budget"></details>
+<div class="mpt">${MPT.map(([v,t,d])=>`<button data-bud="${v}" aria-pressed="${v===mpBud||(!MPT.some(([x])=>x===mpBud)&&false)}"><b>$${v}</b><span>${t}</span><small>${d}</small></button>`).join('')}</div>
+<label class="mpamt"><span>Or type your own</span><span class="mpamt-in"><i>$</i><input type="number" id="budin" inputmode="numeric" min="40" max="600" step="5" placeholder="e.g. 150" value="${MPT.some(([v])=>v===mpBud)?'':mpBud}" aria-label="Weekly budget in dollars"><em>/ week</em></span></label><p class="note" id="budwarn" style="margin:6px 2px 0;min-height:1em"></p>
 <button class="btn p" id="mpbuild" style="width:100%;margin-top:14px">Make my plan</button>
 <p class="note" style="text-align:center;margin:10px 0 0">We pick your meals for the week, size them to your ${calc().c.toLocaleString()} calories${myDiet().length?` and your diet (${myDiet().map(k=>(DIETS[k]||[k])[0]).join(', ')})`:''}, and write your shopping list.</p>`};
 const renderMPList=()=>{if(mpView==='store')return renderStorePick();const pl=mpS.plan,L=mpList(pl),sel=mpS.sel||{},on=it=>sel[it.k]!==false,LS=L.filter(on);const tot=LS.reduce((a,i)=>a+i.price,0);
@@ -2682,12 +2694,12 @@ ${GORD.map(g=>{const it=L.filter(i=>i.group===g);return it.length?`<div class="s
 ${sx.chosen?`<button class="lnk" id="mpstorepick" style="margin-top:8px">Change store (${esc(sh.n)})</button>`:''}
 <p class="note" style="margin-top:12px;text-align:center">Prices are estimates and vary by store.</p>`};
 
-$('mpsheet').addEventListener('input',e=>{if(e.target.id==='budr'){mpBud=+e.target.value;$('budv').textContent='$'+mpBud;document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed','false'))}});
+$('mpsheet').addEventListener('input',e=>{if(e.target.id==='budin'){const v=Math.round(+e.target.value||0);const w=$('budwarn');if(v>=40&&v<=600){mpBud=v;w.textContent=''}else w.textContent=e.target.value?'Enter an amount between $40 and $600.':'';document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.bud===mpBud&&!e.target.value)))}});
 $('mpsheet').addEventListener('input',e=>{if(e.target.id==='mpzip'){const sx=mpSend();sx.zip=e.target.value.trim().toUpperCase().slice(0,7);S.set('mpsend',sx)}});
 $('mpsheet').addEventListener('click',e=>{if(e.target===$('mpsheet')||e.target.id==='mpclose'){closeMP();return}
-const bd=e.target.closest('[data-bud]');if(bd){mpBud=+bd.dataset.bud;S.set('mpbud',mpBud);play('up');buzz(8);document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',String(b===bd)));const r=$('budr');if(r){r.value=mpBud;$('budv').textContent='$'+mpBud}return}
+const bd=e.target.closest('[data-bud]');if(bd){mpBud=+bd.dataset.bud;S.set('mpbud',mpBud);play('up');buzz(8);document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',String(b===bd)));const r=$('budin');if(r)r.value='';const w=$('budwarn');if(w)w.textContent='';return}
 const st=e.target.closest('[data-store]');if(st){mpStore=st.dataset.store;S.set('mpstore',mpStore);play('up');renderMPList();return}
-if(e.target.id==='mpbuild'){S.set('mpbud',mpBud);mpHave=true;S.set('mphave',mpHave);const pl=mpPlan(mpBud,mpHave);if(!pl){toast('No meals match your diet yet');return}
+if(e.target.id==='mpbuild'){const bi=$('budin');if(bi&&bi.value){const v=Math.round(+bi.value||0);if(v<40||v>600){$('budwarn').textContent='Enter an amount between $40 and $600.';bi.focus();return}mpBud=v}S.set('mpbud',mpBud);mpHave=true;S.set('mphave',mpHave);const pl=mpPlan(mpBud,mpHave);if(!pl){toast('No meals match your diet yet');return}
 $('mpbody').innerHTML=`<div class="build" style="margin:26px 0">${['Picking meals for your budget','Sizing portions to your calories','Writing your shopping list'].map(l=>`<div><i></i>${l}</div>`).join('')}</div>`;
 setTimeout(()=>{const sel={};if(mpHave)mpList(pl).forEach(i=>{if(i.pantry&&i.group!=='Protein')sel[i.k]=false});mpS={budget:mpBud,plan:{picks:pl.picks,cats:pl.cats,f:pl.f,cost:pl.cost,wk:pl.wk,fits:pl.fits},sel,at:today};S.set('mprep',mpS);DAY=pl.cats.map(o=>o[0][0]);play('win');buzz([20,40,20]);closeMP();toast('Your meal plan is ready');setTimeout(()=>{const p=$('prep');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},250);try{renderFinish()}catch(_){}},1300);return}
 if(e.target.id==='mpnew'){renderMPBudget();return}
