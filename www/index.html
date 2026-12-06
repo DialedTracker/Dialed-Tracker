@@ -1779,7 +1779,7 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6237) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4523) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1823,7 +1823,7 @@ window.DIALED_CONFIG=Object.assign({
   supabaseAnonKey:'',        /* same page: anon public key (safe to ship in the app) */
   revenuecatIos:'',          /* RevenueCat > API keys > Apple (starts appl_) */
   revenuecatAndroid:'',      /* RevenueCat > API keys > Google (starts goog_) */
-  supportEmail:'',           /* e.g. support@getdialed.app */
+  supportEmail:'dialedtracker@gmail.com', /* e.g. support@getdialed.app */
   privacyUrl:'',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
   termsUrl:'',               /* hosted terms of use */
   instacartApi:'',           /* optional: the cart worker URL once Instacart approves your key */
@@ -1870,7 +1870,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796526237';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796544523';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -4009,18 +4009,42 @@ $('finclose').addEventListener('click',closeFin);$('finsheet').addEventListener(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('finsheet').hidden)closeFin()});
 
 /* Replace these with your lawyer-reviewed versions before launch */
-const SUPPORT_EMAIL=(window.DIALED_CONFIG||{}).supportEmail||'support@yourdomain.com',LEGAL_UPDATED='November 26, 2026',COMPANY='Dialed';
+const SUPPORT_EMAIL=(window.DIALED_CONFIG||{}).supportEmail||'support@yourdomain.com',LEGAL_UPDATED='December 6, 2026',COMPANY='Dialed';
 const LEGAL={
-privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy explains what ${COMPANY} collects, why, and the choices you have.</p>
-<h3>What we collect</h3><ul><li><b>Account details:</b> your email, and your phone number if you add one.</li><li><b>Fitness and food data:</b> your goals, body measurements, workouts, meals, weigh-ins and progress.</li><li><b>Food photos:</b> photos you choose to scan, used to estimate nutrition.</li><li><b>Location:</b> only while you record a run, ride or walk, to map your route. Routes are saved on your phone.</li><li><b>Apple Health:</b> only the data you allow, used to update your goals and save your workouts.</li><li><b>Purchases:</b> your plan and its status. Apple or Google handles payment; we never see your card.</li><li><b>Creator code:</b> the code you entered, so the creator can be credited.</li><li><b>Compete:</b> if you turn on leaderboards, your leaderboard name, points, workouts, streaks, cheers and any photos or videos you post are shown to other Dialed users. Reports and blocks you make are kept to keep the community safe.</li><li><b>Device account:</b> the app creates an anonymous account ID on your phone so Compete and AI scanning work without a sign-up.</li></ul>
-<h3>How we use it</h3><ul><li>To build your plan, track your progress and run the app's features.</li><li>To estimate nutrition: with your permission, the food photo or meal description you scan is sent to our AI provider, Anthropic, which returns the estimate. Your name, email and health data are not sent, and it is not used for advertising.</li><li>To pay creators commission on subscriptions from their code, without sharing your contact details with them.</li><li>To send account messages, and marketing only if you opted in.</li></ul>
-<h3>Who we share it with</h3><p>Only service providers that run ${COMPANY} for us (hosting, AI food analysis, subscriptions through Apple, Google and RevenueCat), and when the law requires it. We don't sell your personal information.</p>
-<h3>Your choices</h3><ul><li>Delete your account and data anytime in Settings → Delete account &amp; data.</li><li>Turn off location, camera or Apple Health access in your phone's settings.</li><li>Unsubscribe from marketing in any message.</li><li>Ask us for a copy of your data or to correct it.</li></ul>
-<h3>Keeping it safe</h3><p>Data is encrypted in transit and at rest, and access is limited to people who need it. Purchase records are kept as tax law requires, without your contact details.</p>
+privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy explains what ${COMPANY} collects, why, and the choices you have. ${COMPANY} is made by Ayden and Greyson Cook in Canada.</p>
+<h3>What we collect</h3><ul>
+<li><b>Device account:</b> the app creates an anonymous account ID on your phone, so you don't need an email or password. We don't ask for your name, email or phone number.</li>
+<li><b>Your profile:</b> your goal, sex, age, height, weight, activity level, training days, equipment and food preferences, used to set your calories and build your plan.</li>
+<li><b>Fitness and food data:</b> workouts, sets, personal records, meals, weigh-ins, streaks and progress.</li>
+<li><b>Food photos:</b> only photos you choose to scan, used to estimate nutrition.</li>
+<li><b>Coach chats:</b> the questions you ask the in-app coach.</li>
+<li><b>Location:</b> only while you record a run, ride or walk, to map your route and measure distance. Routes are saved on your phone.</li>
+<li><b>Apple Health:</b> only the data you allow. ${COMPANY} can save meals, workouts, runs and weigh-ins to Health, and read steps, sleep and weight.</li>
+<li><b>Purchases:</b> your plan and its status. Apple or Google handles payment; we never see your card.</li>
+<li><b>Codes:</b> any creator or friend code you enter, so the right person gets credit.</li>
+<li><b>Compete and friends:</b> if you use leaderboards, your leaderboard name, points, workouts, streaks, cheers and any photos you post are shown to other ${COMPANY} users, and we keep a list of the friends you add. Reports and blocks you make are kept to keep the community safe.</li>
+<li><b>Basic app logs:</b> when an AI request succeeds or fails and how long it took, so we can fix problems. These logs don't include your photos or messages.</li></ul>
+<h3>How we use it</h3><ul>
+<li>To build your plan, track your progress and run the app's features.</li>
+<li><b>AI food scanning:</b> with your permission, the photo or meal description you scan is sent to our AI provider, Anthropic, which returns the estimate.</li>
+<li><b>AI coach:</b> with your permission, your question is sent to Anthropic together with the parts of your plan the coach needs to answer it: your goal, calorie and macro targets, body stats, workout schedule, recent meals and records. Your account ID isn't sent with it.</li>
+<li>Anthropic processes this only to reply to you. It is not used for advertising or sold.</li>
+<li>To pay creators commission on subscriptions from their code, without sharing who you are with them.</li>
+<li>To send reminders you turn on, such as today's workout. These are created on your phone.</li></ul>
+<h3>Apple Health data</h3><p>Data from Apple Health stays on your phone and is used only to show and update your progress in ${COMPANY}. We never use it for advertising, never sell it, and never share it with anyone.</p>
+<h3>Who we share it with</h3><p>Only service providers that run ${COMPANY} for us: Supabase (hosting and database), Anthropic (AI food scanning and the coach), RevenueCat with Apple and Google (subscriptions) and, if you search for a GIF, GIPHY (receives the search words). We also share data when the law requires it. We don't sell your personal information and we don't use advertising trackers.</p>
+<h3>How long we keep it</h3><p>We keep your data while you use ${COMPANY}. When you delete your account, your account and the data stored with it are deleted. Purchase records are kept as tax law requires, without your contact details.</p>
+<h3>Your choices</h3><ul>
+<li>Delete your account and data anytime in Settings → Delete account &amp; data.</li>
+<li>Turn off location, camera, notifications or Apple Health access in your phone's settings.</li>
+<li>Ask us for a copy of your data, or to correct it, by emailing us.</li></ul>
+<h3>Children</h3><p>${COMPANY} isn't meant for anyone under 16, and we don't knowingly collect data from them.</p>
+<h3>Keeping it safe</h3><p>Data is encrypted in transit and at rest, and access is limited to people who need it.</p>
+<h3>Changes</h3><p>If we make important changes, we'll tell you in the app and update the date at the top.</p>
 <h3>Contact</h3><p>${SUPPORT_EMAIL}</p>`},
 terms:{t:'Terms of Use',h:`<p>Last updated ${LEGAL_UPDATED}. By using ${COMPANY} you agree to these terms.</p>
 <h3>Not medical advice</h3><p>${COMPANY} gives general fitness and nutrition information. It isn't medical advice. Talk to a doctor before starting a new program, especially with an injury or health condition. Stop any exercise that causes pain.</p>
-<h3>Estimates</h3><p>Calories, macros, distances and other numbers are estimates and may be wrong. Check anything important yourself.</p>
+<h3>Who can use ${COMPANY}</h3><p>You must be at least 16 to use ${COMPANY}.</p><h3>Estimates and AI</h3><p>Calories, macros, distances and other numbers are estimates and may be wrong. Food scans and answers from the in-app coach are made by AI and can be mistaken. Check anything important yourself.</p>
 <h3>Subscriptions</h3><ul><li>The free plan lasts 3 days. The full plan is $15 CAD a month or $119.99 CAD a year, charged through the App Store or Google Play. The yearly plan starts with a 3-day free trial; cancel before it ends and you aren't charged.</li><li><b>Refer a friend:</b> friends who use your code get 20% off their first year or month (instead of the free trial), charged through the App Store or Google Play. When a friend you referred makes their first payment, you get one free month, up to 12 a year. Codes are for new members, can't be sold, and we may cancel rewards from fake accounts or self-referrals.</li><li>Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in your account settings.</li><li>Refunds are handled by Apple or Google under their policies.</li></ul>
 <h3>Your content</h3><p>You own what you post. You let us show it in the app to other Dialed users. Don't post anything illegal, hateful, sexual, bullying, or that belongs to someone else. Anyone can report a post or person, and anyone can block another user. We review reports within 24 hours and may remove content or accounts that break these rules.</p>
 <h3>Fair use</h3><p>Don't misuse the app, try to break it, or use it to harm others. The full plan includes up to 25 AI food scans a day.</p>
