@@ -1673,7 +1673,7 @@ html body #compete .chero h1,html body #compete .chero h2,html body #compete .ch
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 3039) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 0480) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1764,7 +1764,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796513039';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796520480';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2240,6 +2240,7 @@ Work through these steps silently, then output only JSON:
 1. List every distinct food and drink separately (e.g. "grilled chicken breast", "white rice", "teriyaki sauce", "cooking oil"). Never merge items.
 2. Look for hidden calories: oil or butter used for cooking (glossy surfaces, pan-fried, roasted veg), sauces and dressings, cheese, mayo, sugar in drinks, fried coatings. Add them as their own items with realistic amounts.
 3. Estimate each portion in GRAMS. ${variant==='B'?'First estimate the volume in cups or cm³ from its footprint and height, then convert with the food\'s density.':'Use scale references: dinner plate ≈ 26 cm, side plate ≈ 20 cm, bowl ≈ 15 cm, fork ≈ 19 cm, spoon ≈ 15 cm, adult hand ≈ 18 cm, can 355 ml, cup 240 ml.'} Use cooked weights for cooked food.
+   Reference weights (cooked unless noted): 1 cup white rice 158 g, 1 cup brown rice 195 g, 1 cup pasta 140 g, 1 cup oatmeal 234 g, 1 cup mashed potato 210 g, medium baked potato 173 g, 1 cup cooked veg 150 g, 1 cup leafy salad 50 g; chicken breast (whole) 170 g, palm-size meat 100–120 g, deck-of-cards meat 85 g, 1 large egg 50 g, 1 slice bread 30–40 g, bagel 100 g, tortilla 8" 45 g, 1 tbsp oil 14 g (120 kcal), 1 tbsp butter 14 g, 1 tbsp peanut butter 16 g, 1 oz cheese 28 g, 1 cup milk 245 g, medium banana 118 g, medium apple 182 g, restaurant burger patty 115–170 g, pizza slice (14") 100–110 g. Restaurant and takeout portions are usually 1.5–2× home portions.
 4. For each item give nutrition per 100 g for that exact preparation from standard data (USDA FoodData Central; official nutrition data for named restaurant chains and branded packaged foods you can recognise).
 5. "conf" is your confidence 0–1 in that item's grams and identity.
 6. Add up to 2 "questions" only if the answer would change the calories by 15% or more (e.g. "Cooked with oil or butter?", "Is the drink regular or diet?", "Portion bigger than it looks?"). Each option has "mult" (portion multiplier for the whole meal, 1 = no change) and/or extra "kcal","p","c","f" to add. The first option must be your best guess with no change.
@@ -2263,18 +2264,22 @@ return{name:String(r.name||'Meal'),items,qs,score:Math.min(10,Math.max(1,num(r.s
 const totCal=n=>n.items.reduce((a,i)=>a+i.cal,0);
 const avgConf=n=>n.items.length?n.items.reduce((a,i)=>a+i.conf*Math.max(1,i.cal),0)/Math.max(1,n.items.reduce((a,i)=>a+Math.max(1,i.cal),0)):.5;
 const scaleN=(n,k)=>{n.items.forEach(i=>{i.g*=k;i.cal=num(i.cal*k);i.p=r1(i.p*k);i.c=r1(i.c*k);i.f=r1(i.f*k);i.portion=i.portion.replace(/^\d+ g/,Math.round(i.g)+' g')});return n};
-const precisionScan=async imgs=>{const n=imgs.length;const runs=await Promise.allSettled([askImgs(PROMPT2('in the photo','A',n),imgs),askImgs(PROMPT2('in the photo','B',n),imgs)]);
+const precisionScan=async imgs=>{const n=imgs.length;const runs=await Promise.allSettled([askImgs(PROMPT2('in the photo','A',n),imgs,'judge'),askImgs(PROMPT2('in the photo','B',n),imgs)]);
 const ok=runs.filter(x=>x.status==='fulfilled'&&x.value&&x.value.food!==false).map(x=>x.value);
 if(!ok.length){const rej=runs.find(x=>x.status==='rejected');if(rej)throw rej.reason;throw{msg:'No food found. Try again closer, with the whole plate in frame.'}}
 let A=normV2(ok[0]),agree=0;if(ok.length===1){A.conf=avgConf(A)*.85;return A}
 const B=normV2(ok[1]),ta=totCal(A),tb=totCal(B),mean=(ta+tb)/2||1,diff=Math.abs(ta-tb)/mean;
-if(diff<=.25){const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));if(!best.qs.length)best.qs=(best===A?B:A).qs;best.conf=Math.min(.97,avgConf(best)*.6+.4*(1-diff/.25));return best}
+if(diff<=.15){const best=A;scaleN(best,(totCal(A)*.6+totCal(B)*.4)/Math.max(1,totCal(best)));if(!best.qs.length)best.qs=B.qs;best.conf=Math.min(.97,avgConf(best)*.6+.4*(1-diff/.15));return best}
 try{const j=await askImgs(JUDGE(ok[0],ok[1],n),imgs,'judge');if(j&&j.food!==false){const J=normV2(j);J.conf=Math.max(.35,avgConf(J)*.8);if(!J.qs.length)J.qs=A.qs.length?A.qs:B.qs;return J}}catch(_){}
 const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));best.conf=.4;return best};
+/* personal calibration: when someone corrects a scanned meal, remember how far off we were and lean future scans that way (gently, after 3+ corrections) */
+const CAL_KEY='scanCalib';
+const calibK=()=>{const L=(S.get(CAL_KEY,[])||[]).slice(-20);if(L.length<3)return 1;const v=[...L].sort((a,b)=>a-b),med=v[Math.floor(v.length/2)];return Math.min(1.3,Math.max(.8,Math.pow(med,.6)))};
+const noteCorrection=m=>{try{if(!m||!m.v2||!m.base||!m.base.length)return;const ai=m.base.reduce((a,i)=>a+(+i.cal||0),0),fin=(m.per&&m.per.cal)||(m.items||[]).reduce((a,i)=>a+(+i.cal||0),0);if(ai<80||!fin)return;const r=fin/ai;if(Math.abs(r-1)<.08||r<.4||r>2.5)return;const L=(S.get(CAL_KEY,[])||[]);L.push(+r.toFixed(3));S.set(CAL_KEY,L.slice(-20))}catch(_){}};
 const confLabel=c=>c>=.78?'High':c>=.55?'Medium':'Low';
 const confRange=(cal,c)=>Math.max(15,Math.round(cal*(c>=.78?.08:c>=.55?.15:.25)/5)*5);
 const analyzePhoto=async(id,imgs,d=vd)=>{busyIds.add(id);tick();
-try{const n=await precisionScan(imgs);upd8(id,m=>{Object.assign(m,{name:n.name,items:n.items,score:n.score,tip:n.tip,qs:n.qs,qa:{},base:JSON.parse(JSON.stringify(n.items)),conf:n.conf,ref:n.ref,status:'done',manual:false,v2:1});recalc(m)},d);play('up');buzz([20,40,20]);toast(n.qs.length?'Meal logged. Tap it to fine-tune':'Meal logged')}
+try{const n=await precisionScan(imgs);const ck=calibK();if(Math.abs(ck-1)>.02){scaleN(n,ck);n.cal_k=ck}upd8(id,m=>{Object.assign(m,{name:n.name,items:n.items,score:n.score,tip:n.tip,qs:n.qs,qa:{},base:JSON.parse(JSON.stringify(n.items)),conf:n.conf,ref:n.ref,status:'done',manual:false,v2:1});recalc(m)},d);play('up');buzz([20,40,20]);toast(n.qs.length?'Meal logged. Tap it to fine-tune':'Meal logged')}
 catch(e){upd8(id,m=>{m.status='error';m.err=e&&e.msg||fail(e)},d)}
 finally{busyIds.delete(id);renderMeals()}};
 /* answering a quick question re-computes the meal from its original estimate */
@@ -2291,7 +2296,7 @@ const PRO_SCANS=25;
 const scanOK=()=>{S.set('scanTried',1);if(isPro()){const k='scans_'+today,n=S.get(k,0);if(n>=PRO_SCANS){toast(`You've hit today's ${PRO_SCANS} AI scans. Search or describe food until tomorrow`);return false}S.set(k,n+1);return true}const k='scans_'+today,n=S.get(k,0);if(n>=FREE_SCANS){toast(FREE_SCANS===1?"You've used today's free AI scan":`You've used today's ${FREE_SCANS} free AI scans`);openPay(()=>{$('onb').hidden=true;refreshPro()});return false}S.set(k,n+1);if(n+1===FREE_SCANS)setTimeout(()=>toast(FREE_SCANS===1?'That was your free AI scan for today':'Last free AI scan today'),900);return true};
 const startScan=async(file,label,more)=>{closeM();show('meals');if(sample&&canImg&&!scanOK())return;
 if(!sample||!canImg){msg((window.DIALED_NATIVE_BACKEND?'Photo scanning needs an internet connection.':'Photo scanning works when Dialed is opened on claude.ai.')+' Use Food database or Describe meanwhile.',1);toast('AI scanning unavailable here');return}
-try{const toBlob=async f=>{const c=await toCanvas(f,label?1280:1152);return await new Promise(r=>c.toBlob(r,'image/jpeg',label?.88:.84))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
+try{const toBlob=async f=>{const c=await toCanvas(f,1568);return await new Promise(r=>c.toBlob(r,'image/jpeg',label?.9:.88))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
 const m=addMeal({name:'Analyzing…',status:'analyzing',start:Date.now(),img:sm.toDataURL('image/jpeg',.72),cal:0,p:0,c:0,f:0,mode:label==='bar'?'bar':label?'label':'photo'});blobs[m.id]=blob;msg('');play('up');buzz(15);
 setTimeout(()=>document.querySelector(`.mcard[data-id="${m.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),60);
 if(label)analyze(m.id,label==='bar'?BARCODE:LABEL,blob);else{blobs[m.id]=[blob,...extra];analyzePhoto(m.id,[blob,...extra])}}catch(_){msg("Couldn't read that image. Try a JPG or PNG.",1)}};
@@ -2300,7 +2305,7 @@ $('cam').addEventListener('change',onFile(false));$('up').addEventListener('chan
 
 $('mbody').addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q||ms.mode!=='nut')return;e.stopPropagation();const[qi,oi]=q.dataset.qa.split(':').map(Number);const d=ms.draft;d.qa={...(d.qa||{}),[qi]:oi};applyQA(d);recalc(d);play('up');buzz(10);renderM()},true);
 $('angle').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||ms.mode!=='nut')return;const id=ms.id;
-try{const c=await toCanvas(f,1280);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
+try{const c=await toCanvas(f,1568);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
 $('msheet').hidden=true;ms={mode:''};upd8(id,m=>{m.status='analyzing';m.start=Date.now()});renderMeals();toast(prev.length?'Re-checking with both angles':'Re-checking with the new photo');analyzePhoto(id,imgs)}catch(_){toast("Couldn't read that photo")}});
 
 /* ===== live auto-scan camera: hold the phone steady over food and it captures by itself ===== */
@@ -2400,7 +2405,7 @@ if(A==='fixcancel'){ms.fixing=false;renderM();return}
 if(A==='fixgo'){const t=$('fixt').value.trim();if(!t)return;if(!sample){toast('AI unavailable here');return}
 a.innerHTML='<span class="spin"></span>Updating';const prev=JSON.stringify({name:d.name,items:d.items});const blob=blobs[d.id]||null;
 try{const r=await ask(PROMPT(blob?'in the photo':d.desc?'described by the user: "'+d.desc+'"':'named "'+d.name+'"',`Your previous analysis was ${prev}. The user says: "${t}". Apply the correction exactly and recalculate every ingredient.`),blob);if(r&&r.food!==false){Object.assign(d,norm(r));d.manual=false}ms.fixing=false;play('up');buzz([15,30,15]);toast('Results updated');renderM()}catch(err){toast('Could not update');ms.fixing=false;renderM()}return}
-if(A==='done'){saveDraft();$('msheet').hidden=true;ms={mode:''};play('up');buzz(15);return}
+if(A==='done'){try{recalc(d);noteCorrection(d)}catch(_){}saveDraft();$('msheet').hidden=true;ms={mode:''};play('up');buzz(15);return}
 if(A==='delmeal'){setMeals(getMeals().filter(m=>String(m.id)!==String(d.id)));$('msheet').hidden=true;ms={mode:''};renderMeals();toast('Meal deleted');return}});
 $('mclose').addEventListener('click',closeM);
 $('msheet').addEventListener('click',e=>{if(e.target.id==='msheet')closeM()});
