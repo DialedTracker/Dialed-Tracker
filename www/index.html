@@ -1779,7 +1779,7 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 5534) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 8974) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1824,13 +1824,13 @@ window.DIALED_CONFIG=Object.assign({
   revenuecatIos:'',          /* RevenueCat > API keys > Apple (starts appl_) */
   revenuecatAndroid:'',      /* RevenueCat > API keys > Google (starts goog_) */
   supportEmail:'dialedtracker@gmail.com', /* e.g. support@getdialed.app */
-  privacyUrl:'',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
-  termsUrl:'',               /* hosted terms of use */
+  privacyUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#privacy',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
+  termsUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#terms',               /* hosted terms of use */
   instacartApi:'',           /* optional: the cart worker URL once Instacart approves your key */
-  appStoreId:'',             /* App Store Connect > App Information > Apple ID (numbers only) */
-  appStoreUrl:'',            /* your App Store link, used when people share their friend code */
-  friendOfferYearly:'',      /* App Store offer code: 20% off the first year (custom code, e.g. FRIEND20Y) */
-  friendOfferMonthly:'',     /* App Store offer code: 20% off the first month (e.g. FRIEND20M) */
+  appStoreId:'6840281993',             /* App Store Connect > App Information > Apple ID (numbers only) */
+  appStoreUrl:'https://apps.apple.com/app/id6840281993',            /* your App Store link, used when people share their friend code */
+  friendOfferYearly:'FRIEND20Y',      /* App Store offer code: 20% off the first year (custom code, e.g. FRIEND20Y) */
+  friendOfferMonthly:'FRIEND20M',     /* App Store offer code: 20% off the first month (e.g. FRIEND20M) */
   friendOfferAndroid:'friend20', /* Google Play offer tag on both base plans */
   friendRewardOffer:'friend_free_month', /* App Store promotional offer: 1 month free, for referrers who already pay */
   giphyKey:''                /* optional: GIPHY API key, turns on GIFs in Dialed Live */
@@ -1870,7 +1870,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796545534';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796548974';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3409,7 +3409,7 @@ $('rfcopy').onclick=async()=>{try{await navigator.clipboard.writeText(c);toast('
 const cl=$('rfclaim');if(cl)cl.onclick=claimFriendMonth};
 const claimFriendMonth=async()=>{const P=await iapInit();if(!P){toast('The store isn’t set up yet');return}
 try{const ci=(await P.getCustomerInfo()).customerInfo;const ent=ci&&ci.entitlements&&ci.entitlements.active[RC.entitlement];const pid=ent&&ent.productIdentifier;
-const off=await P.getOfferings();const pk=(off.current.availablePackages||[]).find(x=>x.product&&x.product.identifier===pid);const disc=pk&&(pk.product.discounts||[]).find(d=>d.identifier===CFG.friendRewardOffer);
+const off=await P.getOfferings();const pk=(off.current.availablePackages||[]).find(x=>x.product&&x.product.identifier===pid);const disc=pk&&(pk.product.discounts||[]).find(d=>String(d.identifier||'').indexOf(CFG.friendRewardOffer)===0);
 if(!disc)throw new Error('Your free month is saved. It can be claimed once the offer is set up in the store.');
 const promo=await P.getPromotionalOffer({product:pk.product,discount:disc});await P.purchaseDiscountedPackage({aPackage:pk,discount:promo});
 const sb=await window.DialedSB();await sb.rpc('claim_friend_reward');closeFin();party('Free month added','Your next month of Dialed is on us. Thanks for spreading the word.')}
