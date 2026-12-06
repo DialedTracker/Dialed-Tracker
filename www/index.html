@@ -1546,6 +1546,34 @@ html:not([data-theme=dark]) body .btn:not(.p),html:not([data-theme=dark]) body .
 html:not([data-theme=dark]) body #todaywo .btn.p,html:not([data-theme=dark]) body #today #todaywo .btn.p,html:not([data-theme=dark]) body #exlist>.gwgo,html:not([data-theme=dark]) body #runcard .btn.p,html:not([data-theme=dark]) body #runcard .btn.p *{color:#2c2c2e!important;-webkit-text-fill-color:#2c2c2e!important}
 
 html body #compete .chero h1,html body #compete .chero h2,html body #compete .chero h3,html body #compete .chero b,html body #compete .chero strong,html body #compete .chero em,html body #compete .chero i{color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important;-webkit-background-clip:border-box!important}
+
+/* ===== simpler meal prep ===== */
+#prep .mpc-h{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px}
+#prep .mpc-h h3{margin:0}#prep .mpc-h .note{margin:2px 0 0}
+#prep .mpc-g{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px}
+#prep .mpc-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:12px;border-radius:16px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:inherit;min-height:104px}
+#prep .mpc-b b{font-size:14px;font-weight:700;margin-top:auto}#prep .mpc-b small{font-size:12px;color:var(--mute)}
+#prep .mpc-b.p{background:var(--brandg);border:0;color:#fff}#prep .mpc-b.p small{color:#ffffffd0}
+#prep .mpc-i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 14%,var(--card));margin-bottom:8px}
+#prep .mpc-b.p .mpc-i{background:#ffffff2e}
+#prep .mpc-i svg{width:19px;height:19px;fill:none;stroke:var(--red);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#prep .mpc-b.p .mpc-i svg{stroke:#fff}
+.mpt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mpt button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;min-height:92px}
+.mpt button b{font-family:var(--dsp);font-weight:400;font-size:30px;line-height:1}
+.mpt button span{font-weight:700;font-size:14px;margin-top:4px}.mpt button small{font-size:12px;color:var(--mute)}
+.mpt button[aria-pressed=true]{border-color:transparent;background:var(--brandg);color:#fff}.mpt button[aria-pressed=true] small{color:#ffffffd0}
+.mpcust{margin-top:12px}.mpcust summary{font-weight:600;font-size:14px;color:var(--mute);cursor:pointer;padding:8px 0;list-style:none}.mpcust summary::-webkit-details-marker{display:none}
+.shop2{list-style:none;margin:0;padding:0;background:var(--card);border-radius:16px;border:1px solid var(--line);overflow:hidden}
+.shop2 li{border-top:1px solid var(--line)}.shop2 li:first-child{border-top:0}
+.shop2 label{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:56px;cursor:pointer}
+.shop2 input{position:absolute;opacity:0;width:1px;height:1px}
+.shop2 .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.shop2 input:checked+.ck{background:var(--brandg);border-color:transparent}
+.shop2 input:checked+.ck::after{content:'';width:10px;height:6px;border:2.5px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.shop2 input:focus-visible+.ck{outline:2.5px solid var(--red);outline-offset:2px}
+.shop2 .sl-i{display:flex;flex-direction:column}.shop2 .snm{font-weight:600}.shop2 .sq{font-size:12px;color:var(--mute)}
+.shop2 li.off .snm{text-decoration:line-through;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1673,7 +1701,7 @@ html body #compete .chero h1,html body #compete .chero h2,html body #compete .ch
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2124) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2692) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1764,7 +1792,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796522124';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796522692';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2566,12 +2594,13 @@ if(!(m&&m.plan)){el.innerHTML=`<div class="mpstart" style="margin:0"><div style=
 const pl=m.plan;DAY=pl.cats.map(o=>o[0][0]);
 const rows=pl.cats.map(o=>mpDays(o).map(([id,n,rg])=>{const r=RECIPES.find(x=>x.id===id);if(!r)return'';return`<button class="mpm" data-rcp="${id}"><span class="mpm-n"><small class="mk">${r.cat==='Snacks'?'Snack':r.cat} · ${mpRange(rg)}</small><b>${esc(r.name)}</b><small>${Math.round(r.cal*pl.f)} cal · ${Math.round(r.p*pl.f)} g protein</small></span><span class="go">›</span></button>`}).join('')).join('');
 let nIt=0,tot=0;try{const sel=m.sel||{};mpList(pl).forEach(i=>{if(sel[i.k]!==false){nIt++;tot+=i.price}})}catch(_){}
-el.innerHTML=`<div class="mphd"><div><h3>Meal prep</h3><p class="note">About $${pl.cost.toFixed(0)} a week · sized to ${calc().c.toLocaleString()} cal a day${pl.fits?'':` · $${(pl.cost-m.budget).toFixed(0)} over budget`}</p></div><button class="lnk" id="mpbud2">Change budget</button></div>
-<div class="mpst"><span class="mpn">1</span><div class="mpst-t"><b>Your meals this week</b><small>Tap one for the recipe</small></div></div><div class="mpms">${rows}</div>
-<div class="mpst"><span class="mpn">2</span><div class="mpst-t"><b>Get your groceries</b><small>Cross off what you have, then order online or shop in store</small></div></div>
-<button class="mpgo2 p" id="mpshop"><span><b>Shopping list</b><small>${nIt||''} items · about $${(tot||pl.cost).toFixed(0)}</small></span><span class="go">›</span></button>
-<div class="mpst"><span class="mpn">3</span><div class="mpst-t"><b>Prep twice a week</b><small>Cook Sunday and Wednesday, portion into containers</small></div></div>
-<button class="mpgo2" id="mphow"><span><b>How to prep</b><small>What to cook each day</small></span><span class="go">›</span></button>`};
+el.innerHTML=`<div class="mpc-h"><div><h3>Meal prep</h3><p class="note">${pl.picks.length} meals · about $${pl.cost.toFixed(0)} a week${pl.fits?'':` · $${(pl.cost-m.budget).toFixed(0)} over`}</p></div><button class="lnk" id="mpbud2">Change</button></div>
+<div class="mpc-g"><button class="mpc-b p" id="mpshop"><span class="mpc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></span><b>Shopping list</b><small>${nIt||''} items · $${(tot||pl.cost).toFixed(0)}</small></button>
+<button class="mpc-b" id="mpweek"><span class="mpc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span><b>This week</b><small>${pl.picks.length} recipes</small></button>
+<button class="mpc-b" id="mphow"><span class="mpc-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16a0 0 0 0 1 0 0 7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7 0 0 0 0 1 0 0z"/><path d="M9 7c0-1.5 1-2 1-3M13 7c0-1.5 1-2 1-3"/></svg></span><b>Prep guide</b><small>Sun &amp; Wed</small></button></div>`};
+const openWeek=()=>{const m=S.get('mprep',null);if(!(m&&m.plan))return;const pl=m.plan;
+openFin('This week’s meals',`<p class="note" style="margin:0 0 12px">Sized to ${calc().c.toLocaleString()} calories a day. Tap a meal for the recipe.</p>`+pl.cats.map(o=>mpDays(o).map(([id,n,rg])=>{const r=RECIPES.find(x=>x.id===id);if(!r)return'';return`<button class="mpm" data-rcp="${id}"><span class="mpm-n"><small class="mk">${r.cat==='Snacks'?'Snack':r.cat} · ${mpRange(rg)}</small><b>${esc(r.name)}</b><small>${Math.round(r.cal*pl.f)} cal · ${Math.round(r.p*pl.f)} g protein</small></span><span class="go">›</span></button>`}).join('')).join(''))};
+document.addEventListener('click',e=>{if(e.target.closest('#mpweek'))openWeek()});
 const openRecipe=id=>{const m=S.get('mprep',null),r=RECIPES.find(x=>x.id===id);if(!r)return;const f=m&&m.plan?m.plan.f:1;const n=m&&m.plan?(m.plan.picks.find(x=>x[0]===id)||[0,1])[1]:1;
 openFin(r.name,`<div class="rcp-k"><span>${Math.round(r.cal*f)} cal</span><span>${Math.round(r.p*f)} g protein</span><span>${Math.round(r.c*f)} g carbs</span><span>${Math.round(r.f*f)} g fat</span></div>
 <p class="note" style="margin:10px 0 0">One portion. You’ll eat this ${n===7?'every day':n+' days'} this week, and it keeps ${r.days} days in the fridge.</p>
@@ -2636,35 +2665,36 @@ const ta=$('nttxt');setTimeout(()=>{try{ta.focus();ta.select();ta.setSelectionRa
 $('ntcopy').onclick=async()=>{let ok=false;try{await navigator.clipboard.writeText(txt);ok=true}catch(_){}if(!ok){try{ta.focus();ta.select();ta.setSelectionRange(0,ta.value.length);ok=document.execCommand('copy')}catch(_){}}toast(ok?'Copied. Paste it into Notes':'Press and hold to copy')}};
 const openMP=(view)=>{mpView='list';$('mpsheet').hidden=false;$('mpsheet').querySelector('.sh').scrollTop=0;mpS&&mpS.plan&&view!=='budget'?renderMPList():renderMPBudget()};
 const closeMP=()=>{$('mpsheet').hidden=true;renderPrep();try{renderTodayPlan()}catch(_){}};
-const renderMPBudget=()=>{$('mptitle').textContent='Meal prep';$('mpbody').innerHTML=`<p class="lead" style="margin-top:6px">How much do you want to spend on food each week?</p>
-<div class="bud"><b id="budv">$${mpBud}</b><span>per week · CAD</span></div><input type="range" class="budr" id="budr" min="60" max="400" step="5" value="${mpBud}" aria-label="Weekly budget">
-<div class="budchips">${[125,175,225,275].map(v=>`<button data-bud="${v}" aria-pressed="${v===mpBud}">$${v}</button>`).join('')}</div>
-${myDiet().length?`<p class="note" style="text-align:center;margin:-6px 0 14px">Following your diet: ${myDiet().map(k=>(DIETS[k]||[k])[0]).join(', ')}</p>`:''}
-<label class="have"><span>I already have the basics<small>Oil, spices, sauces and protein powder</small></span><input type="checkbox" id="mphave" ${mpHave?"checked":""}></label><button class="btn p" id="mpbuild" style="width:100%">Make my plan</button><p class="note" style="text-align:center;margin:10px 0 0">Meals are sized to your ${calc().c.toLocaleString()} calories a day.</p>`};
+const MPT=[[110,'Tight','Simple staples'],[160,'Standard','Good variety'],[220,'Flexible','More fish & steak'],[280,'Generous','Most variety']];
+const renderMPBudget=()=>{$('mptitle').textContent='Meal prep';$('mpbody').innerHTML=`<p class="lead" style="margin:6px 0 14px">What’s your weekly food budget?</p>
+<div class="mpt">${MPT.map(([v,t,d])=>`<button data-bud="${v}" aria-pressed="${Math.abs(v-mpBud)<25}"><b>$${v}</b><span>${t}</span><small>${d}</small></button>`).join('')}</div>
+<details class="mpcust"${MPT.some(([v])=>Math.abs(v-mpBud)<25)?'':' open'}><summary>Custom amount</summary><div class="bud"><b id="budv">$${mpBud}</b><span>per week</span></div><input type="range" class="budr" id="budr" min="60" max="400" step="5" value="${mpBud}" aria-label="Weekly budget"></details>
+<button class="btn p" id="mpbuild" style="width:100%;margin-top:14px">Make my plan</button>
+<p class="note" style="text-align:center;margin:10px 0 0">We pick your meals for the week, size them to your ${calc().c.toLocaleString()} calories${myDiet().length?` and your diet (${myDiet().map(k=>(DIETS[k]||[k])[0]).join(', ')})`:''}, and write your shopping list.</p>`};
 const renderMPList=()=>{if(mpView==='store')return renderStorePick();const pl=mpS.plan,L=mpList(pl),sel=mpS.sel||{},on=it=>sel[it.k]!==false,LS=L.filter(on);const tot=LS.reduce((a,i)=>a+i.price,0);
 const sx=mpSend(),sh=SHOPS[sx.store];$('mptitle').textContent='Shopping list';
 $('mpbody').innerHTML=`<div class="sl-top"><b>${LS.length} items</b><span>About $${tot.toFixed(0)}</span></div>
-<p class="note" style="margin:4px 0 6px">Tap <b>Have it</b> on anything already in your kitchen. Then choose how to shop at the bottom.</p>
-${GORD.map(g=>{const it=L.filter(i=>i.group===g);return it.length?`<div class="slbl" style="margin-top:12px">${g}</div><ul class="shop">${it.map(i=>`<li class="${on(i)?'':'off'}"><div class="sl-i"><span class="snm">${esc(i.k)}</span><span class="sq">${i.label} · $${i.price.toFixed(2)}</span></div><label class="have"><input type="checkbox" data-shop="${esc(i.k)}" ${on(i)?'checked':''}><span>${on(i)?'Have it':'✓ Have it'}</span></label></li>`).join('')}</ul>`:''}).join('')}
+<p class="note" style="margin:4px 0 6px">Tick anything you already have. It drops off the list.</p>
+${GORD.map(g=>{const it=L.filter(i=>i.group===g);return it.length?`<div class="slbl" style="margin-top:12px">${g}</div><ul class="shop2">${it.map(i=>`<li class="${on(i)?'':'off'}"><label><input type="checkbox" data-have="${esc(i.k)}" ${on(i)?'':'checked'}><span class="ck" aria-hidden="true"></span><span class="sl-i"><span class="snm">${esc(i.k)}</span><span class="sq">${on(i)?`${i.label} · $${i.price.toFixed(2)}`:'Have it'}</span></span></label></li>`).join('')}</ul>`:''}).join('')}
 <h3 class="mph" style="margin-top:22px">How do you want to shop?</h3><p class="note" style="margin:-4px 0 10px">Buying ${LS.length} items · about $${tot.toFixed(0)}</p>
 <button class="way" id="mpsend"><span class="wi"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L21 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17.5" cy="20" r="1.3"/></svg></span><span class="wt"><b>Order online</b><small>${sx.chosen?`From ${esc(sh.n)} ${sh.c==='CA'?'Canada':'US'}. We open each item for you.`:'Pick your store. We open each item for you.'}</small></span><span class="go">›</span></button>
 <button class="way" id="mpnotes"><span class="wi"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg></span><span class="wt"><b>Shop in person</b><small>Send the list to Notes, or copy it</small></span><span class="go">›</span></button>
 ${sx.chosen?`<button class="lnk" id="mpstorepick" style="margin-top:8px">Change store (${esc(sh.n)})</button>`:''}
 <p class="note" style="margin-top:12px;text-align:center">Prices are estimates and vary by store.</p>`};
 
-$('mpsheet').addEventListener('input',e=>{if(e.target.id==='budr'){mpBud=+e.target.value;$('budv').textContent='$'+mpBud;document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bud===mpBud))}});
+$('mpsheet').addEventListener('input',e=>{if(e.target.id==='budr'){mpBud=+e.target.value;$('budv').textContent='$'+mpBud;document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed','false'))}});
 $('mpsheet').addEventListener('input',e=>{if(e.target.id==='mpzip'){const sx=mpSend();sx.zip=e.target.value.trim().toUpperCase().slice(0,7);S.set('mpsend',sx)}});
 $('mpsheet').addEventListener('click',e=>{if(e.target===$('mpsheet')||e.target.id==='mpclose'){closeMP();return}
-const bd=e.target.closest('[data-bud]');if(bd){mpBud=+bd.dataset.bud;S.set('mpbud',mpBud);play('up');buzz(8);renderMPBudget();return}
+const bd=e.target.closest('[data-bud]');if(bd){mpBud=+bd.dataset.bud;S.set('mpbud',mpBud);play('up');buzz(8);document.querySelectorAll('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',String(b===bd)));const r=$('budr');if(r){r.value=mpBud;$('budv').textContent='$'+mpBud}return}
 const st=e.target.closest('[data-store]');if(st){mpStore=st.dataset.store;S.set('mpstore',mpStore);play('up');renderMPList();return}
-if(e.target.id==='mpbuild'){S.set('mpbud',mpBud);mpHave=!!($('mphave')&&$('mphave').checked);S.set('mphave',mpHave);const pl=mpPlan(mpBud,mpHave);if(!pl){toast('No meals match your diet yet');return}
+if(e.target.id==='mpbuild'){S.set('mpbud',mpBud);mpHave=true;S.set('mphave',mpHave);const pl=mpPlan(mpBud,mpHave);if(!pl){toast('No meals match your diet yet');return}
 $('mpbody').innerHTML=`<div class="build" style="margin:26px 0">${['Picking meals for your budget','Sizing portions to your calories','Writing your shopping list'].map(l=>`<div><i></i>${l}</div>`).join('')}</div>`;
-setTimeout(()=>{const sel={};if(mpHave)mpList(pl).forEach(i=>{if(i.pantry)sel[i.k]=false});mpS={budget:mpBud,plan:{picks:pl.picks,cats:pl.cats,f:pl.f,cost:pl.cost,wk:pl.wk,fits:pl.fits},sel,at:today};S.set('mprep',mpS);DAY=pl.cats.map(o=>o[0][0]);play('win');buzz([20,40,20]);closeMP();toast('Your meal plan is ready');setTimeout(()=>{const p=$('prep');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},250);try{renderFinish()}catch(_){}},1300);return}
+setTimeout(()=>{const sel={};if(mpHave)mpList(pl).forEach(i=>{if(i.pantry&&i.group!=='Protein')sel[i.k]=false});mpS={budget:mpBud,plan:{picks:pl.picks,cats:pl.cats,f:pl.f,cost:pl.cost,wk:pl.wk,fits:pl.fits},sel,at:today};S.set('mprep',mpS);DAY=pl.cats.map(o=>o[0][0]);play('win');buzz([20,40,20]);closeMP();toast('Your meal plan is ready');setTimeout(()=>{const p=$('prep');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})},250);try{renderFinish()}catch(_){}},1300);return}
 if(e.target.id==='mpnew'){renderMPBudget();return}
 if(e.target.id==='mpcopy'||e.target.closest('#mpnotes')){const txt=mpListText();
 if(e.target.closest('#mpnotes')){shareList(txt);return}
 (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('List copied'),()=>toast('Copy not available here'));return}});
-$('mpsheet').addEventListener('change',e=>{const k=e.target.dataset.shop;if(k===undefined)return;mpS.sel=mpS.sel||{};mpS.sel[k]=e.target.checked;S.set('mprep',mpS);buzz(8);const y=$('mpsheet').querySelector('.sh').scrollTop;renderMPList();const d=$('mpbody').querySelector('.shopd');if(d)d.open=true;$('mpsheet').querySelector('.sh').scrollTop=y});
+$('mpsheet').addEventListener('change',e=>{const k=e.target.dataset.shop!==undefined?e.target.dataset.shop:e.target.dataset.have;if(k===undefined)return;mpS.sel=mpS.sel||{};mpS.sel[k]=e.target.dataset.have!==undefined?!e.target.checked:e.target.checked;S.set('mprep',mpS);buzz(8);const y=$('mpsheet').querySelector('.sh').scrollTop;renderMPList();const d=$('mpbody').querySelector('.shopd');if(d)d.open=true;$('mpsheet').querySelector('.sh').scrollTop=y});
 document.addEventListener('click',e=>{if(e.target.closest('#mpgo')&&!isPro()){openPay(()=>{$('onb').hidden=true;refreshPro();if(isPro())openMP()});return}if(e.target.closest('#mpgo')){if(!FEAT.m){FEAT.m=true;S.set('feat',FEAT);applyFeat();try{renderTodayWO()}catch(_){}}openMP()}});
 /* get your groceries: pick a store (US + Canada). Instacart stores can take the whole list in one tap once SHOP_API is connected; others are item by item */
 const SHOP_API=(window.DIALED_CONFIG||{}).instacartApi||'';/* set to your server endpoint that calls Instacart's "Create shopping list page" API; returns {url} */
