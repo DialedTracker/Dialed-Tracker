@@ -21,6 +21,7 @@ target.build_configurations.each do |c|
   c.build_settings['PRODUCT_BUNDLE_IDENTIFIER'] = ENV.fetch('BUNDLE_ID', 'com.dialedtracker.app')
   c.build_settings['MARKETING_VERSION'] = ENV.fetch('APP_VERSION', '1.0.0')
   c.build_settings['INFOPLIST_KEY_CFBundleDisplayName'] = 'Dialed'
+  c.build_settings['TARGETED_DEVICE_FAMILY'] = '1'   # iPhone only: no iPad screenshots or iPad review
 end
 unless project.frameworks_group.files.any? { |f| f.path.to_s.include?('HealthKit') }
   target.add_system_framework('HealthKit')
