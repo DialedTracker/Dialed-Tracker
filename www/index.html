@@ -1649,6 +1649,9 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 #cboard .lb:nth-child(1) .rk{background:linear-gradient(145deg,#fff3b0,#f5c518 55%,#b8860b);color:#6b4e00}
 #cboard .lb:nth-child(2) .rk{background:linear-gradient(145deg,#fff,#c7ced6 55%,#7d8792);color:#3d454e}
 #cboard .lb:nth-child(3) .rk{background:linear-gradient(145deg,#ffd3ad,#cd7f32 55%,#8a4b1c);color:#4a2508}
+
+#remgrp.wooff .rwot{display:none}
+#remgrp:not(.on) .rwot{display:none}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1776,7 +1779,7 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6011) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 6237) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1797,7 +1800,7 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 <div class="sgrp" id="hkrow"></div>
 <div class="sgrp"><label class="srow">Sound effects<input type="checkbox" id="stSnd"></label><label class="srow">Vibration<input type="checkbox" id="stBuzz"></label><label class="srow">Intro on launch<input type="checkbox" id="stIntro"></label><label class="srow">Show cooldowns<input type="checkbox" id="stCool"></label><label class="srow">Live camera scanner<input type="checkbox" id="stLive"></label></div>
 <div class="sgrp"><div class="slbl">Compete</div><label class="srow">Show me on leaderboards<input type="checkbox" id="stJoin"></label><label class="srow">Share % progress to goal weight<input type="checkbox" id="stShw"></label><button class="srow sbtn" data-go="lbname" id="stLbName" hidden>Leaderboard name<span id="stLbVal">›</span></button><button class="srow sbtn" data-go="blocked">Blocked people<span>›</span></button><button class="srow sbtn" data-go="refer">Refer a friend · 20% off<span>›</span></button></div>
-<div class="sgrp" id="remgrp"><div class="slbl">Reminders</div><label class="srow">Daily goal reminders<input type="checkbox" id="stRem"></label><label class="srow rsub">Evening check-in<input type="time" class="rtime" id="stRemT" value="19:00"></label><label class="srow rsub">Morning kickoff<input type="checkbox" id="stRemAM"></label><label class="srow rsub ramt">Morning time<input type="time" class="rtime" id="stRemAMT" value="08:00"></label><button class="srow sbtn rsub" id="stRemTest">Preview a reminder<span>›</span></button><p class="note" id="remnote"></p></div>
+<div class="sgrp" id="remgrp"><div class="slbl">Reminders</div><label class="srow">Daily goal reminders<input type="checkbox" id="stRem"></label><label class="srow rsub">Evening check-in<input type="time" class="rtime" id="stRemT" value="19:00"></label><label class="srow rsub">Today’s workout<input type="checkbox" id="stRemWO"></label><label class="srow rsub rwot">Workout alert time<input type="time" class="rtime" id="stRemWOT" value="07:30"></label><label class="srow rsub">Morning kickoff<input type="checkbox" id="stRemAM"></label><label class="srow rsub ramt">Morning time<input type="time" class="rtime" id="stRemAMT" value="08:00"></label><button class="srow sbtn rsub" id="stRemTest">Preview a reminder<span>›</span></button><p class="note" id="remnote"></p></div>
 <div class="sgrp" hidden><div id="stMus"></div></div>
 <div class="sgrp"><button class="srow sbtn" data-go="editplan">Edit my workout plan<span>›</span></button><button class="srow sbtn" data-go="goal">Change goal &amp; rebuild plan<span>›</span></button><button class="srow sbtn" data-go="plan">Membership<span id="stPlan">›</span></button><button class="srow sbtn" data-go="intro">Replay intro<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Subscription</div><button class="srow sbtn" data-go="manage">Manage subscription<span>›</span></button><button class="srow sbtn" data-go="restore">Restore purchases<span>›</span></button><button class="srow sbtn" data-go="redeem">Redeem a code<span>›</span></button></div>
@@ -1867,7 +1870,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796526011';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796526237';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -4079,7 +4082,7 @@ $('finbody').addEventListener('click',e=>{if(e.target.id==='dgsave'){S.set('dgoa
 
 /* ---------- daily goal reminders: local notifications scheduled on the phone (no server, works with the app closed) ---------- */
 const remLN=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications)||null}catch(_){return null}};
-const remCfg=()=>Object.assign({on:false,eve:'19:00',am:false,amt:'08:00'},S.get('rem',{})||{});
+const remCfg=()=>Object.assign({on:false,eve:'19:00',am:false,amt:'08:00',wo:true,wot:'07:30'},S.get('rem',{})||{});
 const remLeft=()=>{const st=S.get('d_'+today,[]),I=dailyItems();return I.map(x=>x[2]).filter((_,i)=>!st[i])};
 const remList=a=>a.length<=3?a.join(', '):a.slice(0,3).join(', ')+` + ${a.length-3} more`;
 const remStreak=()=>{try{return dayStreak()}catch(_){return 0}};
@@ -4087,19 +4090,26 @@ const remEve=isToday=>{const s=remStreak();
   if(isToday){const L=remLeft();if(!L.length)return null;return{title:L.length===1?'1 goal left today':`${L.length} goals left today`,body:`${remList(L)}. ${s>0?`Keep your ${s}-day streak alive.`:'Lock them in before bed.'}`}}
   return{title:'Check your daily goals',body:s>0?`Don’t break your ${s}-day streak. Every goal you lock in counts.`:'Every goal you lock in counts. Open Dialed and check them off.'}};
 const REM_AM=['Your 5 daily goals are waiting. Get protein in early.','New day, same standard. Weigh in and get after it.','Win the morning: protein at breakfast, a walk after.','Discipline today, results tomorrow. Let’s go.','Show up for yourself today. 5 goals, one day.','Stack another day. Your goals are ready.','Lock in early. The day is yours.'];
+/* workout of the day for any date, from the person's weekly schedule */
+const woFor=d=>{try{const dow=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];const sc=schedule();const h=sc.find(x=>x.dow===dow);
+  if(h&&W[h.name]){const ex=W[h.name],sets=ex.reduce((a,e)=>a+(+e[1]||0),0),min=Math.max(20,Math.round(sets*2.6/5)*5);return{name:h.name,n:ex.length,min,first:ex[0]&&ex[0][0]}}
+  for(let k=1;k<=7;k++){const x=new Date(d);x.setDate(x.getDate()+k);const dw=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][x.getDay()];const nx=sc.find(y=>y.dow===dw);if(nx)return{rest:true,next:nx.name,nextDow:dw}}return{rest:true}}catch(_){return null}};
+const remWO=d=>{const w=woFor(d);if(!w)return null;if(w.rest)return{title:'Rest day today',body:`Recover and get your steps in: an easy 30-minute walk.${w.next?` Next up: ${w.next} on ${w.nextDow}.`:''}`};
+  return{title:`Today: ${w.name}`,body:`${w.n} exercises · about ${w.min} min${w.first?`, starting with ${w.first}`:''}. Tap to start.`}};
 const remAt=(d,hm)=>{const[h,m]=String(hm||'').split(':').map(Number);const x=new Date(d);x.setHours(h||0,m||0,0,0);return x};
 const fmtHM=hm=>{const[h,m]=String(hm).split(':').map(Number);return`${(h%12)||12}:${String(m||0).padStart(2,'0')} ${h<12?'AM':'PM'}`};
 const remPlan=()=>{const c=remCfg(),out=[],now=new Date();if(!c.on)return out;
   for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);
+    if(c.wo&&FEAT.w!==false){const at=remAt(d,c.wot);const m=at>now?remWO(d):null;if(m)out.push({id:400+i,title:m.title,body:m.body,at,tab:m.title.startsWith('Today:')?'train':'today'})}
     if(c.am){const at=remAt(d,c.amt);if(at>now)out.push({id:200+i,title:'Today’s mission',body:REM_AM[d.getDay()],at})}
     const at=remAt(d,c.eve);if(at>now){const m=remEve(i===0);if(m)out.push({id:100+i,title:m.title,body:m.body,at})}}
   return out};
 let remT=0,remPerm='';
 const remSoon=()=>{clearTimeout(remT);remT=setTimeout(()=>{remSync()},700)};
 const remSync=async()=>{const P=remLN();if(!P)return;try{
-  const pend=await P.getPending();const ids=(pend.notifications||[]).map(n=>+n.id).filter(n=>n>=100&&n<300).map(id=>({id}));if(ids.length)await P.cancel({notifications:ids});
+  const pend=await P.getPending();const ids=(pend.notifications||[]).map(n=>+n.id).filter(n=>(n>=100&&n<300)||(n>=400&&n<410)).map(id=>({id}));if(ids.length)await P.cancel({notifications:ids});
   const pm=await P.checkPermissions();remPerm=pm.display;if(pm.display!=='granted')return;
-  const L=remPlan();if(L.length)await P.schedule({notifications:L.map(n=>({id:n.id,title:n.title,body:n.body,schedule:{at:n.at,allowWhileIdle:true},channelId:'goals',smallIcon:'ic_stat_dialed',iconColor:'#7c4dff',extra:{tab:'today'}}))})}catch(_){}};
+  const L=remPlan();if(L.length)await P.schedule({notifications:L.map(n=>({id:n.id,title:n.title,body:n.body,schedule:{at:n.at,allowWhileIdle:true},channelId:'goals',smallIcon:'ic_stat_dialed',iconColor:'#7c4dff',extra:{tab:n.tab||'today'}}))})}catch(_){}};
 const remEnable=async on=>{const c=remCfg(),P=remLN();S.set('remAsked',1);
   if(on&&P){try{let pm=await P.checkPermissions();if(pm.display!=='granted')pm=await P.requestPermissions();remPerm=pm.display;
     if(pm.display!=='granted'){c.on=false;S.set('rem',c);renderRem();try{renderFinish()}catch(_){}toast('Notifications are off');return false}}catch(_){}}
@@ -4108,16 +4118,16 @@ let nbT=0;
 const remBanner=(h,b)=>{const e=$('nban');if(!e)return;e.querySelector('.nbi').innerHTML=brand('icon');e.querySelector('.nbh').textContent=h;e.querySelector('.nbb').textContent=b;e.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>e.classList.add('on')));try{buzz([12,40,12])}catch(_){}clearTimeout(nbT);nbT=setTimeout(remHide,5500)};
 const remHide=()=>{const e=$('nban');if(!e)return;e.classList.remove('on');setTimeout(()=>{if(!e.classList.contains('on'))e.hidden=true},450)};
 $('nban').addEventListener('click',()=>{remHide();try{closeSet()}catch(_){}show('today')});
-const remPreview=()=>{const m=remEve(true);if(m)remBanner(m.title,m.body);else remBanner('All 5 goals done today','No reminder tonight. That’s a dialed day.')};
-const renderRem=()=>{const c=remCfg(),g=$('remgrp');if(!g)return;$('stRem').checked=c.on;$('stRemT').value=c.eve;$('stRemAM').checked=c.am;$('stRemAMT').value=c.amt;g.classList.toggle('on',c.on);g.classList.toggle('amoff',!c.am);
+const remPreview=()=>{const c=remCfg();if(c.wo){const w=remWO(new Date());if(w){remBanner(w.title,w.body);return}}const m=remEve(true);if(m)remBanner(m.title,m.body);else remBanner('All 5 goals done today','No reminder tonight. That’s a dialed day.')};
+const renderRem=()=>{const c=remCfg(),g=$('remgrp');if(!g)return;$('stRem').checked=c.on;$('stRemT').value=c.eve;$('stRemWO').checked=c.wo;$('stRemWOT').value=c.wot;g.classList.toggle('wooff',!c.wo);$('stRemAM').checked=c.am;$('stRemAMT').value=c.amt;g.classList.toggle('on',c.on);g.classList.toggle('amoff',!c.am);
   const n=$('remnote');n.classList.toggle('warn',remPerm==='denied');
-  n.textContent=remPerm==='denied'?'Notifications are blocked for Dialed. Turn them on in your phone’s Settings › Notifications › Dialed, then switch this on again.':!c.on?'':remLN()?`You’ll get a check-in at ${fmtHM(c.eve)} only if you still have goals left.`:`You’ll get a check-in at ${fmtHM(c.eve)} only if you still have goals left. In this preview it shows as a banner while the app is open. On your phone it arrives as a real notification, even with Dialed closed.`};
+  n.textContent=remPerm==='denied'?'Notifications are blocked for Dialed. Turn them on in your phone’s Settings › Notifications › Dialed, then switch this on again.':!c.on?'':remLN()?`${c.wo?`Every morning at ${fmtHM(c.wot)} you’ll get today’s workout. `:''}You’ll get a check-in at ${fmtHM(c.eve)} only if you still have goals left.`:`You’ll get a check-in at ${fmtHM(c.eve)} only if you still have goals left. In this preview it shows as a banner while the app is open. On your phone it arrives as a real notification, even with Dialed closed.`};
 $('remgrp').addEventListener('change',async e=>{const t=e.target,c=remCfg();
   if(t.id==='stRem'){const ok=await remEnable(t.checked);if(ok&&t.checked)toast('Reminders on');return}
-  if(t.id==='stRemT'&&t.value)c.eve=t.value;if(t.id==='stRemAM')c.am=t.checked;if(t.id==='stRemAMT'&&t.value)c.amt=t.value;S.set('rem',c);renderRem();remSoon()});
+  if(t.id==='stRemT'&&t.value)c.eve=t.value;if(t.id==='stRemWO')c.wo=t.checked;if(t.id==='stRemWOT'&&t.value)c.wot=t.value;if(t.id==='stRemAM')c.am=t.checked;if(t.id==='stRemAMT'&&t.value)c.amt=t.value;S.set('rem',c);renderRem();remSoon()});
 $('stRemTest').addEventListener('click',remPreview);
 /* tapping a reminder on the phone opens Today */
-(()=>{const P=remLN();if(!P)return;try{P.createChannel&&P.createChannel({id:'goals',name:'Daily goal reminders',description:'Evening check-in and morning kickoff',importance:4,vibration:true}).catch(()=>{});P.addListener('localNotificationActionPerformed',()=>{try{show('today')}catch(_){}})}catch(_){}})();
+(()=>{const P=remLN();if(!P)return;try{P.createChannel&&P.createChannel({id:'goals',name:'Daily goal reminders',description:'Evening check-in and morning kickoff',importance:4,vibration:true}).catch(()=>{});P.addListener('localNotificationActionPerformed',a=>{try{const t=a&&a.notification&&a.notification.extra&&a.notification.extra.tab;show(t==='train'?'train':'today')}catch(_){}})}catch(_){}})();
 /* in the browser preview there are no phone notifications, so show the banner while the app is open */
 setInterval(()=>{if(remLN())return;const c=remCfg();if(!c.on||document.hidden)return;const now=Date.now();
   [['eve',c.eve,true],['am',c.amt,c.am]].forEach(([k,hm,en])=>{if(!en)return;const at=remAt(new Date(),hm).getTime(),key='remShown_'+k+'_'+today;
