@@ -40,6 +40,23 @@ if (platform === 'ios') {
   const sbPath = 'ios/App/App/Base.lproj/Main.storyboard';
   write(sbPath, read(sbPath).replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
     'customClass="MainViewController" customModule="App" customModuleProvider="target"'));
+  // 4b. push notifications: hand the device token to Capacitor's push plugin
+  const adPath = 'ios/App/App/AppDelegate.swift';
+  let ad = read(adPath);
+  if (!ad.includes('capacitorDidRegisterForRemoteNotifications')) {
+    ad = ad.replace(/\n\}\s*$/, `
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
+        NotificationCenter.default.post(name: .capacitorDidRegisterForRemoteNotifications, object: deviceToken)
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        NotificationCenter.default.post(name: .capacitorDidFailToRegisterForRemoteNotifications, object: error)
+    }
+}
+`);
+    write(adPath, ad);
+  }
   try { execSync('gem list -i xcodeproj', { stdio: 'ignore' }); } catch { run('gem install xcodeproj --user-install'); }
   run(`APP_VERSION=${VERSION} ruby scripts/ios-project.rb`);
 }
