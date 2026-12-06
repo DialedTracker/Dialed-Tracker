@@ -474,7 +474,7 @@ header{padding:22px 0 20px!important}
 /* Food: tracker, then meal ideas */
 #aimsg+p.note,#fuel>h2,#fuel>.card:has(#targets),#fuel>.card:has(.chk),#prep .day4,#prep .day4+p.note{display:none!important}
 /* Stats: rank, earned badges, records, weight */
-.rk-row,.mb2.lock,#lstats,#log .card:has(table),#log>p.note,#log .form label:has(#ld),#log .form label:has(#lg){display:none!important}
+.rk-row,.mb2.lock,#lstats,#log .form label:has(#ld),#log .form label:has(#lg){display:none!important}
 #log .form{grid-template-columns:minmax(0,1fr) auto!important}
 details.more2{margin-bottom:16px}details.more2>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:48px;font:900 italic 19px Archivo,sans-serif;text-transform:uppercase}
 details.more2>summary::after{content:"+";font:800 22px Archivo,sans-serif;color:var(--org)}details.more2[open]>summary::after{content:"–"}
@@ -1653,6 +1653,128 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 #remgrp.wooff .rwot{display:none}
 #remgrp:not(.on) .rwot{display:none}
 /* accent line under the top bar, in the user's chosen colour */ html body header::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--brandg);z-index:5;pointer-events:none}
+
+/* stats + compete: clean layout */
+html body :is(#log,#compete) .sx-h{display:flex!important;align-items:center;gap:10px;margin:0 0 12px!important;min-height:28px}
+html body :is(#log,#compete) .sx-h h3{margin:0!important;flex:1;min-width:0}
+html body :is(#log,#compete) .sx-h .note{margin:0!important}
+html body :is(#log,#compete) .sx-tag{font:600 13px/1.2 var(--sys,system-ui),sans-serif!important;color:var(--mute)!important;white-space:nowrap}
+html body :is(#log,#compete) .sx-tag.good{color:var(--ok)!important}
+/* weight */
+html body #log #wcard{display:block!important}
+html body #log .sx-big{font-family:var(--dsp)!important;font-size:44px!important;line-height:1!important;margin:0 0 14px;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #log .sx-big small{font:600 15px var(--sys,system-ui),sans-serif;color:var(--mute)}
+html body #log #wcard .bar{height:6px!important;margin:0!important;border-radius:3px!important;background:var(--card2)!important;box-shadow:none!important}
+html body #log #wcard .bar i{background:var(--red)!important;border-radius:3px!important;box-shadow:none!important}
+html body #log #gtxt{display:flex;justify-content:space-between;margin:8px 0 4px!important;font-size:13px!important}
+html body #log #chartbox{height:170px!important;margin:6px -6px 0!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+html body #log #chartbox svg{width:100%;height:100%}
+html body #log .sx-form{display:flex!important;gap:8px!important;margin:12px 0 0!important;align-items:stretch}
+html body #log .sx-form label{flex:1;margin:0!important;font-size:0!important;gap:0!important}
+html body #log .sx-form input{width:100%;font-size:16px!important;height:46px!important;margin:0!important}
+html body #log .sx-form .btn{flex:0 0 auto;min-width:88px;height:46px!important;margin:0!important;padding:0 18px!important}
+html body #log .sx-hist{margin:12px 0 0}
+html body #log .sx-hist summary{font:600 14px var(--sys,system-ui),sans-serif!important;color:var(--red)!important;cursor:pointer;list-style:none;padding:6px 0}
+html body #log .sx-hist summary::-webkit-details-marker{display:none}
+html body #log .sx-hist[open] summary{margin-bottom:4px}
+html body #log .sx-hist table{width:100%;font-size:15px}
+html body #log .sx-hist td{padding:9px 0!important;border-top:1px solid var(--line)}
+/* consistency */
+html body #log #rankc{background:var(--card)!important;padding-top:20px!important}
+html body #log #rankc .cn-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 8px!important}
+html body #log #rankc .cn-head b{font:700 15px var(--sys,system-ui),sans-serif!important;color:var(--ink)!important}
+html body #log #rankc .cn-nav{width:34px!important;height:34px!important;border-radius:50%!important;border:0!important;background:var(--card2)!important;color:var(--ink)!important;box-shadow:none!important;font-size:18px!important}
+html body #log #rankc .cn-nav:disabled{opacity:.35}
+html body #log #rankc .cn-grid{gap:6px!important}
+html body #log #rankc .cn-w{font-size:11px!important;font-weight:600!important;color:var(--mute)!important}
+html body #log #rankc .cn{height:36px!important;aspect-ratio:auto!important;border-radius:10px!important;font:600 14px var(--sys,system-ui),sans-serif!important;background:var(--card2)!important;color:var(--mute)!important;box-shadow:none!important;border:0!important;outline:0!important}
+html body #log #rankc .cn.part{background:color-mix(in srgb,var(--red) 18%,var(--card2))!important;color:var(--ink)!important}
+html body #log #rankc .cn.on{background:var(--red)!important;color:#fff!important}
+html body #log #rankc .cn.fut{background:none!important;opacity:.5}
+html body #log #rankc .cn.tdy{box-shadow:inset 0 0 0 2px var(--ink)!important}
+html body #log #rankc .cn-stats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:0!important;margin:16px 0 0!important;border-top:1px solid var(--line);padding-top:14px}
+html body #log #rankc .cn-stats>*{background:none!important;padding:0!important;text-align:center;border:0!important;box-shadow:none!important}
+html body #log #rankc .cn-stats>*+*{border-left:1px solid var(--line)!important}
+html body #log #rankc .cn-stats b{display:block;font-family:var(--dsp)!important;font-size:24px!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #log #rankc .cn-stats span{font-size:12px!important;color:var(--mute)!important;font-weight:500!important}
+html body #log #rankc .cn-note{margin:12px 0 0!important;font-size:12px!important;text-align:center}
+/* milestones */
+html body #log .msnext{background:none!important;border:0!important;padding:0!important;margin:0 0 14px!important;font:500 14px/1.4 var(--sys,system-ui),sans-serif!important;color:var(--mute)!important}
+html body #log .msnext b{color:var(--ink)}
+html body #log .msnext .bar{height:6px!important;margin:8px 0 0!important;background:var(--card2)!important;box-shadow:none!important}
+html body #log .msnext .bar i{background:var(--red)!important}
+html body #log .msgrid{display:flex!important;gap:8px!important;overflow-x:auto;margin:0 -20px!important;padding:0 20px 2px!important;scrollbar-width:none;grid-template-columns:none!important}
+html body #log .msgrid::-webkit-scrollbar{display:none}
+html body #log .mb2{flex:0 0 auto;width:92px;padding:12px 6px!important;border-radius:14px!important;background:var(--card2)!important;box-shadow:none!important;border:0!important}
+html body #log .mb2 .md{width:38px!important;height:38px!important;font-size:15px!important;background:var(--red)!important;color:#fff!important;box-shadow:none!important;margin:0 auto 6px!important}
+html body #log .mb2 b{font-size:12px!important;font-weight:600!important;line-height:1.25!important}
+/* compete: top */
+html body #compete .cx-top{padding:18px 20px!important}
+html body #compete .cx-k{display:flex;justify-content:space-between;font:600 13px var(--sys,system-ui),sans-serif;color:var(--mute);margin:0 0 10px}
+html body #compete .cx-k span:first-child{color:var(--ink)}
+html body #compete .cx-nums{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:0 0 14px;margin:0 0 12px}
+html body #compete .cx-nums>div+div{border-left:1px solid var(--line);padding-left:18px}
+html body #compete .cx-nums b{display:block;font-family:var(--dsp)!important;font-size:40px!important;line-height:1!important;color:var(--ink)!important;-webkit-text-fill-color:currentColor!important;background:none!important}
+html body #compete .cx-nums span{font-size:13px;color:var(--mute)}
+html body #compete .cx-sub{font-size:14px;color:var(--mute)}
+html body #compete .cx-links{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 16px}
+html body #compete .cx-l{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;margin:0!important;padding:16px!important;min-height:0!important;width:auto!important;font:inherit;color:var(--ink);cursor:pointer}
+html body #compete .cx-ic{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+html body #compete .cx-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #compete .cx-t b{display:block;font:700 15px var(--sys,system-ui),sans-serif}
+html body #compete .cx-t small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.35;color:var(--mute);margin-top:2px}
+html body #compete .cx-l .chu{position:absolute;top:14px;right:14px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--err);color:#fff;font:700 12px/20px var(--sys,system-ui),sans-serif;text-align:center}
+html body #compete .cx-l .chu[hidden]{display:none}
+/* compete: leaderboard */
+html body #compete .lbscope{display:grid!important;grid-template-columns:1fr 1fr;gap:4px!important;padding:4px!important;border-radius:12px!important;background:var(--card2)!important;margin:0 0 10px!important;box-shadow:none!important}
+html body #compete .lbscope button{height:36px!important;border-radius:9px!important;font:600 14px var(--sys,system-ui),sans-serif!important;background:none!important;color:var(--mute)!important;box-shadow:none!important;border:0!important;gap:6px}
+html body #compete .lbscope button svg{width:16px!important;height:16px!important}
+html body #compete .lbscope button[aria-selected=true]{background:var(--card)!important;color:var(--ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.12)!important;background-image:none!important}
+html body #compete .seg2{display:flex!important;gap:20px!important;background:none!important;padding:0!important;margin:0 0 6px!important;border-bottom:1px solid var(--line);border-radius:0!important;box-shadow:none!important}
+html body #compete .seg2 button{flex:0 0 auto!important;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;padding:8px 0 10px!important;height:auto!important;font:600 14px var(--sys,system-ui),sans-serif!important;color:var(--mute)!important;margin-bottom:-1px!important}
+html body #compete .seg2 button[aria-pressed=true]{color:var(--ink)!important;box-shadow:inset 0 -2px 0 var(--red)!important}
+html body #compete .crown{display:block!important;background:none!important;border:0!important;padding:0!important;margin:0 0 8px!important;font-size:13px!important;color:var(--mute)!important;box-shadow:none!important}
+html body #compete .crown b{color:var(--ink)}
+html body #compete .lb{display:flex!important;align-items:center;gap:12px!important;padding:11px 8px!important;margin:0 -8px!important;border:0!important;border-radius:12px!important;background:none!important;box-shadow:none!important}
+html body #compete .lb+.lb{border-top:1px solid var(--line)!important;border-radius:0!important}
+html body #compete .lb.me{background:color-mix(in srgb,var(--red) 9%,transparent)!important;border-radius:12px!important}
+html body #compete .lb.me+.lb,html body #compete .lb:has(+.lb.me){border-color:transparent!important}
+html body #compete .lb.me+.lb{border-top-color:transparent!important}
+html body #compete .lb .rk{flex:0 0 22px;width:22px!important;height:auto!important;background:none!important;box-shadow:none!important;color:var(--mute)!important;font:700 15px var(--sys,system-ui),sans-serif!important;text-align:center;border:0!important}
+html body #compete .lb:nth-child(-n+3) .rk{color:var(--red)!important}
+html body :is(#compete,#finsheet) .av{width:38px!important;height:38px!important;flex:0 0 38px;border-radius:50%!important;display:grid!important;place-items:center;background:var(--card2)!important;background-image:none!important;color:var(--ink)!important;font:700 15px var(--sys,system-ui),sans-serif!important;box-shadow:none!important;border:0!important}
+html body #compete .lb.me .av{background:var(--red)!important;color:#fff!important}
+html body #compete .lbn{flex:1;min-width:0}
+html body #compete .lbn b{display:block;font:600 15px var(--sys,system-ui),sans-serif!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #compete .lbn span{display:block;font-size:12.5px!important;color:var(--mute)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #compete .lb .sc{font:700 16px var(--sys,system-ui),sans-serif!important;color:var(--ink)!important;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+html body #compete .lb .sc small{display:none}
+html body #compete .lb .cheer{display:inline-flex!important;align-items:center;gap:3px;min-width:44px;height:32px!important;padding:0 8px!important;border-radius:16px!important;border:0!important;background:var(--card2)!important;box-shadow:none!important;color:var(--ink)!important;font:600 13px var(--sys,system-ui),sans-serif!important;justify-content:center}
+html body #compete .lb .cheer svg{width:15px!important;height:15px!important}
+html body #compete .lb .cheer:disabled{opacity:.55}
+html body #compete .lb span.cheer{background:none!important}
+html body #compete .lb .umore,html body #compete .lb .umore-sp{flex:0 0 28px;width:28px!important;height:32px!important;border:0!important;background:none!important;color:var(--mute)!important;font-size:18px!important;padding:0!important;box-shadow:none!important}
+html body #compete .lb .rm{flex:0 0 24px;width:24px!important;border:0!important;background:none!important;color:var(--mute)!important;padding:0!important}
+html body #compete .lbadd,html body #compete .lbfr{display:none!important}
+html body #compete #cstep .stepin{background:var(--card2)!important;box-shadow:none!important;border:0!important}
+/* feed + activity */
+html body #compete .fe{gap:12px!important;padding:8px 0!important;border:0!important}
+html body #compete .fe p{font-size:14px!important;margin:0!important}
+html body #compete .fe small{display:block;color:var(--mute);font-size:12px!important}
+html body #compete .post .lk{border:0!important;background:var(--card2)!important;box-shadow:none!important;border-radius:16px!important;height:34px!important;padding:0 14px!important;font:600 13px var(--sys,system-ui),sans-serif!important;color:var(--ink)!important}
+html body #compete .post .lk[aria-pressed=true]{background:color-mix(in srgb,var(--red) 16%,transparent)!important;color:var(--red)!important}
+html body #compete .post .pm img,html body #compete .post .pm video{border-radius:14px!important}
+html body #compete #postbtn{height:32px!important;padding:0 14px!important;font-size:14px!important;box-shadow:none!important}
+html body #compete details.more2>summary{font-size:17px!important}
+html body #compete .cx-t small{white-space:normal!important}
+html body #compete .lb .cheer{min-height:0!important;max-height:32px!important;width:auto!important}
+html body #compete .lb .cheer svg{color:var(--fire,#f97316)!important;fill:currentColor}
+html body #log #rankc .cn-stats>*{border-radius:0!important}
+html body :is(#log,#compete) .btn.p{background:var(--red)!important;background-image:none!important;box-shadow:none!important;color:#fff!important}
+html body #log #chartbox{height:150px!important}
+html body #compete .lb .cheer .ic,html body #compete .lb .cheer .ic path{color:#f97316!important;fill:#f97316!important}
+html body #compete .lbscope button[aria-selected=true]{background:light-dark(var(--card),color-mix(in srgb,var(--ink) 16%,var(--card2)))!important}
+html body #log #chartbox.empty{height:56px!important;min-height:0!important;max-height:56px!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1744,43 +1866,46 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 </section>
 
 <section id="log">
-<div class="card rankc" id="rankc"></div>
-<div class="card"><div class="rhead" style="margin:0 0 4px"><h3>Milestones</h3><span class="note" id="mscount"></span></div><div id="msnext" class="msnext"></div><div id="msgrid" class="msgrid"></div></div>
-<div class="card" id="prcard"><div class="rhead" style="margin:0 0 6px"><h3>Personal records</h3><span class="note" id="chcount"></span><button class="prx-ed" id="predit" aria-pressed="false">Edit</button></div><div id="prch"></div></div>
-<h2>Weigh-ins</h2>
-<div class="card">
-<div class="form">
-<label>Date<input type="date" id="ld"></label>
-<label>Weight (lb)<input type="number" id="lw" step="0.1" placeholder="175.0"></label>
-<label>Goal weight (lb)<input type="number" id="lg" value="160"></label>
-<button class="btn p" id="ladd">Add weigh-in</button>
-</div>
-<div class="grid" style="margin-top:16px" id="lstats"></div>
+<div class="card sx" id="wcard"><div class="sx-h"><h3>Weight</h3><span class="sx-tag" id="wwk"></span></div>
+<div class="sx-big" id="wbig">–</div>
 <div class="bar"><i id="gbar"></i></div><p class="note" id="gtxt"></p>
+<div class="fig" id="chartbox"><svg id="chart"></svg></div>
+<div class="form sx-form">
+<label>Date<input type="date" id="ld"></label>
+<label>Weight (lb)<input type="number" id="lw" step="0.1" inputmode="decimal" placeholder="Today's weight (lb)" aria-label="Today's weight in lb"></label>
+<label>Goal weight (lb)<input type="number" id="lg" value="160"></label>
+<button class="btn p" id="ladd">Log</button>
 </div>
-<div class="card"><div class="fig" id="chartbox"><svg id="chart"></svg></div></div>
-<div class="card"><table><thead><tr><th>Date</th><th style="text-align:right">Weight</th><th></th></tr></thead><tbody id="ltab"></tbody></table></div>
-<p class="note">Weigh daily, judge weekly: the 7-day average is the number that matters. If you're losing more than 2 lb/week for 2+ weeks or your lifts drop two sessions in a row, add 150–200 calories.</p>
+<details class="sx-hist"><summary>All weigh-ins</summary><table><tbody id="ltab"></tbody></table></details>
+<div class="grid" id="lstats" hidden></div>
+</div>
+<div class="card rankc sx" id="rankc"></div>
+<div class="card sx" id="prcard"><div class="sx-h"><h3>Personal records</h3><span class="note" id="chcount"></span><button class="prx-ed" id="predit" aria-pressed="false">Edit</button></div><div id="prch"></div></div>
+<div class="card sx" id="mscard"><div class="sx-h"><h3>Milestones</h3><span class="sx-tag" id="mscount"></span></div><div id="msnext" class="msnext"></div><div id="msgrid" class="msgrid"></div></div>
 </section>
 
 <section id="compete"><div id="cmplock" class="card"></div><div id="creports" class="card" hidden></div>
-<div class="chero"><div class="mesh" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div><div class="ch-top"><div><span class="ch-k">Weekly challenge</span><h2 id="chtitle">Most points wins</h2><span id="chleft" class="ch-sub"></span></div><div class="ch-me"><b id="chpts">0</b><span>your points</span></div></div><div id="chrank" class="ch-rank"></div></div>
-<button class="card rbanner chent" id="cchat"><span class="chav" aria-hidden="true"><svg class="emo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="url(#dgB)"/><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg></span><span><b>Dialed Live</b><small></small></span><span class="chu" hidden></span><span class="go">›</span></button>
-<button class="card rbanner" id="rbanner"><span class="rbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span><b>Give friends 20% off</b><small>Get a free month for every friend who joins</small></span><span class="go">›</span></button>
+<div class="card cx-top"><div class="cx-k"><span>This week</span><span id="chleft"></span></div><h2 id="chtitle" hidden>Most points wins</h2>
+<div class="cx-nums"><div><b id="chpts">0</b><span>your points</span></div><div><b id="chrk">–</b><span id="chrkl">your rank</span></div></div>
+<div id="chrank" class="cx-sub"></div></div>
+<div class="cx-links">
+<button class="card cx-l chent" id="cchat"><span class="cx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg></span><span class="cx-t"><b>Dialed Live</b><small></small></span><span class="chu" hidden></span></button>
+<button class="card cx-l" id="rbanner"><span class="cx-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 1 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 1 0 0-5C13 2 12 7 12 7z"/></svg></span><span class="cx-t"><b>Invite friends</b><small>They get 20% off, you get a free month</small></span></button>
+</div>
 <div class="card cnote" id="cjoin" hidden></div>
-<div class="card"><div class="rhead" style="margin:0 0 6px"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div class="lbscope" role="tablist" aria-label="Leaderboard"><button data-sc="world" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>World</button><button data-sc="friends" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.2 4.6 2 5 5.4"/></svg>Friends</button></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
+<div class="card cx-lbc"><div class="sx-h"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div class="lbscope" role="tablist" aria-label="Leaderboard"><button data-sc="world" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>World</button><button data-sc="friends" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.2 4.6 2 5 5.4"/></svg>Friends</button></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
 
-<div class="card" id="cfeedc"><div class="rhead" style="margin:0 0 8px"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">+ Post</label></div>
+<div class="card sx" id="cfeedc"><div class="sx-h"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">Post</label></div>
 <input type="file" id="postfile" accept="image/*,video/*" class="hid">
 <div id="composer" hidden></div><div id="feed"></div></div>
-<div class="card" id="cactc"><h3>Activity</h3><div id="cfeed" class="feed"></div></div>
+<div class="card sx" id="cactc"><div class="sx-h"><h3>Activity</h3></div><div id="cfeed" class="feed"></div></div>
 <details class="card more2"><summary>How it works</summary><h3 style="margin-top:6px">How you score</h3><table class="pts"><tbody>
 <tr><td>New personal record</td><td class="num">40</td></tr><tr><td>PR attempt hit</td><td class="num">+25</td></tr><tr><td>Each daily goal checked</td><td class="num">15</td></tr><tr><td>All 5 daily goals (bonus)</td><td class="num">+25</td></tr><tr><td>Each set completed</td><td class="num">2</td></tr><tr><td>Full workout finished</td><td class="num">+50</td></tr><tr><td>Meal logged (up to 4 a day)</td><td class="num">5</td></tr></tbody></table><p class="note" style="margin-bottom:0">Points reset every Monday. Last week's winner is crowned at the top.</p>
 <h3 style="margin-top:18px">Invite friends</h3><div class="webonly"><ol class="inv"><li>Open Dialed on claude.ai and tap <b>Share</b>.</li><li>Invite each friend by email with edit access. Teammates on the same Claude plan can join with Contributor access.</li><li>They open the link, set up their plan and tap <b>Join the challenge</b>.</li></ol><p class="note" style="margin:0 0 8px">Everyone needs a Claude account.</p></div><ol class="inv apponly"><li>Go to <b>Settings → Refer a friend</b> and send them your link.</li><li>They install Dialed and set up their plan.</li><li>They show up on the weekly leaderboard here.</li></ol><p class="note" style="margin:0">Only points, workouts, streaks and cheers are shared. Your meals, photos and weight stay private unless you turn on weight sharing.</p></details>
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 2525) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r1) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1871,7 +1996,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796582525';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='r1';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2236,17 +2361,18 @@ const avg=(L,end)=>{const e=new Date(end+'T12:00'),s=new Date(e);s.setDate(s.get
 const renderLog=()=>{const L=S.get('log',[]),g=+$('lg').value||160,start=L.length?L[0].w:175,last=L.length?L[L.length-1]:null;
 const a7=last?avg(L,last.d):null;let wk=null;if(last){const p=new Date(last.d+'T12:00');p.setDate(p.getDate()-7);const pa=avg(L,p.toISOString().slice(0,10));if(pa&&a7)wk=a7-pa}
 $('lstats').innerHTML=[['r',a7?a7.toFixed(1):'–','7-day average (lb)'],['',wk===null?'–':(wk>0?'+':'')+wk.toFixed(1),'change vs last week'],['',last?(start-last.w).toFixed(1):'0.0','lost so far (lb)'],['',a7?Math.max(0,a7-g).toFixed(1):(start-g).toFixed(1),'to goal (lb)']].map(x=>`<div class="stat ${x[0]}"><div class="v">${x[1]}</div><div class="l">${x[2]}</div></div>`).join('');
-$('hs3').textContent=last?Math.max(0,start-(a7??last.w)).toFixed(1):'0.0';const cur=a7??start,pct=Math.min(100,Math.max(0,(start-cur)/Math.max(.1,start-g)*100));$('gbar').style.width=pct+'%';$('gtxt').textContent=`${Math.round(pct)}% of the way from ${start} to ${g} lb`;
-$('ltab').innerHTML=L.length?[...L].reverse().map(x=>`<tr><td>${fmt(x.d)}</td><td class="num">${x.w.toFixed(1)} lb</td><td style="text-align:right"><button class="x" aria-label="Delete" data-del="${x.d}">×</button></td></tr>`).join(''):'<tr><td colspan="3" class="note">No weigh-ins yet. Add your first one above.</td></tr>';
+$('hs3').textContent=last?Math.max(0,start-(a7??last.w)).toFixed(1):'0.0';const cur=a7??start,pct=Math.min(100,Math.max(0,(start-cur)/Math.max(.1,start-g)*100));$('gbar').style.width=pct+'%';$('gtxt').innerHTML=last?`<span>${Math.max(0,start-cur).toFixed(1)} lb lost</span><span>${Math.max(0,cur-g).toFixed(1)} lb to ${g}</span>`:`<span>Start ${start} lb</span><span>Goal ${g} lb</span>`;
+{const hi=document.querySelector('#log .sx-hist');if(hi)hi.hidden=!L.length}{const wb=$('wbig');if(wb)wb.innerHTML=last?`${cur.toFixed(1)}<small> lb</small>`:'<small>Log your first weigh-in</small>';const ww=$('wwk');if(ww){ww.textContent=wk===null?(last?'7-day average':''):`${wk>0?'+':wk<0?'−':''}${Math.abs(wk).toFixed(1)} lb this week`;ww.className='sx-tag'+(wk!==null&&wk<0?' good':'')}}
+$('ltab').innerHTML=L.length?[...L].reverse().map(x=>`<tr><td>${fmt(x.d)}</td><td class="num">${x.w.toFixed(1)} lb</td><td style="text-align:right"><button class="x" aria-label="Delete" data-del="${x.d}">×</button></td></tr>`).join(''):'<tr><td colspan="3" class="note">No weigh-ins yet.</td></tr>';
 draw()};
 const s=$('chart');
-const draw=()=>{const L=S.get('log',[]),W2=s.clientWidth,H=s.clientHeight;if(!W2)return;if(L.length<2){s.innerHTML=`<text x="${W2/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="15">Your trend line appears after two weigh-ins</text>`;return}
+const draw=()=>{const L=S.get('log',[]),W2=s.clientWidth,H=s.clientHeight;if(!W2)return;{const cb=$('chartbox');if(cb)cb.classList.toggle('empty',L.length<2)}if(L.length<2){s.innerHTML=`<text x="${W2/2}" y="${H/2}" text-anchor="middle" fill="var(--mute)" font-size="14">Your trend shows after two weigh-ins</text>`;return}
 const g=+$('lg').value||160,ws=L.map(x=>x.w).concat(g),lo=Math.min(...ws)-1,hi=Math.max(...ws)+1,t0=new Date(L[0].d).getTime(),t1=Math.max(new Date(L[L.length-1].d).getTime(),t0+864e5);
 const px=24,X=d=>px+(new Date(d).getTime()-t0)/(t1-t0)*(W2-px*2-30),Y=w=>14+(hi-w)/(hi-lo)*(H-40);
 const pts=L.map(x=>`${X(x.d)},${Y(x.w)}`).join(' '),av=L.map(x=>`${X(x.d)},${Y(avg(L,x.d))}`).join(' ');
 s.innerHTML=`<line x1="${px}" x2="${W2-px}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--ok)" stroke-dasharray="5 5"/><text x="${W2-px}" y="${Y(g)-6}" text-anchor="end" fill="var(--ok)" font-size="13">Goal ${g}</text>
-<polyline points="${pts}" fill="none" stroke="var(--line)" stroke-width="2"/>${L.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="3" fill="var(--mute)"/>`).join('')}
-<polyline points="${av}" fill="none" stroke="var(--red)" stroke-width="3.5" stroke-linejoin="round"/><text x="${px}" y="${H-6}" fill="var(--mute)" font-size="13">Line = 7-day average · dots = daily</text>`};
+${L.map(x=>`<circle cx="${X(x.d)}" cy="${Y(x.w)}" r="2.5" fill="var(--mute)" opacity=".45"/>`).join('')}
+<polyline points="${av}" fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`};
 const ro=new ResizeObserver(draw);ro.observe(s);
 
 /* setup */
@@ -2931,7 +3057,7 @@ const openAddFriend=()=>{openFin('Add a friend',`<p class="note" style="margin:0
 const openManageFriends=async()=>{const ids=friendIds();const P=await names(ids);
  openFin('Your friends',ids.length?`<ul class="frlist">${ids.map(id=>`<li><div class="av">${esc(((P[id]&&P[id].name)||'F')[0].toUpperCase())}</div><b>${esc((P[id]&&P[id].name)||'Friend')}</b><button class="btn sm" data-frrm="${esc(id)}">Remove</button></li>`).join('')}</ul>`:'<p class="note">No friends yet.</p>')};
 document.addEventListener('click',async e=>{const sc=e.target.closest('[data-sc]');if(sc){S.set('boardScope',sc.dataset.sc);play('up');buzz(8);renderCompete();return}
- const ad=e.target.closest('[data-addf]');if(ad){ad.disabled=true;await addFriendId(ad.dataset.addf);play('up');buzz(15);burst(ad,10);toast('Added to your friends');renderCompete();return}
+ const ad=e.target.closest('[data-addf]');if(ad){ad.disabled=true;if(ad.closest('#finbody'))closeFin();await addFriendId(ad.dataset.addf);play('up');buzz(15);burst(ad,10);toast('Added to your friends');renderCompete();return}
  if(e.target.closest('#fradd')){openAddFriend();return}
  if(e.target.closest('#frmanage')){openManageFriends();return}
  if(e.target.closest('#frshare')){try{openRefer()}catch(_){}return}
@@ -2946,7 +3072,7 @@ const hidPosts=()=>S.get('hidPosts',[])||[];
 const blockedNames=()=>S.get('blockedNames',{})||{};
 let reportDocs=[];
 const REASONS=[['spam','Spam or fake'],['harass','Bullying or harassment'],['sexual','Nudity or sexual content'],['hate','Hate or violence'],['other','Something else']];
-const openReport=(uid,key,name)=>{openFin('Report or block',`<p class="note" style="margin:0 0 12px">${key?'Report this post':'Report '+esc(name)} if it breaks the rules. We review every report within 24 hours and remove anything that does.</p>
+const openReport=(uid,key,name,addok)=>{openFin(key?'Report or block':(name||'Player'),`${addok?`<button class="btn p" data-addf="${esc(uid)}" style="width:100%;margin:0 0 16px">Add ${esc(name)} as a friend</button>`:''}<p class="note" style="margin:0 0 12px">${key?'Report this post':'Report '+esc(name)} if it breaks the rules. We review every report within 24 hours and remove anything that does.</p>
 <div class="rpl">${REASONS.map(([k,l])=>`<button class="rpi" data-rpt="${k}" data-uid="${esc(uid)}" data-key="${esc(key||'')}">${l}<span>›</span></button>`).join('')}</div>
 <button class="btn" id="rpblock" data-uid="${esc(uid)}" data-name="${esc(name)}" style="width:100%;margin-top:14px;color:var(--err)">Block ${esc(name)}</button>
 <p class="note" style="margin:10px 0 0;text-align:center">Blocking hides them from your leaderboard and feed. Questions? Email ${esc(SUPPORT_EMAIL)}</p>`)};
@@ -2987,7 +3113,7 @@ let blob=f;if(!isV){try{blob=await toJpeg(f)}catch(_){toast("Couldn't read that 
 pending={blob,type:isV?'video':'image',prev:URL.createObjectURL(blob)};
 $('composer').hidden=false;$('composer').innerHTML=`<div class="cmp">${isV?`<video src="${pending.prev}" controls playsinline></video>`:`<img src="${pending.prev}" alt="">`}<input type="text" id="pcap" maxlength="140" placeholder="Say something… e.g. New bench PR!"><div class="row"><button class="btn" id="pcancel">Cancel</button><button class="btn p" id="pshare" style="flex:1">Share</button></div></div>`;$('pcap').focus()});
 $('compete').addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
-if(t.dataset.pmore){openReport(t.dataset.uid,t.dataset.pmore,t.dataset.name);return}if(t.dataset.umore){openReport(t.dataset.umore,'',t.dataset.name);return}
+if(t.dataset.pmore){openReport(t.dataset.uid,t.dataset.pmore,t.dataset.name);return}if(t.dataset.umore){openReport(t.dataset.umore,'',t.dataset.name,t.dataset.addok==='1');return}
 if(t.dataset.rmpost){const tg=t.dataset.uid,pk=t.dataset.rmpost;try{const doc=postDocs.find(p=>p.id===tg);await cdb.doc('posts/'+tg).set({items:((doc&&doc.d.items)||[]).filter(it=>tg+':'+it.k!==pk)});toast('Post removed')}catch(_){toast("Couldn't remove")}return}
 if(t.dataset.dismiss){const d=reportDocs.find(r=>r.id===t.dataset.dismiss);if(d){try{await cdb.doc('reports/'+d.id).set({items:(d.d.items||[]).filter((_,i)=>i!==+t.dataset.i)});toast('Dismissed')}catch(_){toast("Couldn't dismiss")}}return}
 if(t.id==='pcancel'){$('composer').hidden=true;$('composer').innerHTML='';pending=null;return}
@@ -3001,7 +3127,7 @@ if(t.dataset.pdel){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Delete?
 const it=myPosts().find(x=>x.k===t.dataset.pdel);try{await cdb.doc('posts/'+myId).set({items:myPosts().filter(x=>x.k!==t.dataset.pdel)});if(it&&cassets)cassets.delete(it.id).catch(()=>{})}catch(_){toast("Couldn't delete")}}});
 const renderCompete=async()=>{if(window.DIALED_NATIVE_BACKEND&&cjoined&&!S.get('lbName','')&&!S.get('lbAsked',0)&&document.querySelector('[data-t=compete][aria-selected=true]')){S.set('lbAsked',1);setTimeout(()=>{try{openLbName()}catch(_){}},700)}renderPRch();renderFeed();const st=myStats();$('chpts').textContent=st.pts.toLocaleString();
 const end=new Date(WK+'T12:00');end.setDate(end.getDate()+6);const left=Math.round((end-new Date(today+'T12:00'))/864e5);
-$('chleft').textContent=left<=0?'Final day: ends tonight':`Ends Sunday · ${left} day${left===1?'':'s'} left`;
+$('chleft').textContent=left<=0?'Ends tonight':`${left} day${left===1?'':'s'} left`;
 let bm=S.get('boardMode','pts');if(!['pts','steps','vol'].includes(bm))bm='pts';document.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bm===bm));
 const BV=d=>bm==='prs'?(d.prs||0):bm==='steps'?(d.steps||0):bm==='vol'?(d.vol||0):(d.pts||0);
 const BL=d=>bm==='prs'?`${d.prs||0} PR${(d.prs||0)===1?'':'s'}`:bm==='steps'?(d.steps||0).toLocaleString():bm==='vol'?fmtVol(d.vol||0)+' lb':(d.pts||0).toLocaleString();
@@ -3010,7 +3136,8 @@ const FR=new Set(friendIds());const cur=players.filter(p=>p.d.week===WK&&!isBlk(
 const ids=[...new Set([...players.map(p=>p.id),...cheerDocs.map(c=>c.id)])];const P=await names(ids);
 const nm=id=>id===myId?'You':(P[id]&&P[id].name)||'Friend';const ini=id=>(id===myId?((P[id]&&P[id].name)||'Y'):nm(id))[0].toUpperCase();
 const myRank=cur.findIndex(p=>p.id===myId);
-$('chrank').innerHTML=(cjoined&&myRank>=0?`<span>#${myRank+1} ${sc==='friends'?'among friends':'in the world'}</span>`:'')+`<span>${st.workouts} workout${st.workouts===1?'':'s'}</span>${st.streak?`<span>${st.streak}-day streak</span>`:''}`+(myId?`<span>${cheersFor(myId)} cheers</span>`:'');
+{const rk=$('chrk'),rl=$('chrkl');if(rk){rk.textContent=cjoined&&myRank>=0?'#'+(myRank+1):'–';rl.textContent=cjoined&&myRank>=0?`of ${cur.length} ${sc==='friends'?'with friends':'players'}`:'your rank'}}
+$('chrank').textContent=[`${st.workouts} workout${st.workouts===1?'':'s'}`,st.streak?`${st.streak}-day streak`:'',myId?`${cheersFor(myId)} cheer${cheersFor(myId)===1?'':'s'}`:''].filter(Boolean).join(' · ');
 /* join / status card */
 const J=$('cjoin');{const off=!cdb;['cfeedc','cactc'].forEach(id=>{const e=$(id);if(e)e.hidden=off})}
 if(!cdb){J.hidden=true;J.innerHTML=`<p class="note" style="margin:0">${window.DIALED_NATIVE_BACKEND?'Connecting… Leaderboards need an internet connection.':'Friends show up here when Dialed is opened on claude.ai.'} Your points are counting already.</p>`}
@@ -3018,17 +3145,17 @@ else if(canW===false){J.hidden=false;J.innerHTML=`<p class="note" style="margin:
 else{J.hidden=true;J.innerHTML=''}
 /* last week's champ */
 const lw=players.map(p=>({id:p.id,l:p.d.week===PWK?{week:PWK,pts:p.d.pts}:p.d.lastWeek})).filter(x=>x.l&&x.l.week===PWK&&x.l.pts>0).sort((a,b)=>b.l.pts-a.l.pts)[0];
-const crown=lw?`<div class="crown">${ICON.flame.replace('class="ic"','class="ic" style="color:#eab308"')}<div>Last week's champion: <b>${esc(nm(lw.id))}</b> with ${lw.l.pts.toLocaleString()} points</div></div>`:'';
+const crown=lw?`<div class="crown">Last week's winner: <b>${esc(nm(lw.id))}</b> · ${lw.l.pts.toLocaleString()} pts</div>`:'';
 /* podium */
 const top=cur.slice(0,3);
-$('cpod').innerHTML=crown+(top.length>=2?'<div class="pod2">'+top.map((p,i)=>`<div class="pd2 m${i+1}${p.id===myId?' me':''}"><div class="pd2-av"><div class="av">${esc(ini(p.id))}</div><span class="medal" aria-label="${['Gold','Silver','Bronze'][i]} medal"><svg viewBox="0 0 40 52" aria-hidden="true"><path class="rb1" d="M10 0h9l5 14h-9z"/><path class="rb2" d="M30 0h-9l-5 14h9z"/><circle class="md" cx="20" cy="32" r="17"/><circle class="mi" cx="20" cy="32" r="12.5"/><text x="20" y="37.5" text-anchor="middle">${i+1}</text></svg></span></div><b>${esc(nm(p.id))}</b><em>${BL(p.d)}</em><div class="step"><span>${['1st','2nd','3rd'][i]}</span></div></div>`).join('')+'</div>':'');
+$('cpod').innerHTML=crown;
 /* steps entry (when Apple Health isn't connected) */
 {const se=$('cstep');if(se){if(bm==='steps'){const hk=(()=>{try{return !!(HKP()&&hkOn())}catch(_){return false}})();const v=+S.get('st_'+today,0)||0;
 se.innerHTML=`<div class="stepin"><div><b>${v.toLocaleString()}</b><span>your steps today · ${weekSteps().toLocaleString()} this week</span></div>${hk?'<small>From Apple Health</small>':`<form id="stepform"><input id="stepv" type="number" inputmode="numeric" min="0" max="100000" placeholder="Steps" aria-label="Steps today"><button class="btn sm p">Save</button></form>`}</div>`}
 else if(bm==='vol'){se.innerHTML=`<p class="note" style="margin:0 0 8px">Weight × reps for every set you tick this week. You've lifted <b>${fmtVol(weekVol())} lb</b>.</p>`}else se.innerHTML=''}}
 /* board */
 const owner=cuser?await cuser.isOwner().catch(()=>false):false;
-$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now();return`<div class="lb${p.id===myId?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day on average`:bm==='vol'?`${d.sets||0} sets · ${d.workouts||0} workouts`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'} · ${d.streak||0}-day streak`}</span></div><span class="sc">${BL(d)}${bm==='steps'?'<small>steps</small>':bm==='vol'?'<small>lifted</small>':''}</span>${p.id===myId?`<span class="cheer" style="cursor:default">${ICON.flame}<span>${cheersFor(p.id)}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cheersFor(p.id)}</span></button>`}${sc==='world'&&p.id!==myId&&!FR.has(p.id)&&cdb?`<button class="lbadd" data-addf="${esc(p.id)}" aria-label="Add ${esc(nm(p.id))} as a friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>`:''}${sc==='friends'&&p.id!==myId?`<span class="lbfr" aria-label="Friend"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>`:''}${p.id!==myId?`<button class="rm umore" data-umore=""${esc(p.id)}" data-name="${esc(nm(p.id))}" aria-label="Report or block ${esc(nm(p.id))}">⋯</button>`:''}${owner&&p.id!==myId?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
+$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now(),me=p.id===myId,cn=cheersFor(p.id);return`<div class="lb${me?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}${sc==='friends'&&!me?'':''}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day`:bm==='vol'?`${d.sets||0} sets`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'}`}</span></div><span class="sc">${BL(d)}</span>${me?`<span class="cheer" style="cursor:default" aria-label="${cn} cheers">${ICON.flame}<span>${cn||''}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cn||''}</span></button>`}${me?'<span class="umore-sp"></span>':`<button class="umore" data-umore="${esc(p.id)}" data-addok="${sc==='world'&&!FR.has(p.id)&&cdb?1:''}" data-name="${esc(nm(p.id))}" aria-label="More for ${esc(nm(p.id))}">⋯</button>`}${owner&&!me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
 if(sc==='friends'){const n=cur.filter(p=>p.id!==myId).length;$('cboard').insertAdjacentHTML('beforeend',`<div class="frfoot">${n?'':`<div class="frempty"><b>Compete with your friends</b><span>Add friends with their Dialed code, or tap + next to anyone on the World board.</span></div>`}<div class="frbtns"><button class="btn p" id="fradd">Add a friend</button><button class="btn" id="frshare">Share my code</button></div>${n?`<button class="lnk" id="frmanage">Manage friends (${friendIds().length})</button>`:''}</div>`)}
 try{renderReports(owner)}catch(_){}
 /* feed */
@@ -3302,11 +3429,11 @@ let cells='',hit=0,past=0;for(let i=0;i<lead;i++)cells+='<span class="cn-e"></sp
 for(let dd=1;dd<=days;dd++){const k=dkey(new Date(y,mo,dd,12)),n=dcount(k),ok=goalOK(k),fut=k>today,isT=k===today;if(!fut){past++;if(ok)hit++}
 cells+=`<span class="cn${ok?' on':n>0?' part':''}${fut?' fut':''}${isT?' tdy':''}" title="${n} of ${isOld(k)?8:NG} goals">${dd}</span>`}
 const st=(()=>{try{return dayStreak()}catch(_){return 0}})(),best=Math.max(consBest(),st),name=m.toLocaleDateString(undefined,{month:'long',year:'numeric'});
-el.innerHTML=`<div class="rk-k">Consistency</div><div class="rk-big">${st} day${st===1?'':'s'}</div><div class="rk-sub">${st?'consistent in a row. Keep it going.':'Hit 4 of your 5 daily goals to start your streak.'}</div>
+el.innerHTML=`<div class="sx-h"><h3>Consistency</h3><span class="sx-tag${st?' good':''}">${st?st+'-day streak':'No streak yet'}</span></div>
 <div class="cn-head"><button class="cn-nav" data-cm="-1" aria-label="Previous month">‹</button><b>${name}</b><button class="cn-nav" data-cm="1" aria-label="Next month" ${consM>=0?'disabled':''}>›</button></div>
 <div class="cn-grid">${['M','T','W','T','F','S','S'].map(d=>`<span class="cn-w">${d}</span>`).join('')}${cells}</div>
-<div class="cn-stats"><div><b>${hit}</b><span>${consM?'in '+m.toLocaleDateString(undefined,{month:'short'}):'this month'}</span></div><div><b>${past?Math.round(hit/past*100):0}%</b><span>of days</span></div><div><b>${best}</b><span>best streak</span></div></div>
-<div class="cn-key"><span><i class="on"></i>4+ goals</span><span><i class="part"></i>Some goals</span><span><i></i>None</span></div>`};
+<div class="cn-stats"><div><b>${hit}</b><span>days ${consM?'in '+m.toLocaleDateString(undefined,{month:'short'}):'this month'}</span></div><div><b>${past?Math.round(hit/past*100):0}%</b><span>of days</span></div><div><b>${best}</b><span>best streak</span></div></div>
+<p class="note cn-note">A day counts when you hit 4 of your ${NG} daily goals.</p>`};
 $('rankc').addEventListener('click',e=>{const b=e.target.closest('[data-cm]');if(!b||b.disabled)return;consM=Math.min(0,consM+ +b.dataset.cm);renderCons();try{buzz(8)}catch(_){}});
 const renderMS=H=>{H=H||history();const got=S.get('ms',{}),earned=MS.filter(m=>got[m.id]).length;
 const r=rankFor(H.week),x=H.week?(H.week/1.5):0;
