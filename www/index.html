@@ -1779,7 +1779,7 @@ html[data-theme=dark] .pd2 .step span{color:var(--mA)}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 4523) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build 5534) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1870,7 +1870,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='1796544523';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='1796545534';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3356,7 +3356,7 @@ const FREE_SCANS=1,FREE_DAYS=3;
 const addDays=(d,n)=>{let x=new Date(String(d||'').slice(0,10)+'T12:00');if(isNaN(x))x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const freeLeft=()=>{const m=S.get('membership',null);if(!m||m.plan!=='free')return null;const end=m.ends||addDays(m.at,FREE_DAYS);return Math.max(0,Math.round((new Date(end+'T12:00')-new Date(today+'T12:00'))/864e5))};
 const trialOver=()=>freeLeft()===0;
-const PLANS={free:{name:'Free plan',price:'$0',per:'for 3 days',sub:'Food log and your first workout'},yearly:{name:'Yearly',price:'$119.99',per:'CAD / year',sub:'Just $10.00 a month · $2.31 a week',save:'Save $60 a year'},monthly:{name:'Monthly',price:'$15',per:'CAD / month',sub:'Full access, month to month'}};
+const PLANS={free:{name:'Free plan',price:'$0',per:'for 3 days',sub:'Food log and your first workout'},yearly:{name:'Yearly',price:'$119.99',per:'CAD / year',sub:'Just $10.00 a month · $2.31 a week',save:'Save $60 a year'},monthly:{name:'Monthly',price:'$14.99',per:'CAD / month',sub:'Full access, month to month'}};
 let paySel=(S.get('membership',null)||{}).plan||'yearly',payAfter=null;if(!['yearly','monthly'].includes(paySel))paySel='yearly';
 /* App Store free trial on the yearly plan (set the same 3-day intro offer in App Store Connect) */
 const TRIAL_DAYS=3;let iapPrices={};
@@ -4045,7 +4045,7 @@ privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy exp
 terms:{t:'Terms of Use',h:`<p>Last updated ${LEGAL_UPDATED}. By using ${COMPANY} you agree to these terms.</p>
 <h3>Not medical advice</h3><p>${COMPANY} gives general fitness and nutrition information. It isn't medical advice. Talk to a doctor before starting a new program, especially with an injury or health condition. Stop any exercise that causes pain.</p>
 <h3>Who can use ${COMPANY}</h3><p>You must be at least 16 to use ${COMPANY}.</p><h3>Estimates and AI</h3><p>Calories, macros, distances and other numbers are estimates and may be wrong. Food scans and answers from the in-app coach are made by AI and can be mistaken. Check anything important yourself.</p>
-<h3>Subscriptions</h3><ul><li>The free plan lasts 3 days. The full plan is $15 CAD a month or $119.99 CAD a year, charged through the App Store or Google Play. The yearly plan starts with a 3-day free trial; cancel before it ends and you aren't charged.</li><li><b>Refer a friend:</b> friends who use your code get 20% off their first year or month (instead of the free trial), charged through the App Store or Google Play. When a friend you referred makes their first payment, you get one free month, up to 12 a year. Codes are for new members, can't be sold, and we may cancel rewards from fake accounts or self-referrals.</li><li>Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in your account settings.</li><li>Refunds are handled by Apple or Google under their policies.</li></ul>
+<h3>Subscriptions</h3><ul><li>The free plan lasts 3 days. The full plan is $14.99 CAD a month or $119.99 CAD a year, charged through the App Store or Google Play. Both plans start with a 3-day free trial; cancel before it ends and you aren't charged.</li><li><b>Refer a friend:</b> friends who use your code get 20% off their first year or month (instead of the free trial), charged through the App Store or Google Play. When a friend you referred makes their first payment, you get one free month, up to 12 a year. Codes are for new members, can't be sold, and we may cancel rewards from fake accounts or self-referrals.</li><li>Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in your account settings.</li><li>Refunds are handled by Apple or Google under their policies.</li></ul>
 <h3>Your content</h3><p>You own what you post. You let us show it in the app to other Dialed users. Don't post anything illegal, hateful, sexual, bullying, or that belongs to someone else. Anyone can report a post or person, and anyone can block another user. We review reports within 24 hours and may remove content or accounts that break these rules.</p>
 <h3>Fair use</h3><p>Don't misuse the app, try to break it, or use it to harm others. The full plan includes up to 25 AI food scans a day.</p>
 <h3>Liability</h3><p>${COMPANY} is provided as is. To the extent the law allows, we aren't liable for indirect losses, and our total liability is limited to what you paid us in the last 12 months.</p>
