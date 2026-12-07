@@ -60,7 +60,7 @@ const ICON = {
   bike: '<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8h-7M14 5h3"/></svg>',
   walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 2 2 1 4M8 13l2-5h3l2 4 3 1M12 8l-1 7"/></svg>'
 };
-let settings = { unit: 'mi', autoPause: true, type: 'run', voice: true };
+let settings = { unit: 'mi', autoPause: true, type: 'run', voice: true, mode: 'quick', goal: null, dash: null };
 /* ---------- voice cues (spoken split and status updates, like a running coach) ---------- */
 const spokenT = ms => { let s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); s %= 60; const P = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; return [h ? P(h, 'hour') : '', m ? P(m, 'minute') : '', s || (!h && !m) ? P(s, 'second') : ''].filter(Boolean).join(' '); };
 function say(t) {
@@ -74,10 +74,10 @@ function spokenRate(type, ms, m) {
   return `${speedStr(ms, m)} ${settings.unit === 'mi' ? 'miles per hour' : 'kilometres per hour'}`;
 }
 function splitFlash(n, ms) {
-  const host = document.getElementById('tkmap'); if (!host || !host.parentNode) return;
+  const host = $('#trk .pm') || (document.getElementById('tkmap') || {}).parentNode; if (!host) return;
   const f = document.createElement('div'); f.className = 'tk-flash';
   f.innerHTML = `<span>${UL() === 'mi' ? 'Mile' : 'Km'} ${n}</span><b>${TYPES[A.type].pace ? fmtT(ms) : speedStr(ms, UM())}</b><small>${TYPES[A.type].pace ? 'split' : rateUnit(A.type)}</small>`;
-  host.parentNode.appendChild(f); setTimeout(() => f.classList.add('out'), 3200); setTimeout(() => f.remove(), 3800);
+  host.appendChild(f); setTimeout(() => f.classList.add('out'), 3200); setTimeout(() => f.remove(), 3800);
 }
 const UM = () => (settings.unit === 'mi' ? 1609.344 : 1000);
 const UL = () => (settings.unit === 'mi' ? 'mi' : 'km');
@@ -202,7 +202,7 @@ function splitsCheck() {
     sound('up'); haptic('medium');
     const n = A.splits.length;
     splitFlash(n, m - prev);
-    say(`${n} ${unitWord(n)}. Time ${spokenT(m)}. ${TYPES[A.type].pace ? 'Split pace' : 'Split speed'} ${spokenRate(A.type, m - prev, UM())}.`);
+    say(`${n} ${unitWord(n)}. Time ${spokenT(m)}. ${TYPES[A.type].pace ? 'Split pace' : 'Split speed'} ${spokenRate(A.type, m - prev, UM())}.${goalSpeech()}`);
   }
 }
 
@@ -414,9 +414,9 @@ function rasterBase(m, el) {
   const tl = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap contributors' }).addTo(m);
   if (!NATIVE) tl.on('tileerror', () => { if (!tilesOK) return; tilesOK = false; el.classList.add('tk-world'); if (m.getZoom() > 6) m.setZoom(4); });
 }
-function mapInit(el, center) {
+function mapInit(el, center, forceDark) {
   if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = '<span>Map unavailable</span>'; return null; }
-  const dark = isDark(), P = MAP_PAL(dark);
+  const dark = !!forceDark || isDark(), P = MAP_PAL(dark);
   el.classList.add(dark ? 'tk-dark' : 'tk-light'); el.style.background = P.bg;
   const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
   m.attributionControl.setPrefix(false);
@@ -435,7 +435,7 @@ function mapInit(el, center) {
       if (typeof MutationObserver === 'undefined') return;
       let mode = dark;
       const obs = new MutationObserver(() => {
-        const d = isDark(); if (d === mode) return; mode = d;
+        const d = !!forceDark || isDark(); if (d === mode) return; mode = d;
         if (!el.isConnected) { obs.disconnect(); return; }
         const Q = MAP_PAL(d); el.classList.toggle('tk-dark', d); el.classList.toggle('tk-light', !d); el.style.background = Q.bg;
         try { layer.getMaplibreMap().setStyle(recolorStyle(JSON.parse(JSON.stringify(st)), Q)); } catch (_) {}
@@ -447,21 +447,49 @@ function mapInit(el, center) {
   addWorld(m);
   return m;
 }
+/* route: a dark casing for contrast, then the route coloured by your speed (relative to your own average) */
+let pieces = [], casings = [], builtN = 0, builtAt = 0, lastBin = null, routeCol = null;
 function routeLayers() {
-  const c1 = accentColor('--org'), c2 = accentColor('--red');
-  routeGlow = L.polyline([], { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5, interactive: false }).addTo(map);
-  routeLine = L.polyline([], { color: c1, weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5, interactive: false }).addTo(map);
-  meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<i></i><b></b>', iconSize: [22, 22] }), interactive: false, keyboard: false });
+  routeCol = { s: '#38bdf8', m: accentColor('--red'), f: '#fb923c' };
+  pieces = []; casings = []; builtN = 0; builtAt = 0; lastBin = null;
+  routeGlow = routeLine = null;
+  meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<s></s><i></i><b></b>', iconSize: [26, 26] }), interactive: false, keyboard: false });
 }
 const segments = act => { const out = []; let cur = []; const br = new Set(act.brk || []); act.pts.forEach((p, i) => { if (br.has(i) && cur.length) { out.push(cur); cur = []; } cur.push([p[0], p[1]]); }); if (cur.length) out.push(cur); return out; };
-function drawRoute(live) {
+function binAt(P, i, avg) {
+  const j = Math.max(0, i - 2), dt = (P[i][2] - P[j][2]) / 1000; if (dt <= 0) return 'm';
+  let d = 0; for (let k = j + 1; k <= i; k++) d += hav(P[k - 1], P[k]);
+  const v = Math.min(d / dt, 30); return v < avg * 0.9 ? 's' : v > avg * 1.1 ? 'f' : 'm';
+}
+function appendRoute() {
+  const P = A.pts, br = new Set(A.brk || []), avg = A.dist > 60 ? A.dist / Math.max(1, movingMs() / 1000) : 0;
+  const dk = !!(map && map._container && map._container.classList.contains('tk-dark'));
+  const cas = { color: dk ? '#05060c' : '#ffffff', weight: 11, opacity: dk ? 0.7 : 0.9, lineCap: 'round', lineJoin: 'round', interactive: false };
+  for (let i = Math.max(1, builtN); i < P.length; i++) {
+    const a = [P[i - 1][0], P[i - 1][1]], b = [P[i][0], P[i][1]];
+    if (br.has(i)) { lastBin = null; casings.push(null); continue; }
+    if (!casings.length || casings[casings.length - 1] == null) { casings.push(L.polyline([a, b], cas).addTo(map)); pieces.forEach(x => x.bringToFront && x.bringToFront()); }
+    else casings[casings.length - 1].addLatLng(b);
+    const bin = avg ? binAt(P, i, avg) : 'm';
+    if (bin !== lastBin) { pieces.push(L.polyline([a, b], { color: routeCol[bin], weight: 6, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(map)); lastBin = bin; }
+    else pieces[pieces.length - 1].addLatLng(b);
+  }
+  builtN = P.length;
+}
+function rebuildRoute() { pieces.concat(casings).forEach(x => { try { x && x.remove(); } catch (_) {} }); pieces = []; casings = []; builtN = 0; lastBin = null; builtAt = nowMs(); appendRoute(); }
+function drawRoute(live, full) {
   if (!map || !A) return;
-  const segs = segments(A);
-  routeLine.setLatLngs(segs); routeGlow.setLatLngs(segs);
+  if (full || builtN > A.pts.length || nowMs() - builtAt > 60000) rebuildRoute(); else appendRoute();
   const last = A.pts[A.pts.length - 1], first = A.pts[0];
-  if (first && !startMarker) startMarker = L.circleMarker([first[0], first[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+  if (first && !startMarker) startMarker = L.circleMarker([first[0], first[1]], { radius: 7, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : last ? [last[0], last[1]] : null;
-  if (here) { meMarker.setLatLng(here); if (!map.hasLayer(meMarker)) meMarker.addTo(map); if (follow && live) map.panTo(here, { animate: true, duration: 0.5 }); }
+  if (!here) return;
+  meMarker.setLatLng(here); if (!map.hasLayer(meMarker)) meMarker.addTo(map);
+  /* heading arrow from your last few metres of movement */
+  const P = A.pts; let k = P.length - 1; while (k > 0 && hav(P[k], P[P.length - 1]) < 8) k--;
+  const me = meMarker.getElement && meMarker.getElement();
+  if (me && k >= 0 && P.length > 1 && k < P.length - 1) { const a = P[k], b = P[P.length - 1], hd = Math.atan2((b[1] - a[1]) * Math.cos(b[0] * Math.PI / 180), b[0] - a[0]) * 180 / Math.PI; me.style.setProperty('--hd', hd.toFixed(0) + 'deg'); me.classList.toggle('mv', A.state === 'rec'); }
+  if (follow && (ui === 'setup' || page === 1)) { if (live) map.panTo(here, { animate: true, duration: 1, easeLinearity: 1 }); else map.setView(here, Math.max(map.getZoom(), followZoom()), { animate: false }); }
 }
 function centerOn(ll) {
   if (!map) return;
@@ -478,7 +506,7 @@ function shell(html) {
   document.body.classList.add('tk-open');
   return el;
 }
-function destroyMap() { if (map) { try { map.remove(); } catch (_) {} } map = null; routeLine = routeGlow = meMarker = startMarker = null; }
+function destroyMap() { if (map) { try { map.remove(); } catch (_) {} } map = null; routeLine = routeGlow = meMarker = startMarker = null; pieces = []; casings = []; builtN = 0; lastBin = null; }
 
 async function closeAll() {
   if (A && A.state !== 'done') { minimize(); return; }
@@ -501,7 +529,11 @@ function pill() {
 }
 
 /* ---------- screens ---------- */
-function render() { if (ui === 'setup' || ui === 'rec') renderRecorder(); }
+/* Two screens share #trk: the pre-start screen (map + setup panel) and Performance Mode (swipe between
+   dashboard, full map and live analytics). Both are built once and then updated in place, so the map
+   is never torn down mid-activity and transitions stay smooth. */
+function render() { if (ui === 'setup') renderSetupPanel(); else if (ui === 'rec') updatePerf(); }
+function renderRecorder() { if (A && A.state !== 'done') { ui = 'rec'; renderPerf(); } else { ui = 'setup'; renderSetup(); } }
 
 const CTL = {
   play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.6v12.8a1 1 0 0 0 1.53.85l10.2-6.4a1 1 0 0 0 0-1.7L9.53 4.75A1 1 0 0 0 8 5.6z"/></svg>',
@@ -509,55 +541,350 @@ const CTL = {
   stop: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.4"/></svg>',
   flag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4.5M6 4.5h10.2l-1.9 3.75 1.9 3.75H6" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 };
-function renderRecorder() {
-  const rec = !!A, st = A ? A.state : 'ready', type = A ? A.type : settings.type;
-  const el = shell(`<div class="tk-map" id="tkmap"></div>
-  <div class="tk-top"><button class="tk-x" data-close aria-label="${rec ? 'Minimize' : 'Close'}">${rec ? '⌄' : '×'}</button>
-    <span class="tk-sig" id="tksig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="tx"></span></span>
-    ${st === 'auto' ? '<span class="tk-chip warn">Auto-paused</span>' : st === 'pause' ? '<span class="tk-chip">Paused</span>' : ''}</div>
-  <button class="tk-recenter" data-recenter aria-label="Re-center on my position" ${follow ? 'hidden' : ''}><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
-  <div class="tk-sheet">
-    ${!rec ? `<div class="tk-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${settings.type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
-      <div class="tk-opts"><button data-unit>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</button><button data-auto aria-pressed="${settings.autoPause}">Auto-pause</button><button data-voice aria-pressed="${settings.voice}">Voice</button><button data-hist>History</button></div>` : ''}
-    ${rec ? `<div class="tk-big"><b id="tkDist">${fmtD(A ? A.dist : 0)}</b><span>${settings.unit === 'mi' ? 'miles' : 'kilometres'}</span></div>
-    <div class="tk-grid">
-      <div><b id="tkMov">${fmtT(movingMs())}</b><span>Moving time</span></div>
-      <div><b id="tkCur">–</b><span>Current ${rateLbl(type)} ${rateUnit(type)}</span></div>
-      <div><b id="tkAvg">${A ? rateStr(type, movingMs(), A.dist) : '–'}</b><span>Avg ${rateLbl(type)} ${rateUnit(type)}</span></div>
-      <div><b id="tkEla">${fmtT(elapsedMs())}</b><span>Elapsed</span></div>
-      <div><b id="tkEle">${elevStr(A ? A.gain : 0)}</b><span>Elev. gain</span></div>
-      <div><b id="tkSpl">${A && A.splits.length ? fmtT(A.splits[A.splits.length - 1].ms) : '–'}</b><span>Last split</span></div>
-    </div>` : ''}
-    <div class="tk-ctl">${!rec ? `<button class="tk-start" data-start aria-label="Start ${TYPES[type].n.toLowerCase()}">${CTL.play}<span>START</span></button>`
-      : st === 'pause' ? `<button class="tk-rb" data-resume aria-label="Resume">${CTL.play}<span>Resume</span></button><button class="tk-rb stop" data-finish aria-label="Finish">${CTL.flag}<span>Finish</span></button>`
-      : `<button class="tk-rb" data-pause aria-label="Pause">${CTL.pause}<span>Pause</span></button><button class="tk-rb stop" data-stop aria-label="Stop">${CTL.stop}<span>Stop</span></button>`}</div>
-  </div>`);
+const IC = {
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  hist: '<svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  center: '<svg viewBox="0 0 24 24"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M12 3l6 9h-4v9h-4v-9H6z"/></svg>'
+};
+const sigHTML = () => '<span class="tk-sig" id="tksig"><span class="bars"><i></i><i></i><i></i><i></i></span><span class="tx"></span></span>';
 
-  el.classList.toggle('tk-rec', rec);
-  const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
-  destroyMap();
-  map = mapInit($('#tkmap'), here);
-  if (map) {
-    routeLayers();
-    map.on('dragstart', () => { follow = false; const b = el.querySelector('[data-recenter]'); if (b) b.hidden = false; });
-    if (A && A.pts.length) { drawRoute(false); if (!follow) {} else map.setView(here || A.pts[A.pts.length - 1].slice(0, 2), Math.max(map.getZoom(), followZoom())); }
-    else if (here) centerOn(here);
-  }
-  updateSignal(); tick();
+/* ---------- settings: modes, goals and the dashboard layout ---------- */
+const MODES = { quick: 'Quick start', goal: 'Goal', explore: 'Explore' };
+const GOAL_STEP = { dist: 0.5, time: 5, pace: 5, speed: 0.5 };
+const goalDefaults = () => ({ kind: 'dist', dist: settings.unit === 'mi' ? 3 : 5, time: 30, pace: settings.unit === 'mi' ? 540 : 335, speed: settings.unit === 'mi' ? 14 : 22 });
+const goalKinds = type => (TYPES[type].pace ? ['dist', 'time', 'pace'] : ['dist', 'time', 'speed']);
+const goalKindName = k => ({ dist: 'Distance', time: 'Time', pace: 'Pace', speed: 'Speed' })[k];
+function goalLabel(g, type) {
+  const k = goalKinds(type).includes(g.kind) ? g.kind : 'dist';
+  if (k === 'dist') return [(+g.dist).toFixed(g.dist % 1 ? 1 : 0), UL()];
+  if (k === 'time') return [g.time >= 60 ? `${Math.floor(g.time / 60)}:${String(g.time % 60).padStart(2, '0')}` : String(g.time), g.time >= 60 ? 'hr' : 'min'];
+  if (k === 'pace') return [`${Math.floor(g.pace / 60)}:${String(g.pace % 60).padStart(2, '0')}`, `/${UL()}`];
+  return [(+g.speed).toFixed(1), settings.unit === 'mi' ? 'mph' : 'km/h'];
+}
+/* goal frozen at start in absolute units (metres, ms, metres per second) */
+function goalAbs(g, type) {
+  const k = goalKinds(type).includes(g.kind) ? g.kind : 'dist';
+  if (k === 'dist') return { kind: k, m: g.dist * UM() };
+  if (k === 'time') return { kind: k, ms: g.time * 60000 };
+  if (k === 'pace') return { kind: k, mps: UM() / g.pace };
+  return { kind: k, mps: g.speed * UM() / 3600 };
+}
 
-  el.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { settings.type = b.dataset.type; saveSettings(); haptic('light'); renderRecorder(); });
+/* ---------- live metrics (all from recorded GPS data) ---------- */
+const weightKg = () => { try { const lb = D().weightLb ? +D().weightLb() : 0; return lb >= 70 && lb <= 700 ? lb * 0.4536 : 0; } catch (_) { return 0; } };
+function caloriesFor(type, dist, ms) {
+  const kg = weightKg(); if (!kg) return null;
+  const km = dist / 1000, h = ms / 3600000;
+  if (type === 'run') return km * kg * 1.036;        // running costs about 1 kcal per kg per km
+  if (type === 'walk') return km * kg * 0.53;
+  const kmh = h > 0 ? km / h : 0, met = kmh < 16 ? 4 : kmh < 19 ? 6.8 : kmh < 22.5 ? 8 : kmh < 25.7 ? 10 : 12;
+  return met * kg * h;                                // cycling: Compendium of Physical Activities METs by speed
+}
+/* speed over the last 20 s of points, in metres per second (null until there's enough data) */
+function curMps() {
+  const P = A ? A.pts : []; if (!A || A.state !== 'rec' || P.length < 2) return null;
+  const tEnd = P[P.length - 1][2]; if (nowMs() - tEnd > 15000) return 0;
+  const br = new Set(A.brk || []); let i = P.length - 1, d = 0; while (i > 0 && !br.has(i) && tEnd - P[i - 1][2] <= 20000) { d += hav(P[i - 1], P[i]); i--; }
+  const span = tEnd - P[i][2]; return span > 4000 && d > 5 ? d / (span / 1000) : null;
+}
+const rateFromMps = (type, v) => (v == null ? '–' : TYPES[type].pace ? (v < 0.4 ? '–:––' : paceStr(100000, v * 100)) : speedStr(100000, v * 100));
+function maxMps() { const P = A.pts, br = new Set(A.brk || []); let best = 0; for (let i = 6; i < P.length; i += 2) { const dt = (P[i][2] - P[i - 6][2]) / 1000; if (dt < 6) continue; let d = 0, ok = true; for (let j = i - 5; j <= i; j++) { if (br.has(j)) { ok = false; break; } d += hav(P[j - 1], P[j]); } if (ok) best = Math.max(best, Math.min(d / dt, TYPES[A.type].maxSpeed)); } return best; }
+function backToStart() { const s = A && A.pts[0]; const h = gpsFix || (A && A.pts.length ? { lat: A.pts[A.pts.length - 1][0], lon: A.pts[A.pts.length - 1][1] } : null); return s && h ? hav(s, [h.lat, h.lon]) : null; }
+/* each metric returns [value, unit] */
+const METRICS = {
+  time: { n: 'Time', v: () => [fmtT(movingMs()), ''] },
+  elapsed: { n: 'Elapsed', v: () => [fmtT(elapsedMs()), ''] },
+  avg: { n: t => (TYPES[t].pace ? 'Avg pace' : 'Avg speed'), v: () => [rateStr(A.type, movingMs(), A.dist), rateUnit(A.type)] },
+  cur: { n: t => (TYPES[t].pace ? 'Pace' : 'Speed'), v: () => [rateFromMps(A.type, curMps()), rateUnit(A.type)] },
+  split: { n: () => `This ${UL() === 'mi' ? 'mile' : 'km'}`, v: () => { const prev = A.splits.reduce((a, s) => a + s.ms, 0), d = A.dist - A.splits.length * UM(), ms = movingMs() - prev; return [d > 30 ? rateStr(A.type, ms, d) : '–', rateUnit(A.type)]; } },
+  last: { n: 'Last split', v: () => { const s = A.splits[A.splits.length - 1]; return [s ? (TYPES[A.type].pace ? fmtT(s.ms) : speedStr(s.ms, UM())) : '–', s && !TYPES[A.type].pace ? rateUnit(A.type) : '']; } },
+  elev: { n: 'Elev. gain', v: () => { const e = elevStr(A.gain).split(' '); return [e[0], e[1]]; } },
+  cal: { n: 'Calories', v: () => { const c = caloriesFor(A.type, A.dist, movingMs()); return [c == null ? '–' : String(Math.round(c)), 'kcal']; }, ok: () => weightKg() > 0 },
+  max: { n: 'Max speed', v: () => [speedStr(1000, maxMps()), settings.unit === 'mi' ? 'mph' : 'km/h'], only: ['bike'] },
+  back: { n: 'Back to start', v: () => { const b = backToStart(); return [b == null ? '–' : fmtD(b), UL()]; } }
+};
+const metricName = (k, t) => { const n = METRICS[k].n; return typeof n === 'function' ? n(t) : n; };
+const metricOK = (k, t) => METRICS[k] && (!METRICS[k].ok || METRICS[k].ok()) && (!METRICS[k].only || METRICS[k].only.includes(t));
+const DASH_DEFAULT = { run: ['time', 'avg', 'cur', 'cal', 'elev', 'split'], walk: ['time', 'avg', 'cal', 'elev'], bike: ['time', 'cur', 'avg', 'elev', 'max', 'cal'] };
+function dashFor(type, mode) {
+  let k = ((settings.dash && settings.dash[type]) || DASH_DEFAULT[type]).filter(x => metricOK(x, type));
+  if (!metricOK('cal', type)) { const alt = ['elev', 'split', 'elapsed', 'last'].find(x => !k.includes(x) && metricOK(x, type)); if (alt && k.length < 4) k.push(alt); }
+  if (mode === 'explore' && !k.includes('back')) k = [...k.slice(0, 3), 'back', ...k.slice(3)];
+  return k.slice(0, 6);
+}
+
+/* ---------- comparisons against your own history ---------- */
+let CMP = null;   // { last: {name, cv}, best: {name, cv} }
+function curveOf(r) {
+  const P = r.pts || [], br = new Set(r.brk || []); let d = 0, t = 0; const c = [[0, 0]];
+  for (let i = 1; i < P.length; i++) { if (br.has(i)) continue; const dt = P[i][2] - P[i - 1][2]; if (dt > 0 && dt < 30000) { d += hav(P[i - 1], P[i]); t += dt; c.push([d, t]); } }
+  if (d < 100 || t <= 0) return null;
+  const kd = r.dist ? r.dist / d : 1, kt = r.moving ? r.moving / t : 1;
+  return { pts: c.map(p => [p[0] * kd, p[1] * kt]), dist: d * kd };
+}
+function timeAt(cv, m) {
+  if (!cv || m > cv.dist) return null; const P = cv.pts; let lo = 0, hi = P.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (P[mid][0] < m) lo = mid; else hi = mid; }
+  const a = P[lo], b = P[hi], f = b[0] > a[0] ? (m - a[0]) / (b[0] - a[0]) : 0; return a[1] + f * (b[1] - a[1]);
+}
+async function loadCompare(type) {
+  CMP = null;
+  try {
+    const idx = (await index()).filter(a => a.type === type && a.dist >= 400 && a.moving > 0);
+    if (!idx.length) return;
+    const last = idx[0], best = idx.filter(a => a.dist >= UM()).sort((a, b) => a.moving / a.dist - b.moving / b.dist)[0];
+    const out = {};
+    const lr = await files.read(last.id); const lc = lr && curveOf(lr); if (lc) out.last = { name: last.name, cv: lc };
+    if (best && best.id !== last.id) { const br = await files.read(best.id); const bc = br && curveOf(br); if (bc) out.best = { name: best.name, cv: bc }; }
+    else if (best && out.last) out.lastIsBest = true;
+    CMP = out;
+  } catch (_) { CMP = null; }
+}
+const noun = t => ({ run: 'run', bike: 'ride', walk: 'walk' })[t];
+function compareLine(which) {
+  const c = CMP && CMP[which]; if (!A || !c || A.dist < 150) return null;
+  const them = timeAt(c.cv, A.dist); if (them == null) return { done: true, txt: `Past your ${which === 'last' ? 'last' : 'fastest'} ${noun(A.type)}’s distance` };
+  const diff = movingMs() - them, s = Math.round(Math.abs(diff) / 1000);
+  if (s < 3) return { even: true, txt: `Level with your ${which === 'last' ? 'last' : 'fastest'} ${noun(A.type)}` };
+  return { ahead: diff < 0, s, txt: `${fmtT(s * 1000)} ${diff < 0 ? 'ahead of' : 'behind'} your ${which === 'last' ? 'last' : 'fastest'} ${noun(A.type)}${which === 'last' && CMP.lastIsBest ? ' (your fastest)' : ''}` };
+}
+
+/* ---------- goal progress ---------- */
+function goalState() {
+  const g = A && A.goal; if (!g) return null;
+  if (g.kind === 'dist') { const p = Math.min(1, A.dist / g.m); return { p, done: A.dist >= g.m, txt: `${fmtD(A.dist)} of ${fmtD(g.m)} ${UL()}`, left: g.m > A.dist ? `${fmtD(g.m - A.dist)} ${UL()} to go` : 'Goal reached' }; }
+  if (g.kind === 'time') { const m = movingMs(), p = Math.min(1, m / g.ms); return { p, done: m >= g.ms, txt: `${fmtT(m)} of ${fmtT(g.ms)}`, left: g.ms > m ? `${fmtT(g.ms - m)} to go` : 'Goal reached' }; }
+  const v = A.dist > 50 ? A.dist / (movingMs() / 1000) : 0, p = v ? Math.min(1, v / g.mps) : 0;
+  const tgt = rateFromMps(A.type, g.mps) + ' ' + rateUnit(A.type);
+  if (!v) return { p: 0, pace: true, txt: `Target ${tgt}`, left: 'Holding target shows here' };
+  const on = v >= g.mps;
+  if (TYPES[A.type].pace) { const ds = Math.round(Math.abs(UM() / v - UM() / g.mps)); return { p, pace: true, on, txt: `Target ${tgt}`, left: ds < 2 ? 'Right on target' : `${ds}s ${on ? 'faster' : 'slower'} than target` }; }
+  const dv = Math.abs(v - g.mps) * 3600 / UM(); return { p, pace: true, on, txt: `Target ${tgt}`, left: dv < 0.1 ? 'Right on target' : `${dv.toFixed(1)} ${rateUnit(A.type)} ${on ? 'above' : 'below'} target` };
+}
+function goalCheck() {
+  const g = goalState(); if (!g || g.pace || !A) return;
+  A.gmarks = A.gmarks || {};
+  if (g.p >= 0.5 && !A.gmarks.half && !g.done) { A.gmarks.half = 1; haptic('medium'); say(`Halfway. ${g.left}.`); }
+  if (g.done && !A.gmarks.done) { A.gmarks.done = 1; haptic('success'); sound('up'); say('Goal complete. Great work.'); flashMsg('Goal reached', A.goal.kind === 'dist' ? `${fmtD(A.dist)} ${UL()}` : fmtT(movingMs())); }
+}
+function goalSpeech() { const g = goalState(); if (!g) return ''; if (g.pace) return g.left === 'Holding target shows here' ? '' : ` ${g.left}.`; return g.done ? '' : ` ${g.left}.`; }
+
+/* ---------- pre-start screen ---------- */
+function renderSetup() {
+  const el = shell(`<div class="tk-map ps-map" id="tkmap"></div>
+  <div class="tk-top ps-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button>${sigHTML()}<span class="sp"></span>
+    <button class="tk-x" data-hist aria-label="Activity history">${IC.hist}</button><button class="tk-x" data-opts aria-label="Tracker settings">${IC.gear}</button></div>
+  <button class="tk-recenter" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button>
+  <div class="ps" id="psPanel"></div>`);
+  el.classList.remove('tk-rec', 'pm-on');
+  const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : null;
+  destroyMap(); map = mapInit($('#tkmap'), here);
+  if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = el.querySelector('[data-recenter]'); if (b) b.hidden = false; }); if (here) centerOn(here); }
   const q = s => el.querySelector(s);
   q('[data-close]').onclick = closeAll;
-  if (q('[data-unit]')) q('[data-unit]').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderRecorder(); };
-  if (q('[data-auto]')) q('[data-auto]').onclick = () => { settings.autoPause = !settings.autoPause; saveSettings(); renderRecorder(); };
-  if (q('[data-hist]')) q('[data-hist]').onclick = () => openHistory();
-  if (q('[data-voice]')) q('[data-voice]').onclick = () => { settings.voice = !settings.voice; saveSettings(); if (settings.voice) say('Voice cues on'); renderRecorder(); };
-  if (q('[data-stop]')) q('[data-stop]').onclick = () => { pauseActivity(true); confirmBox(`Finish your ${TYPES[A.type].n.toLowerCase()}?`, 'Your time is paused. Finish to save it, or keep going.', 'Finish', finishActivity, false, 'Keep going', resumeActivity); };
-  if (q('[data-recenter]')) q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
-  if (q('[data-start]')) q('[data-start]').onclick = startActivity;
-  if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
-  if (q('[data-resume]')) q('[data-resume]').onclick = resumeActivity;
-  if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox('Finish this activity?', 'It saves automatically, then you can rename or export it.', 'Finish', finishActivity);
+  q('[data-hist]').onclick = () => openHistory();
+  q('[data-opts]').onclick = () => openOptions();
+  q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; if (gpsFix && map) map.setView([gpsFix.lat, gpsFix.lon], Math.max(map.getZoom(), followZoom()), { animate: true }); };
+  renderSetupPanel(); updateSignal();
+}
+function renderSetupPanel() {
+  const p = $('#psPanel'); if (!p) return;
+  const type = settings.type, mode = settings.mode || 'quick', g = settings.goal = { ...goalDefaults(), ...(settings.goal || {}) };
+  if (!goalKinds(type).includes(g.kind)) g.kind = g.kind === 'pace' ? 'speed' : g.kind === 'speed' ? 'pace' : 'dist';
+  const ti = Object.keys(TYPES).indexOf(type), mi = Object.keys(MODES).indexOf(mode);
+  const [gv, gu] = goalLabel(g, type);
+  const detail = mode === 'goal'
+    ? `<div class="ps-gk" role="radiogroup" aria-label="Goal type">${goalKinds(type).map(k => `<button role="radio" data-gk="${k}" aria-pressed="${g.kind === k}">${goalKindName(k)}</button>`).join('')}</div>
+       <div class="ps-step"><button data-gs="-1" aria-label="Less">−</button><div class="ps-gv" aria-live="polite"><b>${gv}</b><span>${gu}</span></div><button data-gs="1" aria-label="More">+</button></div>`
+    : mode === 'explore'
+      ? `<p class="ps-note">Map first, with live distance back to your start. No targets, just go.</p>`
+      : `<p class="ps-note">Press start and go.<br>Auto-pause ${settings.autoPause ? 'on' : 'off'} · Voice ${settings.voice ? 'on' : 'off'} · ${settings.unit === 'mi' ? 'Miles' : 'Km'}</p>`;
+  p.innerHTML = `<div class="ps-type" role="radiogroup" aria-label="Activity type" style="--i:${ti}"><i class="ind" aria-hidden="true"></i>${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
+    <div class="ps-modes" role="tablist" aria-label="Session" style="--i:${mi}">${Object.keys(MODES).map(k => `<button role="tab" data-mode="${k}" aria-selected="${mode === k}">${MODES[k]}</button>`).join('')}<i class="ind" aria-hidden="true"></i></div>
+    <div class="ps-detail">${detail}</div>
+    <div class="ps-go"><button class="ps-start" data-start aria-label="Start ${TYPES[type].n.toLowerCase()}"><span class="ring" aria-hidden="true"></span><b>START</b><small>${mode === 'goal' ? `${gv} ${gu} goal` : TYPES[type].n}</small></button></div>`;
+  p.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { if (settings.type === b.dataset.type) return; settings.type = b.dataset.type; saveSettings(); haptic('light'); renderSetupPanel(); });
+  p.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (settings.mode === b.dataset.mode) return; settings.mode = b.dataset.mode; saveSettings(); haptic('light'); renderSetupPanel(); });
+  p.querySelectorAll('[data-gk]').forEach(b => b.onclick = () => { settings.goal.kind = b.dataset.gk; saveSettings(); haptic('light'); renderSetupPanel(); });
+  p.querySelectorAll('[data-gs]').forEach(b => {
+    let iv = 0, to = 0; const step = () => {
+      const G = settings.goal, k = G.kind, d = +b.dataset.gs * GOAL_STEP[k];
+      if (k === 'dist') G.dist = Math.min(200, Math.max(0.5, Math.round((G.dist + d) * 10) / 10));
+      else if (k === 'time') G.time = Math.min(600, Math.max(5, G.time + d));
+      else if (k === 'pace') G.pace = Math.min(1800, Math.max(150, G.pace - d));   // + means faster
+      else G.speed = Math.min(60, Math.max(2, Math.round((G.speed + d) * 10) / 10));
+      const [v, u] = goalLabel(G, settings.type); const gv2 = p.querySelector('.ps-gv'); if (gv2) gv2.innerHTML = `<b>${v}</b><span>${u}</span>`;
+      const sm = p.querySelector('.ps-start small'); if (sm) sm.textContent = `${v} ${u} goal`; haptic('light');
+    };
+    const stop = () => { clearTimeout(to); clearInterval(iv); saveSettings(); };
+    b.onpointerdown = e => { e.preventDefault(); step(); to = setTimeout(() => { iv = setInterval(step, 110); }, 420); };
+    b.onpointerup = b.onpointerleave = b.onpointercancel = stop;
+  });
+  p.querySelector('[data-start]').onclick = countdown;
+}
+
+/* tracker options: units, auto-pause, voice, dashboard */
+function openOptions() {
+  const t = settings.type, cur = dashFor(t, null);
+  const d = document.createElement('div'); d.className = 'tk-confirm pm-sheetwrap';
+  const draw = () => {
+    const sel = (settings.dash && settings.dash[t]) || DASH_DEFAULT[t];
+    d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Tracker settings"><i class="grab" aria-hidden="true"></i>
+      <h3>Tracker</h3>
+      <div class="pm-row"><span>Units</span><div class="pm-seg"><button data-u="mi" aria-pressed="${settings.unit === 'mi'}">Miles</button><button data-u="km" aria-pressed="${settings.unit === 'km'}">Km</button></div></div>
+      <label class="pm-row"><span>Auto-pause<small>Pauses when you stop moving</small></span><input type="checkbox" class="pm-tg" data-k="autoPause" ${settings.autoPause ? 'checked' : ''}></label>
+      <label class="pm-row"><span>Voice guidance<small>Splits, pace and goal updates</small></span><input type="checkbox" class="pm-tg" data-k="voice" ${settings.voice ? 'checked' : ''}></label>
+      <h4>${TYPES[t].n} dashboard <small>Pick up to 6</small></h4>
+      <div class="pm-mets">${Object.keys(METRICS).filter(k => k !== 'back' && (!METRICS[k].only || METRICS[k].only.includes(t))).map(k => { const ok = metricOK(k, t), on = sel.includes(k) && ok;
+        return `<button data-m="${k}" aria-pressed="${on}" ${ok ? '' : 'disabled'}>${metricName(k, t)}${!ok && k === 'cal' ? '<small>Log your weight first</small>' : ''}</button>`; }).join('')}</div>
+      <button class="tk-btn p" data-done>Done</button></div>`;
+    d.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { settings.unit = b.dataset.u; saveSettings(); haptic('light'); draw(); render(); renderCard(); });
+    d.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { settings[b.dataset.k] = b.checked; saveSettings(); haptic('light'); if (b.dataset.k === 'voice' && b.checked) say('Voice guidance on'); render(); });
+    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
+      const s = [...((settings.dash && settings.dash[t]) || DASH_DEFAULT[t])].filter(k => metricOK(k, t)), k = b.dataset.m, i = s.indexOf(k);
+      if (i >= 0) { if (s.length <= 2) { toast('Keep at least 2'); return; } s.splice(i, 1); } else { if (s.length >= 6) { toast('Up to 6 on the dashboard'); return; } s.push(k); }
+      settings.dash = { ...(settings.dash || {}), [t]: Object.keys(METRICS).filter(x => s.includes(x)) }; saveSettings(); haptic('light'); draw(); if (ui === 'rec') buildDash();
+    });
+    d.querySelector('[data-done]').onclick = () => d.remove();
+  };
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  draw(); document.body.appendChild(d); void cur;
+}
+
+/* 3-2-1, then Performance Mode */
+function countdown() {
+  const el = $('#trk'); if (!el || el.querySelector('.pm-cd')) return;
+  haptic('heavy');
+  const cd = document.createElement('div'); cd.className = 'pm-cd'; cd.setAttribute('role', 'timer'); cd.setAttribute('aria-live', 'assertive');
+  el.appendChild(cd); let n = 3, done = false;
+  const go = () => { if (done) return; done = true; clearInterval(iv); cd.classList.add('out'); setTimeout(() => cd.remove(), 450); startActivity(); };
+  const show = () => { cd.innerHTML = `<b class="pop">${n}</b><small>${TYPES[settings.type].n} starts · tap to skip</small>`; haptic(n === 1 ? 'medium' : 'light'); };
+  cd.onclick = go; show();
+  const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 850);
+}
+
+/* ---------- Performance Mode ---------- */
+let page = 0, locked = false;
+function renderPerf() {
+  const el = shell(`<div class="pm">
+    <div class="pm-top"><button class="tk-x" data-close aria-label="Minimize">${IC.down}</button>${sigHTML()}<span class="pm-state" id="pmState"></span><span class="sp"></span>
+      <button class="tk-x" data-lock aria-label="Lock screen">${IC.lock}</button></div>
+    <div class="pm-pager" id="pmPager">
+      <div class="pm-pg pm-dash" role="group" aria-label="Dashboard"><div class="pm-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
+        <div class="pm-goal" id="pmGoal" hidden></div><div class="pm-grid" id="pmGrid"></div><div class="pm-cmp" id="pmCmp" hidden></div></div>
+      <div class="pm-pg pm-mapg" role="group" aria-label="Map"><div class="tk-map pm-map" id="tkmap"></div>
+        <div class="pm-mini" id="pmMini"></div>
+        <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button>
+        <div class="pm-legend" id="pmLegend" aria-label="Route colours show your speed"><span>Slower</span><i class="s"></i><i class="m"></i><i class="f"></i><span>Faster</span></div></div>
+      <div class="pm-pg pm-ana" role="group" aria-label="Analytics"><div id="pmAna"></div></div>
+    </div>
+    <div class="pm-dots" role="tablist" aria-label="Views"><button data-pg="0" aria-label="Dashboard"></button><button data-pg="1" aria-label="Map"></button><button data-pg="2" aria-label="Analytics"></button></div>
+    <div class="pm-ctl" id="pmCtl"></div>
+    <div class="pm-lock" id="pmLock" hidden><div class="pm-lk"><span class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/></svg></span>${IC.lock}</div><b>Screen locked</b><small>Press and hold to unlock</small></div>
+  </div>`);
+  el.classList.add('tk-rec', 'pm-on');
+  requestAnimationFrame(() => el.classList.add('pm-in'));
+  const q = s => el.querySelector(s);
+  /* map lives on the second page; built now so the route is there when you swipe over */
+  const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
+  destroyMap(); map = mapInit($('#tkmap'), here, true);
+  if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = q('[data-recenter]'); if (b) b.hidden = false; }); if (A.pts.length) drawRoute(false, true); else if (here) centerOn(here); }
+  q('[data-close]').onclick = closeAll;
+  q('[data-lock]').onclick = lockScreen;
+  q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
+  const pager = q('#pmPager');
+  let st = 0; pager.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => setPage(Math.round(pager.scrollLeft / pager.clientWidth), false), 60); }, { passive: true });
+  q('.pm-dots').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => setPage(+b.dataset.pg, true));
+  buildDash(); updatePerf(); updateSignal();
+  const start = A.mode === 'explore' && !A.pts.length ? 1 : page;
+  setPage(start, false, true);
+}
+function setPage(i, scroll, instant) {
+  const pager = $('#pmPager'); if (!pager) return;
+  i = Math.max(0, Math.min(2, i)); const changed = i !== page; page = i;
+  if (scroll || instant) pager.scrollTo({ left: i * pager.clientWidth, behavior: instant ? 'auto' : 'smooth' });
+  document.querySelectorAll('.pm-dots [data-pg]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.pg === i)));
+  if (i === 1 && map) { setTimeout(() => { try { map.invalidateSize(); if (follow) { const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1] : null; if (h) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: false }); } } catch (_) {} }, 60); }
+  if (i === 2) renderAnalytics();
+  if (changed && !instant) haptic('light');
+}
+function buildDash() {
+  const g = $('#pmGrid'); if (!g || !A) return;
+  const keys = dashFor(A.type, A.mode);
+  g.className = 'pm-grid n' + keys.length;
+  g.innerHTML = keys.map(k => `<div class="pm-m" data-mk="${k}"><b><span class="v">–</span><small class="u"></small></b><span class="l">${metricName(k, A.type)}</span></div>`).join('');
+  g.oncontextmenu = e => e.preventDefault();
+  let lp = 0; g.onpointerdown = () => { lp = setTimeout(() => { haptic('medium'); openOptions(); }, 600); };
+  g.onpointerup = g.onpointerleave = g.onpointercancel = () => clearTimeout(lp);
+  tick();
+}
+function ctlHTML() {
+  const gs = goalState(), r = 46, C = 2 * Math.PI * r, p = gs ? gs.p : 0;
+  const ring = `<svg class="pm-ring" viewBox="0 0 104 104" aria-hidden="true"><circle class="bg" cx="52" cy="52" r="${r}"/><circle class="fg${gs && gs.pace ? (gs.on ? ' on' : ' off') : ''}" id="pmRing" cx="52" cy="52" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/></svg>`;
+  if (A.state === 'pause') return `<button class="pm-side pm-fin" data-finish aria-label="Finish">${CTL.flag}<span>Finish</span></button><button class="pm-main go" data-resume aria-label="Resume">${A.goal ? ring : ''}${CTL.play}</button><span class="pm-side ghost" aria-hidden="true"></span>`;
+  return `<span class="pm-side ghost" aria-hidden="true"></span><button class="pm-main" data-pause aria-label="Pause">${A.goal ? ring : ''}${CTL.pause}</button><span class="pm-side ghost" aria-hidden="true"></span>`;
+}
+let ctlState = '';
+function updatePerf() {
+  if (!A || ui !== 'rec') return;
+  const el = $('#trk'); if (!el || !el.querySelector('.pm')) { renderPerf(); return; }
+  const s = $('#pmState'); if (s) { s.textContent = A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : ''; s.className = 'pm-state' + (A.state === 'auto' ? ' warn' : A.state === 'pause' ? ' on' : ''); }
+  el.classList.toggle('pm-paused', A.state !== 'rec');
+  const key = A.state + (A.goal ? 'g' : '');
+  if (key !== ctlState) {
+    ctlState = key; const c = $('#pmCtl'); c.innerHTML = ctlHTML();
+    const q = x => c.querySelector(x);
+    if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
+    if (q('[data-resume]')) q('[data-resume]').onclick = resumeActivity;
+    if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox(`Finish your ${noun(A.type)}?`, 'It saves automatically, then you can rename or share it.', 'Finish', finishActivity);
+  }
+  tick();
+}
+function flashMsg(t, v) {
+  const host = $('#trk .pm') || $('#trk'); if (!host) return;
+  const f = document.createElement('div'); f.className = 'tk-flash'; f.innerHTML = `<span>${esc(t)}</span><b>${esc(v)}</b>`;
+  host.appendChild(f); setTimeout(() => f.classList.add('out'), 3000); setTimeout(() => f.remove(), 3600);
+}
+
+/* screen lock: blocks touches until you press and hold */
+function lockScreen() {
+  const L = $('#pmLock'); if (!L) return; locked = true; L.hidden = false; haptic('medium'); const pmEl = $('#trk .pm'); if (pmEl) pmEl.classList.add('locked');
+  let t0 = 0, raf = 0; const ring = L.querySelector('.ring');
+  const reset = () => { cancelAnimationFrame(raf); t0 = 0; ring.style.setProperty('--p', 0); };
+  const loop = () => { const p = Math.min(1, (nowMs() - t0) / 900); ring.style.setProperty('--p', p); if (p >= 1) { locked = false; L.hidden = true; reset(); haptic('success'); const pmEl = $('#trk .pm'); if (pmEl) pmEl.classList.remove('locked'); return; } raf = requestAnimationFrame(loop); };
+  L.onpointerdown = e => { e.preventDefault(); t0 = nowMs(); haptic('light'); loop(); };
+  L.onpointerup = L.onpointerleave = L.onpointercancel = reset;
+  L.oncontextmenu = e => e.preventDefault();
+}
+
+/* live analytics page */
+let anaAt = 0;
+function renderAnalytics(force) {
+  const host = $('#pmAna'); if (!host || !A) return;
+  if (!force && nowMs() - anaAt < 2500) return; anaAt = nowMs();
+  const type = A.type, U = UL() === 'mi' ? 'Mile' : 'Km';
+  const prev = A.splits.reduce((a, s) => a + s.ms, 0), inSplit = A.dist - A.splits.length * UM(), msIn = movingMs() - prev;
+  const cmps = ['last', 'best'].map(w => ({ w, c: compareLine(w) })).filter(x => x.c);
+  const live = { type, pts: A.pts, brk: A.brk, splits: A.splits };
+  const alts = A.pts.map(p => p[3]).filter(a => a != null && isFinite(a));
+  let elevSvg = '';
+  if (alts.length > 8) {
+    const n = Math.min(80, alts.length), step = alts.length / n, v = []; for (let i = 0; i < n; i++) v.push(alts[Math.floor(i * step)]);
+    const mn = Math.min(...v), mx = Math.max(...v), rg = Math.max(8, mx - mn), W = 340, H = 64;
+    const d = v.map((a, i) => `${i ? 'L' : 'M'}${(i / (n - 1) * W).toFixed(1)} ${(H - 6 - (a - mn) / rg * (H - 12)).toFixed(1)}`).join(' ');
+    elevSvg = `<svg class="pm-elev" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d} L${W} ${H} L0 ${H}Z" class="a"/><path d="${d}" class="l"/></svg>`;
+  }
+  host.innerHTML = `<h3 class="pm-h">Right now</h3>
+    <div class="pm-now"><div><b>${U} ${A.splits.length + 1}</b><span>${fmtD(Math.max(0, inSplit))} ${UL()} in · ${fmtT(msIn)}</span></div><div><b>${inSplit > 30 ? rateStr(type, msIn, inSplit) : '–'}<small> ${rateUnit(type)}</small></b><span>this ${U.toLowerCase()}</span></div></div>
+    ${cmps.length ? `<h3 class="pm-h">You vs you</h3><div class="pm-vs">${cmps.map(({ w, c }) => `<div class="${c.ahead ? 'up' : c.even || c.done ? '' : 'down'}"><i aria-hidden="true">${c.ahead ? '▲' : c.even || c.done ? '•' : '▼'}</i><span>${esc(c.txt)}</span><small>${esc(CMP[w].name)}</small></div>`).join('')}</div>` : ''}
+    ${A.splits.length ? splitsHTML({ ...live, pts: A.pts }) : ''}
+    ${chartHTML(live)}
+    <h3 class="pm-h">Elevation <span>${elevStr(A.gain)} gained</span></h3>${elevSvg || '<p class="pm-empty">Shows once you’ve covered some ground.</p>'}
+    ${!A.splits.length && A.pts.length < 6 && !cmps.length ? '<p class="pm-empty">Splits, a pace chart and comparisons with your past activities fill in as you go.</p>' : ''}`;
 }
 
 function updateSignal() {
@@ -568,26 +895,31 @@ function updateSignal() {
   el.querySelector('.tx').textContent = A && A.state !== 'pause' ? (l >= 2 ? 'GPS' : sigText(l)) : sigText(l);
 }
 
+let lastGoalP = -1;
 function tick() {
-  if (A) { autoPauseCheck(); pill(); }
-  if (ui !== 'rec' && ui !== 'setup') return;
-  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
-  if (!A) return;
-  const type = A.type;
-  set('tkDist', fmtD(A.dist)); set('tkMov', fmtT(movingMs())); set('tkEla', fmtT(elapsedMs()));
-  set('tkAvg', rateStr(type, movingMs(), A.dist)); set('tkEle', elevStr(A.gain));
-  set('tkSpl', A.splits.length ? fmtT(A.splits[A.splits.length - 1].ms) : '–');
-  /* current pace/speed over the last 20 s of points */
-  const P = A.pts; let cur = '–';
-  if (P.length > 1 && A.state === 'rec') { const tEnd = P[P.length - 1][2]; let i = P.length - 1, d = 0; while (i > 0 && tEnd - P[i - 1][2] <= 20000) { d += hav(P[i - 1], P[i]); i--; } const span = tEnd - P[i][2]; if (span > 4000 && d > 5) cur = rateStr(type, span, d); }
-  set('tkCur', cur);
+  if (A) { autoPauseCheck(); pill(); if (A.state === 'rec') goalCheck(); }
+  if (ui !== 'rec' || !A) return;
+  const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+  set('tkDist', fmtD(A.dist));
+  document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const k = m.dataset.mk; if (!METRICS[k]) return; let v; try { v = METRICS[k].v(); } catch (_) { v = ['–', '']; } const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });
+  /* goal line + ring */
+  const gs = goalState(), ge = $('#pmGoal');
+  if (ge) { ge.hidden = !gs; if (gs) ge.innerHTML = `<span>${esc(gs.txt)}</span><b class="${gs.pace ? (gs.on ? 'ok' : 'warn') : gs.done ? 'ok' : ''}">${esc(gs.left)}</b>`; }
+  const ring = $('#pmRing'); if (ring && gs && Math.abs(gs.p - lastGoalP) > 0.002) { lastGoalP = gs.p; const C = 2 * Math.PI * 46; ring.style.strokeDashoffset = (C * (1 - gs.p)).toFixed(1); ring.classList.toggle('on', !!(gs.pace && gs.on)); ring.classList.toggle('off', !!(gs.pace && !gs.on)); }
+  /* one comparison line on the dashboard */
+  const cl = $('#pmCmp');
+  if (cl) { const c = compareLine('last') || compareLine('best'); cl.hidden = !c; if (c) { cl.className = 'pm-cmp ' + (c.ahead ? 'up' : c.even || c.done ? '' : 'down'); cl.innerHTML = `<i aria-hidden="true">${c.ahead ? '▲' : c.even || c.done ? '•' : '▼'}</i>${esc(c.txt)}`; } }
+  /* map page mini stats */
+  const mini = $('#pmMini'); if (mini) mini.innerHTML = `<div><b>${fmtD(A.dist)}</b><span>${UL()}</span></div><div><b>${fmtT(movingMs())}</b><span>time</span></div><div><b>${rateStr(A.type, movingMs(), A.dist)}</b><span>${TYPES[A.type].pace ? 'avg ' + rateUnit(A.type) : rateUnit(A.type)}</span></div>`;
+  if (page === 2) renderAnalytics();
 }
 
 /* ---------- lifecycle ---------- */
 async function openRecorder() {
   const p = $('#tk-pill'); if (p && (!A || A.state === 'done')) p.remove();
   if (!A) { const ok = await ensurePermissions(); if (!ok) return; }
-  ui = A ? 'rec' : 'setup'; follow = true;
+  ui = A ? 'rec' : 'setup'; follow = true; ctlState = '';
+  if (A && !CMP) loadCompare(A.type);
   try { AWAKE() && (await AWAKE().keepAwake()); } catch (_) {}
   renderRecorder();
   if (!A) startPreview(); else startTracking();
@@ -596,9 +928,11 @@ async function openRecorder() {
 
 async function startActivity() {
   const t = nowMs();
-  A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
+  const mode = settings.mode || 'quick';
+  A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, mode, goal: mode === 'goal' ? goalAbs({ ...goalDefaults(), ...(settings.goal || {}) }, settings.type) : null, gmarks: {}, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
+  page = mode === 'explore' ? 1 : 0; ctlState = ''; lastGoalP = -1; loadCompare(A.type);
   rawBuf = []; ui = 'rec';
-  haptic('heavy'); sound('up');
+  haptic('heavy'); sound('up'); say(A.goal ? `Starting ${noun(A.type)}. Goal: ${goalLabel(settings.goal, A.type).join(' ').replace('/mi', 'per mile').replace('/km', 'per kilometre')}.` : `Starting ${noun(A.type)}.`);
   await startTracking();
   if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
   persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
@@ -607,12 +941,12 @@ async function startActivity() {
 function pauseActivity(quiet) {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.state = 'pause'; A.newSeg = true; A.lastRaw = null; rawBuf = [];
-  haptic('heavy'); persist(); renderRecorder();
+  haptic('heavy'); persist(); if (quiet !== true) say('Paused.'); render();
 }
 function resumeActivity() {
   if (!A || A.state === 'done') return;
   A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
-  haptic('heavy'); persist(); renderRecorder();
+  haptic('heavy'); persist(); say('Resumed.'); render();
 }
 async function finishActivity() {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
@@ -683,7 +1017,7 @@ function splitsHTML(r) {
 function chartHTML(r) {
   const P = r.pts || []; if (P.length < 6) return '';
   const vals = []; let acc = 0, t0 = P[0][2], seg = 0; const SEG = Math.max(80, UM() / 10);
-  for (let i = 1; i < P.length; i++) { const d = hav(P[i - 1], P[i]); acc += d; seg += d; if (seg >= SEG) { const dt = P[i][2] - t0; if (dt > 0) vals.push(TYPES[r.type].pace ? dt / 1000 / (seg / UM()) : (seg / UM()) / (dt / 3600000)); t0 = P[i][2]; seg = 0; } }
+  const brS = new Set(r.brk || []); for (let i = 1; i < P.length; i++) { if (brS.has(i)) { t0 = P[i][2]; seg = 0; continue; } const d = hav(P[i - 1], P[i]); acc += d; seg += d; if (seg >= SEG) { const dt = P[i][2] - t0; if (dt > 0) vals.push(TYPES[r.type].pace ? dt / 1000 / (seg / UM()) : (seg / UM()) / (dt / 3600000)); t0 = P[i][2]; seg = 0; } }
   const v = vals.filter(x => isFinite(x) && x > 0 && (TYPES[r.type].pace ? x < 2400 : x < 90)); if (v.length < 3) return '';
   const W = 340, H = 110, inv = TYPES[r.type].pace, mn = Math.min(...v), mx = Math.max(...v), rg = mx - mn || 1;
   const pts = v.map((x, i) => [i / (v.length - 1) * W, inv ? 10 + (x - mn) / rg * (H - 20) : H - 10 - (x - mn) / rg * (H - 20)]);
@@ -894,7 +1228,7 @@ async function boot() {
   }
   renderCard();
   try {
-    if (APP()) APP().addListener('appStateChange', ({ isActive }) => { if (!isActive) persist(); else if (ui === 'rec' && A) { drawRoute(false); tick(); } });
+    if (APP()) APP().addListener('appStateChange', ({ isActive }) => { if (!isActive) persist(); else if (ui === 'rec' && A) { drawRoute(false, true); tick(); } });
   } catch (_) {}
   clearInterval(tickIv); tickIv = setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });

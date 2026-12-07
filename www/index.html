@@ -1935,7 +1935,7 @@ html body .chri:has(img){padding:0!important;background:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build la7) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pm4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -2036,7 +2036,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='la7';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='pm4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -4409,7 +4409,7 @@ try{const ftFix=()=>{const L=[...document.querySelectorAll('#exlist .sug.ft, #gw
 const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');buzz(10)}};
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
-window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null};
+window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}}};
 }
 </script>
 <script>/* Liquid Glass: press light, finger highlight, sliding tab lens */
