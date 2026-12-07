@@ -35,8 +35,12 @@ if (platform === 'ios') {
   write(plistPath, plist);
 
   // 4. Apple Health plugin + entitlement
-  for (const f of ['DialedHealthPlugin.swift', 'MainViewController.swift', 'App.entitlements'])
+  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
     fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
+  // Live Activity widget extension (target is added by ios-project.rb)
+  fs.mkdirSync(path.join(root, 'ios/App/DialedLive'), { recursive: true });
+  for (const f of ['DialedLiveWidget.swift', 'Info.plist'])
+    fs.copyFileSync(path.join(root, 'native/ios/DialedLive', f), path.join(root, 'ios/App/DialedLive', f));
   const sbPath = 'ios/App/App/Base.lproj/Main.storyboard';
   write(sbPath, read(sbPath).replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
     'customClass="MainViewController" customModule="App" customModuleProvider="target"'));

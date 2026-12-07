@@ -1913,7 +1913,7 @@ html body .chrs .chr:first-of-type{padding-top:4px}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r3) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build la4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -2004,7 +2004,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='r3';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='la4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2273,7 +2273,7 @@ el.querySelector('.gw-p').setAttribute('stroke-dashoffset',(326.7*(1-k/n)).toFix
 const gwMark=(i,k)=>{const c=document.querySelector(`#exlist [data-k="${i}-${k}"]`);if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}else if(!c){const d=gwDone();d[i+'-'+k]=true;S.set('w_'+today+GW.day,d)}};
 const gwGo=()=>{const nx=gwFirst();if(!nx){GW.phase='end';play('win');buzz([20,40,20]);return gwRender()}GW.i=nx[0];GW.k=nx[1];GW.phase='work';gwRender()};
 const gwFinishSet=()=>{const e=W[GW.day][GW.i];gwMark(GW.i,GW.k);play('up');buzz(15);const nx=gwFirst();if(!nx){GW.phase='end';return gwRender()}GW.phase='rest';GW.tot=restSecs(e);GW.end=Date.now()+GW.tot*1000;gwRender()};
-const openGuided=d=>{if(!W[d])return;if(day!==d){day=d;renderTrain()}GW={day:d,i:0,k:0,phase:'work'};const nx=gwFirst();gwEl().hidden=false;document.body.classList.add('gwon');if(!nx){GW.phase='end';return gwRender()}gwGo();play('up');buzz(12)};
+const openGuided=d=>{if(!W[d])return;if(day!==d){day=d;renderTrain()}GW={day:d,i:0,k:0,phase:'work',t0:Date.now()};const nx=gwFirst();gwEl().hidden=false;document.body.classList.add('gwon');if(!nx){GW.phase='end';return gwRender()}gwGo();play('up');buzz(12)};
 const closeGuided=()=>{document.body.classList.remove('gwon');if(!GW)return;clearInterval(GW.iv);GW=null;$('coolsheet').hidden=true;flushPQ();try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gw]');if(g){openGuided(g.dataset.gw);return}
 if(!GW)return;const t=e.target.closest('button');if(!t)return;
@@ -2329,6 +2329,20 @@ const startRest=(secs,nextTxt)=>{if(S.get('restOn',true)===false||GW)return;let 
 el.innerHTML=`<div class="rr"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#ffffff22" stroke-width="4"/><circle cx="24" cy="24" r="20" fill="none" stroke="url(#rg)" stroke-width="4" stroke-linecap="round" stroke-dasharray="125.7" stroke-dashoffset="0"/><defs><linearGradient id="rg"><stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#a855f7"/></linearGradient></defs></svg><b></b></div><div class="rt"><b>Rest</b><small>${esc(nextTxt)}</small></div><button data-rest="15">+15s</button><button data-rest="skip">Skip</button>`;
 el.hidden=false;rt.tot=secs;rt.end=Date.now()+secs*1000;clearInterval(rt.iv);rt.iv=setInterval(restTick,250);restTick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;if(b.dataset.rest==='skip'){clearInterval(rt.iv);rt.iv=0;$('rest').hidden=true}else{rt.end+=15000;rt.tot+=15;restTick()}buzz(8)});
+/* Live Activity: keeps the workout / run clock on the Lock Screen and in the Dynamic Island (iPhone app only) */
+const LAP=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.DialedLive||null}catch(_){return null}};
+let laKey='',laBusy=false,laAcc='';
+const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
+const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
+  try{const tr=window.DialedTracker&&window.DialedTracker.liveState&&window.DialedTracker.liveState();if(tr)return{...base,...tr}}catch(_){}
+  if(GW&&GW.phase!=='end'&&W[GW.day]){const L=W[GW.day],e=L[GW.i]||[''],t0=Math.round((GW.t0||Date.now())/1000);
+    if(GW.phase==='rest'){const nx=gwFirst();return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.end/1000,countdownLabel:'Rest',detail:nx?`Next: ${L[nx[0]][0]} · set ${nx[1]+1} of ${L[nx[0]][1]}`:'Last set done'}}
+    return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.timing?GW.end/1000:null,countdownLabel:GW.timing?'Hold':'',detail:`${e[0]} · Set ${GW.k+1} of ${+e[1]||1}`}}
+  if(rt.iv&&rt.end>Date.now())return{...base,mode:'workout',title:'Rest',countdownEnd:rt.end/1000,countdownLabel:'Rest',detail:(W&&W[day]?day:'Workout')};
+  return null};
+const laSync=async()=>{const P=LAP();if(!P||laBusy)return;let st=null;try{st=laState()}catch(_){return}const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
+  try{if(!st)await P.end();else{if(!laAcc)laAcc=laAccent();await P.sync({...st,accent:laAcc})}laKey=key}catch(_){}finally{laBusy=false}};
+window.__laState=laState;window.DialedLiveSync=()=>{try{laSync()}catch(_){}};if(LAP()){try{LAP().end()}catch(_){}setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
 
 /* today's workout: works out which session is scheduled today from the plan's weekly schedule */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -3487,7 +3501,7 @@ $('setsheet').addEventListener('change',e=>{const t=e.target;if(t.dataset.sf){if
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('setsheet').hidden)closeSet()});
 
 /* membership paywall */
-const isPro=()=>{const m=S.get('membership',null);return !!m&&m.plan!=='free'};
+const isPro=()=>{if(S.get('owner',0))return true;const m=S.get('membership',null);return !!m&&m.plan!=='free'};
 const FREE_SCANS=1,FREE_DAYS=3;
 const addDays=(d,n)=>{let x=new Date(String(d||'').slice(0,10)+'T12:00');if(isNaN(x))x=new Date();x.setDate(x.getDate()+n);return x.toISOString().slice(0,10)};
 const freeLeft=()=>{const m=S.get('membership',null);if(!m||m.plan!=='free')return null;const end=m.ends||addDays(m.at,FREE_DAYS);return Math.max(0,Math.round((new Date(end+'T12:00')-new Date(today+'T12:00'))/864e5))};
@@ -4051,7 +4065,7 @@ const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes
 const iapActive=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[RC.entitlement]);
 const iapSync=async()=>{const P=await iapInit();if(!P)return;try{const r=await P.getCustomerInfo();const ci=r&&r.customerInfo;const m=S.get('membership',null);
 if(iapActive(ci)){const pid=String(ci.entitlements.active[RC.entitlement].productIdentifier||'');S.set('membership',{plan:/year|annual/i.test(pid)?'yearly':'monthly',at:(m&&m.at)||today,store:true})}
-else if(m&&m.store){S.set('membership',{plan:'free',at:m.at,ends:today,lapsed:true})}
+else if(m&&m.store&&!S.get('owner',0)){S.set('membership',{plan:'free',at:m.at,ends:today,lapsed:true})}
 renderMember();try{refreshPro()}catch(_){}}catch(_){}};
 const iapBuy=async plan=>{const P=await iapInit();if(!P){toast('The store isn\'t set up yet');return 'error'}
 try{const off=await P.getOfferings();const cur=off&&off.current;if(!cur)throw new Error('No plans are set up in the store yet');

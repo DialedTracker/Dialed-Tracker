@@ -138,6 +138,7 @@ const sigText = l => ['Searching for GPS…', 'Weak GPS', 'Fair GPS', 'Good GPS'
 function onFix(f) {
   if (!f || !isFinite(f.lat) || !isFinite(f.lon)) return;
   gpsFix = f;
+  try { window.DialedLiveSync && setTimeout(window.DialedLiveSync, 0); } catch (_) {}
   updateSignal();
   if (!A || A.state === 'pause') { if (ui === 'setup') centerOn([f.lat, f.lon]); return; }
   /* GPS warm-up: the first point of a recording must be a good fix (≤15 m) for the first 30 s, so the track doesn't start with a jump */
@@ -899,6 +900,17 @@ async function boot() {
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 }
 
-window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, _debug: { get A() { return A; }, onFix, hav } };
+/* Live Activity (Lock Screen + Dynamic Island): what the main app shows while an activity is going */
+function liveState() {
+  if (!A || A.state === 'done' || demo) return null;
+  const on = A.state === 'rec' && !!A.segStart, mv = movingMs();
+  return {
+    mode: A.type, title: nameFor(A.type, A.startedAt),
+    detail: A.dist > 20 ? `${rateStr(A.type, mv, A.dist)} ${rateUnit(A.type)} avg ${rateLbl(A.type)}` : '',
+    clockStart: on ? Math.round((A.segStart - A.movingMs) / 1000) : null, clockText: on ? '' : fmtT(mv),
+    distance: fmtD(A.dist), unit: UL(), paused: !on
+  };
+}
+window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
