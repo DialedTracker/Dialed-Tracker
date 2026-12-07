@@ -1913,7 +1913,7 @@ html body .chrs .chr:first-of-type{padding-top:4px}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r2) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build r3) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -2004,7 +2004,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='r2';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='r3';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3303,7 +3303,7 @@ const gifSearch=async q=>{const k=GIPHYKEY();const g=$('gifgrid');if(!k||!g)retu
   catch(_){if(seq===gifSeq)g.innerHTML='<p class="gifnote">Couldn\'t load GIFs. Check your connection.</p>'}};
 const openGifs=()=>{const p=$('emopick');p.classList.add('gifs');p.innerHTML='<div class="eph"><b>Add a GIF</b><button id="epx">Done</button></div><input id="gifq" type="search" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search"><div id="gifgrid" class="gifg"></div><p class="giphy">Powered by GIPHY</p>';p.hidden=false;
   const q=$('gifq');q.addEventListener('input',()=>{clearTimeout(gifT);gifT=setTimeout(()=>gifSearch(q.value.trim()),350)});gifSearch('')};
-const openChat=()=>{try{window.__livePrompt&&window.__livePrompt()}catch(_){}let o=$('chatov');if(!o){o=document.createElement('div');o.id='chatov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dialed Live');
+const openChat=()=>{try{window.__livePrompt&&window.__livePrompt()}catch(_){}try{if(cuser&&!chatOwner)cuser.isOwner().then(v=>{if(v&&!chatOwner){chatOwner=true;renderChat()}}).catch(()=>{})}catch(_){}let o=$('chatov');if(!o){o=document.createElement('div');o.id='chatov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Dialed Live');
   o.innerHTML='<div class="chtop"><button id="chatx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="chtt"><h2>Dialed Live</h2><small><i></i>Updates from the Dialed team</small></div></div>'
    +'<div id="chatlist" aria-live="polite"></div><div id="chatro"></div>'
    +'<form id="chatcomp" hidden><div id="chatrto" hidden><span></span><button type="button" id="chatrtox" aria-label="Cancel reply">×</button></div><div id="chatgifp" hidden></div><div class="chrow"><button type="button" id="chatemo" aria-label="Insert a Dialed emoji">'+EMO.dialed.s+'</button><button type="button" id="chatgif" aria-label="Add a GIF" hidden>GIF</button><textarea id="chatin" rows="1" maxlength="2000" placeholder="Write an update"></textarea><button id="chatsend" class="btn p sm" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></form>'
@@ -3577,7 +3577,7 @@ play('win');buzz([15,30,15]);toast('Creator code '+v+' applied');return true};
 /* ===== owners: one-time owner codes + Dialed HQ ===== */
 const OWNRX=/^OWN-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/;
 const ownerOn=()=>!!S.get('owner',0);
-const setOwner=on=>{S.set('owner',on?1:0);const g=$('hqgrp');if(g)g.hidden=!on;
+const setOwner=on=>{S.set('owner',on?1:0);try{if(on&&!chatOwner){chatOwner=true;renderChat();renderChatEntry()}}catch(_){}const g=$('hqgrp');if(g)g.hidden=!on;
   const m=S.get('membership',null);
   if(on){if(!m||m.plan==='free'||m.lapsed)S.set('membership',{plan:'yearly',at:today,owner:true})}
   else if(m&&m.owner)S.set('membership',null);
