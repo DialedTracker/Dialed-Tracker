@@ -1798,6 +1798,13 @@ html body .chrs .chr:first-of-type{padding-top:4px}
 html body .av{overflow:hidden}
 html body .av img,html body .chri img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 html body .chri:has(img){padding:0!important;background:none!important}
+
+/* Settings: profile card */
+#setsheet .stprof{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px;border:0;cursor:pointer;font:inherit;color:var(--ink)}
+#setsheet .stprof .av{width:52px;height:52px;flex:0 0 52px;border-radius:50%;display:grid;place-items:center;background:var(--card2);font:700 20px var(--sys,system-ui),sans-serif;color:var(--mute);overflow:hidden}
+#setsheet .stprof .av img{width:100%;height:100%;object-fit:cover}
+#setsheet .stp-t{flex:1;min-width:0}#setsheet .stp-t b{display:block;font:700 17px var(--sys,system-ui),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#setsheet .stp-t small{color:var(--mute);font-size:13px}#setsheet .stprof .go{color:var(--mute);font-size:22px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1928,7 +1935,7 @@ html body .chri:has(img){padding:0!important;background:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pf4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pf5) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1943,6 +1950,7 @@ html body .chri:has(img){padding:0!important;background:none!important}
 <div id="finsheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="fintitle"><div class="grab"></div><div class="shhead"><h2 id="fintitle" style="margin:0 0 8px"></h2><button class="x" id="finclose" aria-label="Close">×</button></div><div id="finbody"></div></div></div>
 <div id="mpsheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="mptitle"><div class="grab"></div><div class="shhead"><h2 id="mptitle" style="margin:0">Meal prep</h2><button class="x" id="mpclose" aria-label="Close">×</button></div><div id="mpbody"></div></div></div>
 <div id="setsheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="settitle"><div class="grab"></div><div class="shhead"><h2 id="settitle" style="margin:0">Settings</h2><button class="x" id="setclose" aria-label="Close">×</button></div>
+<button class="sgrp stprof" data-go="lbname" id="stProf"><span class="av" id="stProfAv"></span><span class="stp-t"><b id="stProfName">Add your name</b><small>Edit name &amp; photo</small></span><span class="go">›</span></button>
 <div class="sgrp"><div class="slbl">Appearance</div><div class="seg" role="radiogroup" aria-label="Appearance"><button role="radio" data-th="system">System</button><button role="radio" data-th="light">Light</button><button role="radio" data-th="dark">Dark</button></div></div>
 <div class="sgrp"><div class="slbl" style="display:flex;justify-content:space-between;align-items:center"><span>Accent color</span><button class="hreset" id="hreset">Reset</button></div><div class="hprev" id="hprev"><div class="mesh" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div></div><input type="range" id="hue" class="hue" min="0" max="359" step="1" value="0" aria-label="Accent color"><div class="seg" role="radiogroup" aria-label="Color style" style="margin-top:12px"><button role="radio" data-cs="grad">Gradient</button><button role="radio" data-cs="solid">Solid</button></div></div>
 <div class="sgrp"><div class="slbl">Features</div><label class="srow">Workouts<input type="checkbox" data-sf="w"></label><label class="srow">AI food tracking<input type="checkbox" data-sf="f"></label><label class="srow">Meal plans<input type="checkbox" data-sf="m"></label></div>
@@ -2028,7 +2036,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='pf4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='pf5';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -3055,7 +3063,7 @@ try{await cdb.doc('players/'+myId).set(body)}catch(e){lastSent='';if(e&&e.code==
 const cheersFor=id=>cheerDocs.reduce((a,c)=>a+((c.d.sent||[]).filter(s=>s.to===id&&s.at>=new Date(WK+'T00:00').getTime()).length),0);
 const names=async ids=>{let P={};try{P=(cuser?await cuser.profiles(ids):{})||{};Object.keys(P).forEach(k=>{if(P[k]&&isBad(P[k].name))P[k]={...P[k],name:'Friend'}})}catch(_){P={}}
   if(myId&&ids.includes(myId)){const mp=S.get('myPhoto',''),mn=S.get('lbName','');P[myId]={...(P[myId]||{}),...(mn?{name:mn}:{}),...(mp?{photo:mp}:{})}}return P};
-const avIn=(P,id,letter)=>{const ph=P&&P[id]&&P[id].photo;return ph&&/^https:\/\//.test(ph)?`<img src="${esc(ph)}" alt="" loading="lazy">`:esc(letter)};
+const avIn=(P,id,letter)=>{const ph=P&&P[id]&&P[id].photo;return ph&&(/^https:\/\//.test(ph)||(id===myId&&/^data:image\/jpeg;base64,/.test(ph)))?`<img src="${esc(ph)}" alt="" loading="lazy">`:esc(letter)};
 
 /* PR attempts: each lift has a goal weight. Tick it when you hit it: hype call, new PR logged, next goal set */
 
@@ -3513,7 +3521,8 @@ setHue(S.get('hue',0));document.documentElement.classList.toggle('solid',S.get('
 $('hue').addEventListener('input',e=>{setHue(e.target.value)});
 $('hue').addEventListener('change',e=>{S.set('hue',+e.target.value);buzz(8)});
 $('hreset').addEventListener('click',()=>{$('hue').value=0;setHue(0);S.set('hue',0);S.set('cstyle','grad');document.documentElement.classList.remove('solid');try{renderSet()}catch(_){}play('up');buzz(10)});
-const renderSet=()=>{$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);const m=S.get('theme','system');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
+const renderProfCard=()=>{const n=S.get('lbName',''),ph=S.get('myPhoto',''),a=$('stProfAv'),t=$('stProfName');if(t)t.textContent=n||'Add your name';if(a)a.innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc((n[0]||'?').toUpperCase())};
+const renderSet=()=>{try{renderProfCard()}catch(_){}$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);const m=S.get('theme','system');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
 $('stSnd').checked=snd;$('stBuzz').checked=vib;$('stIntro').checked=S.get('intro',true);$('stCool').checked=S.get('coolOn',true)!==false;$('stLive').checked=S.get('liveCam',true)!==false;$('stJoin').checked=cjoined;$('stShw').checked=!!S.get('shareW',false);try{renderRem()}catch(_){};const mm=S.get('membership',null);$('stPlan').textContent=mm?PLANS[mm.plan].name+' ›':'Choose ›'};
 const openSet=()=>{renderSet();$('setsheet').hidden=false;play('up');buzz(10)};const closeSet=()=>{$('setsheet').hidden=true};
 $('gear').addEventListener('click',openSet);$('setclose').addEventListener('click',closeSet);
@@ -4233,7 +4242,7 @@ const openLegal=k=>openFin(LEGAL[k].t,`<div class="legal">${LEGAL[k].h}</div>`);
 
 /* phone app: your name on leaderboards (claude.ai uses your Claude name) */
 /* ===== Profile: name + photo (setup step and Settings → Profile) ===== */
-const PROF_PHOTO=()=>!!(window.DIALED_NATIVE_BACKEND&&window.DIALED_PROFILE);
+const PROF_PHOTO=()=>true;
 var profPending=null;
 const squareJpeg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const sz=Math.min(im.width,im.height),out=Math.min(512,sz),c=document.createElement('canvas');c.width=c.height=out;
   c.getContext('2d').drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,out,out);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
@@ -4247,16 +4256,16 @@ const profCheck=v=>{v=(v||'').trim().replace(/\s+/g,' ');if(v.length<2)return[nu
 const profSave=async v=>{const changed=v!==S.get('lbName','');S.set('lbName',v);
   if(window.DIALED_PROFILE){if(changed||!S.get('lbNameSynced',0)){try{await DIALED_PROFILE.setName(v);S.set('lbNameSynced',1)}catch(e){S.set('lbNameSynced',0);if(e&&/characters|different name/i.test(e.message||''))throw e}}}
   else if(changed&&window.DialedSB){const sb=await window.DialedSB();const{error}=await sb.rpc('set_display_name',{p_name:v});if(error)throw error}
-  if(profPending&&PROF_PHOTO()){const url=await DIALED_PROFILE.setPhoto(profPending.blob);S.set('myPhoto',url);profPending=null}};
+  if(profPending){if(window.DIALED_PROFILE){const url=await DIALED_PROFILE.setPhoto(profPending.blob);S.set('myPhoto',url)}else{/* web preview: no photo server, keep a small copy on this device */const d=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(profPending.blob)});S.set('myPhoto',d)}profPending=null}};
 const profRefresh=()=>{const b=$('pfph');if(b)b.innerHTML=profPhotoHTML()+b.innerHTML.slice(b.innerHTML.indexOf('<i'));const l=$('pfpick');if(l)l.textContent=S.get('myPhoto','')||profPending?'Change photo':'Add a photo (optional)'};
 document.addEventListener('click',e=>{if(e.target.closest('#pfph,#pfpick')){const f=$('pffile');if(f)f.click()}});
 document.addEventListener('input',e=>{if(e.target.id==='lbn'&&!profPending&&!S.get('myPhoto',''))profRefresh()});
 document.addEventListener('change',async e=>{if(e.target.id!=='pffile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const blob=await squareJpeg(f);profPending={blob,url:URL.createObjectURL(blob)};profRefresh();buzz(10)}catch(_){toast("Couldn't read that photo")}});
-const openLbName=()=>{profPending=null;openFin('Your profile',`<p class="note" style="margin:0 0 14px">Shown on leaderboards, the feed and Dialed Live. Use a nickname if you like.</p>${profFields()}<button class="btn p" id="lbsave" style="width:100%;margin-top:14px">Save</button>${PROF_PHOTO()&&S.get('myPhoto','')?'<button class="lnk" id="pfrm" style="display:block;margin:12px auto 0">Remove photo</button>':''}`);
+const openLbName=()=>{profPending=null;openFin('Your profile',`<p class="note" style="margin:0 0 14px">Shown on leaderboards, the feed and Dialed Live. Use a nickname if you like.</p>${profFields()}<button class="btn p" id="lbsave" style="width:100%;margin-top:14px">Save</button>${S.get('myPhoto','')?'<button class="lnk" id="pfrm" style="display:block;margin:12px auto 0">Remove photo</button>':''}`);
 $('lbsave').onclick=async()=>{const[v,err]=profCheck($('lbn').value);if(!v){toast(err);return}const b=$('lbsave');b.disabled=true;b.innerHTML='<span class="spin"></span>Saving';
-try{await profSave(v);closeFin();toast('Profile saved');try{renderCompete()}catch(_){}try{renderSet()}catch(_){}}catch(e){b.disabled=false;b.textContent='Save';toast((e&&e.message)||'Couldn’t save. Try again')}};
-const rm=$('pfrm');if(rm)rm.onclick=async()=>{try{await DIALED_PROFILE.removePhoto();S.set('myPhoto','');toast('Photo removed');openLbName();try{renderCompete()}catch(_){}}catch(_){toast('Couldn’t remove. Try again')}}};
+try{await profSave(v);closeFin();toast('Profile saved');try{renderCompete()}catch(_){}try{renderProfCard()}catch(_){}}catch(e){b.disabled=false;b.textContent='Save';toast((e&&e.message)||'Couldn’t save. Try again')}};
+const rm=$('pfrm');if(rm)rm.onclick=async()=>{try{if(window.DIALED_PROFILE)await DIALED_PROFILE.removePhoto();S.set('myPhoto','');toast('Photo removed');openLbName();try{renderCompete()}catch(_){}}catch(_){toast('Couldn’t remove. Try again')}}};
 /* retry the name if it was saved offline during setup */
 setTimeout(()=>{const n=S.get('lbName','');if(n&&!S.get('lbNameSynced',0)&&window.DIALED_PROFILE)DIALED_PROFILE.setName(n).then(()=>S.set('lbNameSynced',1)).catch(()=>{})},4000);
 if(window.DIALED_NATIVE_BACKEND){const r=$('stLbName');if(r){r.hidden=false}const inv=document.querySelector('ol.inv');if(inv){inv.innerHTML='<li>Send friends the App Store link to Dialed.</li><li>They set up their plan and turn on <b>Show me on leaderboards</b> in Settings.</li><li>Everyone on Dialed competes on the weekly leaderboards.</li>';const n=inv.nextElementSibling;if(n)n.textContent='Only your leaderboard name, points, workouts, streaks and cheers are shared. Meals, photos you don’t post, and weight stay private unless you turn on weight sharing.'}}
