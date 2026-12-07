@@ -1935,7 +1935,7 @@ html body .chri:has(img){padding:0!important;background:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pf5) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build la5) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -2036,7 +2036,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='pf5';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='la5';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2326,7 +2326,7 @@ const renderRunCard=()=>{try{window.DialedTracker&&window.DialedTracker.renderCa
    Works inside the Dialed iPhone app (Capacitor + the DialedHealth plugin). On the web it stays off.
    Writes: every logged meal (calories, protein, carbs, fat), workouts, runs, weigh-ins.
    Reads: steps, sleep and body weight, and ticks daily goals from them. */
-const HKP=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.DialedHealth||null}catch(_){return null}};
+let hkPl=null;const HKP=()=>{if(hkPl)return hkPl;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;hkPl=(C.Plugins&&C.Plugins.DialedHealth)||(C.registerPlugin?C.registerPlugin('DialedHealth'):null);return hkPl}catch(_){return null}};
 const hkOn=()=>!!HKP()&&S.get('hkOn',false);
 const hkSig=m=>[m.name,m.cal,m.p,m.c,m.f].join('|');
 let hkT={};
@@ -2362,7 +2362,7 @@ el.innerHTML=`<div class="rr"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r
 el.hidden=false;rt.tot=secs;rt.end=Date.now()+secs*1000;clearInterval(rt.iv);rt.iv=setInterval(restTick,250);restTick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;if(b.dataset.rest==='skip'){clearInterval(rt.iv);rt.iv=0;$('rest').hidden=true}else{rt.end+=15000;rt.tot+=15;restTick()}buzz(8)});
 /* Live Activity: keeps the workout / run clock on the Lock Screen and in the Dynamic Island (iPhone app only) */
-const LAP=()=>{try{return window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.Plugins&&Capacitor.Plugins.DialedLive||null}catch(_){return null}};
+let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null);return laP}catch(_){return null}};let laWarned=false;
 let laKey='',laBusy=false,laAcc='';
 const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
 const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
@@ -2373,7 +2373,7 @@ const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownE
   if(rt.iv&&rt.end>Date.now())return{...base,mode:'workout',title:'Rest',countdownEnd:rt.end/1000,countdownLabel:'Rest',detail:(W&&W[day]?day:'Workout')};
   return null};
 const laSync=async()=>{const P=LAP();if(!P||laBusy)return;let st=null;try{st=laState()}catch(_){return}const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
-  try{if(!st)await P.end();else{if(!laAcc)laAcc=laAccent();await P.sync({...st,accent:laAcc})}laKey=key}catch(_){}finally{laBusy=false}};
+  try{if(!st)await P.end();else{if(!laAcc)laAcc=laAccent();const r=await P.sync({...st,accent:laAcc});if(r&&r.ok===false&&!laWarned){laWarned=true;toast(r.error?('Lock Screen timer: '+String(r.error).slice(0,80)):'Turn on Live Activities: iPhone Settings → Dialed → Live Activities')}}laKey=key}catch(e){if(!laWarned){laWarned=true;toast('Lock Screen timer error: '+String((e&&e.message)||e).slice(0,80))}laKey=key}finally{laBusy=false}};
 window.__laState=laState;window.DialedLiveSync=()=>{try{laSync()}catch(_){}};if(LAP()){try{LAP().end()}catch(_){}setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
 
 /* today's workout: works out which session is scheduled today from the plan's weekly schedule */
