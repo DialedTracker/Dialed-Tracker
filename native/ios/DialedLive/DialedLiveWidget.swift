@@ -183,14 +183,16 @@ struct DialedLiveWidget: Widget {
                     }
                 }
             } compactLeading: {
-                if st.isRun {
+                // Left of the camera: the main clock (workout time or run time)
+                HStack(spacing: 4) {
+                    Image(systemName: st.symbol).font(.caption2).foregroundColor(st.tint)
                     MainClock(st: st)
                         .font(.caption.weight(.semibold))
-                        .frame(maxWidth: 52)
-                } else {
-                    Image(systemName: st.symbol).foregroundColor(st.tint)
+                        .monospacedDigit()
+                        .frame(maxWidth: 50, alignment: .leading)
                 }
             } compactTrailing: {
+                // Right of the camera: distance for runs, rest countdown for workouts
                 if st.isRun {
                     Text("\(st.distance) \(st.unit)")
                         .font(.caption.weight(.semibold))
@@ -200,11 +202,11 @@ struct DialedLiveWidget: Widget {
                     CountdownClock(end: end)
                         .font(.caption.weight(.semibold))
                         .foregroundColor(st.tint)
-                        .frame(maxWidth: 44)
+                        .frame(maxWidth: 44, alignment: .trailing)
                 } else {
-                    MainClock(st: st)
+                    Text(st.paused ? "Paused" : st.countdownLabel)
                         .font(.caption.weight(.semibold))
-                        .frame(maxWidth: 52)
+                        .foregroundColor(st.tint)
                 }
             } minimal: {
                 Image(systemName: st.symbol).foregroundColor(st.tint)

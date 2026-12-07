@@ -1783,6 +1783,21 @@ html body .chrs .chmore i{display:block;width:22px;height:1px;background:var(--l
 html body .chrs.open{border-left:2px solid var(--line);padding-left:12px!important;margin-left:2px}
 html body .chrs.open .chmore i{display:none}
 html body .chrs .chr:first-of-type{padding-top:4px}
+
+/* profile: name + photo */
+.pf{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pf-ph{position:relative;width:104px;height:104px;border-radius:50%;border:0;padding:0;background:var(--card2);color:var(--ink);display:grid;place-items:center;cursor:pointer;overflow:visible}
+.pf-ph img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.pf-ph>span{font:700 40px var(--sys,system-ui),sans-serif;color:var(--mute)}
+.pf-ph i{position:absolute;right:0;bottom:2px;width:32px;height:32px;border-radius:50%;background:var(--red);display:grid;place-items:center;box-shadow:0 0 0 3px var(--bg)}
+.pf-ph i svg{width:17px;height:17px;fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.pf-lnk{font-size:14px!important;margin:2px 0 6px}
+.pf-l{align-self:stretch;display:flex;flex-direction:column;gap:6px;font:600 13px var(--sys,system-ui),sans-serif;color:var(--mute);text-align:left}
+.pf-l input{width:100%;font-size:17px!important}
+#finbody .pf-l{margin-top:4px}
+html body .av{overflow:hidden}
+html body .av img,html body .chri img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+html body .chri:has(img){padding:0!important;background:none!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -1913,7 +1928,7 @@ html body .chrs .chr:first-of-type{padding-top:4px}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build la4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pf4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -1933,7 +1948,7 @@ html body .chrs .chr:first-of-type{padding-top:4px}
 <div class="sgrp"><div class="slbl">Features</div><label class="srow">Workouts<input type="checkbox" data-sf="w"></label><label class="srow">AI food tracking<input type="checkbox" data-sf="f"></label><label class="srow">Meal plans<input type="checkbox" data-sf="m"></label></div>
 <div class="sgrp" id="hkrow"></div>
 <div class="sgrp"><label class="srow">Sound effects<input type="checkbox" id="stSnd"></label><label class="srow">Vibration<input type="checkbox" id="stBuzz"></label><label class="srow">Intro on launch<input type="checkbox" id="stIntro"></label><label class="srow">Show cooldowns<input type="checkbox" id="stCool"></label><label class="srow">Live camera scanner<input type="checkbox" id="stLive"></label></div>
-<div class="sgrp"><div class="slbl">Compete</div><label class="srow">Show me on leaderboards<input type="checkbox" id="stJoin"></label><label class="srow">Share % progress to goal weight<input type="checkbox" id="stShw"></label><button class="srow sbtn" data-go="lbname" id="stLbName" hidden>Leaderboard name<span id="stLbVal">›</span></button><button class="srow sbtn" data-go="blocked">Blocked people<span>›</span></button><button class="srow sbtn" data-go="refer">Refer a friend · 20% off<span>›</span></button></div>
+<div class="sgrp"><div class="slbl">Compete</div><label class="srow">Show me on leaderboards<input type="checkbox" id="stJoin"></label><label class="srow">Share % progress to goal weight<input type="checkbox" id="stShw"></label><button class="srow sbtn" data-go="lbname" id="stLbName" hidden>Name &amp; photo<span id="stLbVal">›</span></button><button class="srow sbtn" data-go="blocked">Blocked people<span>›</span></button><button class="srow sbtn" data-go="refer">Refer a friend · 20% off<span>›</span></button></div>
 <div class="sgrp" id="remgrp"><div class="slbl">Reminders</div><label class="srow" id="liveRow" hidden>Dialed Live updates<input type="checkbox" id="stLive"></label><label class="srow">Daily goal reminders<input type="checkbox" id="stRem"></label><label class="srow rsub">Evening check-in<input type="time" class="rtime" id="stRemT" value="19:00"></label><label class="srow rsub">Today’s workout<input type="checkbox" id="stRemWO"></label><label class="srow rsub rwot">Workout alert time<input type="time" class="rtime" id="stRemWOT" value="07:30"></label><label class="srow rsub">Morning kickoff<input type="checkbox" id="stRemAM"></label><label class="srow rsub ramt">Morning time<input type="time" class="rtime" id="stRemAMT" value="08:00"></label><button class="srow sbtn rsub" id="stRemTest">Preview a reminder<span>›</span></button><p class="note" id="remnote"></p></div>
 <div class="sgrp" hidden><div id="stMus"></div></div>
 <div class="sgrp"><button class="srow sbtn" data-go="editplan">Edit my workout plan<span>›</span></button><button class="srow sbtn" data-go="goal">Change goal &amp; rebuild plan<span>›</span></button><button class="srow sbtn" data-go="plan">Membership<span id="stPlan">›</span></button><button class="srow sbtn" data-go="intro">Replay intro<span>›</span></button></div>
@@ -1989,7 +2004,16 @@ const db={doc:path=>{const[col,id]=path.split('/');return{
   const iv=setInterval(pull,60000);return()=>{stop=true;clearInterval(iv);pulls[col].delete(pull);if(ch)ch.unsubscribe()}}})};
 const user={id:uid,can:async()=>true,
  isOwner:async()=>{try{const sb=await load();const{data}=await sb.rpc('is_owner');return!!data}catch(_){return false}},
- profiles:async ids=>{const sb=await load();const{data}=await sb.from('public_profiles').select('id,display_name').in('id',ids.slice(0,300));return Object.fromEntries((data||[]).map(r=>[r.id,{name:r.display_name||''}]))}};
+ profiles:async ids=>{const sb=await load();const{data}=await sb.from('public_profiles').select('id,display_name,avatar_path').in('id',ids.slice(0,300));return Object.fromEntries((data||[]).map(r=>[r.id,{name:r.display_name||'',photo:r.avatar_path?sb.storage.from('posts').getPublicUrl(r.avatar_path).data.publicUrl:''}]))}};
+window.DIALED_PROFILE={me:uid,
+ setPhoto:async blob=>{const sb=await load(),me=await uid();if(!me)throw new Error('Not signed in');const path=me+'/avatar-'+Date.now()+'.jpg';
+  const{error}=await sb.storage.from('posts').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;
+  const{data:old}=await sb.from('public_profiles').select('avatar_path').eq('id',me).maybeSingle();
+  const r=await sb.rpc('set_avatar',{p_path:path});if(r.error)throw r.error;
+  if(old&&old.avatar_path&&old.avatar_path!==path)sb.storage.from('posts').remove([old.avatar_path]).catch(()=>{});
+  return sb.storage.from('posts').getPublicUrl(path).data.publicUrl},
+ removePhoto:async()=>{const sb=await load(),me=await uid();const{data:old}=await sb.from('public_profiles').select('avatar_path').eq('id',me).maybeSingle();const r=await sb.rpc('set_avatar',{p_path:null});if(r.error)throw r.error;if(old&&old.avatar_path)sb.storage.from('posts').remove([old.avatar_path]).catch(()=>{})},
+ setName:async n=>{const sb=await load();const{error}=await sb.rpc('set_display_name',{p_name:n});if(error)throw error}};
 const assets={upload:async blob=>{const sb=await load(),me=await uid();const id=me+'/'+Date.now()+(String(blob.type).startsWith('video')?'.mp4':'.jpg');
   const{error}=await sb.storage.from('posts').upload(id,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return{id,url:sb.storage.from('posts').getPublicUrl(id).data.publicUrl}},
  delete:async id=>{const sb=await load();await sb.storage.from('posts').remove([id])}};
@@ -2004,7 +2028,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='la4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='pf4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2337,7 +2361,7 @@ const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownE
   try{const tr=window.DialedTracker&&window.DialedTracker.liveState&&window.DialedTracker.liveState();if(tr)return{...base,...tr}}catch(_){}
   if(GW&&GW.phase!=='end'&&W[GW.day]){const L=W[GW.day],e=L[GW.i]||[''],t0=Math.round((GW.t0||Date.now())/1000);
     if(GW.phase==='rest'){const nx=gwFirst();return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.end/1000,countdownLabel:'Rest',detail:nx?`Next: ${L[nx[0]][0]} · set ${nx[1]+1} of ${L[nx[0]][1]}`:'Last set done'}}
-    return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.timing?GW.end/1000:null,countdownLabel:GW.timing?'Hold':'',detail:`${e[0]} · Set ${GW.k+1} of ${+e[1]||1}`}}
+    return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.timing?GW.end/1000:null,countdownLabel:GW.timing?'Hold':`Set ${GW.k+1}/${+e[1]||1}`,detail:`${e[0]} · Set ${GW.k+1} of ${+e[1]||1}`}}
   if(rt.iv&&rt.end>Date.now())return{...base,mode:'workout',title:'Rest',countdownEnd:rt.end/1000,countdownLabel:'Rest',detail:(W&&W[day]?day:'Workout')};
   return null};
 const laSync=async()=>{const P=LAP();if(!P||laBusy)return;let st=null;try{st=laState()}catch(_){return}const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
@@ -3029,7 +3053,9 @@ const body={...st,lastWeek:last||null,events:S.get('events',[]),at:Date.now()};c
 if(sig===lastSent)return;lastSent=sig;
 try{await cdb.doc('players/'+myId).set(body)}catch(e){lastSent='';if(e&&e.code==='invalid_argument'){canW=false;renderCompete()}}};
 const cheersFor=id=>cheerDocs.reduce((a,c)=>a+((c.d.sent||[]).filter(s=>s.to===id&&s.at>=new Date(WK+'T00:00').getTime()).length),0);
-const names=async ids=>{try{const P=cuser?await cuser.profiles(ids):{};Object.keys(P||{}).forEach(k=>{if(P[k]&&isBad(P[k].name))P[k]={...P[k],name:'Friend'}});return P||{}}catch(_){return{}}};
+const names=async ids=>{let P={};try{P=(cuser?await cuser.profiles(ids):{})||{};Object.keys(P).forEach(k=>{if(P[k]&&isBad(P[k].name))P[k]={...P[k],name:'Friend'}})}catch(_){P={}}
+  if(myId&&ids.includes(myId)){const mp=S.get('myPhoto',''),mn=S.get('lbName','');P[myId]={...(P[myId]||{}),...(mn?{name:mn}:{}),...(mp?{photo:mp}:{})}}return P};
+const avIn=(P,id,letter)=>{const ph=P&&P[id]&&P[id].photo;return ph&&/^https:\/\//.test(ph)?`<img src="${esc(ph)}" alt="" loading="lazy">`:esc(letter)};
 
 /* PR attempts: each lift has a goal weight. Tick it when you hit it: hype call, new PR logged, next goal set */
 
@@ -3077,7 +3103,7 @@ const openAddFriend=()=>{openFin('Add a friend',`<p class="note" style="margin:0
  $('frform').onsubmit=async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;const r=await addFriendCode($('frcode').value);b.disabled=false;if(!r.ok){$('frerr').textContent=r.reason;buzz([30,40,30]);return}
   closeFin();play('win');buzz([20,40,20]);const P=await names([r.id]);toast(`${(P[r.id]&&P[r.id].name)||'Friend'} added`);S.set('boardScope','friends');renderCompete()}};
 const openManageFriends=async()=>{const ids=friendIds();const P=await names(ids);
- openFin('Your friends',ids.length?`<ul class="frlist">${ids.map(id=>`<li><div class="av">${esc(((P[id]&&P[id].name)||'F')[0].toUpperCase())}</div><b>${esc((P[id]&&P[id].name)||'Friend')}</b><button class="btn sm" data-frrm="${esc(id)}">Remove</button></li>`).join('')}</ul>`:'<p class="note">No friends yet.</p>')};
+ openFin('Your friends',ids.length?`<ul class="frlist">${ids.map(id=>`<li><div class="av">${avIn(P,id,((P[id]&&P[id].name)||'F')[0].toUpperCase())}</div><b>${esc((P[id]&&P[id].name)||'Friend')}</b><button class="btn sm" data-frrm="${esc(id)}">Remove</button></li>`).join('')}</ul>`:'<p class="note">No friends yet.</p>')};
 document.addEventListener('click',async e=>{const sc=e.target.closest('[data-sc]');if(sc){S.set('boardScope',sc.dataset.sc);play('up');buzz(8);renderCompete();return}
  const ad=e.target.closest('[data-addf]');if(ad){ad.disabled=true;if(ad.closest('#finbody'))closeFin();await addFriendId(ad.dataset.addf);play('up');buzz(15);burst(ad,10);toast('Added to your friends');renderCompete();return}
  if(e.target.closest('#fradd')){openAddFriend();return}
@@ -3125,7 +3151,7 @@ const HP=new Set(hidPosts());const all=[];postDocs.forEach(p=>{if(isBlk(p.id))re
 if(!all.length){F.innerHTML=`<p class="note" style="margin:0">${cassets?'No posts yet. Share a gym pic, a PR video or your meal prep.':'No posts yet.'}</p>`;return}
 const P=await names([...new Set(all.map(x=>x.uid))]);const nm=id=>id===myId?'You':(P[id]&&P[id].name)||'Friend';const mine=new Set(myLikes());
 F.innerHTML=all.slice(0,25).map(x=>{const key=x.uid+':'+x.k,n=likeCount(key),on=mine.has(key);
-return`<div class="post"><div class="ph"><div class="av">${esc(nm(x.uid)[0].toUpperCase())}</div><div><b>${esc(nm(x.uid))}</b><span>${relT(x.t)}</span></div>${x.uid===myId?`<button class="x" data-pdel="${esc(x.k)}" aria-label="Delete post">×</button>`:`<button class="x pmore" data-pmore="${esc(key)}" data-uid="${esc(x.uid)}" data-name="${esc(nm(x.uid))}" aria-label="Report or block">⋯</button>`}</div>
+return`<div class="post"><div class="ph"><div class="av">${avIn(P,x.uid,nm(x.uid)[0].toUpperCase())}</div><div><b>${esc(nm(x.uid))}</b><span>${relT(x.t)}</span></div>${x.uid===myId?`<button class="x" data-pdel="${esc(x.k)}" aria-label="Delete post">×</button>`:`<button class="x pmore" data-pmore="${esc(key)}" data-uid="${esc(x.uid)}" data-name="${esc(nm(x.uid))}" aria-label="Report or block">⋯</button>`}</div>
 <div class="pm">${x.type==='video'?`<video src="${esc(x.url)}" controls playsinline preload="metadata"></video>`:`<img src="${esc(x.url)}" alt="" loading="lazy">`}</div>
 ${x.cap?`<p class="pc">${esc(x.cap)}</p>`:''}<div class="pa"><button class="lk" data-like="${esc(key)}" aria-pressed="${on}">${ICON.flame}<span>${n||''}</span>${on?'Fired up':'Fire'}</button></div></div>`}).join('')};
 const toJpeg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1440/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.85)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
@@ -3177,14 +3203,14 @@ se.innerHTML=`<div class="stepin"><div><b>${v.toLocaleString()}</b><span>your st
 else if(bm==='vol'){se.innerHTML=`<p class="note" style="margin:0 0 8px">Weight × reps for every set you tick this week. You've lifted <b>${fmtVol(weekVol())} lb</b>.</p>`}else se.innerHTML=''}}
 /* board */
 const owner=cuser?await cuser.isOwner().catch(()=>false):false;
-$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now(),me=p.id===myId,cn=cheersFor(p.id);return`<div class="lb${me?' me':''}"><span class="rk">${i+1}</span><div class="av">${esc(ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}${sc==='friends'&&!me?'':''}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day`:bm==='vol'?`${d.sets||0} sets`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'}`}</span></div><span class="sc">${BL(d)}</span>${me?`<span class="cheer" style="cursor:default" aria-label="${cn} cheers">${ICON.flame}<span>${cn||''}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cn||''}</span></button>`}${me?'<span class="umore-sp"></span>':`<button class="umore" data-umore="${esc(p.id)}" data-addok="${sc==='world'&&!FR.has(p.id)&&cdb?1:''}" data-name="${esc(nm(p.id))}" aria-label="More for ${esc(nm(p.id))}">⋯</button>`}${owner&&!me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
+$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now(),me=p.id===myId,cn=cheersFor(p.id);return`<div class="lb${me?' me':''}"><span class="rk">${i+1}</span><div class="av">${avIn(P,p.id,ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}${sc==='friends'&&!me?'':''}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day`:bm==='vol'?`${d.sets||0} sets`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'}`}</span></div><span class="sc">${BL(d)}</span>${me?`<span class="cheer" style="cursor:default" aria-label="${cn} cheers">${ICON.flame}<span>${cn||''}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cn||''}</span></button>`}${me?'<span class="umore-sp"></span>':`<button class="umore" data-umore="${esc(p.id)}" data-addok="${sc==='world'&&!FR.has(p.id)&&cdb?1:''}" data-name="${esc(nm(p.id))}" aria-label="More for ${esc(nm(p.id))}">⋯</button>`}${owner&&!me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
 if(sc==='friends'){const n=cur.filter(p=>p.id!==myId).length;$('cboard').insertAdjacentHTML('beforeend',`<div class="frfoot">${n?'':`<div class="frempty"><b>Compete with your friends</b><span>Add friends with their Dialed code, or tap + next to anyone on the World board.</span></div>`}<div class="frbtns"><button class="btn p" id="fradd">Add a friend</button><button class="btn" id="frshare">Share my code</button></div>${n?`<button class="lnk" id="frmanage">Manage friends (${friendIds().length})</button>`:''}</div>`)}
 try{renderReports(owner)}catch(_){}
 /* feed */
 const F=[];players.forEach(p=>{if(!isBlk(p.id))(p.d.events||[]).forEach(e=>F.push({id:p.id,...e}))});
 cheerDocs.forEach(c=>{if(!isBlk(c.id))(c.d.sent||[]).slice(-8).forEach(s=>{if(!isBlk(s.to))F.push({id:c.id,t:s.at,x:'cheered '+(s.to===myId?'you':nm(s.to))+' on',ch:1})})});
 F.sort((a,b)=>b.t-a.t);
-$('cfeed').innerHTML=F.length?F.slice(0,14).map(e=>`<div class="fe"><div class="av">${esc(ini(e.id))}</div><p><b>${esc(nm(e.id))}</b> ${esc(e.x)}<small>${relT(e.t)}</small></p></div>`).join(''):'<p class="note">Finished workouts, perfect days and cheers show up here.</p>';
+$('cfeed').innerHTML=F.length?F.slice(0,14).map(e=>`<div class="fe"><div class="av">${avIn(P,e.id,ini(e.id))}</div><p><b>${esc(nm(e.id))}</b> ${esc(e.x)}<small>${relT(e.t)}</small></p></div>`).join(''):'<p class="note">Finished workouts, perfect days and cheers show up here.</p>';
 /* new cheers toast */
 if(myId){const n=cheersFor(myId),seen=S.get('cheerSeen_'+WK,0);if(n>seen){S.set('cheerSeen_'+WK,n);if(seen||n){const from=cheerDocs.filter(c=>(c.d.sent||[]).some(s=>s.to===myId&&s.at>Date.now()-864e5)).map(c=>nm(c.id))[0];toast((from||'A friend')+' cheered you on!');play('win');buzz([20,40,20])}}}};
 $('compete').addEventListener('click',async e=>{const ch=e.target.closest('[data-cheer]'),rm=e.target.closest('[data-rm]');
@@ -3267,14 +3293,14 @@ const CHATAV='<span class="chav" aria-hidden="true">'+EMO.dialed.s+'</span>';
 const VERI='<svg class="veri" viewBox="0 0 24 24" aria-label="Verified"><path d="M12 2l2.4 1.8 3-.2.9 2.9 2.5 1.7-1 2.8 1 2.8-2.5 1.7-.9 2.9-3-.2L12 22l-2.4-1.8-3 .2-.9-2.9-2.5-1.7 1-2.8-1-2.8 2.5-1.7.9-2.9 3 .2z" fill="url(#dgB)"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const canReply=()=>true;
 const rName=id=>id===myId?'You':((chatNames[id]&&chatNames[id].name)||'Member');
-const loadNames=async()=>{const ids=[...new Set(replyDocs.map(d=>d.id))].filter(i=>i!==myId&&!chatNames[i]);if(!ids.length||typeof names!=='function')return;try{Object.assign(chatNames,await names(ids));renderChat()}catch(_){}};
+const loadNames=async()=>{const ids=[...new Set(replyDocs.map(d=>d.id))].filter(i=>!chatNames[i]);if(!ids.length||typeof names!=='function')return;try{Object.assign(chatNames,await names(ids));renderChat()}catch(_){}};
 const renderChatEntry=()=>{const L=newsMsgs(),last=L[L.length-1],u=chatUnread();
   const sub=!cdb?'Updates from the Dialed team show up here':last?esc((last.x||'GIF').replace(/:([a-z]+):/g,(m,k)=>EMO[k]?'':m).replace(/\s+/g,' ').trim().slice(0,70)||'New update'):chatOwner?'Post your first update':'No updates yet. Check back soon';
   const c=$('cchat');if(c){c.querySelector('small').innerHTML=sub;const b=c.querySelector('.chu');b.textContent=u>9?'9+':u;b.hidden=!u}
   const t=$('tchat');if(t){t.hidden=!u;if(u)t.querySelector('small').innerHTML=sub}
   const lb=$('livebtn');if(lb){lb.classList.toggle('ndot',u>0);lb.setAttribute('aria-label',u?'Dialed Live, '+u+' new':'Dialed Live')}};
 const replyHTML=(r,own)=>{const isOwn=own.has(r.by);const can=r.by===myId||chatOwner;
-  return'<div class="chr"><span class="chri'+(isOwn?' o':'')+'" aria-hidden="true">'+(isOwn?'':esc((rName(r.by)[0]||'M').toUpperCase()))+'</span><div class="chrb"><div class="chrh"><b>'+(isOwn?'Dialed':esc(rName(r.by)))+'</b>'+(isOwn?VERI:'')+'<time>'+chatTime(r.t)+'</time>'
+  return'<div class="chr"><span class="chri'+(isOwn?' o':'')+'" aria-hidden="true">'+(isOwn?'':avIn(chatNames,r.by,(rName(r.by)[0]||'M').toUpperCase()))+'</span><div class="chrb"><div class="chrh"><b>'+(isOwn?'Dialed':esc(rName(r.by)))+'</b>'+(isOwn?VERI:'')+'<time>'+chatTime(r.t)+'</time>'
    +(can?'<button class="chrdel'+(chatDel===r.rk?' arm':'')+'" data-rdel="'+esc(r.rk)+'">'+(chatDel===r.rk?'Tap to remove':'Remove')+'</button>':'')+'</div>'
    +(r.x?'<div class="chrx">'+chatText(r.x)+'</div>':'')+gifHTML(r.g)+'</div></div>'};
 const renderChat=()=>{const o=$('chatov');if(!o||o.hidden)return;const list=$('chatlist');const near=list.scrollHeight-list.scrollTop-list.clientHeight<120;
@@ -3805,7 +3831,7 @@ const opt=(k,v,t,s)=>`<button class="opt" data-k="${k}" data-v="${v}" aria-press
 let FEAT=Object.assign({w:true,f:true,m:true},S.get('feat',{}));
 const applyFeat=()=>{const b=document.body.classList;b.toggle('no-w',!FEAT.w);b.toggle('no-f',!FEAT.f);b.toggle('no-m',!FEAT.m);b.toggle('no-food',!FEAT.f&&!FEAT.m);
 const cur=(document.querySelector('nav button[aria-selected=true]')||{}).dataset;if(cur&&((cur.t==='train'&&!FEAT.w)||(cur.t==='meals'&&!FEAT.f&&!FEAT.m)))show('today')};
-const NEEDW=new Set();const okStep=i=>!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
+const NEEDW=new Set();const okStep=i=>!(typeof NEEDP!=='undefined'&&NEEDP.has(i)&&obSkipName)&&!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
 const stepFrom=(i,d)=>{i+=d;while(i>=0&&i<STEPS.length&&!okStep(i))i+=d;return i};
 const DISC=`<p><b>Dialed is not medical advice.</b> It gives general fitness and nutrition information and does not replace a doctor, registered dietitian or physical therapist.</p>
 <p><b>Talk to your doctor first</b> before starting any new exercise or diet program, especially if you have a health condition, injury or disability, are pregnant or postpartum, or take medication.</p>
@@ -3817,6 +3843,7 @@ const DISC=`<p><b>Dialed is not medical advice.</b> It gives general fitness and
 const dietList=()=>{try{return Object.entries(DIETS)}catch(_){return[]}};
 const STEPS=[
 ()=>`<div class="brandmark">${brandPair('iconL','icon')}</div><h2>Your all-in-one fitness tracker</h2><p class="lead">Stop juggling apps. Your training, food, runs and meal plans live in one place.</p><div class="feats6"><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg></span><b>Workouts</b><span>Built for your goal, with rest timers</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></span><b>AI food scan</b><span>Snap a meal, get calories and macros</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg></span><b>GPS runs</b><span>Live map, pace and splits</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg></span><b>Meal prep</b><span>Weekly plan and grocery list</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></span><b>AI coach</b><span>Ask anything, anytime</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5c0 3 1.5 4.5 3.5 4.5M16 6h3c0 3-1.5 4.5-3.5 4.5M12 12v4M9 20h6M10 16h4"/></svg></span><b>Challenges</b><span>Streaks and points with friends</span></div></div>`,
+()=>`<h2>What should we call you?</h2><p class="lead">Your name shows on leaderboards, the feed and Dialed Live. Use a nickname if you like.</p>${(ob.profStep=1,'')}${profFields()}`,
 ()=>`<h2>What do you want help with?</h2><p class="lead">Pick one or more. You can change this anytime in Settings.</p><div class="opts">${[['w','Workouts','A training plan that picks what to do each day'],['f','AI food tracking','Snap a photo, get calories and macros'],['m','Meal plans','Meal prep recipes and a grocery list']].map(([k,t,s])=>`<button class="opt" data-feat="${k}" aria-pressed="${!!FEAT[k]}"><div><b>${t}</b><span>${s}</span></div><span class="tick"></span></button>`).join('')}</div>`,
 ()=>`<h2>Do you have a workout plan?</h2><div class="opts">${opt('mode','build','Build one for me','A plan for your goal and sport, scheduled for you')}${opt('mode','own','I have my own plan','Enter your routine. We schedule it and track it')}</div>`,
 ()=>`<h2>What are you training for?</h2><p class="lead">Search your sport. Your workouts are built for it.</p><div class="ssearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sq" type="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. hockey, rugby, gym" value="${esc(sportQ)}" aria-label="Search sports"><button class="sx" id="sqx" aria-label="Clear" ${sportQ?'':'hidden'}>×</button></div><div id="sres">${sportResults()}</div>`,
@@ -3828,10 +3855,10 @@ const STEPS=[
 ()=>`<h2>Any injuries or physical limits?</h2><p class="lead">Describe them in your own words. Your workouts will be built around them.</p><textarea id="injtxt" rows="5" maxlength="400" placeholder="e.g. Torn ACL in my left knee last year, lower back gets sore with deadlifts, bad right shoulder">${esc(ob.injury||'')}</textarea><p class="note" style="margin-top:10px">Leave blank if you have none.</p>`,
 ()=>`<h2>Your training</h2><p class="lead">So your plan fits your level, schedule and equipment.</p><div class="obq">Experience</div><div class="opts seg3">${opt('lvl','beg','Beginner','Under 1 year')}${opt('lvl','int','Intermediate','1–3 years')}${opt('lvl','adv','Advanced','3+ years')}</div><div class="obq">Days per week</div><div class="opts row3 tight">${[2,3,4,5,6,7].map(d=>opt('days',d,d,'')).join('')}</div><div class="obq">Where you train</div><div class="opts seg3 seg4">${opt('eq','gym','Full gym','All equipment')}${opt('eq','db','Dumbbells','At home')}${opt('eq','bw','Bodyweight','No equipment')}${opt('eq','cali','Calisthenics','Bar and dip bars')}</div>${ob.days===7?'<p class="note" style="margin-top:10px">Day 7 is built in as active recovery.</p>':''}`,
 ()=>`<h2>Before you start</h2><div class="disc">${DISC}</div>${(needsDoc(ob)||/surgery|torn|tear|fracture|heart|pregnan|blood pressure/i.test(ob.injury||''))?'<div class="docwarn">Because of the condition you selected, get your doctor\'s OK before your first workout.</div>':''}<label class="agree"><input type="checkbox" id="agree" ${S.get('agree',null)?'checked':''}><span>I've read this and agree. I'll check with my doctor before starting.</span></label>`];
-const NEEDB=new Set(),NEEDF=new Set(),NEEDS=new Set();STEPS.forEach((f,i)=>{const s=f.toString();if(/dietary needs/.test(s))NEEDF.add(i);if(/AI food scanner/.test(s))NEEDS.add(i);if(/physical limits/.test(s)){NEEDW.add(i);NEEDB.add(i)}if(/training for\?|lifted\?|Days per week|Where do you train|have a workout plan/.test(s))NEEDW.add(i);if(/training for\?|lifted\?|Days per week|Where do you train/.test(s))NEEDB.add(i)});
+const NEEDP=new Set(),NEEDB=new Set(),NEEDF=new Set(),NEEDS=new Set();STEPS.forEach((f,i)=>{const s=f.toString();if(/What should we call you/.test(s))NEEDP.add(i);if(/dietary needs/.test(s))NEEDF.add(i);if(/AI food scanner/.test(s))NEEDS.add(i);if(/physical limits/.test(s)){NEEDW.add(i);NEEDB.add(i)}if(/training for\?|lifted\?|Days per week|Where do you train|have a workout plan/.test(s))NEEDW.add(i);if(/training for\?|lifted\?|Days per week|Where do you train/.test(s))NEEDB.add(i)});
 const renderOb=()=>{$('obbar').style.width=((step+1)/(STEPS.length+1)*100)+'%';
 $('obbody').innerHTML=STEPS[step]()+`<div class="ob-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div>`;$('onb').scrollTop=0};
-const openOb=()=>{step=0;$('onb').hidden=false;renderOb()};
+let obSkipName=false;const openOb=()=>{step=0;obSkipName=!!S.get('lbName','');profPending=null;$('onb').hidden=false;renderOb()};
 $('obbody').addEventListener('click',e=>{const ms=e.target.closest('[data-ms]');if(ms){const k=ms.dataset.ms,v=ms.dataset.v,a=new Set(ob[k]||[]);a.has(v)?a.delete(v):a.add(v);ob[k]=[...a];ms.setAttribute('aria-pressed',a.has(v));play('up');buzz(10);if(k==='lim'&&(v==='heart'||v==='preg')&&a.has(v))toast('Check with your doctor first');return}});
 $('obbody').addEventListener('click',e=>{const nd=e.target.closest('[data-nodiet]'),dm=e.target.closest('[data-ms="diet"]');if(nd){ob.diet=[];$('obbody').querySelectorAll('[data-ms="diet"]').forEach(b=>b.setAttribute('aria-pressed','false'));nd.setAttribute('aria-pressed','true');play('up');buzz(10);return}if(dm){const n=$('obbody').querySelector('[data-nodiet]');if(n)n.setAttribute('aria-pressed',String(!(ob.diet||[]).length))}});
 $('obbody').addEventListener('click',e=>{const fb=e.target.closest('[data-feat]');if(fb){const k=fb.dataset.feat;if(FEAT[k]&&Object.values(FEAT).filter(Boolean).length===1){toast('Pick at least one');return}FEAT[k]=!FEAT[k];S.set('feat',FEAT);fb.setAttribute('aria-pressed',FEAT[k]);applyFeat();play('up');buzz(12);if(FEAT[k])burst(fb,10);return}});
@@ -3840,6 +3867,7 @@ if(o){ob[o.dataset.k]=o.dataset.k==='days'?+o.dataset.v:o.dataset.v;
 if(o.dataset.k==='goal'){ob.gw=ob.goal==='muscle'?Math.round(ob.cw+10):ob.goal==='strength'?ob.cw:Math.round(ob.cw*0.9)}
 o.parentElement.querySelectorAll('.opt').forEach(b=>b.setAttribute('aria-pressed',b===o));play('up');buzz(15);burst(o,10);return}
 if(!n)return;
+if($('lbn')&&n.dataset.nav==='next'){const[v,err]=profCheck($('lbn').value);if(!v){toast(err);buzz([30,40,30]);$('lbn').focus();return}profSave(v).catch(()=>{})}
 if($('obcw')&&n.dataset.nav==='next'){const hf0=+$('obhf').value||0,ag0=+$('obage').value||0;const miss=[!(ob.sex==='m'||ob.sex==='f')&&'male or female',!(hf0>=4&&hf0<=7)&&'your height',!(ag0>=13&&ag0<=90)&&'your age'].filter(Boolean);if(miss.length){toast('Add '+miss.join(', ').replace(/, ([^,]*)$/,' and $1'));buzz([30,40,30]);return}}
 if($('obcw')){ob.cw=+$('obcw').value||ob.cw;ob.gw=+$('obgw').value||ob.gw;const hf=+$('obhf').value||0,hi=+$('obhi').value||0,ag=+$('obage').value||0;ob.ht=hf>=4&&hf<=7?hf*12+Math.min(11,Math.max(0,hi)):(ob.ht||0);ob.age=ag>=13&&ag<=90?ag:(ob.age||0)}
 if($('injtxt'))ob.injury=$('injtxt').value.trim().slice(0,400);if($('dietx'))ob.dietOther=$('dietx').value.trim().slice(0,120);
@@ -4204,9 +4232,33 @@ const openLegal=k=>openFin(LEGAL[k].t,`<div class="legal">${LEGAL[k].h}</div>`);
 
 
 /* phone app: your name on leaderboards (claude.ai uses your Claude name) */
-const openLbName=()=>{openFin('Leaderboard name',`<p class="note" style="margin:0 0 10px">Shown to everyone on Dialed’s leaderboards and feed. Use a nickname if you like.</p><input type="text" id="lbn" maxlength="30" value="${esc(S.get('lbName','')||'')}" placeholder="e.g. Maya Lifts" autocomplete="nickname"><button class="btn p" id="lbsave" style="width:100%;margin-top:12px">Save name</button>`);
-$('lbsave').onclick=async()=>{const v=($('lbn').value||'').trim().replace(/\s+/g,' ');if(v.length<2){toast('Use at least 2 characters');return}if(isBad(v)){toast('Pick a different name');return}
-try{const sb=await window.DialedSB();const{error}=await sb.rpc('set_display_name',{p_name:v});if(error)throw error;S.set('lbName',v);closeFin();toast('Name saved');try{renderCompete()}catch(_){}}catch(e){toast((e&&e.message)||'Couldn’t save. Try again')}}};
+/* ===== Profile: name + photo (setup step and Settings → Profile) ===== */
+const PROF_PHOTO=()=>!!(window.DIALED_NATIVE_BACKEND&&window.DIALED_PROFILE);
+var profPending=null;
+const squareJpeg=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const sz=Math.min(im.width,im.height),out=Math.min(512,sz),c=document.createElement('canvas');c.width=c.height=out;
+  c.getContext('2d').drawImage(im,(im.width-sz)/2,(im.height-sz)/2,sz,sz,0,0,out,out);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(),'image/jpeg',.86)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+const profPhotoHTML=()=>{const src=profPending?profPending.url:S.get('myPhoto',''),nm=(($('lbn')||{}).value||S.get('lbName','')||'').trim();
+  return src?`<img src="${esc(src)}" alt="Your profile photo">`:`<span>${esc((nm[0]||'?').toUpperCase())}</span>`};
+const profFields=()=>`<div class="pf">${PROF_PHOTO()?`<button type="button" class="pf-ph" id="pfph" aria-label="Choose a profile photo">${profPhotoHTML()}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><input type="file" id="pffile" accept="image/*" class="hid">
+  <button type="button" class="lnk pf-lnk" id="pfpick">${S.get('myPhoto','')||profPending?'Change photo':'Add a photo (optional)'}</button>`:''}
+  <label class="pf-l">Name<input type="text" id="lbn" maxlength="30" value="${esc(S.get('lbName','')||'')}" placeholder="e.g. Maya Lifts" autocomplete="nickname" autocapitalize="words"></label></div>`;
+const profCheck=v=>{v=(v||'').trim().replace(/\s+/g,' ');if(v.length<2)return[null,'Add your name (at least 2 letters)'];if(isBad(v))return[null,'Pick a different name'];return[v,'']};
+/* save: name first (local right away, server when it can), then the photo */
+const profSave=async v=>{const changed=v!==S.get('lbName','');S.set('lbName',v);
+  if(window.DIALED_PROFILE){if(changed||!S.get('lbNameSynced',0)){try{await DIALED_PROFILE.setName(v);S.set('lbNameSynced',1)}catch(e){S.set('lbNameSynced',0);if(e&&/characters|different name/i.test(e.message||''))throw e}}}
+  else if(changed&&window.DialedSB){const sb=await window.DialedSB();const{error}=await sb.rpc('set_display_name',{p_name:v});if(error)throw error}
+  if(profPending&&PROF_PHOTO()){const url=await DIALED_PROFILE.setPhoto(profPending.blob);S.set('myPhoto',url);profPending=null}};
+const profRefresh=()=>{const b=$('pfph');if(b)b.innerHTML=profPhotoHTML()+b.innerHTML.slice(b.innerHTML.indexOf('<i'));const l=$('pfpick');if(l)l.textContent=S.get('myPhoto','')||profPending?'Change photo':'Add a photo (optional)'};
+document.addEventListener('click',e=>{if(e.target.closest('#pfph,#pfpick')){const f=$('pffile');if(f)f.click()}});
+document.addEventListener('input',e=>{if(e.target.id==='lbn'&&!profPending&&!S.get('myPhoto',''))profRefresh()});
+document.addEventListener('change',async e=>{if(e.target.id!=='pffile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{const blob=await squareJpeg(f);profPending={blob,url:URL.createObjectURL(blob)};profRefresh();buzz(10)}catch(_){toast("Couldn't read that photo")}});
+const openLbName=()=>{profPending=null;openFin('Your profile',`<p class="note" style="margin:0 0 14px">Shown on leaderboards, the feed and Dialed Live. Use a nickname if you like.</p>${profFields()}<button class="btn p" id="lbsave" style="width:100%;margin-top:14px">Save</button>${PROF_PHOTO()&&S.get('myPhoto','')?'<button class="lnk" id="pfrm" style="display:block;margin:12px auto 0">Remove photo</button>':''}`);
+$('lbsave').onclick=async()=>{const[v,err]=profCheck($('lbn').value);if(!v){toast(err);return}const b=$('lbsave');b.disabled=true;b.innerHTML='<span class="spin"></span>Saving';
+try{await profSave(v);closeFin();toast('Profile saved');try{renderCompete()}catch(_){}try{renderSet()}catch(_){}}catch(e){b.disabled=false;b.textContent='Save';toast((e&&e.message)||'Couldn’t save. Try again')}};
+const rm=$('pfrm');if(rm)rm.onclick=async()=>{try{await DIALED_PROFILE.removePhoto();S.set('myPhoto','');toast('Photo removed');openLbName();try{renderCompete()}catch(_){}}catch(_){toast('Couldn’t remove. Try again')}}};
+/* retry the name if it was saved offline during setup */
+setTimeout(()=>{const n=S.get('lbName','');if(n&&!S.get('lbNameSynced',0)&&window.DIALED_PROFILE)DIALED_PROFILE.setName(n).then(()=>S.set('lbNameSynced',1)).catch(()=>{})},4000);
 if(window.DIALED_NATIVE_BACKEND){const r=$('stLbName');if(r){r.hidden=false}const inv=document.querySelector('ol.inv');if(inv){inv.innerHTML='<li>Send friends the App Store link to Dialed.</li><li>They set up their plan and turn on <b>Show me on leaderboards</b> in Settings.</li><li>Everyone on Dialed competes on the weekly leaderboards.</li>';const n=inv.nextElementSibling;if(n)n.textContent='Only your leaderboard name, points, workouts, streaks and cheers are shared. Meals, photos you don’t post, and weight stay private unless you turn on weight sharing.'}}
 const openDelete=()=>openFin('Delete account',`<p class="lead" style="margin-top:0">This permanently deletes your account and everything in it: your plan, workouts, meals, photos, weigh-ins, PRs and settings.</p>
 <div class="delbox">Deleting your account doesn't cancel an App Store or Google Play subscription. Cancel it first in <b>Manage subscription</b>.</div>
