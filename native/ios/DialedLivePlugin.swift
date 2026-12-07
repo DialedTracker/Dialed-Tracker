@@ -5,6 +5,7 @@
 import Foundation
 import Capacitor
 import ActivityKit
+import UIKit
 
 @objc(DialedLivePlugin)
 public class DialedLivePlugin: CAPPlugin, CAPBridgedPlugin {
@@ -12,6 +13,7 @@ public class DialedLivePlugin: CAPPlugin, CAPBridgedPlugin {
     public let jsName = "DialedLive"
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "supported", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "sync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "end", returnType: CAPPluginReturnPromise)
     ]
@@ -22,6 +24,23 @@ public class DialedLivePlugin: CAPPlugin, CAPBridgedPlugin {
         } else {
             call.resolve(["supported": false])
         }
+    }
+
+    /// For the in-app "Test Lock Screen timer" check
+    @objc func status(_ call: CAPPluginCall) {
+        var out: [String: Any] = [
+            "ios": UIDevice.current.systemVersion,
+            "plistKey": (Bundle.main.object(forInfoDictionaryKey: "NSSupportsLiveActivities") as? Bool) ?? false,
+            "extension": FileManager.default.fileExists(atPath: Bundle.main.bundlePath + "/PlugIns/DialedLive.appex")
+        ]
+        if #available(iOS 16.2, *) {
+            out["enabled"] = ActivityAuthorizationInfo().areActivitiesEnabled
+            out["running"] = Activity<DialedActivityAttributes>.activities.count
+            out["states"] = Activity<DialedActivityAttributes>.activities.map { "\($0.activityState)" }
+        } else {
+            out["enabled"] = false
+        }
+        call.resolve(out)
     }
 
     @objc func sync(_ call: CAPPluginCall) {
