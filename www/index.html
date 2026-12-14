@@ -1935,7 +1935,7 @@ html body .chri:has(img){padding:0!important;background:none!important}
 </section>
 <section id="start" data-tab="today">
 <div class="card" id="membership"></div>
-<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build pm4) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
+<div class="card about"><div class="ai" id="abicon"></div><div><div class="aw" id="abword"></div><p class="note" style="margin:6px 0 0">Version 1.0 (build la10) · Train hard. Eat right. Stay dialed in.</p><button class="btn sm" id="replay" style="margin-top:10px">Replay intro</button></div></div>
 <div class="card"><h3>Your goal</h3><p class="note" id="goalsum" style="margin:6px 0 12px"></p><button class="btn p" id="redo">Change my goal &amp; rebuild plan</button></div>
 <h2>Before day one</h2>
 <div class="card"><ul class="chk" id="setup"></ul></div>
@@ -2036,7 +2036,7 @@ window.claude={use:async n=>({db,user,assets,sample})[n]||null};
 </script>
 <script>
 {
-const BUILD='pm4';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
+const BUILD='la10';try{if(false&&localStorage.getItem('dl_build')!==BUILD){Object.keys(localStorage).filter(k=>k.startsWith('cut_')).forEach(k=>localStorage.removeItem(k));localStorage.setItem('dl_build',BUILD)}}catch(_){}
 const S={get(k,d){try{const v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('cut_'+k,JSON.stringify(v))}catch(e){}}};
 const $=id=>document.getElementById(id);
 const today=new Date().toISOString().slice(0,10);
@@ -2362,7 +2362,7 @@ el.innerHTML=`<div class="rr"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r
 el.hidden=false;rt.tot=secs;rt.end=Date.now()+secs*1000;clearInterval(rt.iv);rt.iv=setInterval(restTick,250);restTick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;if(b.dataset.rest==='skip'){clearInterval(rt.iv);rt.iv=0;$('rest').hidden=true}else{rt.end+=15000;rt.tot+=15;restTick()}buzz(8)});
 /* Live Activity: keeps the workout / run clock on the Lock Screen and in the Dynamic Island (iPhone app only) */
-let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null);return laP}catch(_){return null}};let laWarned=false;
+let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null)||(C.nativePromise?{supported:o=>C.nativePromise('DialedLive','supported',o||{}),status:o=>C.nativePromise('DialedLive','status',o||{}),sync:o=>C.nativePromise('DialedLive','sync',o||{}),end:o=>C.nativePromise('DialedLive','end',o||{})}:null);return laP}catch(_){return null}};let laWarned=false;
 let laKey='',laBusy=false,laAcc='';
 const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
 const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
@@ -2384,7 +2384,8 @@ const laTest=async()=>{const P=LAP();const row=(k,v,ok)=>`<div class="rpi" style
   try{const s2=await P.status();h+=row('Running now',(s2.running||0)+' '+(s2.states||[]).join(','),(s2.running||0)>0)}catch(_){}
   laKey='test';openFin('Lock Screen timer',`<p class="note" style="margin:0 0 10px">Swipe home now: a test timer should show at the top of the screen and on the Lock Screen. Screenshot this if anything is red.</p><div class="rpl">${h}</div><button class="btn" id="latestend" style="width:100%;margin-top:14px">End test</button>`);
   $('latestend').onclick=()=>{try{P.end()}catch(_){}laKey='';closeFin()}};
-{const r=document.getElementById('stLaTest');if(r&&LAP())r.hidden=false}window.DialedLiveSync=()=>{try{laSync()}catch(_){}};if(LAP()){try{LAP().end()}catch(_){}setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
+{const r=document.getElementById('stLaTest');if(r&&laNative())r.hidden=false}window.DialedLiveSync=()=>{try{laSync()}catch(_){}};function laNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(_){return false}}
+if(laNative()){setTimeout(()=>{try{const P=LAP();P&&P.end&&P.end().catch(()=>{})}catch(_){}},1500);setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
 
 /* today's workout: works out which session is scheduled today from the plan's weekly schedule */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
