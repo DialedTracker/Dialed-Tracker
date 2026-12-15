@@ -2335,8 +2335,12 @@ html.chrome:not(#_) body .fdhl b{background:linear-gradient(180deg,#FFFFFF 0%,#E
 .fdhist{height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--card);color:var(--ink);display:flex;align-items:center;gap:7px;font:600 14px var(--sysf);cursor:pointer}
 .fdhist svg,.fdback svg,.fdx svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 .fdpast{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:light-dark(#E8EEFF,#16213A);font-size:14px;color:var(--ink)}
-.fdlogbtn{width:100%;height:58px;border:0;border-radius:18px;background:var(--fire);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px var(--sysf);cursor:pointer;margin:0 0 22px}
-.fdlogbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.fdlogbtn{width:100%;height:58px;border:0;border-radius:18px;background:var(--fire);color:#fff;display:flex;align-items:center;justify-content:center;gap:10px;font:700 17px var(--sysf);cursor:pointer;margin:0 0 8px}
+.fdq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 22px}
+.fdq3 button{height:48px;border:0;border-radius:14px;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:7px;font:600 14px var(--sysf);cursor:pointer}
+.fdq3 svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html.chrome:not(#_) body .fdq3 button{background:var(--chplate)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 1px #050506}
+.fdlogbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 html.chrome:not(#_) body .fdlogbtn{background:var(--chbtn);color:#0B0C14;text-shadow:0 1px 0 rgba(255,255,255,.55)}
 .fdsec{display:flex;justify-content:space-between;align-items:baseline;margin:0 4px 8px}
 .fdsec b{font-size:17px;font-weight:700;color:var(--ink)}.fdsec span{font-size:13px;color:var(--mute)}
@@ -5421,11 +5425,11 @@ function mealRow(m){var id=E(m.id),open=String(openId)===String(m.id);
 function trackerHTML(m){var f=F(),vd=f.getVd(),isT=vd===f.today,M=f.getMeals(vd),o='';
  var lbl=isT?'Today':new Date(vd+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
  if(!isT)o+='<div class="fdpast"><span>Viewing '+E(lbl)+'</span><button type="button" class="fdlink" data-fdtoday>Back to today</button></div>';
- o+='<button type="button" class="fdlogbtn" data-fdlogsheet>'+PL+'Log food</button>';
+ o+='<button type="button" class="fdlogbtn" data-fdpickl="snap">'+CAM+'Snap a meal</button><div class="fdq3"><button type="button" data-fdpickl="search">'+SRCH+'Search</button><button type="button" data-fdpickl="describe">'+PEN+'Describe</button><button type="button" data-fdpickl="barcode">'+BAR+'Barcode</button></div>';
  var grp={};M.forEach(function(x){var k=MT.indexOf(x.type)>=0?x.type:'Snack';(grp[k]=grp[k]||[]).push(x)});
  var tot=M.filter(function(x){return x.status!=='analyzing'&&x.status!=='error'}).reduce(function(a,x){return a+(+x.cal||0)},0);
  o+='<div class="fdsec"><b>'+(isT?'Logged today':'Logged')+'</b><button type="button" class="fdhist" data-fdhist>'+CAL+'History</button></div>';
- o+=M.length?'<div class="fdlist">'+MT.filter(function(k){return grp[k]}).map(function(k){var c=grp[k].reduce(function(a,x){return a+(x.status&&x.status!=='done'?0:(+x.cal||0))},0);return '<div class="fdtype">'+(k==='Snack'?'Snacks':k)+' · '+c.toLocaleString()+' cal</div>'+grp[k].map(mealRow).join('')}).join('')+'</div>':'<div class="fdlist"><div class="fdempty0">Nothing logged '+(isT?'yet today':'on this day')+'.<br>Tap Log food to add a meal.</div></div>';
+ o+=M.length?'<div class="fdlist">'+MT.filter(function(k){return grp[k]}).map(function(k){var c=grp[k].reduce(function(a,x){return a+(x.status&&x.status!=='done'?0:(+x.cal||0))},0);return '<div class="fdtype">'+(k==='Snack'?'Snacks':k)+' · '+c.toLocaleString()+' cal</div>'+grp[k].map(mealRow).join('')}).join('')+'</div>':'<div class="fdlist"><div class="fdempty0">Nothing logged '+(isT?'yet today':'on this day')+'.<br>Snap, search or describe a meal to add it.</div></div>';
  if(isT&&m!=='track'){var pl=planned();if(pl.length){o+='<div class="fdsec"><b>Up next from your plan</b><span>'+pl.length+' left</span></div><div class="fdlist">'+pl.map(function(x,i){return '<div class="fdrow"><div class="fdrt"><small>'+(x.type==='Snack'?'Snack':x.type)+'</small><b>'+E(x.name)+'</b><span>'+x.cal+' cal · '+x.p+'g protein</span></div><button type="button" class="fdlog'+(i===0?' p':'')+'" '+x.attr+'>Log</button></div>'}).join('')+'</div>'}}
  if(m==='track')o+='<p style="text-align:center;margin:4px 0 22px"><button type="button" class="fdlink" data-fdv="choose">Want a meal plan? Set one up</button></p>';
  return o}
@@ -5534,7 +5538,7 @@ document.addEventListener('click',function(e){var t=e.target,f=F(),x;if(!f)retur
  if(x=t.closest('[data-fdm]')){setMode(x.dataset.fdm);return}
  if(t.closest('[data-fdlogsheet]')){openLogSheet();return}
  if(x=t.closest('[data-fdwhen]')){logType=x.dataset.fdwhen;$a('[data-fdwhen]').forEach(function(b){b.setAttribute('aria-pressed',String(b===x))});return}
- if(x=t.closest('[data-fdpickl]')){var k=x.dataset.fdpickl;window.__fdType={v:logType||'Snack',t:Date.now()};logType=null;f.closeFin();
+ if(x=t.closest('[data-fdpickl]')){var k=x.dataset.fdpickl;if(logType)window.__fdType={v:logType,t:Date.now()};logType=null;f.closeFin();
   if(k==='snap'){var sb=document.getElementById('scanbtn');if(sb)sb.click()}else{var q=$q('[data-ql="'+(k==='search'?'db':k==='describe'?'describe':'add')+'"]');if(q)q.click()}return}
  if(x=t.closest('[data-fdopen]')){var id=x.dataset.fdopen;openId=String(openId)===id?null:id;var y=scrollY;trk.innerHTML=trackerHTML(mode());scrollTo(0,y);return}
  if(x=t.closest('[data-fdedit]')){var c=hidden('.mcard[data-id="'+x.dataset.fdedit+'"]');if(c)c.click();return}
