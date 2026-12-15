@@ -2106,6 +2106,23 @@ html:not(#_) body #trk .tk-sheet{background:#0E1028!important;border-top-color:#
 html:not(#_) body main .playbtn .pbi,html:not(#_) body #exlist>.gwgo .pbi{display:none!important}
 html:not(#_) body #hprev{position:relative;display:flex;align-items:center;justify-content:center}
 html:not(#_) body #hprev::after{content:'DIALED';position:relative;z-index:2;font:800 28px var(--sysf);letter-spacing:.06em;color:#fff}
+/* ---- part 6: header buttons line up with the D, safe-area aware; one clean tab bar ---- */
+html:not(#_) body header #livebtn{top:calc(env(safe-area-inset-top) + 25px)!important;right:calc(16px + env(safe-area-inset-right))!important}
+html:not(#_) body header #gear{top:calc(env(safe-area-inset-top) + 25px)!important;right:calc(68px + env(safe-area-inset-right))!important}
+html:not(#_) body header .flpill{top:calc(env(safe-area-inset-top) + 29px)!important;right:calc(68px + env(safe-area-inset-right))!important}
+html:not(#_) body>nav{background:none!important;background-image:none!important;padding:0!important;border:0!important;border-radius:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;left:12px!important;right:12px!important;bottom:calc(14px + env(safe-area-inset-bottom))!important;padding-bottom:0!important}
+html:not(#_) body>nav::before,html:not(#_) body>nav::after,html:not(#_) body>nav .wrap::before,html:not(#_) body>nav .wrap::after{display:none!important}
+html:not(#_) body>nav .wrap{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:0!important;padding:6px!important;height:64px;box-sizing:border-box;align-items:center}
+html:not(#_) body>nav .wrap>*:not([data-t]){display:none!important}
+html:not(#_) body>nav .wrap [data-t]{width:100%!important;height:52px!important;min-height:52px!important;padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;outline:0}
+html:not(#_) body>nav .wrap [data-t]:not([aria-selected=true]){background:transparent!important}
+html:not(#_) body header .flpill,html:not(#_) body header #livebtn,html:not(#_) body header #gear{border:0!important;box-shadow:none!important;outline:0}
+html:not(#_) body .btn{border:0!important;box-shadow:none!important}
+html:not(#_) body .btn:not(.p):not(.gwgo):not(.playbtn){background:var(--card2)!important;color:var(--ink)!important}
+html:not(#_) body .seg button,html:not(#_) body .trseg button{border:0!important;box-shadow:none!important}
+html:not(#_) body header button.flpill{background:var(--card)!important;color:var(--ink)!important}
+html:not(#_) body header button.flpill.g{background:var(--red)!important;color:#fff!important}
+html:not(#_) body header button.flpill.g svg{stroke:#fff!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
