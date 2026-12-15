@@ -2197,6 +2197,62 @@ html:not(#_) body .flcal .g button.today b{background:var(--fire);color:#fff}
 html:not(#_) body .flcal .g button.today small{color:var(--ink)}
 html:not(#_) body .flcal .g button.today i{background:var(--red)}
 .flcal .nx{margin:10px 4px 0;font-size:13px;color:var(--mute)}
+
+/* ---- Fresh look, part 4: high-tech (black / white, glowing rings) ---- */
+html:not(#_){--bg:light-dark(#F2F3F7,#000000)!important;--card:light-dark(#FFFFFF,#141416)!important;--card2:light-dark(#EEF0F4,#1F1F23)!important;--ink:light-dark(#0B0C14,#F5F6FA)!important;--mute:light-dark(#6B7080,#9AA0B4)!important;--line:light-dark(#E4E5EC,#ffffff12)!important;--chromeLine:light-dark(#E1E3EA,#ffffff14)!important;--ok:light-dark(#16A34A,#22C55E)!important}
+html:not(#_) body::before{display:none!important;background:none!important}
+html:not(#_) body #coolsheet,html:not(#_) body #onb{background:#000!important}
+@media (prefers-color-scheme:light){html:not([data-theme=dark]):not(#_) body #onb{background:var(--bg)!important}}
+html[data-theme=light]:not(#_) body #onb{background:var(--bg)!important}
+html:not(#_) body>nav .wrap{background:light-dark(rgba(255,255,255,.92),rgba(22,22,26,.92))!important}
+/* small uppercase labels */
+.fllb{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)}
+.fllb i{width:8px;height:8px;border-radius:50%;flex:none}
+/* Today: three rings */
+html:not(#_) body .flcalc.fl3{gap:16px}
+.fllg{display:flex;flex-direction:column;gap:10px;min-width:0}
+.fllg b{display:block;margin-top:3px;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.1;color:var(--ink)}
+.fllg b span,.flmr b span{font-size:13px;font-weight:600;color:var(--mute)}
+/* Food: big ring + small macro rings */
+html:not(#_) body .flcalc.flfd{gap:14px}
+.flbig{position:relative;width:150px;height:150px;flex:none}
+.flbn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.flbn b{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.flbn small{margin-top:5px;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.flmrs{display:flex;flex-direction:column;gap:10px;min-width:0}
+.flmr{display:flex;align-items:center;gap:10px}
+.flmr svg{flex:none;overflow:visible}
+.flmr b{display:block;font-size:15px;font-weight:800;color:var(--ink)}
+@media (max-width:360px){.flbig,.flbig svg,.fl3>svg{width:128px!important;height:128px!important}.flbn b{font-size:26px}}
+/* Streak + weight tiles */
+html:not(#_) body .flpair .flst small{display:flex!important;justify-content:space-between;align-items:center;font-size:11px!important;font-weight:600!important;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)!important}
+.flst small em{font-style:normal;font-size:12px;font-weight:700;letter-spacing:0;color:#3B82F6}
+.flst small em.ok{color:#3B82F6}
+html:not(#_) body .flst .v b{font-family:var(--sysf)!important;font-size:28px!important;font-weight:800!important;letter-spacing:-.03em}
+.flspk{display:block;width:100%;height:30px;margin-top:8px}
+/* Up next: label + amber bolt chip */
+html:not(#_) body #today #todaywo{position:relative}
+html:not(#_) body #today #todaywo::before{font-size:11px!important;font-weight:600!important;letter-spacing:.02em;text-transform:uppercase}
+html:not(#_) body #today #todaywo::after{content:'';display:block!important;position:absolute;top:18px;right:18px;width:40px;height:40px;border-radius:12px;background:#F59E0B26 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F59E0B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 3L5 14h6l-1 7 8-11h-6z'/%3E%3C/svg%3E") center/22px no-repeat}
+html:not(#_) body #today #todaywo .tw-h,html:not(#_) body #today #todaywo .tw-meta{padding-right:52px}
+/* coloured icon chips */
+.flq button{--c:#3B82F6}.flq button:nth-child(2){--c:#8B5CF6}.flq button:nth-child(3){--c:#22C55E}
+html:not(#_) body .flq button{height:84px!important;border-radius:22px!important;gap:8px!important}
+html:not(#_) body .flq svg{width:34px!important;height:34px!important;padding:8px;box-sizing:border-box;border-radius:12px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);stroke-width:2}
+html:not(#_) body #meals .qlog .ql:not(.p){--c:#60A5FA}
+html:not(#_) body #meals .qlog .ql:not(.p):nth-child(3){--c:#8B5CF6}html:not(#_) body #meals .qlog .ql:not(.p):nth-child(4){--c:#F59E0B}
+html:not(#_) body #meals .qlog .ql:not(.p) svg{width:36px!important;height:36px!important;padding:8px!important;box-sizing:border-box;border-radius:12px!important;background:color-mix(in srgb,var(--c) 15%,transparent)!important;color:var(--c)!important;stroke:var(--c)!important}
+html:not(#_) body #meals .qlog .ql.p svg{width:36px!important;height:36px!important;padding:8px!important;box-sizing:border-box;border-radius:12px!important;background:rgba(255,255,255,.2)!important}
+/* Compete: rank ring */
+.flrk{display:flex;align-items:center;gap:16px}
+.flrk .rr{position:relative;width:96px;height:96px;flex:none}
+.flrk .rr div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.flrk .rr b{font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1;color:var(--ink)}
+.flrk .rr small{margin-top:3px;font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.flrk .pt{font-size:24px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}.flrk .pt span{font-size:13px;font-weight:600;color:var(--mute)}
+.flrk .sb{margin-top:4px;font-size:13px;color:var(--mute)}
+.flrk .tg{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}.flrk .tg span{padding:4px 8px;border-radius:8px;font-size:12px;font-weight:700;background:rgba(139,92,246,.15);color:#8B5CF6}
+html:not(#_) body #compete .cx-top.flrkon>*:not(.flrk){display:none!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -4855,10 +4911,23 @@ var tb=$q('nav [data-t=today] svg');if(tb)tb.innerHTML=ICO.home;
 var gear=$q('#gear');if(gear&&!$q('.flav',gear)){var sp=document.createElement('span');sp.className='flav';gear.appendChild(sp);gear.setAttribute('aria-label','Profile and settings')}
 var go=function(t,after){var b=$q('nav [data-t='+t+']');if(b)b.click();if(after)setTimeout(after,350)};
 function macros(){return [].slice.call(document.querySelectorAll('#meals .mac3 .mc')).map(function(e){var s=$q('.mcsub',e),m=String(s?s.textContent:'').match(/([\d.]+)\s*of\s*([\d.]+)/);return m?{e:+m[1],g:+m[2]}:null})}
+var GR={c:['#60A5FA','#2563EB','#3B82F6'],p:['#A78BFA','#7C3AED','#8B5CF6'],l:['#4ADE80','#16A34A','#22C55E'],a:['#FBBF24','#F59E0B','#F59E0B']};
+function rdefs(id){var o='<defs>';for(var k in GR)o+='<linearGradient id="'+id+k+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:'+GR[k][0]+'"/><stop offset="1" style="stop-color:'+GR[k][1]+'"/></linearGradient>';return o+'<filter id="'+id+'g" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"></feGaussianBlur><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope="0.7"></feFuncA></feComponentTransfer><feMerge><feMergeNode in="s"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs>'}
+function arc(id,cx,r,w,p,k){var C=2*Math.PI*r;p=Math.max(0,Math.min(1,p||0));return '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+GR[k][2]+'" stroke-opacity=".16" stroke-width="'+w+'"></circle>'+(p>0?'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="url(#'+id+k+')" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')" filter="url(#'+id+'g)"></circle>':'')}
+function fmt(n){return Math.round(n).toLocaleString()}
+function lbl(k,t){return '<span class="fllb"><i style="background:'+GR[k][2]+'"></i>'+t+'</span>'}
+function wkt(){var w=$q('#todaywo');if(!w)return {d:0,n:1,p:0,rest:false};var tx=w.textContent||'';if(/Rest day/.test(tx))return {d:0,n:0,p:0,rest:true};if(/exercises done/.test(tx))return {d:1,n:1,p:1};var b=$q('.tw-p b',w);var p=b?num(b.textContent)/100:0;return {d:0,n:1,p:p}}
 function ring(id){var cl=$q('#meals .ca-cal .cl'),m=String(cl?cl.textContent:'').replace(/,/g,'').match(/([\d.]+)\s*eaten.*?([\d.]+)\s*goal/),left=($q('#cleft')||{}).textContent||'0';
- var e=m?+m[1]:0,g=m?+m[2]:0,p=g?Math.min(1,e/g):0,C=314.2,mc=macros(),names=['Protein','Carbs','Fat'],cols=['var(--red)','var(--org)','#F59E0B'];
- var bars=names.map(function(n,i){var x=mc[i];return '<div class="flbar"><div class="t"><b>'+n+'</b><span>'+(x?Math.round(x.e)+' / '+Math.round(x.g)+'g':'–')+'</span></div><div class="tr"><i style="width:'+(x&&x.g?Math.min(100,Math.round(x.e/x.g*100)):0)+'%;background:'+cols[i]+'"></i></div></div>'}).join('');
- return '<div class="flcalc"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="'+left+' calories left"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--red)"/><stop offset="1" style="stop-color:var(--org)"/></linearGradient></defs><circle cx="60" cy="60" r="50" fill="none" stroke="var(--card2)" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="url(#'+id+')" stroke-width="11" stroke-linecap="round" stroke-dasharray="'+C+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'" transform="rotate(-90 60 60)"/><text x="60" y="63" text-anchor="middle" style="font-family:var(--sysf);font-weight:800;font-size:26px;fill:var(--ink)">'+left+'</text><text x="60" y="81" text-anchor="middle" style="font:700 10px var(--sysf);fill:var(--mute)">CAL LEFT</text></svg><div class="flbars">'+bars+'</div></div>'}
+ var e=m?+m[1]:0,g=m?+m[2]:0,p=g?Math.min(1,e/g):0,mc=macros(),pr=mc[0]||{e:0,g:0};
+ if(id==='flgT'){var w=wkt();
+  return '<div class="flcalc fl3"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Calories '+fmt(e)+' of '+fmt(g)+', protein '+Math.round(pr.e)+' of '+Math.round(pr.g)+' grams">'+rdefs(id)+arc(id,75,58,12,p,'c')+arc(id,75,42,12,pr.g?pr.e/pr.g:0,'p')+arc(id,75,26,12,w.rest?0:Math.max(w.p,w.d?1:0.0),'l')+'</svg><div class="fllg"><div>'+lbl('c','Calories')+'<b>'+fmt(e)+'<span> / '+(g?fmt(g):'–')+'</span></b></div><div>'+lbl('p','Protein')+'<b>'+Math.round(pr.e)+'g<span> / '+Math.round(pr.g)+'g</span></b></div><div>'+lbl('l','Workout')+'<b>'+(w.rest?'Rest<span> day</span>':w.d+'<span> / '+w.n+'</span>')+'</b></div></div></div>'}
+ var names=['Protein','Carbs','Fat'],ks=['p','a','p'];
+ var mr=names.map(function(n,i){var x=mc[i];return '<div class="flmr"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">'+arc(id,22,17,6,x&&x.g?x.e/x.g:0,ks[i])+'</svg><div>'+lbl(ks[i],n).replace(/<i[^>]*><\/i>/,'')+'<b>'+(x?Math.round(x.e)+'/'+Math.round(x.g)+'g':'–')+'</b></div></div>'}).join('');
+ return '<div class="flcalc flfd"><div class="flbig"><svg width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="'+left+' calories left">'+rdefs(id)+arc(id,75,58,14,p,'c')+'</svg><div class="flbn"><b>'+left+'</b><small>Cal left</small></div></div><div class="flmrs">'+mr+'</div></div>'}
+function spk(v,col,bars){if(!v.length)return '';var lo=Math.min.apply(0,v),hi=Math.max.apply(0,v),r=hi-lo||1,W=140,H=30;if(bars){var bw=W/v.length;return '<svg class="flspk" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+v.map(function(x,i){var h=Math.max(3,hi?x/hi*H:3);return '<rect x="'+(i*bw+2).toFixed(1)+'" y="'+(H-h).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="2" fill="'+col+'" fill-opacity="'+(i===v.length-1?1:.55)+'"></rect>'}).join('')+'</svg>'}
+ if(v.length<2)return '';var pts=v.map(function(x,i){return (i*W/(v.length-1)).toFixed(1)+','+(3+(1-(x-lo)/r)*(H-6)).toFixed(1)}).join(' ');var l=pts.split(' ').pop().split(',');return '<svg class="flspk" viewBox="-3 0 '+(W+6)+' '+H+'" aria-hidden="true"><polyline points="'+pts+'" fill="none" stroke="'+col+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></polyline><circle cx="'+l[0]+'" cy="'+l[1]+'" r="3" fill="'+col+'"></circle></svg>'}
+function rdl(k,d){try{var v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):d}catch(_){return d}}
+function wk7(){var o=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);var a=rdl('d_'+d,[]),b=rdl('m_'+d,[]);o.push((Array.isArray(a)?a.length:0)+(Array.isArray(b)?b.length:0))}return o}
 var today=$q('#today'),wo=$q('#todaywo'),last='';
 var top=document.createElement('div');top.id='flTop';
 var q=document.createElement('div');q.className='flq';
@@ -4871,11 +4940,12 @@ q.addEventListener('click',function(e){var b=e.target.closest('[data-fq]');if(!b
 top.addEventListener('click',function(e){if(e.target.closest('[data-flgo]'))go('log',function(){var w=$q('#wcard');if(w&&!/\d/.test(($q('#wbig')||{}).textContent||'')){w.classList.add('flform');var i=$q('#lw');if(i)i.focus()}})});
 function refresh(){try{
  var streak=($q('#hs1')||{}).textContent||'0',wb=($q('#wbig')||{}).textContent||'–',ww=($q('#wwk')||{}).textContent||'';
- var sig=[streak,wb,ww,($q('#cleft')||{}).textContent,($q('#meals .ca-cal .cl')||{}).textContent,JSON.stringify(macros())].join('|');
- if(sig!==last){last=sig;
+ var sig=[streak,wb,ww,(($q('#todaywo')||{}).textContent||'').length,($q('.tw-p b')||{}).textContent,($q('#cleft')||{}).textContent,($q('#meals .ca-cal .cl')||{}).textContent,JSON.stringify(macros())].join('|');
+ if(sig!==last){
   var wv=String(wb).replace(/\s*lb\s*$/,'');var wvh=/\d/.test(wv)?'<b>'+wv+'</b>':'<span class="fl1">Log your first weigh-in</span>';
-  top.innerHTML='<div class="card flring">'+ring('flgT')+'</div><div class="flpair"><button type="button" class="card flst" data-flgo="log"><small>Streak</small><span class="v"><b>'+streak+'</b><span>days</span></span></button><button type="button" class="card flst" data-flgo="log"><small>Weight</small><span class="v">'+wvh+'<span class="'+(/^[−-]/.test(ww)?'ok':'')+'">'+ww.replace(/\s*this week/,'')+'</span></span></button></div>';
-  var cc=$q('#meals .ca-cal');if(cc){cc.classList.add('flon');var f=$q('.flcalc',cc);var h=ring('flgF');if(f)f.outerHTML=h;else cc.insertAdjacentHTML('beforeend',h)}
+  var L=rdl('log',[]),wv9=(Array.isArray(L)?L:[]).slice(-9).map(function(x){return +x.w}).filter(function(x){return x>0});var dl=ww.replace(/\s*this week/,'').replace(/\s*lb/,'');
+  top.innerHTML='<div class="card flring">'+ring('flgT')+'</div><div class="flpair"><button type="button" class="card flst" data-flgo="log"><small><span>Streak</span></small><span class="v"><b>'+streak+'</b><span>days</span></span>'+spk(wk7(),'#22C55E',true)+'</button><button type="button" class="card flst" data-flgo="log"><small><span>Weight</span><em class="'+(/^[−-]/.test(ww)?'ok':'')+'">'+dl+'</em></small><span class="v">'+wvh+(/\d/.test(wv)?'<span>lb</span>':'')+'</span>'+spk(wv9,'#3B82F6',false)+'</button></div>';
+  last=sig;var cc=$q('#meals .ca-cal');if(cc){cc.classList.add('flon');var f=$q('.flcalc',cc);var h=ring('flgF');if(f)f.outerHTML=h;else cc.insertAdjacentHTML('beforeend',h)}
   var m3=$q('#meals .mac3');if(m3)m3.classList.add('flon');
  }
  var fa=gear&&$q('.flav',gear);if(fa){var rd=function(k){try{var v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):''}catch(_){return ''}};var nm=String(rd('lbName')||''),ph=String(rd('myPhoto')||'');var h2;if(ph){h2='<img alt="" src="'+ph.replace(/"/g,'&quot;')+'">'}else{h2=(nm.trim().charAt(0)||'').toUpperCase().replace(/[<>&"]/g,'')}if(fa.getAttribute('data-k')!==ph+'|'+nm){fa.setAttribute('data-k',ph+'|'+nm);fa.innerHTML=h2}}
@@ -5059,6 +5129,21 @@ function tick(){try{mount();if(!el)return;var on=$q('#log.on')||($q('nav [data-t
  var sig=[localStorage.getItem('cut_log'),localStorage.getItem('cut_goal'),localStorage.getItem('cut_m_'+iso(new Date())),Object.keys(localStorage).length,cv.clientWidth].join('|');
  if(on&&sig!==lastSig&&hoverI<0){lastSig=sig;draw()}}catch(_){}}
 tick();setInterval(tick,1500);
+}catch(_){}})();
+</script>
+<script>
+(function(){try{
+var $q=function(s,r){return (r||document).querySelector(s)};
+var top=$q('#compete .cx-top');if(!top)return;var box=document.createElement('div');box.className='flrk';top.appendChild(box);top.classList.add('flrkon');var last='';
+function f(){try{var pts=($q('#chpts')||{}).textContent||'0',rk=($q('#chrk')||{}).textContent||'–',rl=($q('#chrkl')||{}).textContent||'',lf=($q('#chleft')||{}).textContent||'',sb=($q('#chrank')||{}).textContent||'';
+ var sig=[pts,rk,rl,lf,sb].join('|');if(sig===last)return;last=sig;
+ var n=+((rl.match(/of\s+(\d+)/)||[])[1]||0),r=+(rk.replace('#','')||0),p=n&&r?Math.max(.06,1-(r-1)/n):0,C=2*Math.PI*40;
+ var g='<defs><linearGradient id="flrkg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:#A78BFA"/><stop offset="1" style="stop-color:#7C3AED"/></linearGradient><filter id="flrkf" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceGraphic" stdDeviation="3.5" result="b"></feGaussianBlur><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope="0.7"></feFuncA></feComponentTransfer><feMerge><feMergeNode in="s"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs>';
+ var svg='<svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true">'+g+'<circle cx="48" cy="48" r="40" fill="none" stroke="#8B5CF6" stroke-opacity=".16" stroke-width="10"></circle>'+(p?'<circle cx="48" cy="48" r="40" fill="none" stroke="url(#flrkg)" stroke-width="10" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'" transform="rotate(-90 48 48)" filter="url(#flrkf)"></circle>':'')+'</svg>';
+ var esc=function(t){return String(t).replace(/[<>&"]/g,'')};
+ box.innerHTML='<div class="rr">'+svg+'<div><b>'+esc(rk)+'</b><small>'+(n?'of '+n:'Rank')+'</small></div></div><div style="flex:1;min-width:0"><div class="pt">'+esc(pts)+'<span> pts</span></div><div class="sb">'+esc(sb||'Most points this week wins')+'</div>'+(lf?'<div class="tg"><span>'+esc(lf)+'</span></div>':'')+'</div>';
+}catch(_){}}
+f();setInterval(f,1000);
 }catch(_){}})();
 </script>
 <script src="vendor/leaflet/leaflet.js"></script>
