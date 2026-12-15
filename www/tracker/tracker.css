@@ -388,3 +388,44 @@ html body #trk .pm-sheet h3,html body #trk .pm-sheet h4,html body .pm-sheet h3,h
 html body #trk .pm-h,html body #trk .pm-ana .tk-h{color:#ffffff8c!important}
 html body #trk .pm-h span{color:#fff!important}
 html body #trk .pm-map{position:absolute!important;inset:0!important;height:100%!important;width:100%!important}
+
+/* ===== Fresh look: matches the Dialed premium redesign ===== */
+#trk{--num:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Archivo,system-ui,sans-serif!important;--dsp:var(--num)!important}
+#trk,#trk.pm-on{background:#0A0B1F!important}
+#trk .pm{background:linear-gradient(160deg,#05060F 0%,#0A0B24 50%,#140A2E 100%)!important}
+#trk .pm-hero b,#trk .pm-m .v,#trk .pm-mini b,#trk .tk-big b,#trk .tk-grid b,#trk .tk-start span,#trk .pm-cd b,#trk .ps-gv b,#trk .ps-start b{font-family:var(--num)!important;font-weight:800!important;letter-spacing:-.02em!important}
+#trk .pm-rt{position:relative;height:150px;margin:4px 0 8px;border-radius:22px;overflow:hidden;background:repeating-linear-gradient(115deg,transparent 0 46px,#ffffff0d 46px 54px),repeating-linear-gradient(25deg,transparent 0 70px,#ffffff08 70px 76px),#0C0E22;flex:none}
+#trk .pm-rt svg{position:absolute;inset:0;width:100%;height:100%}
+#trk .pm-rt svg path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}
+#trk .pm-rt .wait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 13px var(--num);color:#9AA0B4}
+#trk .pm-hero{margin:4px 0 8px!important}
+#trk .pm-hero b{font-size:clamp(64px,21vw,92px)!important;line-height:1!important;opacity:1!important;color:#F5F6FA}
+#trk .pm-hero span{letter-spacing:.1em!important;font-size:12px!important;color:#9AA0B4!important}
+#trk .pm-grid{gap:8px!important;border:0!important;margin:6px 0 0!important}
+#trk .pm-m{border:0!important;border-radius:18px;background:#ffffff0b;padding:12px 14px!important;text-align:left!important}
+#trk .pm-m .v{font-size:clamp(26px,8vw,32px)!important}
+#trk .pm-m .l{font-size:11px!important;letter-spacing:.05em!important;margin-top:4px!important}
+#trk .pm-m b{justify-content:flex-start!important}
+#trk .pm-grid.n3 .pm-m:last-child,#trk .pm-grid.n5 .pm-m:last-child{text-align:left!important}
+#trk .pm-cmp{margin:8px 0 0!important;padding:11px 16px!important;border-radius:14px;background:#ffffff0b}
+#trk .pm-main{background:var(--fire,linear-gradient(120deg,#3B82F6,#A855F7))!important;color:#fff!important;box-shadow:none!important}
+#trk .pm-main svg{fill:#fff!important}
+#trk .pm-ring .bg{stroke:#ffffff1f!important}
+#trk .pm-ring .fg{stroke:#fff!important}
+#trk .pm-side{background:#ffffff12!important;border:0!important;color:#F5F6FA!important}
+#trk .tk-x{background:#14162Bd9!important;border:0!important}
+#trk .ps-start{background:var(--fire,linear-gradient(120deg,#3B82F6,#A855F7))!important;box-shadow:none!important}
+/* fresh look: summary, history and sheets */
+#trk,#trk *{font-style:normal!important}
+#trk{font-family:var(--num)!important;background:#0A0B1F linear-gradient(160deg,#05060F 0%,#0A0B24 50%,#140A2E 100%)!important}
+#trk .tk-sheet{background:#0E1028!important;border-top:1px solid #ffffff12!important}
+#trk .tk-name{font:800 26px var(--num)!important;background:transparent!important;border:0!important;padding:4px 2px!important;letter-spacing:-.01em}
+#trk .tk-stats>*,#trk .tk-stat,#trk .tk-grid>*{background:#ffffff0b!important;border:0!important;border-radius:18px!important}
+#trk .tk-stats b,#trk .tk-stat b{font-family:var(--num)!important;font-weight:800!important;letter-spacing:-.02em!important}
+#trk .tk-chip{background:#14162Be6!important;font-family:var(--num)!important}
+#trk .tk-chip.ok{background:#16a34ae6!important}
+#trk .tk-btn{border:0!important;background:#ffffff12!important;font:700 17px var(--num)!important;border-radius:16px!important;min-height:54px!important}
+#trk .tk-btn.p{background:var(--fire,linear-gradient(120deg,#3B82F6,#A855F7))!important}
+#trk .tk-start{background:var(--fire,linear-gradient(120deg,#3B82F6,#A855F7))!important;box-shadow:none!important}
+#trk .tk-start span{font-family:var(--num)!important;font-weight:800!important;letter-spacing:.02em!important}
+#trk h2,#trk h3,#trk b{font-family:var(--num)}

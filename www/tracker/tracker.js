@@ -774,7 +774,7 @@ function renderPerf() {
     <div class="pm-top"><button class="tk-x" data-close aria-label="Minimize">${IC.down}</button>${sigHTML()}<span class="pm-state" id="pmState"></span><span class="sp"></span>
       <button class="tk-x" data-lock aria-label="Lock screen">${IC.lock}</button></div>
     <div class="pm-pager" id="pmPager">
-      <div class="pm-pg pm-dash" role="group" aria-label="Dashboard"><div class="pm-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
+      <div class="pm-pg pm-dash" role="group" aria-label="Dashboard"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="pm-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
         <div class="pm-goal" id="pmGoal" hidden></div><div class="pm-grid" id="pmGrid"></div><div class="pm-cmp" id="pmCmp" hidden></div></div>
       <div class="pm-pg pm-mapg" role="group" aria-label="Map"><div class="tk-map pm-map" id="tkmap"></div>
         <div class="pm-mini" id="pmMini"></div>
@@ -829,8 +829,11 @@ function ctlHTML() {
   return `<span class="pm-side ghost" aria-hidden="true"></span><button class="pm-main" data-pause aria-label="Pause">${A.goal ? ring : ''}${CTL.pause}</button><span class="pm-side ghost" aria-hidden="true"></span>`;
 }
 let ctlState = '';
+let rtAt = 0;
+function drawRt(force) { const h = $('#pmRt'); if (!h || !A) return; if (!force && nowMs() - rtAt < 3000) return; rtAt = nowMs(); const pv = preview(A.pts); h.innerHTML = pv.length > 1 ? routeSVG(pv, 358, 150) + '<i class="me"></i>' : '<span class="wait">Your route shows here</span>'; }
 function updatePerf() {
   if (!A || ui !== 'rec') return;
+  drawRt();
   const el = $('#trk'); if (!el || !el.querySelector('.pm')) { renderPerf(); return; }
   const s = $('#pmState'); if (s) { s.textContent = A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : ''; s.className = 'pm-state' + (A.state === 'auto' ? ' warn' : A.state === 'pause' ? ' on' : ''); }
   el.classList.toggle('pm-paused', A.state !== 'rec');
@@ -899,6 +902,7 @@ let lastGoalP = -1;
 function tick() {
   if (A) { autoPauseCheck(); pill(); if (A.state === 'rec') goalCheck(); }
   if (ui !== 'rec' || !A) return;
+  try { drawRt(); } catch (_) {}
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   set('tkDist', fmtD(A.dist));
   document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const k = m.dataset.mk; if (!METRICS[k]) return; let v; try { v = METRICS[k].v(); } catch (_) { v = ['–', '']; } const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });

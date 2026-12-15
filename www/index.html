@@ -2100,6 +2100,12 @@ html:not(#_) body .mpm .mk{color:var(--mute)!important;-webkit-text-fill-color:v
 html:not(#_) body .rcp-k span{background:var(--card2)!important;border:0!important;color:var(--ink)!important}
 html:not(#_) body .rcp-h{font:700 17px var(--sysf)!important;text-transform:none!important;letter-spacing:0!important;color:var(--ink)!important}
 .flpv{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line);font-size:15px}.flpv:first-of-type{border-top:0}.flpv span{color:var(--mute);white-space:nowrap}
+html:not(#_) body #trk,html:not(#_) body #trk .tk-nomap{background:#0A0B1F linear-gradient(160deg,#05060F 0%,#0A0B24 50%,#140A2E 100%)!important}
+html:not(#_) body #trk .tk-sheet{background:#0E1028!important;border-top-color:#ffffff12!important}
+/* ---- part 5: last details from the canvas ---- */
+html:not(#_) body main .playbtn .pbi,html:not(#_) body #exlist>.gwgo .pbi{display:none!important}
+html:not(#_) body #hprev{position:relative;display:flex;align-items:center;justify-content:center}
+html:not(#_) body #hprev::after{content:'DIALED';position:relative;z-index:2;font:800 28px var(--sysf);letter-spacing:.06em;color:#fff}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -4752,7 +4758,7 @@ var n=document.querySelector('nav');if(n&&window.MutationObserver)new MutationOb
 (function(){try{
 var $q=function(s,r){return (r||document).querySelector(s)};
 var num=function(t){return parseFloat(String(t||'').replace(/[^0-9.\-]/g,''))||0};
-var ICO={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',scale:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/>',shoe:'<path d="M3 10l1.4-2.2h3.2l1.7 1.6 2.3-1.2 2.3 3 5.3 1.5c1.4.4 2.3 1.4 2.3 2.7V16H3z"/><path d="M3 16v1.6c0 .5.4.9.9.9h17.2c.5 0 .9-.4.9-.9V16"/><path d="M10.2 11.8l1.4-.8M12 13.6l1.4-.8"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'};
+var ICO={cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',scale:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',shoe:'<path d="M3 10l1.4-2.2h3.2l1.7 1.6 2.3-1.2 2.3 3 5.3 1.5c1.4.4 2.3 1.4 2.3 2.7V16H3z"/><path d="M3 16v1.6c0 .5.4.9.9.9h17.2c.5 0 .9-.4.9-.9V16"/><path d="M10.2 11.8l1.4-.8M12 13.6l1.4-.8"/>',home:'<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>'};
 var svg=function(k){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>'};
 var tb=$q('nav [data-t=today] svg');if(tb)tb.innerHTML=ICO.home;
 var gear=$q('#gear');if(gear&&!$q('.flav',gear)){var sp=document.createElement('span');sp.className='flav';gear.appendChild(sp);gear.setAttribute('aria-label','Profile and settings')}
@@ -4860,6 +4866,19 @@ function hist(){
 }
 function tick(){try{cal()}catch(_){}try{hist()}catch(_){}}
 tick();setInterval(tick,1000);
+}catch(_){}})();
+</script>
+<script>
+(function(){try{
+var $q=function(s,r){return (r||document).querySelector(s)},$a=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+function kick(){var d=$q('#fldate');if(!d)return;var b=$q('nav [data-t][aria-selected=true]'),t=b?b.dataset.t:'today',txt=null;
+ if(t==='compete')txt='This week \u00b7 most points wins';
+ else if(t==='log'){try{var L=JSON.parse(localStorage.getItem('cut_log')||'[]');if(L&&L.length){var f=L.map(function(x){return x.d}).sort()[0];txt='Since '+new Date(f+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}}catch(_){}}
+ if(txt){if(d.textContent!==txt){d.dataset.fk='1';d.textContent=txt}}else if(d.dataset.fk){d.dataset.fk='';d.textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}}
+function food(){$a('#mlist .kc').forEach(function(k){var tn=[].slice.call(k.childNodes).filter(function(n){return n.nodeType===3});tn.forEach(function(n){if(/calories/.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(/\s*calories/,' kcal')})})}
+function seg(){var r=$q('#train [data-tm=run]');if(r){var tn=[].slice.call(r.childNodes).filter(function(n){return n.nodeType===3&&/Live run/.test(n.nodeValue)});tn.forEach(function(n){n.nodeValue=n.nodeValue.replace('Live run','Run')})}}
+function tick(){try{kick();food();seg()}catch(_){}}
+tick();setInterval(tick,800);
 }catch(_){}})();
 </script>
 <script src="vendor/leaflet/leaflet.js"></script>
