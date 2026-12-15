@@ -509,3 +509,5 @@ html:not(#_) body #trrun #runcard :is(.rc-u,.rc-seg,.rc-sh) button,html:not(#_) 
 html:not(#_) body #trrun #runcard .rc-u button[aria-pressed=true]{background:light-dark(#fff,#2C2C34)!important}
 html:not(#_) body #trrun #runcard .rc-u button{display:flex!important;align-items:center!important}
 html:not(#_) body #trrun #runcard .rc-sh button{height:auto!important;padding:0!important}
+
+.rc-lb,.rc-sh span{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:500!important}
