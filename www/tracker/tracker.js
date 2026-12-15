@@ -60,10 +60,11 @@ const ICON = {
   bike: '<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8h-7M14 5h3"/></svg>',
   walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 2 2 1 4M8 13l2-5h3l2 4 3 1M12 8l-1 7"/></svg>'
 };
-let settings = { unit: 'mi', autoPause: true, type: 'run', voice: true, mode: 'quick', goal: null, dash: null };
+let settings = { unit: 'mi', autoPause: true, type: 'run', voice: false, mode: 'quick', goal: null, dash: null };
 /* ---------- voice cues (spoken split and status updates, like a running coach) ---------- */
 const spokenT = ms => { let s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); s %= 60; const P = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; return [h ? P(h, 'hour') : '', m ? P(m, 'minute') : '', s || (!h && !m) ? P(s, 'second') : ''].filter(Boolean).join(' '); };
 function say(t) {
+  return; // voice cues removed
   if (!settings.voice) return;
   try { const S = window.speechSynthesis; if (!S || typeof SpeechSynthesisUtterance === 'undefined') return; S.cancel(); const u = new SpeechSynthesisUtterance(t); u.rate = 1.03; u.pitch = 1; S.speak(u); } catch (_) {}
 }
@@ -702,11 +703,11 @@ function renderSetupPanel() {
        <div class="ps-step"><button data-gs="-1" aria-label="Less">−</button><div class="ps-gv" aria-live="polite"><b>${gv}</b><span>${gu}</span></div><button data-gs="1" aria-label="More">+</button></div>`
     : mode === 'explore'
       ? `<p class="ps-note">Map first, with live distance back to your start. No targets, just go.</p>`
-      : `<p class="ps-note">Press start and go.<br>Auto-pause ${settings.autoPause ? 'on' : 'off'} · Voice ${settings.voice ? 'on' : 'off'} · ${settings.unit === 'mi' ? 'Miles' : 'Km'}</p>`;
+      : `<p class="ps-note">Press start and go.<br>Auto-pause ${settings.autoPause ? 'on' : 'off'} · ${settings.unit === 'mi' ? 'Miles' : 'Km'}</p>`;
   p.innerHTML = `<div class="ps-type" role="radiogroup" aria-label="Activity type" style="--i:${ti}"><i class="ind" aria-hidden="true"></i>${Object.keys(TYPES).map(k => `<button role="radio" data-type="${k}" aria-pressed="${type === k}">${ICON[k]}<span>${TYPES[k].n}</span></button>`).join('')}</div>
     <div class="ps-modes" role="tablist" aria-label="Session" style="--i:${mi}">${Object.keys(MODES).map(k => `<button role="tab" data-mode="${k}" aria-selected="${mode === k}">${MODES[k]}</button>`).join('')}<i class="ind" aria-hidden="true"></i></div>
     <div class="ps-detail">${detail}</div>
-    <div class="ps-go"><button class="ps-start" data-start aria-label="Start ${TYPES[type].n.toLowerCase()}"><span class="ring" aria-hidden="true"></span><b>START</b><small>${mode === 'goal' ? `${gv} ${gu} goal` : TYPES[type].n}</small></button></div>`;
+    <div class="ps-go"><button class="ps-start rc-start" data-start aria-label="Start ${TYPES[type].n.toLowerCase()}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><b>Start ${TYPES[type].verb.toLowerCase()}</b><small hidden>${mode === 'goal' ? `${gv} ${gu} goal` : TYPES[type].n}</small></button></div>`;
   p.querySelectorAll('[data-type]').forEach(b => b.onclick = () => { if (settings.type === b.dataset.type) return; settings.type = b.dataset.type; saveSettings(); haptic('light'); renderSetupPanel(); });
   p.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { if (settings.mode === b.dataset.mode) return; settings.mode = b.dataset.mode; saveSettings(); haptic('light'); renderSetupPanel(); });
   p.querySelectorAll('[data-gk]').forEach(b => b.onclick = () => { settings.goal.kind = b.dataset.gk; saveSettings(); haptic('light'); renderSetupPanel(); });
@@ -737,7 +738,7 @@ function openOptions() {
       <h3>Tracker</h3>
       <div class="pm-row"><span>Units</span><div class="pm-seg"><button data-u="mi" aria-pressed="${settings.unit === 'mi'}">Miles</button><button data-u="km" aria-pressed="${settings.unit === 'km'}">Km</button></div></div>
       <label class="pm-row"><span>Auto-pause<small>Pauses when you stop moving</small></span><input type="checkbox" class="pm-tg" data-k="autoPause" ${settings.autoPause ? 'checked' : ''}></label>
-      <label class="pm-row"><span>Voice guidance<small>Splits, pace and goal updates</small></span><input type="checkbox" class="pm-tg" data-k="voice" ${settings.voice ? 'checked' : ''}></label>
+
       <h4>${TYPES[t].n} dashboard <small>Pick up to 6</small></h4>
       <div class="pm-mets">${Object.keys(METRICS).filter(k => k !== 'back' && (!METRICS[k].only || METRICS[k].only.includes(t))).map(k => { const ok = metricOK(k, t), on = sel.includes(k) && ok;
         return `<button data-m="${k}" aria-pressed="${on}" ${ok ? '' : 'disabled'}>${metricName(k, t)}${!ok && k === 'cal' ? '<small>Log your weight first</small>' : ''}</button>`; }).join('')}</div>
@@ -1200,22 +1201,38 @@ async function openHistory() {
 async function renderCard() {
   const el = document.getElementById('runcard'); if (!el) return;
   const idx = await index(), now = new Date(), dw = (now.getDay() + 6) % 7, mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dw);
-  const wk = idx.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0);
-  const type = settings.type || 'run', mode = settings.mode || 'quick', g = settings.goal = { ...goalDefaults(), ...(settings.goal || {}) };
-  const [gv, gu] = goalLabel(g, type), live = A && A.state !== 'done';
-  const last = idx.find(a => a.preview && a.preview.length > 1);
+  const type = settings.type || 'run', live = A && A.state !== 'done';
+  const mine = idx.filter(a => (a.type || 'run') === type);
+  const wk = mine.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0), mov = wk.reduce((s, a) => s + (a.moving || 0), 0);
+  const isPace = TYPES[type].pace !== false;
   const rate = a => TYPES[a.type] && TYPES[a.type].pace === false ? `${((a.dist / UM()) / Math.max(1e-6, a.moving / 3600000)).toFixed(1)} ${settings.unit === 'mi' ? 'mph' : 'km/h'}` : `${paceStr(a.moving, a.dist)} /${UL()}`;
-  const startLbl = live ? 'Back to your run' : `Start ${TYPES[type].verb.toLowerCase()}`;
-  el.innerHTML = `<div class="frmap">${last ? routeSVG(last.preview, 358, 150) : ''}<span class="frpill"><i></i>${wk.length ? `This week · ${fmtD(dist)} ${UL()}` : 'Ready when you are'}</span></div>
-  <div class="frchips" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}">${k === 'bike' ? 'Ride' : TYPES[k].n}</button>`).join('')}</div>
-  <button class="btn p frgo" id="tkGo">${live ? '<span class="pbi rec" aria-hidden="true"></span>' : ''}<span>${startLbl}</span></button>
-  <div class="frrh"><h3>Recent ${type === 'bike' ? 'rides' : 'runs'}</h3><button class="lnk" id="tkAll">See all</button></div>
-  ${idx.length ? `<div class="frlist">${idx.slice(0, 3).map(a => `<button class="frrow" data-tkid="${esc(a.id)}"><span class="fric">${ICON[a.type] || ICON.run}</span><span class="frtx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short' })} · ${rate(a)}</small></span><span class="frd">${fmtD(a.dist)} ${UL()}</span></button>`).join('')}</div>` : `<p class="frnone">Your runs show up here after you finish one.</p>`}
-  <button class="lnk frunit" id="tkUnit">Show in ${settings.unit === 'mi' ? 'km' : 'miles'}</button>`;
-  el.querySelector('#tkGo').onclick = () => { if (!live && settings.mode !== 'quick') { settings.mode = 'quick'; saveSettings(); } openRecorder(); };
-  el.querySelector('#tkAll').onclick = () => openHistory();
-  el.querySelector('#tkUnit').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderCard(); };
-  el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
+  const per = [0, 0, 0, 0, 0, 0, 0]; wk.forEach(a => { const d = (new Date(a.start).getDay() + 6) % 7; per[d] += a.dist; });
+  const hi = Math.max(...per, 1), DL = 'MTWTFSS';
+  const bars = per.map((v, i) => `<div class="rc-b${i === dw ? ' on' : ''}"><div class="rc-bt"><i style="height:${v ? Math.max(8, Math.round(v / hi * 100)) : 0}%"></i></div><span>${DL[i]}</span></div>`).join('');
+  const noun = type === 'bike' ? 'rides' : type === 'walk' ? 'walks' : 'runs';
+  const avg = wk.length ? (isPace ? paceStr(mov, dist) : ((dist / UM()) / Math.max(1e-6, mov / 3600000)).toFixed(1)) : '–';
+  const startLbl = live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${TYPES[type].verb.toLowerCase()}`;
+  el.innerHTML = `<div class="rc-card rc-wk">
+      <div class="rc-h"><span class="rc-lb">This week</span><div class="rc-u" role="radiogroup" aria-label="Units"><button role="radio" data-u="mi" aria-pressed="${settings.unit === 'mi'}">mi</button><button role="radio" data-u="km" aria-pressed="${settings.unit === 'km'}">km</button></div></div>
+      <div class="rc-big"><b>${fmtD(dist)}</b><span>${UL()}</span></div>
+      <div class="rc-row"><div><b>${wk.length}</b><span>${noun}</span></div><div><b>${fmtT(mov)}</b><span>time</span></div><div><b>${avg}</b><span>${isPace ? 'avg /' + UL() : 'avg ' + (settings.unit === 'mi' ? 'mph' : 'km/h')}</span></div></div>
+      <div class="rc-bars" aria-hidden="true">${bars}</div>
+    </div>
+    <div class="rc-seg" role="radiogroup" aria-label="Activity type" style="--i:${Object.keys(TYPES).indexOf(type)}"><i class="ind" aria-hidden="true"></i>${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" ${live ? 'disabled' : ''}>${ICON[k]}<span>${k === 'bike' ? 'Ride' : TYPES[k].n}</span></button>`).join('')}</div>
+    <button class="rc-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}<b>${startLbl}</b></button>
+    <p class="rc-note">GPS starts after a 3-second countdown · Auto-pause ${settings.autoPause ? 'on' : 'off'}</p>
+    <div class="rc-sh"><span>Recent ${noun}</span>${idx.length ? '<button id="tkAll">See all</button>' : ''}</div>
+    ${mine.length ? `<div class="rc-card rc-list">${mine.slice(0, 4).map(a => `<button class="rc-it" data-tkid="${esc(a.id)}"><span class="rc-th">${a.preview && a.preview.length > 1 ? routeSVG(a.preview, 48, 48) : ICON[a.type] || ICON.run}</span><span class="rc-tx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${rate(a)}</small></span><span class="rc-d"><b>${fmtD(a.dist)}</b><small>${UL()}</small></span></button>`).join('')}</div>`
+      : `<div class="rc-card rc-empty">Your ${noun} show up here after you finish one.</div>`}`;
+  el.querySelector('#tkGo').onclick = async () => {
+    if (live) return openRecorder();
+    if (settings.mode !== 'quick') { settings.mode = 'quick'; saveSettings(); }
+    await openRecorder();
+    if (ui === 'setup' && !A) setTimeout(() => { if (ui === 'setup' && !A) countdown(); }, 250);
+  };
+  const all = el.querySelector('#tkAll'); if (all) all.onclick = () => openHistory();
+  el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (settings.unit === b.dataset.u) return; settings.unit = b.dataset.u; saveSettings(); haptic('light'); renderCard(); });
+  el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live || settings.type === b.dataset.frt) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
   el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) showSummary(r, false); });
 }
 
@@ -1223,7 +1240,7 @@ async function saveSettings() { await store.set(K.settings, settings); }
 
 /* ---------- startup: restore an activity that was in progress ---------- */
 async function boot() {
-  settings = { ...settings, ...((await store.get(K.settings)) || {}) };
+  settings = { ...settings, ...((await store.get(K.settings)) || {}) }; settings.voice = false;
   const saved = await store.get(K.active);
   if (saved && saved.v === 1 && saved.state !== 'done') {
     A = saved; rawBuf = [];

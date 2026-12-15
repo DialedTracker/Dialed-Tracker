@@ -2499,7 +2499,7 @@ const tone=(f,t0,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='
 const play=k=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
 if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(330,0,.1,.12)}else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.35,.22))}}catch(_){}};
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
-const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
+const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
 for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.PI*2*i/n+Math.random()*.5,dist=36+Math.random()*(n>20?220:34);d.className='burst';d.style.left=(x-4)+'px';d.style.top=(y-4)+'px';d.style.background=colors[i%colors.length];d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1400)};
 /* "Rate Dialed": Apple's own prompt, only after a win, at most every 4 months, never in the first 3 days */

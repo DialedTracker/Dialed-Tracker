@@ -429,3 +429,83 @@ html body #trk .pm-map{position:absolute!important;inset:0!important;height:100%
 #trk .tk-start{background:var(--fire,linear-gradient(120deg,#3B82F6,#A855F7))!important;box-shadow:none!important}
 #trk .tk-start span{font-family:var(--num)!important;font-weight:800!important;letter-spacing:.02em!important}
 #trk h2,#trk h3,#trk b{font-family:var(--num)}
+/* ===== High-tech look: run section ===== */
+/* Train > Run tab */
+html:not(#_) body #trrun #runcard{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important;color:var(--ink)!important}
+html:not(#_) body #trrun #runcard::after,html:not(#_) body #trrun #runcard::before{display:none!important}
+html:not(#_) body #trrun #runcard *{color:inherit;-webkit-text-fill-color:currentColor!important}
+html:not(#_) body #trrun .trintro{display:none!important}
+html:not(#_) body #trrun #runcard .rc-card{background:var(--card)!important;border-radius:24px;padding:18px}
+html:not(#_) body #trrun #runcard .rc-h{display:flex;justify-content:space-between;align-items:center}
+.rc-lb,.rc-sh span{font-size:11px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--mute)!important}
+html:not(#_) body #trrun #runcard .rc-u{display:flex;padding:3px;border-radius:12px;background:var(--card2)!important}
+html:not(#_) body #trrun #runcard .rc-u button{all:unset;box-sizing:border-box!important;height:28px!important;padding:0 12px!important;border-radius:9px!important;font:700 13px var(--sysf,system-ui)!important;color:var(--mute)!important;cursor:pointer!important}
+html:not(#_) body #trrun #runcard .rc-u button[aria-pressed=true]{background:light-dark(#fff,#2C2C34)!important;color:var(--ink)!important;box-shadow:light-dark(0 1px 3px #0000001a,none)!important}
+.rc-big{display:flex;align-items:baseline;gap:6px;margin-top:6px}
+.rc-big b{font:800 52px/1 var(--sysf,system-ui);letter-spacing:-.04em}
+.rc-big span{font-size:15px;font-weight:600;color:var(--mute)!important}
+.rc-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rc-row div{display:flex;flex-direction:column;gap:2px}
+.rc-row b{font:800 19px/1.1 var(--sysf,system-ui);letter-spacing:-.02em;white-space:nowrap}
+.rc-row span{font-size:12px;font-weight:600;color:var(--mute)!important}
+.rc-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.rc-b{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rc-bt{height:56px;width:100%;display:flex;align-items:flex-end;justify-content:center;border-radius:8px;background:var(--card2)}
+.rc-bt i{display:block;width:100%;border-radius:8px;background:linear-gradient(180deg,#60A5FA,#2563EB);box-shadow:0 0 10px #3B82F666}
+.rc-b span{font-size:11px;font-weight:600;color:var(--mute)!important}
+.rc-b.on span{color:#3B82F6!important}
+html:not(#_) body #trrun #runcard .rc-seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px;padding:4px;border-radius:18px;background:var(--card)!important}
+html:not(#_) body #trrun #runcard .rc-seg .ind{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/3);border-radius:14px;background:var(--card2);transform:translateX(calc(var(--i)*100%));transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+html:not(#_) body #trrun #runcard .rc-seg button{all:unset;position:relative!important;z-index:1!important;box-sizing:border-box!important;height:46px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;font:700 15px var(--sysf,system-ui)!important;color:var(--mute)!important;cursor:pointer!important}
+html:not(#_) body #trrun #runcard .rc-seg button[aria-pressed=true]{color:var(--ink)!important}
+html:not(#_) body #trrun #runcard .rc-seg button:disabled{opacity:.5!important}
+.rc-seg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_) body #trrun #runcard .rc-start{all:unset;box-sizing:border-box!important;width:100%!important;height:60px!important;margin-top:12px!important;border-radius:20px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:10px!important;background:linear-gradient(120deg,var(--red,#3B82F6),var(--org,#8B5CF6))!important;color:#fff!important;font:700 18px var(--sysf,system-ui)!important;cursor:pointer!important;box-shadow:0 8px 24px -8px color-mix(in srgb,var(--org,#8B5CF6) 70%,transparent)!important}
+html:not(#_) body #trrun #runcard .rc-start:active{transform:scale(.98)!important}
+.rc-start svg{width:22px!important;height:22px!important;fill:#fff!important}
+.rc-start .rc-dot{width:10px!important;height:10px!important;border-radius:50%!important;background:#F87171!important;box-shadow:0 0 0 4px #F8717140!important;animation:rcp 1.4s ease-in-out infinite!important}
+@keyframes rcp{50%{box-shadow:0 0 0 8px #F8717100}}
+html:not(#_) body #trrun #runcard .rc-note{display:block!important;margin:10px 4px 0;text-align:center;font-size:12px;color:var(--mute)!important}
+html:not(#_) body #trrun #runcard .rc-sh{display:flex;justify-content:space-between;align-items:center;margin:22px 6px 10px}
+html:not(#_) body #trrun #runcard .rc-sh button{all:unset;font:600 14px var(--sysf,system-ui)!important;color:light-dark(#4F46E5,#60A5FA)!important;cursor:pointer!important}
+html:not(#_) body #trrun #runcard .rc-list{padding:4px 14px}
+html:not(#_) body #trrun #runcard .rc-it{all:unset;box-sizing:border-box!important;width:100%!important;display:flex!important;align-items:center!important;gap:12px!important;min-height:68px!important;cursor:pointer!important}
+html:not(#_) body #trrun #runcard .rc-it+.rc-it{border-top:1px solid var(--line)!important}
+.rc-th{width:48px;height:48px;flex:none;border-radius:14px;background:var(--card2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.rc-th svg{width:48px;height:48px}
+.rc-th .tk-rsvg path{fill:none;stroke:#3B82F6;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 3px #3B82F699)}
+.rc-th>svg:not(.tk-rsvg){width:22px;height:22px;fill:none;stroke:#3B82F6;stroke-width:2}
+.rc-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.rc-tx b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rc-tx small,.rc-d small{font-size:12px;color:var(--mute)!important}
+.rc-d{display:flex;align-items:baseline;gap:3px}.rc-d b{font:800 17px var(--sysf,system-ui);letter-spacing:-.02em}
+html:not(#_) body #trrun #runcard .rc-empty{font-size:14px;color:var(--mute)!important;text-align:center;padding:22px}
+html:not(#_) body #trrun #runcard :is(.rc-u,.rc-seg,.rc-sh) button,html:not(#_) body #trrun #runcard :is(.rc-start,.rc-it){min-height:0!important;border:0!important}
+/* full-screen tracker: pure black, cleaner tiles */
+#trk,#trk.pm-on{background:#000!important}
+#trk .pm{background:#000!important}
+#trk .pm-cd{background:#000!important}
+#trk .pm-cd b{background:none!important;color:#F5F6FA!important;-webkit-text-fill-color:#F5F6FA!important;text-shadow:0 0 40px #8B5CF6aa}
+#trk .tk-sheet{background:#141416!important;border-top:0!important}
+#trk .pm-rt{background:repeating-linear-gradient(115deg,transparent 0 46px,#ffffff08 46px 54px),#0E0E10!important}
+#trk .pm-rt svg path{stroke:#3B82F6!important;filter:drop-shadow(0 0 6px #3B82F6aa)}
+#trk .pm-hero b{color:#F5F6FA!important;letter-spacing:-.045em!important}
+#trk .pm-hero span{font-size:11px!important;font-weight:600!important;letter-spacing:.06em!important}
+#trk .pm-m,#trk .pm-cmp,#trk .tk-stats>*,#trk .tk-stat,#trk .tk-grid>*{background:#141416!important;border-radius:20px!important}
+#trk .pm-m .l{font-weight:600!important;letter-spacing:.03em!important;color:#9AA0B4!important}
+#trk .pm-main{box-shadow:0 0 0 6px #8B5CF61f,0 10px 30px -6px #8B5CF699!important}
+#trk .pm-side{background:#1F1F23!important}
+#trk .tk-x,#trk .tk-chip{background:#1F1F23e6!important}
+#trk .pm-dots button{background:#ffffff33!important}
+#trk .pm-dots button[aria-selected=true],#trk .pm-dots button.on{background:#F5F6FA!important}
+#trk .ps{background:#000!important}
+#trk .ps-type{background:#141416!important;border-radius:18px}
+#trk .ps-type .ind{background:#2C2C34!important;box-shadow:none!important}
+#trk .ps-go{padding:4px 0 0}
+#trk .ps-start.rc-start{width:100%;height:60px;border-radius:20px;flex-direction:row;gap:10px;box-shadow:0 8px 24px -8px #8B5CF6b3!important}
+#trk .ps-start.rc-start svg{width:22px;height:22px;fill:#fff}
+#trk .ps-start.rc-start b{font:700 18px var(--num)!important;letter-spacing:0!important}
+html:not(#_) body #trrun #runcard :is(.rc-u,.rc-seg,.rc-sh) button,html:not(#_) body #trrun #runcard .rc-it{background:transparent!important}
+html:not(#_) body #trrun #runcard .rc-u button[aria-pressed=true]{background:light-dark(#fff,#2C2C34)!important}
+html:not(#_) body #trrun #runcard .rc-u button{display:flex!important;align-items:center!important}
+html:not(#_) body #trrun #runcard .rc-sh button{height:auto!important;padding:0!important}
