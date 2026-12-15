@@ -2182,6 +2182,21 @@ html:not(#_) body #compete details>summary::after{content:'\203A'!important;font
 html:not(#_) body #compete details[open]>summary::after{transform:rotate(90deg)}
 html:not(#_) body #compete .cx-lbc h3,html:not(#_) body #compete .card>h3,html:not(#_) body #compete details>summary{font:700 20px var(--sysf)!important;text-transform:none!important}
 html:not(#_) body #compete .lbm{border-bottom:0!important}
+/* calendar, cleaned up */
+html:not(#_) body #trlift .flcal{background:var(--card);border-radius:22px;padding:14px 12px 12px}
+html:not(#_) body .flcal .h{margin:0 4px 10px}
+html:not(#_) body .flcal .g{gap:2px}
+html:not(#_) body .flcal .g button{min-height:0;padding:4px 0 2px;border:0;border-radius:12px;background:none;display:flex;flex-direction:column;align-items:center;gap:5px}
+html:not(#_) body .flcal .g small{font:600 11px var(--sysf);color:var(--mute)}
+html:not(#_) body .flcal .g b{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px var(--sysf);color:var(--ink);background:var(--card2)}
+html:not(#_) body .flcal .g button.rest b{background:none;color:var(--mute);font-weight:600}
+html:not(#_) body .flcal .g i{display:block;width:5px;height:5px;border-radius:50%;background:var(--red);-webkit-line-clamp:unset}
+html:not(#_) body .flcal .g button.rest i{background:transparent}
+html:not(#_) body .flcal .g button.today{background:none}
+html:not(#_) body .flcal .g button.today b{background:var(--fire);color:#fff}
+html:not(#_) body .flcal .g button.today small{color:var(--ink)}
+html:not(#_) body .flcal .g button.today i{background:var(--red)}
+.flcal .nx{margin:10px 4px 0;font-size:13px;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -4922,7 +4937,8 @@ function cal(){
  var days=D.map(function(d,i){var e=sc.find(function(x){return x.dow===d});var dt=new Date(mon);dt.setDate(mon.getDate()+i);return {d:d,n:e?e.name:'',date:dt.getDate(),today:i===dw}});
  var sig=JSON.stringify(days)+'|'+shown+'|'+selDay;if(sig===calSig&&$q('.flcal',tl))return;calSig=sig;
  var el=$q('.flcal',tl);if(!el){el=document.createElement('div');el.className='flcal';tl.insertBefore(el,tl.firstChild)}
- el.innerHTML='<div class="h"><b>This week</b><button type="button" data-flcc>Change</button></div><div class="g">'+days.map(function(x,i){var cls=(x.today?'today ':'')+(x.n?'':'rest ')+'';return '<button type="button" class="'+cls+'" data-fli="'+i+'" aria-label="'+esc(x.d+': '+(x.n||'Rest'))+'"><small>'+x.d.charAt(0)+'</small><b>'+x.date+'</b><i>'+esc(x.n?short(x.n):'Rest')+'</i></button>'}).join('')+'</div>';
+ var nx=days.filter(function(x,i){return x.n&&i>dw}).slice(0,1)[0];
+ el.innerHTML='<div class="h"><b>This week</b><button type="button" data-flcc>Change</button></div><div class="g">'+days.map(function(x,i){var cls=(x.today?'today ':'')+(x.n?'':'rest ')+'';return '<button type="button" class="'+cls+'" data-fli="'+i+'" aria-label="'+esc(x.d+' '+x.date+': '+(x.n||'Rest'))+'"><small>'+x.d.charAt(0)+'</small><b>'+x.date+'</b><i aria-hidden="true"></i></button>'}).join('')+'</div><p class="nx">'+(days[dw].n?'Today: '+esc(short(days[dw].n)):'Today: rest day')+(nx?' \u00b7 Next: '+esc(nx.d)+', '+esc(short(nx.n)):'')+'</p>';
  el.onclick=function(e){
   if(e.target.closest('[data-flcc]')){try{window.__dl.openDays()}catch(_){var b=$q('#editplan');if(b)b.click()}return}
   var b=e.target.closest('[data-fli]');if(!b)return;var x=days[+b.dataset.fli];if(!x.n){try{window.__dl.openDays()}catch(_){}return}
