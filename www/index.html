@@ -1923,6 +1923,105 @@ html:not(#_) body #onb{background:#0A0B1F linear-gradient(160deg,#05060F 0%,#0A0
 @media (prefers-color-scheme:light){html:not([data-theme=dark]):not(#_) body #onb{background:var(--bg)!important}}
 html[data-theme=light]:not(#_) body #onb{background:var(--bg)!important}
 html:not(#_) body #onb .ob-top,html:not(#_) body #onb .ob-top .mesh{background:transparent!important}
+/* ---- Fresh look, part 3: same screens as the premium redesign ---- */
+/* background that stays put on iPhone too */
+html:not(#_),html:not(#_) body{background:var(--bg)!important;background-image:none!important}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]):not(#_) body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,#05060F 0%,#0A0B24 50%,#140A2E 100%)}}
+html[data-theme=dark]:not(#_) body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(160deg,#05060F 0%,#0A0B24 50%,#140A2E 100%)}
+/* header pill (Edit plan / Invite / Log weight) */
+html:not(#_) body header .flpill{position:absolute;top:46px;right:16px;z-index:3;height:36px;padding:0 14px;border-radius:18px;border:0;background:var(--card);color:var(--ink);font:600 13px var(--sysf);display:none;align-items:center;gap:6px;cursor:pointer}
+html:not(#_) body header .flpill.g{background:var(--red);color:#fff}
+html:not(#_) body header .flpill svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+html:not(#_) body.fl-pill header .flpill{display:flex}
+html:not(#_) body.fl-pill header #gear{display:none!important}
+/* Today: clean like the redesign */
+html:not(#_) body #today .card.hero,html:not(#_) body #today #finish{display:none!important}
+/* Food */
+html:not(#_) body #meals .fdtip,html:not(#_) body #meals #mlsum{display:none!important}
+html:not(#_) body #meals .flmp{border:0;background:none;color:light-dark(#4f46e5,#A5B4FC);font:600 14px var(--sysf);cursor:pointer;padding:0}
+html:not(#_) body #meals #mlist{background:var(--card);border-radius:22px;padding:2px 16px;margin-bottom:12px}
+html:not(#_) body #meals #mlist:empty{display:none}
+html:not(#_) body #meals #mlist .mgh{display:none!important}
+html:not(#_) body #meals #mlist .mcard{display:block!important;width:100%;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;margin:0!important;border-top:1px solid var(--line)!important}
+html:not(#_) body #meals #mlist .mcard:first-of-type,html:not(#_) body #meals #mlist .mgh:first-child+.mcard{border-top:0!important}
+html:not(#_) body #meals #mlist .mth,html:not(#_) body #meals #mlist .mm,html:not(#_) body #meals #mlist .kc svg{display:none!important}
+html:not(#_) body #meals #mlist .mbd{display:grid!important;grid-template-columns:1fr auto;align-items:center;min-height:54px;padding:8px 0!important;column-gap:12px}
+html:not(#_) body #meals #mlist .mt{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px;min-width:0}
+html:not(#_) body #meals #mlist .mt b{font-size:15px!important;font-weight:700!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+html:not(#_) body #meals #mlist .mt span{font-size:12px!important;color:var(--mute)!important}
+html:not(#_) body #meals #mlist .kc{grid-column:2;grid-row:1;font-size:15px!important;font-weight:700!important;color:var(--ink)!important;margin:0!important;white-space:nowrap}
+/* Train: workouts */
+html:not(#_) body #trlift:not([hidden]){display:flex;flex-direction:column}
+html:not(#_) body #trlift .trhead,html:not(#_) body #trlift #wk{display:none!important}
+html:not(#_) body #trlift #days{display:grid!important;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;margin:0 0 12px!important;order:1}
+html:not(#_) body #trlift #days button{min-height:62px;padding:6px 4px;border-radius:16px!important;border:0!important;background:var(--card)!important;color:var(--mute)!important;font:600 11px/1.25 var(--sysf)!important;text-align:center;white-space:normal}
+html:not(#_) body #trlift #days button[aria-pressed=true]{background:var(--red)!important;color:#fff!important}
+html:not(#_) body #trlift #exlist{order:2;display:flex!important;flex-direction:column;padding:16px!important}
+html:not(#_) body #trlift .safeline{order:3;margin:10px 4px 12px!important}
+html:not(#_) body #trlift #calicard{order:4}html:not(#_) body #trlift .trtips{order:5}
+html:not(#_) body #exlist>h3{font-size:21px!important;margin:0!important;padding-right:72px;line-height:1.2!important}
+html:not(#_) body #exlist>p.note{display:block!important;order:0;margin:3px 72px 8px 0!important;font-size:12px!important;color:var(--mute)!important}
+html:not(#_) body #exlist .fldone{position:absolute;right:16px;top:16px;text-align:right}
+html:not(#_) body #exlist .fldone b{display:block;font-family:var(--dsp);font-size:26px;font-weight:400;line-height:1}
+html:not(#_) body #exlist .fldone small{font-size:11px;color:var(--mute)}
+html:not(#_) body #exlist{position:relative}
+html:not(#_) body #exlist>.gwgo{order:50;margin:10px 0 0!important;width:100%}
+html:not(#_) body #exlist>*:not(h3):not(p.note):not(.ex):not(.gwgo):not(.fldone){order:60}
+html:not(#_) body #exlist .ex{order:1;display:flex!important;align-items:center;gap:12px;min-height:60px;padding:6px 0!important;margin:0!important;border:0!important;border-top:1px solid var(--line)!important;background:none!important}
+html:not(#_) body #exlist .ex>input[type=number],html:not(#_) body #exlist .ex .sets,html:not(#_) body #exlist .ex .sug{display:none!important}
+html:not(#_) body #exlist .ex .thumb{width:48px!important;height:48px!important;flex:none;border-radius:14px!important;background:var(--card2)!important}
+html:not(#_) body #exlist .ex>div:not(.sets):not(.sug){flex:1;min-width:0}
+html:not(#_) body #exlist .ex b{font-size:15px!important}
+html:not(#_) body #exlist .ex .s{font-size:12px!important;color:var(--mute)!important;margin-top:2px}
+html:not(#_) body #exlist .flck{width:26px;height:26px;flex:none;border-radius:50%;border:2px solid light-dark(#cfd2dc,#33374F);background:none;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+html:not(#_) body #exlist .flck.on{background:var(--red);border-color:transparent}
+html:not(#_) body #exlist .flck svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+html:not(#_) body #exlist .flck.on svg{opacity:1}
+/* Train: run */
+html:not(#_) body #runcard{background:none!important;padding:0!important}
+html:not(#_) body #runcard *{color:inherit!important;-webkit-text-fill-color:currentColor!important}
+html:not(#_) body #runcard{color:var(--ink)!important}
+html:not(#_) body #runcard .frmap{position:relative;height:150px;border-radius:24px!important;overflow:hidden;background:repeating-linear-gradient(115deg,transparent 0 46px,light-dark(#ffffff,#ffffff0d) 46px 54px),repeating-linear-gradient(25deg,transparent 0 70px,light-dark(#ffffffaa,#ffffff08) 70px 76px),light-dark(#e3e7f2,#0C0E22)!important}
+#runcard .frmap svg{position:absolute;inset:0;width:100%;height:100%}
+#runcard .frmap svg path{fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+html:not(#_) body #runcard .frpill{position:absolute;left:12px;top:12px;height:30px;padding:0 12px;border-radius:15px;background:light-dark(#ffffffe6,#0A0B24d9);display:flex;align-items:center;gap:8px;font:700 12px var(--sysf)}
+#runcard .frpill i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+html:not(#_) body #runcard .frchips{display:flex;gap:4px;margin:10px 0 0}
+html:not(#_) body #runcard .frchips button{height:34px;padding:0 14px;border-radius:17px!important;border:0;background:transparent!important;color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important;font:700 13px var(--sysf)}
+html:not(#_) body #runcard .frchips button[aria-pressed=true]{background:light-dark(#e6e8f0,#ffffff1f)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html:not(#_) body #runcard .frmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 0}
+html:not(#_) body #runcard .frmodes button{height:64px;padding:0 12px;border-radius:18px!important;border:2px solid transparent!important;background:var(--card)!important;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:3px;text-align:left}
+html:not(#_) body #runcard .frmodes button[aria-pressed=true]{border-color:var(--red)!important}
+#runcard .frmodes b{font:700 15px var(--sysf)}
+html:not(#_) body #runcard .frmodes small{font-size:12px;color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important}
+html:not(#_) body #runcard .frgo{width:100%;height:56px;margin:12px 0 0;font-size:17px!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html:not(#_) body #runcard .frgo *{color:#fff!important;-webkit-text-fill-color:#fff!important}
+#runcard .frrh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 8px}
+html:not(#_) body #runcard .frrh h3{font:700 20px var(--sysf)!important;margin:0!important;text-transform:none!important}
+html:not(#_) body #runcard .lnk{background:none!important;border:0!important;padding:0!important;color:light-dark(#4f46e5,#A5B4FC)!important;-webkit-text-fill-color:light-dark(#4f46e5,#A5B4FC)!important;font:600 14px var(--sysf)!important}
+#runcard .frlist{background:var(--card);border-radius:22px;padding:2px 14px}
+html:not(#_) body #runcard .frrow{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none!important;text-align:left}
+#runcard .frrow:first-child{border-top:0}
+#runcard .fric{width:36px;height:36px;border-radius:10px;background:var(--card2);display:flex;align-items:center;justify-content:center;flex:none}
+#runcard .fric svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#runcard .frtx{flex:1;min-width:0}#runcard .frtx b{display:block;font:700 15px var(--sysf)}
+html:not(#_) body #runcard .frtx small{display:block;margin-top:2px;font-size:12px;color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important}
+#runcard .frd{font:800 16px var(--sysf)}
+html:not(#_) body #runcard .frnone{display:block!important;margin:0;padding:16px;border-radius:22px;background:var(--card);font-size:14px;color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important}
+html:not(#_) body #runcard .lnk.frunit{display:block;margin:12px auto 0;background:none!important;font-size:13px!important;color:var(--mute)!important;-webkit-text-fill-color:var(--mute)!important}
+/* Compete */
+html:not(#_) body #compete.on{display:flex!important;flex-direction:column}
+html:not(#_) body #compete .cx-top{order:1}html:not(#_) body #compete .cx-lbc{order:2}html:not(#_) body #compete .cx-links{order:3}html:not(#_) body #compete>*{order:4}
+html:not(#_) body #compete .cx-top{order:1!important}html:not(#_) body #compete .cx-lbc{order:2!important}html:not(#_) body #compete .cx-links{order:3!important}
+html:not(#_) body #compete .cx-links{grid-template-columns:1fr!important}
+html:not(#_) body #compete .cx-links>*:nth-child(2){display:none!important}
+/* Stats: weigh-in form opens from the header pill */
+html:not(#_) body #log.on{display:flex!important;flex-direction:column}
+html:not(#_) body #log #wcard{order:1}html:not(#_) body #log #prcard{order:2}html:not(#_) body #log #mscard{order:3}html:not(#_) body #log #rankc{order:4}
+html:not(#_) body #log #wcard .sx-form{display:none!important}
+html:not(#_) body #log #wcard.flform .sx-form{display:flex!important}
+/* Compete: Dialed Live as a full-width row */
+html:not(#_) body #compete .cx-links>*:first-child{width:100%}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -4602,6 +4701,45 @@ function refresh(){try{
  var fa=gear&&$q('.flav',gear);if(fa){var rd=function(k){try{var v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):''}catch(_){return ''}};var nm=String(rd('lbName')||''),ph=String(rd('myPhoto')||'');var h2;if(ph){h2='<img alt="" src="'+ph.replace(/"/g,'&quot;')+'">'}else{h2=(nm.trim().charAt(0)||'').toUpperCase().replace(/[<>&"]/g,'')}if(fa.getAttribute('data-k')!==ph+'|'+nm){fa.setAttribute('data-k',ph+'|'+nm);fa.innerHTML=h2}}
 }catch(_){}}
 refresh();setInterval(refresh,1000);
+}catch(_){}})();
+</script>
+<script>
+(function(){try{
+var $q=function(s,r){return (r||document).querySelector(s)},$a=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+var hdr=$q('header'),pill=document.createElement('button');pill.type='button';pill.className='flpill';if(hdr)hdr.appendChild(pill);
+var PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+var CK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+var cur='';
+pill.addEventListener('click',function(){
+ if(cur==='train'){var e=$q('#editplan');if(e)e.click()}
+ else if(cur==='compete'){var l=$q('#compete .cx-links>*:nth-child(2)');if(l)l.click()}
+ else if(cur==='log'){var w=$q('#wcard');if(w){w.classList.add('flform');var i=$q('#lw');if(i){i.scrollIntoView({block:'center'});setTimeout(function(){i.focus()},150)}}}
+});
+function tabNow(){var b=$q('nav [data-t][aria-selected=true]');return b?b.dataset.t:'today'}
+function setPill(){var t=tabNow();if(t===cur)return;cur=t;
+ var map={train:['Edit plan',''],compete:[PLUS+'Invite','g'],log:[PLUS+'Log weight','g']},m=map[t];
+ document.body.classList.toggle('fl-pill',!!m);if(m){pill.innerHTML=m[0];pill.className='flpill'+(m[1]?' g':'')}}
+var ladd=$q('#ladd');if(ladd)ladd.addEventListener('click',function(){setTimeout(function(){var w=$q('#wcard');if(w)w.classList.remove('flform')},400)});
+function food(){
+ var hs=$a('#meals .rhead.fdh');var h=hs[1];if(h&&!$q('.flmp',h)){var b=document.createElement('button');b.type='button';b.className='flmp';b.textContent='Meal prep';b.onclick=function(){var p=$q('#prep');if(p)p.scrollIntoView({behavior:'smooth',block:'start'})};h.appendChild(b)}
+ var top=$q('#meals .ca-top'),ml=$q('#mlist');if(top&&ml&&top.previousElementSibling!==ml&&!top.dataset.flmv){top.dataset.flmv='1';ml.parentNode.insertBefore(top,ml.nextSibling)}
+}
+function train(){
+ var ex=$q('#exlist');if(!ex)return;var rows=$a('.ex',ex);if(!rows.length)return;
+ var note=$q(':scope>p.note',ex);if(note&&note.textContent.indexOf('Tap a circle')>-1)note.textContent='Tap a picture to see how it’s done';
+ var done=0,any=false;
+ rows.forEach(function(r){
+  var cbs=$a('.sets input[type=checkbox]',r),on=cbs.length&&cbs.every(function(c){return c.checked});if(on)done++;if(cbs.some(function(c){return c.checked}))any=true;
+  var ck=$q(':scope>.flck',r);if(!ck){ck=document.createElement('button');ck.type='button';ck.className='flck';ck.innerHTML=CK;var nm=($q('b',r)||{}).textContent||'exercise';ck.setAttribute('aria-label','Mark '+nm+' done');ck.onclick=function(){var c=$a('.sets input[type=checkbox]',r),all=c.every(function(x){return x.checked});c.forEach(function(x){if(x.checked===all)x.click()});setTimeout(train,50)};r.appendChild(ck)}
+  if(ck.classList.contains('on')!==!!on){ck.classList.toggle('on',!!on);ck.setAttribute('aria-pressed',on?'true':'false')}
+  var s=$q('.s',r),w=$q('input[type=number]',r);if(s){if(!s.dataset.flb)s.dataset.flb=s.textContent;var t=s.dataset.flb.replace(/ sets × /,' × ')+(w&&+w.value>0?' · last '+w.value+' lb':'');if(s.textContent!==t)s.textContent=t}
+ });
+ var d=$q(':scope>.fldone',ex);if(!d){d=document.createElement('div');d.className='fldone';ex.appendChild(d)}var dt='<b>'+done+'/'+rows.length+'</b><small>done</small>';if(d.innerHTML!==dt)d.innerHTML=dt;
+ var g=$q(':scope>.gwgo span:last-child',ex);if(g){var lt=any?'Continue workout':'Start workout';if(g.textContent!==lt&&/workout$/i.test(g.textContent))g.textContent=lt}
+}
+function tick(){try{setPill();food();train()}catch(_){}}
+tick();setInterval(tick,700);
+var n=$q('nav');if(n&&window.MutationObserver)new MutationObserver(function(){setTimeout(tick,30)}).observe(n,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
 }catch(_){}})();
 </script>
 <script src="vendor/leaflet/leaflet.js"></script>

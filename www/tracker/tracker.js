@@ -1196,18 +1196,24 @@ async function openHistory() {
 async function renderCard() {
   const el = document.getElementById('runcard'); if (!el) return;
   const idx = await index(), now = new Date(), dw = (now.getDay() + 6) % 7, mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dw);
-  const wk = idx.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0), mv = wk.reduce((s, a) => s + a.moving, 0);
-  const allRuns = wk.length && wk.every(a => a.type === 'run'), noun = n => allRuns ? `run${n === 1 ? '' : 's'}` : `activit${n === 1 ? 'y' : 'ies'}`;
-  const goBtn = A && A.state !== 'done' ? '<span class="pbi rec" aria-hidden="true"></span><span>Back to your run</span>' : '<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span><span>Start run</span>';
-  el.innerHTML = `<div class="rk2"><span class="cool-k">Live run</span>
-  ${wk.length ? `<h3 class="rk2-t">This week</h3><div class="rk2-s"><div><b>${fmtD(dist)}</b><span>${settings.unit === 'mi' ? 'miles' : 'km'}</span></div><div><b>${wk.length}</b><span>${noun(wk.length)}</span></div><div><b>${fmtT(mv)}</b><span>time</span></div></div>`
-    : `<h3 class="rk2-t">Track your run</h3><p class="rk2-p">GPS maps your route, distance and pace. Runs save automatically.</p>`}
-  <button class="btn p playbtn rk2-go" id="tkGo">${goBtn}</button></div>
-  ${idx.length ? `<div class="rk2-l"><span class="rk2-h">Recent</span><div class="runl">${idx.slice(0, 3).map(a => `<button class="runi" data-tkid="${esc(a.id)}">${routeSVG(a.preview, 74, 52)}<div><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small><span>${fmtD(a.dist)} ${UL()} · ${fmtT(a.moving)}</span></div></button>`).join('')}</div></div>` : ''}
-  <div class="runf"><button class="lnk" id="tkAll">Run history</button><button class="lnk" id="tkUnit">Show in ${settings.unit === 'mi' ? 'km' : 'miles'}</button></div>`;
+  const wk = idx.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0);
+  const type = settings.type || 'run', mode = settings.mode || 'quick', g = settings.goal = { ...goalDefaults(), ...(settings.goal || {}) };
+  const [gv, gu] = goalLabel(g, type), live = A && A.state !== 'done';
+  const last = idx.find(a => a.preview && a.preview.length > 1);
+  const rate = a => TYPES[a.type] && TYPES[a.type].pace === false ? `${((a.dist / UM()) / Math.max(1e-6, a.moving / 3600000)).toFixed(1)} ${settings.unit === 'mi' ? 'mph' : 'km/h'}` : `${paceStr(a.moving, a.dist)} /${UL()}`;
+  const startLbl = live ? 'Back to your run' : mode === 'goal' ? `Start ${gv} ${gu} ${TYPES[type].verb.toLowerCase()}` : `Start ${TYPES[type].verb.toLowerCase()}`;
+  el.innerHTML = `<div class="frmap">${last ? routeSVG(last.preview, 358, 150) : ''}<span class="frpill"><i></i>${wk.length ? `This week · ${fmtD(dist)} ${UL()}` : 'Ready when you are'}</span></div>
+  <div class="frchips" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}">${k === 'bike' ? 'Ride' : TYPES[k].n}</button>`).join('')}</div>
+  <div class="frmodes" role="radiogroup" aria-label="Session">${Object.keys(MODES).map(k => `<button role="radio" data-frm="${k}" aria-pressed="${mode === k}"><b>${MODES[k]}</b><small>${k === 'quick' ? 'Just go' : k === 'goal' ? `${gv} ${gu}` : 'No target'}</small></button>`).join('')}</div>
+  <button class="btn p frgo" id="tkGo">${live ? '<span class="pbi rec" aria-hidden="true"></span>' : ''}<span>${startLbl}</span></button>
+  <div class="frrh"><h3>Recent ${type === 'bike' ? 'rides' : 'runs'}</h3><button class="lnk" id="tkAll">See all</button></div>
+  ${idx.length ? `<div class="frlist">${idx.slice(0, 3).map(a => `<button class="frrow" data-tkid="${esc(a.id)}"><span class="fric">${ICON[a.type] || ICON.run}</span><span class="frtx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short' })} · ${rate(a)}</small></span><span class="frd">${fmtD(a.dist)} ${UL()}</span></button>`).join('')}</div>` : `<p class="frnone">Your runs show up here after you finish one.</p>`}
+  <button class="lnk frunit" id="tkUnit">Show in ${settings.unit === 'mi' ? 'km' : 'miles'}</button>`;
   el.querySelector('#tkGo').onclick = () => openRecorder();
   el.querySelector('#tkAll').onclick = () => openHistory();
   el.querySelector('#tkUnit').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderCard(); };
+  el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
+  el.querySelectorAll('[data-frm]').forEach(b => b.onclick = () => { if (live) return; settings.mode = b.dataset.frm; saveSettings(); haptic('light'); renderCard(); });
   el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) showSummary(r, false); });
 }
 
