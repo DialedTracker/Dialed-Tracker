@@ -1201,19 +1201,17 @@ async function renderCard() {
   const [gv, gu] = goalLabel(g, type), live = A && A.state !== 'done';
   const last = idx.find(a => a.preview && a.preview.length > 1);
   const rate = a => TYPES[a.type] && TYPES[a.type].pace === false ? `${((a.dist / UM()) / Math.max(1e-6, a.moving / 3600000)).toFixed(1)} ${settings.unit === 'mi' ? 'mph' : 'km/h'}` : `${paceStr(a.moving, a.dist)} /${UL()}`;
-  const startLbl = live ? 'Back to your run' : mode === 'goal' ? `Start ${gv} ${gu} ${TYPES[type].verb.toLowerCase()}` : `Start ${TYPES[type].verb.toLowerCase()}`;
+  const startLbl = live ? 'Back to your run' : `Start ${TYPES[type].verb.toLowerCase()}`;
   el.innerHTML = `<div class="frmap">${last ? routeSVG(last.preview, 358, 150) : ''}<span class="frpill"><i></i>${wk.length ? `This week · ${fmtD(dist)} ${UL()}` : 'Ready when you are'}</span></div>
   <div class="frchips" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}">${k === 'bike' ? 'Ride' : TYPES[k].n}</button>`).join('')}</div>
-  <div class="frmodes" role="radiogroup" aria-label="Session">${Object.keys(MODES).map(k => `<button role="radio" data-frm="${k}" aria-pressed="${mode === k}"><b>${MODES[k]}</b><small>${k === 'quick' ? 'Just go' : k === 'goal' ? `${gv} ${gu}` : 'No target'}</small></button>`).join('')}</div>
   <button class="btn p frgo" id="tkGo">${live ? '<span class="pbi rec" aria-hidden="true"></span>' : ''}<span>${startLbl}</span></button>
   <div class="frrh"><h3>Recent ${type === 'bike' ? 'rides' : 'runs'}</h3><button class="lnk" id="tkAll">See all</button></div>
   ${idx.length ? `<div class="frlist">${idx.slice(0, 3).map(a => `<button class="frrow" data-tkid="${esc(a.id)}"><span class="fric">${ICON[a.type] || ICON.run}</span><span class="frtx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short' })} · ${rate(a)}</small></span><span class="frd">${fmtD(a.dist)} ${UL()}</span></button>`).join('')}</div>` : `<p class="frnone">Your runs show up here after you finish one.</p>`}
   <button class="lnk frunit" id="tkUnit">Show in ${settings.unit === 'mi' ? 'km' : 'miles'}</button>`;
-  el.querySelector('#tkGo').onclick = () => openRecorder();
+  el.querySelector('#tkGo').onclick = () => { if (!live && settings.mode !== 'quick') { settings.mode = 'quick'; saveSettings(); } openRecorder(); };
   el.querySelector('#tkAll').onclick = () => openHistory();
   el.querySelector('#tkUnit').onclick = () => { settings.unit = settings.unit === 'mi' ? 'km' : 'mi'; saveSettings(); renderCard(); };
   el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
-  el.querySelectorAll('[data-frm]').forEach(b => b.onclick = () => { if (live) return; settings.mode = b.dataset.frm; saveSettings(); haptic('light'); renderCard(); });
   el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) showSummary(r, false); });
 }
 
