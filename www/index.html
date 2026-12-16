@@ -5033,6 +5033,7 @@ try{if(window.DialedSB){const sb=await window.DialedSB();const{data}=await sb.au
 try{const off=await P.getOfferings();const c=off&&off.current;const ps=pk=>pk&&pk.product&&pk.product.priceString;if(c){iapPrices={yearly:ps(c.annual),monthly:ps(c.monthly)};Object.keys(iapPrices).forEach(k=>{if(!iapPrices[k])delete iapPrices[k]});if(!$('onb').hidden&&$('paygo'))renderPay()}}catch(_){}
 return P})().catch(()=>null);return iapReady};
 const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};
+const rcErr=(e,d)=>{if(!e)return d;const u=e.underlyingErrorMessage||(e.userInfo&&(e.userInfo.underlyingErrorMessage||e.userInfo.NSUnderlyingError))||'';const c=e.readableErrorCode||e.code||'';return [e.message||d,u&&String(u)!==e.message?String(u):'',c?'('+c+')':''].filter(Boolean).join(' — ').slice(0,220)};
 const iapActive=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[RC.entitlement]);
 const iapSync=async()=>{const P=await iapInit();if(!P)return;try{const r=await P.getCustomerInfo();const ci=r&&r.customerInfo;const m=S.get('membership',null);
 if(iapActive(ci)){const pid=String(ci.entitlements.active[RC.entitlement].productIdentifier||'');S.set('membership',{plan:/year|annual/i.test(pid)?'yearly':'monthly',at:(m&&m.at)||today,store:true})}
@@ -5044,7 +5045,7 @@ const pk=(plan==='yearly'?cur.annual:cur.monthly)||(cur.availablePackages||[]).f
 const r=await P.purchasePackage({aPackage:pk});if(iapActive(r&&r.customerInfo)){S.set('membership',{plan,at:today,store:true});
 if(plan==='yearly'){try{const LN=Capacitor.Plugins.LocalNotifications;const at=new Date();at.setDate(at.getDate()+TRIAL_DAYS-1);at.setHours(10,0,0,0);await LN.schedule({notifications:[{id:300,title:'Your free trial ends tomorrow',body:`Your Dialed yearly plan starts tomorrow at ${priceOf('yearly')}. Cancel in Settings before then if you don’t want it.`,schedule:{at},channelId:'goals'}]})}catch(_){}}
 return 'ok'}toast('Purchase pending. You\'ll get access once it goes through');return 'pending'}
-catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message||''))))return 'cancel';toast(String((e&&e.message)||'Purchase failed'));return 'error'}};
+catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message||''))))return 'cancel';toast(rcErr(e,'Purchase failed'));return 'error'}};
 const iapRestore=async()=>{const P=await iapInit();if(!P){toast('Restore works in the App Store version of Dialed');return}
 try{const r=await P.restorePurchases();if(iapActive(r&&r.customerInfo)){await iapSync();play('win');toast('Purchases restored')}else toast('No active subscription found on this account')}catch(_){toast('Couldn\'t restore right now. Try again')}};
 const iapManage=async()=>{const P=await iapInit();let url=null;if(P){try{const r=await P.getCustomerInfo();url=r&&r.customerInfo&&r.customerInfo.managementURL}catch(_){}}
