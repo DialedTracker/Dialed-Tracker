@@ -796,6 +796,7 @@ function renderPerf() {
       <div class="dl-ins" id="dlIns" aria-live="polite"></div>
     </div>
     <div class="dl-sheet">
+      <button class="dl-grab" aria-label="Switch between map and stats"><i></i></button>
       <div class="dl-bar"><div><b id="tkDist">0.00</b><span>${UL()}</span></div><div><b id="dlBt">0:00</b><span>Time</span></div><div><b id="dlBp">–</b><span>${TYPES[A.type].pace ? 'Pace' : 'Speed'}</span></div></div>
       <div class="dl-ctl" id="pmCtl"></div>
     </div>
@@ -804,23 +805,63 @@ function renderPerf() {
   el.classList.add('tk-rec', 'pm-on');
   requestAnimationFrame(() => el.classList.add('pm-in'));
   const q = s => el.querySelector(s);
+  q('.pm').style.setProperty('--p', lview === 'map' ? '1' : '0');
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
   destroyMap(); splitMkN = 0; splitMks = []; map = mapInit($('#tkmap'), here, true);
   if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = q('[data-recenter]'); if (b) b.hidden = false; }); if (A.pts.length) drawRoute(false, true); else if (here) centerOn(here); }
   q('[data-close]').onclick = closeAll;
   q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
-  q('.dl-map').addEventListener('click', e => { if (lview === 'data' && !e.target.closest('button')) setView('map'); });
-  el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => pickMetric(b.dataset.mpick));
-  /* swipe the data panel down for the map, up for the data */
-  let y0 = null; const pmEl = q('.pm');
-  pmEl.addEventListener('touchstart', e => { if (e.target.closest('.dl-map .tk-map') && lview === 'map') return; y0 = e.touches[0].clientY; }, { passive: true });
-  pmEl.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 70 && lview === 'data') setView('map'); else if (dy < -70 && lview === 'map') setView('data'); }, { passive: true });
+  q('.dl-map').addEventListener('click', e => { if (lview === 'data' && !e.target.closest('button') && !swiped()) setView('map'); });
+  el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => { if (!swiped()) pickMetric(b.dataset.mpick); });
+  const gb = q('.dl-grab'); if (gb) gb.onclick = () => { if (!swiped()) setView(lview === 'map' ? 'data' : 'map'); };
+  bindSwipe(q('.pm'));
   ctlState = ''; updatePerf(); updateSignal();
   setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
 }
-function setView(v) {
-  if (v === lview) return; lview = v; haptic('light');
+/* drag the stats down to open the map; drag the bottom bar up to bring the stats back.
+   The screen follows your finger and settles on whichever view you let go closer to. */
+let swipeAt = 0;
+const swiped = () => nowMs() - swipeAt < 350;
+function bindSwipe(pmEl) {
+  if (!pmEl) return;
+  let st = null;
+  const travel = () => Math.max(200, pmEl.clientHeight - (pmEl._top0 || 220));
+  const setP = p => { pmEl.style.setProperty('--p', p.toFixed(4)); };
+  let mapRaf = 0; const kickMap = () => { if (mapRaf) return; mapRaf = requestAnimationFrame(() => { mapRaf = 0; try { map && map.invalidateSize({ pan: false }); } catch (_) {} }); };
+  pmEl.addEventListener('pointerdown', e => {
+    if (locked || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    const t = e.target;
+    const ok = lview === 'map' ? !!t.closest('.dl-sheet') : !!(t.closest('.dl-data') || t.closest('.dl-map') || t.closest('.dl-sheet'));
+    if (!ok || t.closest('.dl-pick')) return;
+    if (lview === 'data' && !pmEl._top0) pmEl._top0 = pmEl.querySelector('.dl-map').getBoundingClientRect().height;
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, t: nowMs(), p0: lview === 'map' ? 1 : 0, drag: false, p: lview === 'map' ? 1 : 0, ly: e.clientY, lt: nowMs(), v: 0 };
+  });
+  pmEl.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.drag) {
+      if (Math.abs(dy) < 8 || Math.abs(dy) < Math.abs(dx)) { if (Math.abs(dx) > 14) st = null; return; }
+      st.drag = true; pmEl.classList.add('dl-drag'); try { pmEl.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    e.preventDefault();
+    const now = nowMs(); if (now > st.lt) { st.v = 0.7 * st.v + 0.3 * ((e.clientY - st.ly) / (now - st.lt)); st.ly = e.clientY; st.lt = now; }
+    let p = st.p0 + dy / travel();
+    if (p < 0) p = p / 3; if (p > 1) p = 1 + (p - 1) / 3;      // a little give past the ends
+    st.p = p; setP(Math.max(-0.08, Math.min(1.08, p))); kickMap();
+  });
+  const end = e => {
+    if (!st || (e && e.pointerId !== st.id)) return;
+    const s0 = st; st = null; if (!s0.drag) return;
+    swipeAt = nowMs(); pmEl.classList.remove('dl-drag');
+    const toMap = s0.p0 === 0 ? (s0.p > 0.22 || s0.v > 0.45) : !(s0.p < 0.78 || s0.v < -0.45);
+    setView(toMap ? 'map' : 'data', true);
+  };
+  pmEl.addEventListener('pointerup', end); pmEl.addEventListener('pointercancel', end);
+}
+function setView(v, fromSwipe) {
   const pmEl = $('#trk .pm.dl'); if (!pmEl) return;
+  pmEl.style.setProperty('--p', v === 'map' ? '1' : '0');
+  if (v === lview) return; lview = v; haptic('light');
   pmEl.classList.toggle('v-map', v === 'map'); pmEl.classList.toggle('v-data', v === 'data');
   ctlState = ''; updatePerf();
   const t0 = nowMs(); const step = () => { try { map && map.invalidateSize({ pan: false }); } catch (_) {} if (nowMs() - t0 < 520) requestAnimationFrame(step); else { try { const h = A && A.pts.length ? A.pts[A.pts.length - 1] : gpsFix ? [gpsFix.lat, gpsFix.lon] : null; if (follow && h && map) map.setView([h[0], h[1]], map.getZoom(), { animate: true }); } catch (_) {} } };

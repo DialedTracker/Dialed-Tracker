@@ -641,7 +641,6 @@ html:not(#_) body #trrun #runcard .rc-hero.live b{margin-right:26px!important}
 /* ======== Dialed Live v4: the Dial ======== */
 #trk .pm.dl{display:block;background:#050608!important;--ln:#ffffff17;--mu:#ffffff8f;--ac:var(--g1b,#3B82F6);--ac2:var(--g1a,#93C5FD);font-family:'Fira Sans',system-ui,sans-serif;color:#fff;--top:calc(env(safe-area-inset-top) + 168px)}
 #trk .dl .dl-map{position:absolute;left:0;right:0;top:0;height:var(--top);overflow:hidden;background:#0b0d12;transition:height .52s cubic-bezier(.32,.72,0,1);-webkit-mask-image:linear-gradient(#000 72%,transparent);mask-image:linear-gradient(#000 72%,transparent);cursor:pointer}
-#trk .dl.v-map .dl-map{height:100%;-webkit-mask-image:none;mask-image:none;cursor:auto}
 #trk .dl .dl-map .pm-map{position:absolute!important;inset:0!important;height:auto!important}
 #trk .dl .dl-map .tk-map::after{display:none}
 #trk .dl .dl-map .pm-rt{position:absolute;inset:0;display:grid;place-items:center;padding:calc(env(safe-area-inset-top) + 56px) 40px 24px}
@@ -663,7 +662,6 @@ html:not(#_) body #trrun #runcard .rc-hero.live b{margin-right:26px!important}
 #trk .dl .tk-sig{background:rgba(5,6,8,.74);border:1px solid var(--ln);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 /* data view */
 .dl-data{position:absolute;left:0;right:0;top:calc(var(--top) - 18px);bottom:calc(env(safe-area-inset-bottom) + 96px);display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;transition:opacity .32s ease,transform .52s cubic-bezier(.32,.72,0,1)}
-.dl.v-map .dl-data{opacity:0;transform:translateY(70px);pointer-events:none}
 .dl-dialw{position:relative;width:min(80vw,38vh,330px);aspect-ratio:1;flex:none}
 .dl-dial{position:absolute;inset:0;width:100%;height:100%}
 .dl-dial line{stroke:#ffffff24;stroke-width:3;stroke-linecap:round;transition:stroke .35s ease}
@@ -695,7 +693,6 @@ html:not(#_) body #trrun #runcard .rc-hero.live b{margin-right:26px!important}
 .dl-sheet{position:absolute;z-index:5;left:0;right:0;bottom:0;background:#050608;border-radius:0;transition:border-radius .4s,box-shadow .4s}
 .dl.v-map .dl-sheet{border-radius:26px 26px 0 0;box-shadow:0 -1px 0 var(--ln),0 -18px 40px #0008}
 .dl-bar{display:grid;grid-template-columns:repeat(3,1fr);max-height:0;opacity:0;overflow:hidden;transition:max-height .5s cubic-bezier(.32,.72,0,1),opacity .3s,padding .5s;padding:0 14px}
-.dl.v-map .dl-bar{max-height:110px;opacity:1;padding:20px 14px 4px}
 .dl-bar div{display:flex;flex-direction:column;align-items:center;gap:6px}
 .dl-bar div+div{border-left:1px solid var(--ln)}
 .dl-bar b{font:800 30px/1 'Fira Sans',system-ui,sans-serif;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
@@ -753,3 +750,17 @@ html:not(#_) body #trk .dl .dl-c{border-radius:50%!important}
 .dl-hr svg{width:15px;height:15px;fill:#F43F5E;animation:hrb 1s ease-in-out infinite}
 .dl-hr[hidden]{display:none}
 @keyframes hrb{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}
+
+/* ---- Dialed Live: finger-following swipe between stats and map (--p: 0 stats, 1 map) ---- */
+#trk .pm.dl{--p:0;--ease:cubic-bezier(.32,.72,0,1)}
+#trk .dl .dl-map{height:calc(var(--top) + (100% - var(--top)) * var(--p));transition:height .48s var(--ease)}
+#trk .dl.v-map .dl-map{-webkit-mask-image:none;mask-image:none;cursor:auto}
+#trk .dl .dl-data{opacity:calc(1 - var(--p) * 1.6);transform:translateY(calc(var(--p) * 90px)) scale(calc(1 - var(--p) * .04));transition:opacity .36s ease,transform .48s var(--ease);touch-action:none}
+#trk .dl.v-map .dl-data{pointer-events:none}
+#trk .dl .dl-bar{max-height:calc(var(--p) * 110px);opacity:var(--p);padding:calc(var(--p) * 14px) 14px calc(var(--p) * 4px);transition:max-height .48s var(--ease),opacity .3s ease,padding .48s var(--ease)}
+#trk .dl .dl-sheet{touch-action:none;border-radius:calc(var(--p) * 26px) calc(var(--p) * 26px) 0 0}
+#trk .dl .dl-grab{all:unset;display:block;width:100%;height:calc(10px + var(--p) * 12px);cursor:grab;-webkit-tap-highlight-color:transparent;transition:height .48s var(--ease)}
+#trk .dl .dl-grab i{display:block;width:40px;height:5px;margin:calc(4px + var(--p) * 8px) auto 0;border-radius:3px;background:#ffffff40;opacity:calc(.35 + var(--p) * .65);transition:margin .48s var(--ease),opacity .3s}
+#trk .dl.dl-drag .dl-map,#trk .dl.dl-drag .dl-data,#trk .dl.dl-drag .dl-bar,#trk .dl.dl-drag .dl-grab,#trk .dl.dl-drag .dl-grab i{transition:none!important}
+#trk .dl.dl-drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+html:not(#_) body #trk .dl .dl-grab{background:none!important;border:0!important;box-shadow:none!important;min-height:0!important;border-radius:0!important}
