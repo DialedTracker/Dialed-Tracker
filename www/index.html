@@ -5233,7 +5233,7 @@ try{const ftFix=()=>{const L=[...document.querySelectorAll('#exlist .sug.ft, #gw
 const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');buzz(10)}};
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
-window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}}};
+window.DialedApp={toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}},foodToday:()=>{try{const f=window.__fd&&window.__fd();if(!f)return null;const goal=f.calc().c,M=f.getMeals(f.today)||[];const eaten=M.reduce((t,m)=>t+(+m.cal||0),0),prot=M.reduce((t,m)=>t+(+m.p||0),0);return{goal,eaten,left:goal-eaten,prot,protGoal:(f.calc().p||0)}}catch(_){return null}},nextWO:()=>{try{return typeof todaysWO==='function'?todaysWO():null}catch(_){return null}},goTab:t=>{try{const b=document.querySelector('nav [data-t=+t+]');b&&b.click()}catch(_){}}};
 }
 </script>
 <script>/* Liquid Glass: press light, finger highlight, sliding tab lens */

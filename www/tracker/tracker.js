@@ -199,7 +199,8 @@ function splitsCheck() {
   while (A.dist >= (A.splits.length + 1) * U) {
     const m = movingMs(), prev = A.splits.reduce((a, s) => a + s.ms, 0);
     const alt = A.pts.length ? A.pts[A.pts.length - 1][3] : null;
-    A.splits.push({ ms: m - prev, alt, unit: settings.unit });
+    const lp = A.pts.length ? A.pts[A.pts.length - 1] : null;
+    A.splits.push({ ms: m - prev, alt, unit: settings.unit, ll: lp ? [lp[0], lp[1]] : null }); A.splitAt = nowMs();
     sound('up'); haptic('medium');
     const n = A.splits.length;
     splitFlash(n, m - prev);
@@ -451,7 +452,7 @@ function mapInit(el, center, forceDark) {
 /* route: a dark casing for contrast, then the route coloured by your speed (relative to your own average) */
 let pieces = [], casings = [], builtN = 0, builtAt = 0, lastBin = null, routeCol = null;
 function routeLayers() {
-  routeCol = { s: '#38bdf8', m: accentColor('--red'), f: '#fb923c' };
+  routeCol = { s: accentColor('--g2b') || '#4F46E5', m: accentColor('--g1b') || accentColor('--red'), f: accentColor('--g1a') || '#93C5FD' };
   pieces = []; casings = []; builtN = 0; builtAt = 0; lastBin = null;
   routeGlow = routeLine = null;
   meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<s></s><i></i><b></b>', iconSize: [26, 26] }), interactive: false, keyboard: false });
@@ -597,7 +598,9 @@ function maxMps() { const P = A.pts, br = new Set(A.brk || []); let best = 0; fo
 function backToStart() { const s = A && A.pts[0]; const h = gpsFix || (A && A.pts.length ? { lat: A.pts[A.pts.length - 1][0], lon: A.pts[A.pts.length - 1][1] } : null); return s && h ? hav(s, [h.lat, h.lon]) : null; }
 /* each metric returns [value, unit] */
 const METRICS = {
+  dist: { n: 'Distance', v: () => [fmtD(A.dist), UL()] },
   time: { n: 'Time', v: () => [fmtT(movingMs()), ''] },
+  hr: { n: 'Heart rate', v: () => [A.hr && nowMs() - A.hrAt < 15000 ? String(Math.round(A.hr)) : '–', 'bpm'], ok: () => !!(A && A.hrAt) },
   elapsed: { n: 'Elapsed', v: () => [fmtT(elapsedMs()), ''] },
   avg: { n: t => (TYPES[t].pace ? 'Avg pace' : 'Avg speed'), v: () => [rateStr(A.type, movingMs(), A.dist), rateUnit(A.type)] },
   cur: { n: t => (TYPES[t].pace ? 'Pace' : 'Speed'), v: () => [rateFromMps(A.type, curMps()), rateUnit(A.type)] },
@@ -642,7 +645,7 @@ async function loadCompare(type) {
     const lr = await files.read(last.id); const lc = lr && curveOf(lr); if (lc) out.last = { name: last.name, cv: lc };
     if (best && best.id !== last.id) { const br = await files.read(best.id); const bc = br && curveOf(br); if (bc) out.best = { name: best.name, cv: bc }; }
     else if (best && out.last) out.lastIsBest = true;
-    CMP = out;
+    out.longest = Math.max(0, ...idx.map(a => a.dist || 0)); CMP = out;
   } catch (_) { CMP = null; }
 }
 const noun = t => ({ run: 'run', bike: 'ride', walk: 'walk' })[t];
@@ -757,59 +760,120 @@ function countdown() {
   const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 850);
 }
 
-/* ---------- Performance Mode ---------- */
-let page = 0, locked = false;
+/* ---------- Dialed Live: the Dial, two views, hold-to-finish ---------- */
+let page = 0, locked = false, lview = 'data', splitMkN = 0, splitMks = [], insightAt = 0;
+const LIVE_DEFAULT = { run: { c: 'dist', r: ['cur', 'time', 'avg'] }, walk: { c: 'time', r: ['dist', 'cur', 'cal'] }, bike: { c: 'cur', r: ['dist', 'time', 'elev'] } };
+function liveCfg(t) {
+  const d = LIVE_DEFAULT[t], s = (settings.live && settings.live[t]) || {};
+  const c = metricOK(s.c, t) ? s.c : d.c;
+  let r = (Array.isArray(s.r) && s.r.length === 3 ? s.r : d.r).map((k, i) => (metricOK(k, t) ? k : d.r[i]));
+  r = r.map(k => (metricOK(k, t) ? k : ['elev', 'elapsed', 'last', 'avg'].find(x => metricOK(x, t) && !r.includes(x) && x !== c)));
+  return { c, r };
+}
+const DIAL_N = 60, DIAL_SPAN = 300;
+function dialSVG() {
+  let t = '';
+  for (let i = 0; i < DIAL_N; i++) {
+    const a = (-DIAL_SPAN / 2 + DIAL_SPAN * i / (DIAL_N - 1)) * Math.PI / 180, maj = i % 5 === 0;
+    const r1 = 140, r2 = maj ? 118 : 126, x1 = 150 + r1 * Math.sin(a), y1 = 150 - r1 * Math.cos(a), x2 = 150 + r2 * Math.sin(a), y2 = 150 - r2 * Math.cos(a);
+    t += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" class="${maj ? 'mj' : ''}"/>`;
+  }
+  return `<svg class="dl-dial" viewBox="0 0 300 300" aria-hidden="true">${t}</svg>`;
+}
 function renderPerf() {
-  const el = shell(`<div class="pm rv">
-    <div class="pm-top"><button class="tk-x" data-close aria-label="Minimize">${IC.down}</button><span class="rv-st" id="pmState"></span><span class="sp"></span>${sigHTML()}<button class="tk-x" data-lock aria-label="Lock screen">${IC.lock}</button></div>
-    <div class="rv-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
+  const cfg = liveCfg(A.type);
+  const el = shell(`<div class="pm dl v-${lview}">
+    <div class="dl-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
       <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
-    <div class="rv-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
-    <div class="rv-goal" id="pmGoal" hidden></div>
-    <div class="pm-grid rv-row" id="pmGrid"></div>
-    <div class="rv-ctl" id="pmCtl"></div>
+    <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="sp"></span>${sigHTML()}</div>
+    <div class="dl-data">
+      <div class="dl-dialw" style="--k:0">${dialSVG()}
+        <button class="dl-c" data-mpick="c" aria-label="Change main number"><b id="dlCv">–</b><span id="dlCl"></span></button>
+        <div class="dl-dlbl" id="dlDl"></div>
+      </div>
+      <div class="dl-row" id="pmGrid">${cfg.r.map((k, i) => `<button class="pm-m" data-mk="${k}" data-mpick="${i}" aria-label="Change this number"><b><span class="v">–</span><small class="u"></small></b><span class="l">${metricName(k, A.type)}</span></button>`).join('')}</div>
+      <div class="dl-ins" id="dlIns" aria-live="polite"></div>
+    </div>
+    <div class="dl-sheet">
+      <div class="dl-bar"><div><b id="tkDist">0.00</b><span>${UL()}</span></div><div><b id="dlBt">0:00</b><span>Time</span></div><div><b id="dlBp">–</b><span>${TYPES[A.type].pace ? 'Pace' : 'Speed'}</span></div></div>
+      <div class="dl-ctl" id="pmCtl"></div>
+    </div>
     <div class="pm-lock" id="pmLock" hidden><div class="pm-lk"><span class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/></svg></span>${IC.lock}</div><b>Screen locked</b><small>Press and hold to unlock</small></div>
   </div>`);
   el.classList.add('tk-rec', 'pm-on');
   requestAnimationFrame(() => el.classList.add('pm-in'));
   const q = s => el.querySelector(s);
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
-  destroyMap(); map = mapInit($('#tkmap'), here, true);
+  destroyMap(); splitMkN = 0; splitMks = []; map = mapInit($('#tkmap'), here, true);
   if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = q('[data-recenter]'); if (b) b.hidden = false; }); if (A.pts.length) drawRoute(false, true); else if (here) centerOn(here); }
   q('[data-close]').onclick = closeAll;
-  q('[data-lock]').onclick = lockScreen;
   q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
-  buildDash(); updatePerf(); updateSignal();
+  q('.dl-map').addEventListener('click', e => { if (lview === 'data' && !e.target.closest('button')) setView('map'); });
+  el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => pickMetric(b.dataset.mpick));
+  /* swipe the data panel down for the map, up for the data */
+  let y0 = null; const pmEl = q('.pm');
+  pmEl.addEventListener('touchstart', e => { if (e.target.closest('.dl-map .tk-map') && lview === 'map') return; y0 = e.touches[0].clientY; }, { passive: true });
+  pmEl.addEventListener('touchend', e => { if (y0 == null) return; const dy = e.changedTouches[0].clientY - y0; y0 = null; if (dy > 70 && lview === 'data') setView('map'); else if (dy < -70 && lview === 'map') setView('data'); }, { passive: true });
+  ctlState = ''; updatePerf(); updateSignal();
   setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
 }
+function setView(v) {
+  if (v === lview) return; lview = v; haptic('light');
+  const pmEl = $('#trk .pm.dl'); if (!pmEl) return;
+  pmEl.classList.toggle('v-map', v === 'map'); pmEl.classList.toggle('v-data', v === 'data');
+  ctlState = ''; updatePerf();
+  const t0 = nowMs(); const step = () => { try { map && map.invalidateSize({ pan: false }); } catch (_) {} if (nowMs() - t0 < 520) requestAnimationFrame(step); else { try { const h = A && A.pts.length ? A.pts[A.pts.length - 1] : gpsFix ? [gpsFix.lat, gpsFix.lon] : null; if (follow && h && map) map.setView([h[0], h[1]], map.getZoom(), { animate: true }); } catch (_) {} } };
+  requestAnimationFrame(step);
+}
 function setPage() {}
-/* three numbers only: time, average pace (speed for rides) and pace right now */
-function buildDash() {
-  const g = $('#pmGrid'); if (!g || !A) return;
-  const keys = ['time', 'avg', 'cur'];
-  g.innerHTML = keys.map(k => `<div class="pm-m" data-mk="${k}"><b><span class="v">–</span><small class="u"></small></b><span class="l">${metricName(k, A.type)}</span></div>`).join('');
-  tick();
+function buildDash() { tick(); }
+/* tap any number to swap what it shows; saved per activity type */
+function pickMetric(slot) {
+  if (!A) return; const t = A.type, cfg = liveCfg(t), cur = slot === 'c' ? cfg.c : cfg.r[+slot];
+  const keys = ['dist', 'time', 'cur', 'avg', 'split', 'last', 'elev', 'cal', 'elapsed', 'max', 'hr', 'back'].filter(k => metricOK(k, t));
+  const d = document.createElement('div'); d.className = 'tk-confirm pm-sheetwrap';
+  d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Choose a number"><i class="grab" aria-hidden="true"></i><h3>${slot === 'c' ? 'Main number' : 'Show here'}</h3>
+    <div class="dl-pick">${keys.map(k => `<button data-k="${k}" aria-pressed="${k === cur}"><span>${metricName(k, t)}</span>${k === cur ? '<i aria-hidden="true"></i>' : ''}</button>`).join('')}</div></div>`;
+  d.onclick = e => { if (e.target === d) return d.remove(); const b = e.target.closest('[data-k]'); if (!b) return;
+    const k = b.dataset.k; settings.live = settings.live || {}; const c = liveCfg(t);
+    if (slot === 'c') { if (c.r.includes(k)) c.r[c.r.indexOf(k)] = c.c; c.c = k; } else { const i = +slot; if (k === c.c) c.c = c.r[i]; else if (c.r.includes(k)) c.r[c.r.indexOf(k)] = c.r[i]; c.r[i] = k; }
+    settings.live[t] = c; saveSettings(); haptic('light'); d.remove(); renderPerf(); };
+  document.body.appendChild(d);
 }
 function ctlHTML() {
-  if (A.state === 'pause') return `<button class="rv-b go" data-resume>${CTL.play}<span>Resume</span></button><button class="rv-b fin" data-finish>${CTL.flag}<span>Finish</span></button>`;
-  return `<button class="rv-b pause" data-pause>${CTL.pause}<span>Pause</span></button>`;
+  const vb = `<button class="dl-ic big" data-view aria-label="${lview === 'data' ? 'Show map' : 'Show stats'}">${lview === 'data' ? '<svg viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4.6 16.5a8.5 8.5 0 1 1 14.8 0"/><path d="M12 13l4-4"/></svg>'}</button>`;
+  const lk = `<button class="dl-ic big" data-lock aria-label="Lock screen">${IC.lock}</button>`;
+  if (A.state === 'pause') return `<button class="dl-b go" data-resume>${CTL.play}<span>Resume</span></button><button class="dl-b fin" data-finish aria-label="Press and hold to finish"><i class="fill" aria-hidden="true"></i>${CTL.flag}<span>Hold to finish</span></button>`;
+  return `${vb}<button class="dl-b pause" data-pause>${CTL.pause}<span>Pause</span></button>${lk}`;
+}
+/* finish needs a deliberate 0.8 s hold, so a bump in a pocket never ends a run */
+function holdToFinish(btn) {
+  let t0 = 0, raf = 0, done = false; const lbl = btn.querySelector('span');
+  const reset = () => { cancelAnimationFrame(raf); if (!done) { btn.style.setProperty('--p', 0); if (t0 && nowMs() - t0 < 250) { lbl.textContent = 'Keep holding'; setTimeout(() => { if (lbl.isConnected) lbl.textContent = 'Hold to finish'; }, 1400); } } t0 = 0; };
+  const loop = () => { const p = Math.min(1, (nowMs() - t0) / 800); btn.style.setProperty('--p', p.toFixed(3)); if (p >= 1) { done = true; haptic('success'); finishActivity(); return; } raf = requestAnimationFrame(loop); };
+  btn.onpointerdown = e => { e.preventDefault(); if (done) return; t0 = nowMs(); haptic('light'); loop(); };
+  btn.onpointerup = btn.onpointerleave = btn.onpointercancel = reset;
+  btn.oncontextmenu = e => e.preventDefault();
+  btn.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); confirmBox(`Finish your ${noun(A.type)}?`, 'It saves to your history.', 'Finish', finishActivity, false, 'Keep going'); } };
 }
 let ctlState = '';
 let rtAt = 0;
-function drawRt(force) { const h = $('#pmRt'); if (!h || !A) return; if (!force && nowMs() - rtAt < 3000) return; rtAt = nowMs(); const pv = preview(A.pts); h.innerHTML = pv.length > 1 ? routeSVG(pv, 358, 150) + '<i class="me"></i>' : '<span class="wait">Your route shows here</span>'; }
+function drawRt(force) { const h = $('#pmRt'); if (!h || !A) return; if (!force && nowMs() - rtAt < 3000) return; rtAt = nowMs(); const pv = preview(A.pts); h.innerHTML = pv.length > 1 ? routeSVG(pv, 358, 150) + '<i class="me"></i>' : ''; }
 function updatePerf() {
   if (!A || ui !== 'rec') return;
   drawRt();
-  const el = $('#trk'); if (!el || !el.querySelector('.pm')) { renderPerf(); return; }
-  const s = $('#pmState'); if (s) { s.innerHTML = '<i></i>' + (A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : 'Recording'); s.className = 'rv-st ' + (A.state === 'rec' ? 'rec' : A.state === 'auto' ? 'warn' : 'off'); }
+  const el = $('#trk'); if (!el || !el.querySelector('.pm.dl')) { renderPerf(); return; }
+  const s = $('#pmState'); if (s) { s.innerHTML = '<i></i>' + (A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : (A.type === 'bike' ? 'Ride' : TYPES[A.type].n)); s.className = 'dl-st ' + (A.state === 'rec' ? 'rec' : A.state === 'auto' ? 'warn' : 'off'); }
   el.classList.toggle('pm-paused', A.state !== 'rec');
-  const key = A.state + (A.goal ? 'g' : '');
+  const key = A.state + lview;
   if (key !== ctlState) {
-    ctlState = key; const c = $('#pmCtl'); c.innerHTML = ctlHTML();
+    ctlState = key; const c = $('#pmCtl'); c.innerHTML = ctlHTML(); c.className = 'dl-ctl ' + (A.state === 'pause' ? 'dl-two' : 'dl-three');
     const q = x => c.querySelector(x);
     if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
     if (q('[data-resume]')) q('[data-resume]').onclick = resumeActivity;
-    if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox(`Finish your ${noun(A.type)}?`, 'It saves to your history.', 'Finish', finishActivity, false, 'Keep going', resumeActivity);
+    if (q('[data-finish]')) holdToFinish(q('[data-finish]'));
+    if (q('[data-lock]')) q('[data-lock]').onclick = lockScreen;
+    if (q('[data-view]')) q('[data-view]').onclick = () => setView(lview === 'data' ? 'map' : 'data');
   }
   tick();
 }
@@ -865,16 +929,57 @@ function updateSignal() {
 }
 
 let lastGoalP = -1;
+/* the Dial: fills toward your goal, or through the current mile / km */
+function dialState() {
+  const g = goalState();
+  if (g && !g.pace) return { p: g.p, lbl: g.done ? 'Goal reached' : g.left, goal: true, done: g.done };
+  const U = UM(), into = A.dist - A.splits.length * U, n = A.splits.length + 1;
+  return { p: Math.max(0, Math.min(1, into / U)), lbl: `${UL() === 'mi' ? 'Mile' : 'Km'} ${n} · ${fmtD(Math.max(0, U - into))} to go` };
+}
+/* one line of the most useful news: a fresh split, then a goal pace, then you vs your best */
+function insight() {
+  const ls = A.splits[A.splits.length - 1], pv = A.splits[A.splits.length - 2], U = UL() === 'mi' ? 'Mile' : 'Km';
+  if (ls && A.splitAt && nowMs() - A.splitAt < 30000) {
+    const v = TYPES[A.type].pace ? fmtT(ls.ms) : speedStr(ls.ms, UM()) + ' ' + rateUnit(A.type);
+    let d = ''; let cls = '';
+    if (pv) { const ds = Math.round((pv.ms - ls.ms) / 1000); if (Math.abs(ds) >= 2) { d = `${Math.abs(ds)}s ${ds > 0 ? 'faster' : 'slower'} than the last`; cls = ds > 0 ? 'up' : 'down'; } else d = 'Even with the last'; }
+    return { cls, ic: 'split', t: `${U} ${A.splits.length} · ${v}`, s: d };
+  }
+  const g = goalState(); if (g && g.pace && g.left !== 'Holding target shows here') return { cls: g.on ? 'up' : 'down', ic: 'goal', t: g.txt, s: g.left };
+  const c = compareLine('best') || compareLine('last');
+  if (c && !c.done) return { cls: c.ahead ? 'up' : c.even ? '' : 'down', ic: 'pr', t: c.txt, s: '' };
+  if (CMP && CMP.longest && A.dist > CMP.longest) return { cls: 'up', ic: 'pr', t: `Your longest ${noun(A.type)} yet`, s: '' };
+  return null;
+}
+const INS_IC = { split: '<svg viewBox="0 0 24 24"><path d="M5 20V4m0 0h11l-2 4 2 4H5"/></svg>', goal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>', pr: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>' };
 function tick() {
-  if (A) { autoPauseCheck(); pill(); if (A.state === 'rec') goalCheck(); }
+  if (A) { autoPauseCheck(); pill(); if (A.state === 'rec') { goalCheck(); milestoneCheck(); } }
   if (ui !== 'rec' || !A) return;
   try { drawRt(); } catch (_) {}
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
-  set('tkDist', fmtD(A.dist));
-  document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const k = m.dataset.mk; if (!METRICS[k]) return; let v; try { v = METRICS[k].v(); } catch (_) { v = ['–', '']; } const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });
-  /* goal bar */
-  const gs = goalState(), ge = $('#pmGoal');
-  if (ge) { ge.hidden = !gs; if (gs) ge.innerHTML = `<div class="rv-gt"><span>${esc(gs.txt)}</span><b class="${gs.pace ? (gs.on ? 'ok' : 'warn') : gs.done ? 'ok' : ''}">${esc(gs.left)}</b></div><div class="rv-gb"><i style="width:${(gs.p * 100).toFixed(1)}%"></i></div>`; }
+  const mv = k => { try { return METRICS[k].v(); } catch (_) { return ['–', '']; } };
+  const cfg = liveCfg(A.type), cv = mv(cfg.c);
+  set('dlCv', cv[0]); set('dlCl', cfg.c === 'dist' ? (settings.unit === 'mi' ? 'Miles' : 'Kilometres') : (cv[1] ? `${metricName(cfg.c, A.type)} ${cv[1]}` : metricName(cfg.c, A.type)));
+  const cvEl = $('#dlCv'); if (cvEl) cvEl.classList.toggle('long', cv[0].length >= 6);
+  document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const v = mv(m.dataset.mk); const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });
+  set('tkDist', fmtD(A.dist)); set('dlBt', fmtT(movingMs())); set('dlBp', mv('cur')[0]);
+  const ds = dialState(), w = $('#trk .dl-dialw');
+  if (w) { const k = Math.round(ds.p * DIAL_N); if (w._k !== k) { w._k = k; w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('on', i < k)); w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('lead', i === k - 1)); } w.classList.toggle('done', !!ds.done); set('dlDl', ds.lbl); }
+  const ie = $('#dlIns'); if (ie) { const n = insight(); const h = n ? `<span class="i ${n.cls}">${INS_IC[n.ic]}</span><span class="t"><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ''}</span>` : ''; if (ie._h !== h) { ie._h = h; ie.innerHTML = h; ie.classList.toggle('on', !!n); } }
+  if (map && A.splits.length !== splitMkN) drawSplitMarks();
+}
+/* a quiet tap on the wrist for moments that matter */
+function milestoneCheck() {
+  A.gmarks = A.gmarks || {};
+  if (CMP && CMP.longest && A.dist > CMP.longest && A.dist > 800 && !A.gmarks.longest) { A.gmarks.longest = 1; haptic('success'); flashMsg(`Longest ${noun(A.type)} yet`, `${fmtD(A.dist)} ${UL()}`); }
+  const c = A.splits.length && compareLine('best');
+  if (c && c.ahead && c.s >= 10 && !A.gmarks.prAhead) { A.gmarks.prAhead = 1; haptic('medium'); }
+}
+function drawSplitMarks() {
+  if (!map || !A) return;
+  if (splitMkN > A.splits.length) { splitMks.forEach(m => { try { m.remove(); } catch (_) {} }); splitMks = []; splitMkN = 0; }
+  for (let i = splitMkN; i < A.splits.length; i++) { const s = A.splits[i]; if (!s.ll) continue; splitMks.push(L.marker(s.ll, { icon: L.divIcon({ className: 'dl-sm', html: `<b>${i + 1}</b>`, iconSize: [22, 22] }), interactive: false, keyboard: false }).addTo(map)); }
+  splitMkN = A.splits.length;
 }
 
 /* ---------- lifecycle ---------- */
@@ -1085,6 +1190,22 @@ async function openSticker(r) {
   await draw();
 }
 
+/* after the activity: what it means for today's food, recovery and the next session */
+function afterHTML(r, cal) {
+  const sameDay = new Date(r.start).toDateString() === new Date().toDateString(); if (!sameDay) return '';
+  let f = null, w = null; try { f = D().foodToday ? D().foodToday() : null; } catch (_) {} try { w = D().nextWO ? D().nextWO() : null; } catch (_) {}
+  const rows = [];
+  if (cal != null || f) rows.push(`<div class="af-r"><span class="af-i">${AF.fuel}</span><span class="af-t"><b>${cal != null ? `Burned about ${Math.round(cal).toLocaleString()} cal` : 'Fuel'}</b><small>${f ? (f.left > 0 ? `${f.left.toLocaleString()} cal left in today’s plan` : 'You’ve hit today’s calories') + (f.protGoal ? ` · protein ${Math.round(f.prot)} of ${f.protGoal} g` : '') : 'Log what you eat to keep your plan on track'}</small></span></div>`);
+  if (r.moving >= 30 * 60000) rows.push(`<div class="af-r"><span class="af-i">${AF.rec}</span><span class="af-t"><b>Recover well</b><small>20–30 g protein and some carbs in the next hour helps you bounce back.</small></span></div>`);
+  if (w && (w.name || w.next)) rows.push(`<button class="af-r" data-gotrain><span class="af-i">${AF.wo}</span><span class="af-t"><b>${w.name ? 'Today: ' + esc(w.name) : 'Next: ' + esc(w.next)}</b><small>${w.name ? 'Your planned workout is still on today' : esc(w.nextDow || '') + ' · today is a rest day from lifting'}</small></span><span class="af-c" aria-hidden="true">›</span></button>`);
+  if (!rows.length) return '';
+  return `<h3 class="tk-h">After this</h3><div class="af">${rows.join('')}${f ? '<button class="af-go" data-gofood>Log a meal</button>' : ''}</div>`;
+}
+const AF = {
+  fuel: '<svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 6.5 6 10.5a6 6 0 0 1-12 0C6 9.5 9 7 12 3Z"/></svg>',
+  rec: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3-6.2"/><path d="M20 4v4h-4"/></svg>',
+  wo: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
+};
 const SHAREIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
 function showSummary(r, isNew, justSaved) {
   ui = isNew ? 'summary' : 'detail';
@@ -1100,7 +1221,7 @@ function showSummary(r, isNew, justSaved) {
       ${hasRoute ? `<div class="sv-mapc">${routeSVG(preview(r.pts), 340, 200)}<div class="tk-map sv-map" id="tkmap"></div></div>` : ''}
       <div class="sv-hero"><b>${fmtD(r.dist)}</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
       <div class="sv-grid">${cells.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
-      ${splitsHTML(r)}${chartHTML(r)}
+      ${splitsHTML(r)}${chartHTML(r)}${afterHTML(r, cal)}
       <div class="sv-btns">${isNew ? `<button class="tk-btn p" data-save>Save ${T.n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
         : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn sv-sh" data-stk2>${SHAREIC}Share image</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
     </div></div>`);
@@ -1108,12 +1229,13 @@ function showSummary(r, isNew, justSaved) {
   if (hasRoute) {
     map = mapInit($('#tkmap'));
     if (map) {
-      const c1 = accentColor('--org'), c2 = accentColor('--red'), segs = segments(r);
+      const c1 = accentColor('--g1b'), c2 = accentColor('--g2b'), segs = segments(r);
       L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const a = r.pts[0], z = r.pts[r.pts.length - 1];
       L.circleMarker([a[0], a[1]], { radius: 7, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
       L.marker([z[0], z[1]], { icon: L.divIcon({ className: 'tk-finish', html: '<i></i>', iconSize: [22, 22] }) }).addTo(map);
+      (r.splits || []).forEach((s, i) => { if (s.ll) L.marker(s.ll, { icon: L.divIcon({ className: 'dl-sm', html: `<b>${i + 1}</b>`, iconSize: [22, 22] }), interactive: false, keyboard: false }).addTo(map); });
       setTimeout(() => { try { map.invalidateSize(); map.fitBounds(ln.getBounds(), { padding: [28, 28] }); } catch (_) {} }, 60);
       map.fitBounds(ln.getBounds(), { padding: [28, 28] });
     }
@@ -1128,6 +1250,8 @@ function showSummary(r, isNew, justSaved) {
   if (q('[data-save]')) q('[data-save]').onclick = () => saveActivity({ ...r, name: nameVal() });
   if (q('[data-discard]')) q('[data-discard]').onclick = () => confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true);
   if (q('[data-done]')) q('[data-done]').onclick = leave;
+  if (q('[data-gofood]')) q('[data-gofood]').onclick = async () => { await shut(); try { D().goTab && D().goTab('meals'); } catch (_) {} };
+  if (q('[data-gotrain]')) q('[data-gotrain]').onclick = async () => { await shut(); try { D().goTab && D().goTab('train'); } catch (_) {} };
   el.querySelectorAll('[data-stk],[data-stk2]').forEach(b => b.onclick = () => openSticker({ ...r, name: nameVal() }));
   if (q('[data-del]')) q('[data-del]').onclick = () => confirmBox('Delete this activity?', 'This can’t be undone.', 'Delete', async () => { await deleteActivity(r.id); if (justSaved || backTo !== 'history') shut(); else openHistory(); }, true);
 }
@@ -1276,6 +1400,8 @@ function liveState() {
     distance: fmtD(A.dist), unit: UL(), paused: !on
   };
 }
-window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, _debug: { get A() { return A; }, onFix, hav } };
+/* heart rate from a connected sensor or watch: call DialedTracker.heartRate(bpm) while recording */
+function heartRate(bpm) { if (!A || A.state === 'done' || !(bpm > 25 && bpm < 240)) return; A.hr = bpm; A.hrAt = nowMs(); }
+window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, heartRate, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
