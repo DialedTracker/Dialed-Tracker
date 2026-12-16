@@ -2648,6 +2648,10 @@ html:not(#_) body #compete .lb .lbn b .nmx{display:block;color:inherit!important
 #compete .lb .lbn b .vbdg{flex:none}
 .vbdg{display:inline-block;width:15px;height:15px;margin-left:5px;vertical-align:-2px;flex:none}
 .vbdg path{fill:#1D8CF0}.vbdg .ck{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* glow rings: let the soft glow spill past the drawing box so Safari doesn't clip it into a square */
+svg:has(filter){overflow:visible!important}
+.flrk .rr svg{overflow:visible!important}
+.flrk .rr,.flrk{overflow:visible!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
