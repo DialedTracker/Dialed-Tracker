@@ -634,3 +634,6 @@ html:not(#_) body #trrun #runcard .rc-foot .rc-goal{all:unset;display:flex!impor
 .rc-foot .rc-goal svg{width:15px;height:15px}
 html:not(#_) body #trrun #runcard .rc-foot .rc-meta{width:auto!important;margin:0 0 0 auto!important;align-items:center!important;gap:6px!important;font-size:13px!important}
 .rc-foot .rc-meta svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2}
+/* centre the words themselves; the icon sits to their left without pushing them over */
+html:not(#_) body #trrun #runcard .rc-hero b{margin-right:40px!important}
+html:not(#_) body #trrun #runcard .rc-hero.live b{margin-right:26px!important}
