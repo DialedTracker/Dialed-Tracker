@@ -739,6 +739,7 @@ function openOptions() {
       <h3>Settings</h3>
       <div class="pm-row"><span>Units</span><div class="pm-seg"><button data-u="mi" aria-pressed="${settings.unit === 'mi'}">Miles</button><button data-u="km" aria-pressed="${settings.unit === 'km'}">Km</button></div></div>
       <label class="pm-row"><span>Auto-pause<small>Pauses when you stop moving</small></span><input type="checkbox" class="pm-tg" data-k="autoPause" ${settings.autoPause ? 'checked' : ''}></label>
+      ${WATCH() ? `<label class="pm-row"><span>Apple Watch<small>Heart rate and controls on your wrist</small></span><input type="checkbox" class="pm-tg" data-k="watch" ${settings.watch !== false ? 'checked' : ''}></label>` : ''}
       <button class="tk-btn p" data-done>Done</button></div>`;
     d.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { settings.unit = b.dataset.u; saveSettings(); haptic('light'); draw(); render(); renderCard(); });
     d.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { settings[b.dataset.k] = b.checked; saveSettings(); haptic('light'); render(); renderCard(); });
@@ -785,7 +786,7 @@ function renderPerf() {
   const el = shell(`<div class="pm dl v-${lview}">
     <div class="dl-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
       <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
-    <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="sp"></span>${sigHTML()}</div>
+    <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="dl-hr" id="dlHr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><b></b></span><span class="sp"></span>${sigHTML()}</div>
     <div class="dl-data">
       <div class="dl-dialw" style="--k:0">${dialSVG()}
         <button class="dl-c" data-mpick="c" aria-label="Change main number"><b id="dlCv">–</b><span id="dlCl"></span></button>
@@ -953,7 +954,7 @@ function insight() {
 }
 const INS_IC = { split: '<svg viewBox="0 0 24 24"><path d="M5 20V4m0 0h11l-2 4 2 4H5"/></svg>', goal: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>', pr: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>' };
 function tick() {
-  if (A) { autoPauseCheck(); pill(); if (A.state === 'rec') { goalCheck(); milestoneCheck(); } }
+  if (A) { autoPauseCheck(); pill(); watchSend(); if (A.state === 'rec') { goalCheck(); milestoneCheck(); } }
   if (ui !== 'rec' || !A) return;
   try { drawRt(); } catch (_) {}
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
@@ -966,6 +967,7 @@ function tick() {
   const ds = dialState(), w = $('#trk .dl-dialw');
   if (w) { const k = Math.round(ds.p * DIAL_N); if (w._k !== k) { w._k = k; w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('on', i < k)); w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('lead', i === k - 1)); } w.classList.toggle('done', !!ds.done); set('dlDl', ds.lbl); }
   const ie = $('#dlIns'); if (ie) { const n = insight(); const h = n ? `<span class="i ${n.cls}">${INS_IC[n.ic]}</span><span class="t"><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ''}</span>` : ''; if (ie._h !== h) { ie._h = h; ie.innerHTML = h; ie.classList.toggle('on', !!n); } }
+  const he = $('#dlHr'); if (he) { const on = !!(A.hrAt && nowMs() - A.hrAt < 15000); he.hidden = !on; if (on) { const t = String(Math.round(A.hr)); const b = he.querySelector('b'); if (b.textContent !== t) b.textContent = t; } }
   if (map && A.splits.length !== splitMkN) drawSplitMarks();
 }
 /* a quiet tap on the wrist for moments that matter */
@@ -988,6 +990,7 @@ async function openRecorder() {
   if (!A) { const ok = await ensurePermissions(); if (!ok) return; }
   ui = A ? 'rec' : 'setup'; follow = true; ctlState = '';
   if (A && !CMP) loadCompare(A.type);
+  if (A && A.watchOn) watchListen();
   try { AWAKE() && (await AWAKE().keepAwake()); } catch (_) {}
   renderRecorder();
   if (!A) startPreview(); else startTracking();
@@ -1002,6 +1005,7 @@ async function startActivity() {
   rawBuf = []; ui = 'rec';
   haptic('heavy'); sound('up'); say(A.goal ? `Starting ${noun(A.type)}. Goal: ${goalLabel(settings.goal, A.type).join(' ').replace('/mi', 'per mile').replace('/km', 'per kilometre')}.` : `Starting ${noun(A.type)}.`);
   await startTracking();
+  watchStart();
   if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
   persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
   renderRecorder();
@@ -1009,15 +1013,16 @@ async function startActivity() {
 function pauseActivity(quiet) {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   A.segStart = null; A.state = 'pause'; A.newSeg = true; A.lastRaw = null; rawBuf = [];
-  haptic('heavy'); persist(); if (quiet !== true) say('Paused.'); render();
+  haptic('heavy'); persist(); if (quiet !== true) say('Paused.'); watchSay('pause'); render();
 }
 function resumeActivity() {
   if (!A || A.state === 'done') return;
   A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
-  haptic('heavy'); persist(); say('Resumed.'); render();
+  haptic('heavy'); persist(); say('Resumed.'); watchSay('resume'); render();
 }
 async function finishActivity() {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
+  watchSay('end');
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();
   haptic('success');
@@ -1041,7 +1046,7 @@ async function recordActivity(r) {
   try { D().hkWorkout && D().hkWorkout({ type: r.type === 'bike' ? 'bike' : r.type === 'walk' ? 'walk' : 'run', name: r.name, start: new Date(r.start).toISOString(), end: new Date(r.end).toISOString(), meters: Math.round(r.dist), route: r.pts.map(p => [p[0], p[1]]) }); } catch (_) {}
   renderCard();
 }
-const buildRecord = a => ({ id: a.id, type: a.type, name: nameFor(a.type, a.startedAt), start: a.startedAt, end: a.endedAt || nowMs(), moving: a.movingMs, elapsed: (a.endedAt || nowMs()) - a.startedAt, dist: a.dist, gain: a.gain, pts: a.pts, brk: a.brk, splits: a.splits, unit: a.unit });
+const buildRecord = a => ({ id: a.id, type: a.type, name: nameFor(a.type, a.startedAt), start: a.startedAt, end: a.endedAt || nowMs(), moving: a.movingMs, elapsed: (a.endedAt || nowMs()) - a.startedAt, dist: a.dist, gain: a.gain, pts: a.pts, brk: a.brk, splits: a.splits, unit: a.unit, ...(a.hrN ? { avgHr: Math.round(a.hrSum / a.hrN), maxHr: Math.round(a.hrMax) } : {}) });
 
 /* crash-safe: the in-progress activity is written every 5 s and whenever the app goes to the background */
 async function persist() { if (A) await store.set(K.active, A); }
@@ -1213,7 +1218,7 @@ function showSummary(r, isNew, justSaved) {
   const when = new Date(r.start).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const cal = caloriesFor(r.type, r.dist, r.moving);
   const cells = [[rateStr(r.type, r.moving, r.dist), `Avg ${rateLbl(r.type)} ${rateUnit(r.type)}`], [fmtT(r.moving), 'Time'], [elevStr(r.gain || 0), 'Elev. gain'],
-    [maxRate(r), T.pace ? 'Best pace' : 'Max speed'], [fmtT(r.elapsed), 'Elapsed'], cal == null ? [new Date(r.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Start time'] : [String(Math.round(cal)), 'Calories']];
+    [maxRate(r), T.pace ? 'Best pace' : 'Max speed'], r.avgHr ? [`${r.avgHr} bpm`, `Avg HR · max ${r.maxHr}`] : [fmtT(r.elapsed), 'Elapsed'], cal == null ? [new Date(r.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Start time'] : [String(Math.round(cal)), 'Calories']];
   const el = shell(`<div class="sv">
     <div class="sv-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><span class="sp"></span>${isNew ? '' : `<button class="tk-x" data-stk aria-label="Share image">${SHAREIC}</button>`}</div>
     <div class="sv-scroll">
@@ -1280,7 +1285,7 @@ async function saveActivity(r) {
   try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {}
   renderCard();
 }
-async function discardActivity() { await stopTracking(); await clearActive(); haptic('heavy'); closeAll(); }
+async function discardActivity() { watchSay('end'); await stopTracking(); await clearActive(); haptic('heavy'); closeAll(); }
 async function renameActivity(id, name) { const idx = await index(); const it = idx.find(x => x.id === id); if (it) it.name = name; await store.set(K.index, idx); const r = await files.read(id); if (r) { r.name = name; await files.write(id, r); } toast('Renamed'); }
 async function deleteActivity(id) { await files.del(id); await store.set(K.index, (await index()).filter(x => x.id !== id)); toast('Activity deleted'); renderCard(); }
 
@@ -1401,7 +1406,39 @@ function liveState() {
   };
 }
 /* heart rate from a connected sensor or watch: call DialedTracker.heartRate(bpm) while recording */
-function heartRate(bpm) { if (!A || A.state === 'done' || !(bpm > 25 && bpm < 240)) return; A.hr = bpm; A.hrAt = nowMs(); }
+function heartRate(bpm) {
+  if (!A || A.state === 'done' || !(bpm > 25 && bpm < 240)) return;
+  A.hr = bpm; A.hrAt = nowMs();
+  if (A.state === 'rec') { A.hrN = (A.hrN || 0) + 1; A.hrSum = (A.hrSum || 0) + bpm; A.hrMax = Math.max(A.hrMax || 0, bpm); }
+}
+/* ---------- Apple Watch (native plugin "DialedWatch") ---------- */
+const WATCH = () => { try { const C = window.Capacitor; return C && C.isNativePlatform && C.isNativePlatform() && C.Plugins && C.Plugins.DialedWatch ? C.Plugins.DialedWatch : null; } catch (_) { return null; } };
+let watchSub = false, watchAt = 0;
+function watchListen() {
+  const W = WATCH(); if (!W || watchSub) return; watchSub = true;
+  try {
+    W.addListener('heartRate', d => heartRate(+d.bpm));
+    W.addListener('command', d => watchCmd(d && d.cmd));
+    W.addListener('watchState', d => { if (A && d && d.state === 'started') { A.watchOn = true; persist(); } });
+  } catch (_) {}
+}
+async function watchStart() {
+  const W = WATCH(); if (!W || settings.watch === false || !A) return;
+  watchListen();
+  try { const r = await W.start({ type: A.type }); if (A && r && r.started) { A.watchOn = true; persist(); } } catch (_) {}
+}
+/* buttons pressed on the watch */
+function watchCmd(c) {
+  if (!A || A.state === 'done') return;
+  if (c === 'pause' && A.state !== 'pause') pauseActivity();
+  else if (c === 'resume' && A.state === 'pause') resumeActivity();
+  else if (c === 'end') finishActivity();
+}
+function watchSay(cmd) { const W = WATCH(); if (W && A && A.watchOn) { try { W.command({ cmd }); } catch (_) {} } }
+function watchSend() {
+  const W = WATCH(); if (!W || !A || !A.watchOn || A.state === 'done' || nowMs() - watchAt < 2000) return; watchAt = nowMs();
+  try { W.update({ dist: fmtD(A.dist), unit: UL(), time: fmtT(movingMs()), pace: rateFromMps(A.type, curMps()), paceLbl: TYPES[A.type].pace ? 'Pace' : 'Speed', state: A.state, type: A.type }); } catch (_) {}
+}
 window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, heartRate, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();

@@ -749,3 +749,7 @@ html:not(#_) body #trk .dl .dl-c{border-radius:50%!important}
 #trk .sv .tk-chart .ln{stroke:var(--g1b,#3B82F6)}
 #trk .sv .tk-chart stop{stop-color:var(--g1b,#3B82F6)!important;stop-opacity:.18}
 #trk .sv .tk-h{color:#fff!important;font-size:17px!important}
+.dl-hr{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:999px;border:1px solid #ffffff17;background:rgba(5,6,8,.74);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font:800 15px/1 'Fira Sans',system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#fff}
+.dl-hr svg{width:15px;height:15px;fill:#F43F5E;animation:hrb 1s ease-in-out infinite}
+.dl-hr[hidden]{display:none}
+@keyframes hrb{0%,100%{transform:scale(1)}15%{transform:scale(1.18)}30%{transform:scale(1)}}

@@ -3,7 +3,7 @@
 //   node scripts/setup-native.js ios
 //   node scripts/setup-native.js android
 // Safe to run more than once.
-const fs = require('fs'), path = require('path'), { execSync } = require('child_process');
+const fs = require('fs'), path = require('path'), os = require('os'), { execSync } = require('child_process');
 const root = path.join(__dirname, '..');
 const run = (cmd) => { console.log('> ' + cmd); execSync(cmd, { cwd: root, stdio: 'inherit' }); };
 const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
@@ -35,12 +35,54 @@ if (platform === 'ios') {
   write(plistPath, plist);
 
   // 4. Apple Health plugin + entitlement
-  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
+  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
     fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
   // Live Activity widget extension (target is added by ios-project.rb)
   fs.mkdirSync(path.join(root, 'ios/App/DialedLive'), { recursive: true });
   for (const f of ['DialedLiveWidget.swift', 'Info.plist'])
     fs.copyFileSync(path.join(root, 'native/ios/DialedLive', f), path.join(root, 'ios/App/DialedLive', f));
+  // Apple Watch app (target is added by ios-project.rb when its signing profile is available)
+  const copyDir = (from, to) => { fs.mkdirSync(to, { recursive: true }); for (const e of fs.readdirSync(from, { withFileTypes: true })) { const a = path.join(from, e.name), b = path.join(to, e.name); if (e.isDirectory()) copyDir(a, b); else fs.copyFileSync(a, b); } };
+  copyDir(path.join(root, 'native/ios/DialedWatch'), path.join(root, 'ios/App/DialedWatch'));
+  const WATCH_ID = (process.env.BUNDLE_ID || 'com.dialedtracker.app') + '.watchkitapp';
+  const watchProfile = () => {
+    if (process.env.WATCH_APP === '0') return 'turned off (WATCH_APP=0)';
+    const dirs = [path.join(os.homedir(), 'Library/MobileDevice/Provisioning Profiles'), path.join(os.homedir(), 'Library/Developer/Xcode/UserData/Provisioning Profiles')];
+    let found = false, health = false;
+    for (const d of dirs) {
+      if (!fs.existsSync(d)) continue;
+      for (const f of fs.readdirSync(d)) {
+        if (!/\.(mobileprovision|provisionprofile)$/.test(f)) continue;
+        let xml = '';
+        try { xml = execSync(`security cms -D -i "${path.join(d, f)}"`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString(); } catch { continue; }
+        if (!xml.includes(`.${WATCH_ID}</string>`)) continue;
+        found = true; if (xml.includes('com.apple.developer.healthkit')) health = true;
+      }
+    }
+    if (!found) return `no App Store provisioning profile for ${WATCH_ID} yet`;
+    if (!health) return `the profile for ${WATCH_ID} does not include HealthKit`;
+    return '';
+  };
+  const watchSkip = watchProfile();
+  if (watchSkip) console.log(`\n⚠️  Apple Watch app NOT included in this build: ${watchSkip}.\n   The iPhone app builds as usual. See APPLE_WATCH.md to turn it on.\n`);
+  else console.log(`Apple Watch app will be included (${WATCH_ID})`);
+  process.env.WATCH_APP = watchSkip ? '0' : '1';
+  // 4c. HealthKit permission requests from the watch app are shown on the iPhone
+  {
+    const adP = 'ios/App/App/AppDelegate.swift';
+    let a = read(adP);
+    if (!a.includes('applicationShouldRequestHealthAuthorization')) {
+      if (!a.includes('import HealthKit')) a = a.replace('import UIKit', 'import UIKit\nimport HealthKit');
+      a = a.replace(/\n\}\s*$/, `
+
+    func applicationShouldRequestHealthAuthorization(_ application: UIApplication) {
+        HKHealthStore().handleAuthorizationForExtension { _, _ in }
+    }
+}
+`);
+      write(adP, a);
+    }
+  }
   const sbPath = 'ios/App/App/Base.lproj/Main.storyboard';
   write(sbPath, read(sbPath).replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
     'customClass="MainViewController" customModule="App" customModuleProvider="target"'));
@@ -62,7 +104,7 @@ if (platform === 'ios') {
     write(adPath, ad);
   }
   try { execSync('gem list -i xcodeproj', { stdio: 'ignore' }); } catch { run('gem install xcodeproj --user-install'); }
-  run(`APP_VERSION=${VERSION} ruby scripts/ios-project.rb`);
+  run(`APP_VERSION=${VERSION} WATCH_APP=${process.env.WATCH_APP} ruby scripts/ios-project.rb`);
 }
 
 if (platform === 'android') {
