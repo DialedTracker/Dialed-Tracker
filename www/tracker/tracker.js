@@ -1080,6 +1080,7 @@ async function recordActivity(r) {
   const idx = (await index()).filter(x => x.id !== r.id);
   idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
   await store.set(K.index, idx.slice(0, 1000));
+  xpSync();
   await clearActive();
   toast(`${TYPES[r.type].n} saved · ${fmtD(r.dist)} ${UL()}`);
   try { if (r.dist >= 800) D().autoDaily && D().autoDaily(3); } catch (_) {}
@@ -1304,6 +1305,8 @@ function showSummary(r, isNew, justSaved) {
 
 /* ---------- history ---------- */
 async function index() { return (await store.get(K.index)) || []; }
+/* a small summary the app's level system reads (activity count and total metres) */
+async function xpSync() { try { const ix = await index(); localStorage.setItem('cut_actsum', JSON.stringify({ n: ix.length, m: Math.round(ix.reduce((t, a) => t + (+a.dist || 0), 0)) })); } catch (_) {} }
 const preview = pts => { if (!pts || pts.length < 2) return []; const n = Math.ceil(pts.length / 60); return pts.filter((_, i) => i % n === 0 || i === pts.length - 1).map(p => [p[0], p[1]]); };
 function routeSVG(pts, w, h) {
   if (!pts || pts.length < 2) return `<svg viewBox="0 0 ${w} ${h}" class="tk-rsvg"></svg>`;
@@ -1317,6 +1320,7 @@ async function saveActivity(r) {
   const idx = await index();
   idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
   await store.set(K.index, idx.slice(0, 1000));
+  xpSync();
   await clearActive();
   toast(`${TYPES[r.type].n} saved · ${fmtD(r.dist)} ${UL()}`);
   try { if (r.dist >= 800) D().autoDaily && D().autoDaily(3); } catch (_) {}
@@ -1328,7 +1332,7 @@ async function saveActivity(r) {
 }
 async function discardActivity() { watchSay('end'); await stopTracking(); await clearActive(); haptic('heavy'); closeAll(); }
 async function renameActivity(id, name) { const idx = await index(); const it = idx.find(x => x.id === id); if (it) it.name = name; await store.set(K.index, idx); const r = await files.read(id); if (r) { r.name = name; await files.write(id, r); } toast('Renamed'); }
-async function deleteActivity(id) { await files.del(id); await store.set(K.index, (await index()).filter(x => x.id !== id)); toast('Activity deleted'); renderCard(); }
+async function deleteActivity(id) { await files.del(id); await store.set(K.index, (await index()).filter(x => x.id !== id)); xpSync(); toast('Activity deleted'); renderCard(); }
 
 async function openHistory() {
   ui = 'history'; destroyMap();
@@ -1482,4 +1486,5 @@ function watchSend() {
 }
 window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, heartRate, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+setTimeout(xpSync, 1500);
 })();

@@ -2159,7 +2159,7 @@ html:not(#_) body #flprog .ms button[aria-pressed=true]{background:light-dark(#f
 #flprog .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* Compete: calmer, fewer badges and bubbles */
 html:not(#_) body #compete #cstatus{display:none!important}
-html:not(#_) body #compete .lbscope svg{display:none!important}
+html:not(#_) body #compete .lbscope svg{display:block!important;width:17px!important;height:17px!important;fill:none;stroke:currentColor;stroke-width:1.9}
 html:not(#_) body #compete .lb .rk{color:var(--mute)!important;font:700 15px var(--sysf)!important;min-width:20px}
 html:not(#_) body #compete .lb:nth-child(-n+4) .rk{color:var(--ink)!important}
 html:not(#_) body #compete .lb .cheer{background:none!important;border:0!important;box-shadow:none!important;width:36px;height:36px;padding:0!important;color:var(--mute)!important;opacity:.85}
@@ -2591,6 +2591,47 @@ html[data-theme=light] #splash .st{color:#555a66!important;opacity:1!important}
 .fdaddmp svg{width:22px;height:22px;fill:none;stroke:var(--g1b,#3B82F6);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .fdaddmp>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}
 .fdaddmp b{font-size:16px;font-weight:800}.fdaddmp small{font-size:13px;color:var(--mute);font-weight:500}
+/* ---- Levels ---- */
+.lvbg{position:relative;display:inline-grid;place-items:center;width:30px;height:32px;flex:none}
+.lvbg svg{position:absolute;inset:0;width:100%;height:100%}
+.lvbg svg path{fill:color-mix(in srgb,var(--g1b,#3B82F6) 22%,var(--card,#111));stroke:var(--g1a,#60A5FA);stroke-width:3;stroke-linejoin:round}
+.lvbg b{position:relative;font:800 13px/1 'Fira Sans',system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.lvbg.big{width:62px;height:67px}.lvbg.big b{font-size:24px}.lvbg.big svg path{stroke-width:2.5}
+.lvbg.huge{width:128px;height:138px}.lvbg.huge b{font-size:52px;color:#fff}.lvbg.huge svg path{fill:var(--g1b,#3B82F6);stroke:var(--g1a,#93C5FD);stroke-width:2}
+html:not(#_) body #compete .lvc{all:unset;box-sizing:border-box;display:flex!important;align-items:center;gap:16px;width:100%;padding:16px 18px!important;margin:0 0 12px!important;cursor:pointer;border-radius:22px!important}
+.lvc .lv-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.lvc .lv-t small{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.lvc .lv-t b{font:800 22px/1.1 'Fira Sans',system-ui,sans-serif;color:var(--ink)}
+.lvc .lv-t span{font-size:12.5px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+.lv-bar{height:7px;border-radius:5px;background:color-mix(in srgb,var(--ink) 10%,transparent);overflow:hidden;margin:6px 0 4px}
+.lv-bar i{display:block;height:100%;border-radius:5px;background:var(--gfire,linear-gradient(90deg,#22D3EE,#3B82F6));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lvc .lv-ch{font-size:24px;color:var(--mute)}
+#gear{overflow:visible!important}
+#gear .lvb{position:absolute;right:-4px;bottom:-4px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:10px;background:var(--g1b,#3B82F6);color:#fff;font:800 11px/19px 'Fira Sans',system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--bg,#050608);pointer-events:none}
+#compete .lb .av{position:relative;overflow:visible!important}
+#compete .lb .av img{border-radius:50%}
+#compete .lb .avl{position:absolute;right:-5px;bottom:-4px;min-width:17px;height:17px;padding:0 3px;box-sizing:border-box;border-radius:9px;background:var(--g1b,#3B82F6);color:#fff;font:800 10px/17px 'Fira Sans',system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px var(--card,#111)}
+html:not(#_) body #compete .lb .lbn b{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#compete .lb .flg{flex:none;margin-right:6px;font-size:15px;line-height:1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.lvs-top{display:flex;align-items:center;gap:16px;margin:4px 0 8px}
+.lvs-top>div{flex:1}.lvs-top b{display:block;font:800 26px/1.1 'Fira Sans',system-ui,sans-serif}.lvs-top span{font-size:13px;color:var(--mute);font-weight:600}
+.lvs-h{font:800 16px 'Fira Sans',system-ui,sans-serif!important;font-style:normal!important;text-transform:none!important;margin:20px 0 8px!important}
+.lvs-list>div{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line)}
+.lvs-list span{font-weight:600}.lvs-list small{color:var(--mute);font-size:12px}.lvs-list b{min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.lvs-ranks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 6px}
+.lvs-ranks>div{display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.38}.lvs-ranks>div.on{opacity:1}
+.lvs-ranks span{font-size:12px;font-weight:700;text-align:center}
+.lvup{position:fixed;inset:0;z-index:600;display:grid;place-items:center;padding:24px;background:rgba(3,4,8,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;transition:opacity .3s}
+.lvup.in{opacity:1}
+html:not(#_) body .lvup{background:rgba(3,4,8,.82)!important;color:#fff}
+html:not(#_) body .lvup h2{color:#fff!important}html:not(#_) body .lvup p{color:#ffffffbf!important}
+.lvup-c{display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;max-width:320px}
+.lvup .lvbg.huge{transform:scale(.6) rotate(-8deg);opacity:0;transition:transform .7s cubic-bezier(.2,1.4,.3,1),opacity .3s;filter:drop-shadow(0 12px 40px rgba(var(--tN,110,150,255),.55))}
+.lvup.in .lvbg.huge{transform:none;opacity:1}
+.lvup small{margin-top:22px;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--g1a,#93C5FD)}
+.lvup h2{font:900 40px/1 'Fira Sans',system-ui,sans-serif!important;font-style:normal!important;text-transform:none!important;margin:8px 0 6px!important;color:#fff}
+.lvup p{margin:0 0 24px;color:#ffffffb3;font-weight:600}
+.lvup .btn{min-width:200px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -2722,6 +2763,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 </section>
 
 <section id="compete"><div id="cmplock" class="card"></div><div id="creports" class="card" hidden></div>
+<button class="card lvc" id="lvc" aria-label="Your level"></button>
 <div class="card cx-top"><div class="cx-k"><span>This week</span><span id="chleft"></span></div><h2 id="chtitle" hidden>Most points wins</h2>
 <div class="cx-nums"><div><b id="chpts">0</b><span>your points</span></div><div><b id="chrk">–</b><span id="chrkl">your rank</span></div></div>
 <div id="chrank" class="cx-sub"></div></div>
@@ -3871,7 +3913,42 @@ const bests=Object.entries(S.get('prs',{})).sort((a,b)=>b[1].w-a[1].w).slice(0,3
 const pts=checks*15+perfect*25+sets*2+workouts*50+meals*5+prsW*40+chW*25;
 const plan=S.get('plan',{})||{},lg=S.get('log',[]);let prog=null;
 if(S.get('shareW',false)&&lg.length&&plan.cw&&plan.gw&&plan.cw!==plan.gw){prog=Math.max(0,Math.min(100,Math.round((lg[0].w-lg[lg.length-1].w)/(plan.cw-plan.gw)*100)))}
-return{week:WK,pts,checks,perfect,sets,workouts,meals,streak:dayStreak(),prog,prs:prsW,ch:chW,bests,steps:weekSteps(),vol:weekVol()}};
+let lvl=1;try{lvl=myLevel().lvl}catch(_){}
+return{week:WK,pts,checks,perfect,sets,workouts,meals,streak:dayStreak(),prog,prs:prsW,ch:chW,bests,steps:weekSteps(),vol:weekVol(),cc:myCC()||null,lvl}};
+/* ---------- Levels: lifetime XP from everything you do in Dialed ---------- */
+const XPR=[['Workout finished',120],['Set ticked',5],['Meal logged',10],['Personal record',150],['Weigh-in',20],['Run, ride or walk',60],['Every km covered',15],['Active day',25]];
+const lifeXP=()=>{let sets=0,workouts=0,meals=0;const days=new Set();
+ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
+  if(k.startsWith('cut_w_')&&/^\d{4}-\d\d-\d\d$/.test(k.slice(6,16))){let v={};try{v=JSON.parse(localStorage.getItem(k)||'{}')}catch(_){}const n=Object.values(v||{}).filter(Boolean).length;if(n){sets+=n;days.add(k.slice(6,16));const tot=setTotal(k.slice(16));if(tot&&n>=tot)workouts++}}
+  else if(/^cut_m_\d{4}-\d\d-\d\d$/.test(k)){let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}const n=(Array.isArray(a)?a:[]).filter(m=>m&&m.status!=='analyzing'&&m.status!=='error').length;if(n){meals+=n;days.add(k.slice(6))}}}}catch(_){}
+ const prs=S.get('prlog',[]).length+S.get('prchlog',[]).length,weighs=S.get('log',[]).length,A=S.get('actsum',{n:0,m:0})||{n:0,m:0},km=(+A.m||0)/1000;
+ const xp=workouts*120+sets*5+meals*10+prs*150+weighs*20+(+A.n||0)*60+Math.round(km*15)+days.size*25;
+ return{xp,workouts,sets,meals,prs,weighs,act:+A.n||0,km,days:days.size}};
+const lvNeed=L=>75*L*(L-1);
+const LV_T=[[50,'Legend'],[40,'Beast'],[30,'Elite'],[20,'Athlete'],[15,'Dialed In'],[10,'Grinder'],[5,'Regular'],[1,'Rookie']];
+const lvInfo=xp=>{let L=1;while(xp>=lvNeed(L+1))L++;const a=lvNeed(L),b=lvNeed(L+1);return{lvl:L,xp,cur:xp-a,span:b-a,toNext:b-xp,title:(LV_T.find(t=>L>=t[0])||LV_T[LV_T.length-1])[1]}};
+const myLevel=()=>lvInfo(lifeXP().xp);
+const flagOf=cc=>/^[A-Z]{2}$/.test(cc||'')?String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0))):'';
+const myCC=()=>{let c=S.get('country','');if(!c){try{const r=(Intl.DateTimeFormat().resolvedOptions().locale||navigator.language||'').split('-').find((x,i)=>i>0&&/^[A-Z]{2}$/.test(x));if(r)c=r}catch(_){}}return c};
+const LV_HEX='<svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2.5 44.5 14v24L24 49.5 3.5 38V14z"/></svg>';
+const lvBadge=(L,cls)=>`<span class="lvbg ${cls||''}">${LV_HEX}<b>${L}</b></span>`;
+const renderLevel=()=>{const I=myLevel();const c=$('lvc');if(c){c.innerHTML=`${lvBadge(I.lvl,'big')}<div class="lv-t"><small>Level ${I.lvl}${flagOf(myCC())?' · '+flagOf(myCC()):''}</small><b>${I.title}</b><div class="lv-bar"><i style="width:${Math.max(3,Math.round(I.cur/I.span*100))}%"></i></div><span>${I.cur.toLocaleString()} / ${I.span.toLocaleString()} XP · ${I.toNext.toLocaleString()} to Level ${I.lvl+1}</span></div><span class="lv-ch" aria-hidden="true">›</span>`}
+ const g=$('gear');if(g){let b=g.querySelector('.lvb');if(!b){b=document.createElement('i');b.className='lvb';b.setAttribute('aria-hidden','true');g.appendChild(b)}if(b.textContent!==String(I.lvl))b.textContent=I.lvl;g.setAttribute('aria-label',`Profile and settings, level ${I.lvl}`)}
+ return I};
+const openLevel=()=>{const X=lifeXP(),I=lvInfo(X.xp);const n=[['Workouts finished',X.workouts,120],['Sets ticked',X.sets,5],['Meals logged',X.meals,10],['Personal records',X.prs,150],['Weigh-ins',X.weighs,20],['Runs, rides and walks',X.act,60],['Kilometres covered',Math.round(X.km),15],['Active days',X.days,25]];
+ openFin(`Level ${I.lvl} · ${I.title}`,`<div class="lvs-top">${lvBadge(I.lvl,'big')}<div><b>${X.xp.toLocaleString()} XP</b><span>${I.toNext.toLocaleString()} XP to Level ${I.lvl+1}</span><div class="lv-bar"><i style="width:${Math.max(3,Math.round(I.cur/I.span*100))}%"></i></div></div></div>
+ <h3 class="lvs-h">Earn XP</h3><div class="lvs-list">${n.map(([t,c,x])=>`<div><span>${t}</span><small>+${x} each</small><b>${c.toLocaleString()}</b></div>`).join('')}</div>
+ <h3 class="lvs-h">Ranks</h3><div class="lvs-ranks">${LV_T.slice().reverse().map(([L,t])=>`<div class="${I.lvl>=L?'on':''}">${lvBadge(L)}<span>${t}</span></div>`).join('')}</div>`)};
+/* level-up moment: a quiet buzz, a sound and a badge, no confetti */
+const levelUp=I=>{const o=document.createElement('div');o.className='lvup';o.setAttribute('role','dialog');o.setAttribute('aria-label',`Level ${I.lvl}`);
+ o.innerHTML=`<div class="lvup-c">${lvBadge(I.lvl,'huge')}<small>Level up</small><h2>Level ${I.lvl}</h2><p>${I.title}${I.lvl>1&&LV_T.some(t=>t[0]===I.lvl)?' unlocked':''} · ${I.toNext.toLocaleString()} XP to the next one</p><button class="btn p">Keep going</button></div>`;
+ document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('in'));try{buzz([20,60,30])}catch(_){}try{play('win')}catch(_){}
+ const close=()=>{o.classList.remove('in');setTimeout(()=>o.remove(),300)};o.querySelector('button').onclick=close;o.onclick=e=>{if(e.target===o)close()}};
+const checkLevel=()=>{let I;try{I=renderLevel()}catch(_){return}const seen=+S.get('lvlSeen',0);if(!seen||I.lvl<seen){S.set('lvlSeen',I.lvl);return}const busy=window.__noLevelUp||document.body.classList.contains('tk-open')||(()=>{const o=$('onb');return o&&!o.hidden})()||(()=>{const f=$('fin');return f&&!f.hidden&&f.offsetParent})()||document.hidden;
+ if(I.lvl>seen&&!busy&&!document.querySelector('.lvup')){S.set('lvlSeen',I.lvl);levelUp(I);try{syncSoon()}catch(_){}}};
+setTimeout(checkLevel,3000);setInterval(checkLevel,5000);
+document.addEventListener('click',e=>{if(e.target.closest('#lvc'))openLevel()});
+window.__cmpTest=(arr)=>{if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname))return;players=arr.map(p=>({...p,d:{week:WK,...p.d}}));cdb=cdb||{fake:1};cloaded=true;try{renderCompete()}catch(e){console.error(e)}};
 const pushEvent=txt=>{const E=S.get('events',[]);E.unshift({t:Date.now(),x:txt});S.set('events',E.slice(0,6));syncSoon()};
 let cdb=null,cuser=null,myId=null,canW=null,players=[],cheerDocs=[],lastSent='',cjoined=S.get('joined',true),ctimer=0,cload=null,cloaded=false;
 const relT=t=>{const s=(Date.now()-t)/1000;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'};
@@ -4003,7 +4080,7 @@ catch(err){t.disabled=false;t.textContent='Share';toast(err&&err.code==='quota_e
 if(t.dataset.like){const k=t.dataset.like,L=new Set(myLikes());L.has(k)?L.delete(k):(L.add(k),burst(t,12),play('up'),buzz(15));try{await cdb.doc('likes/'+myId).set({on:[...L].slice(-300)})}catch(_){}return}
 if(t.dataset.pdel){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Delete?';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='×'}},3000);return}
 const it=myPosts().find(x=>x.k===t.dataset.pdel);try{await cdb.doc('posts/'+myId).set({items:myPosts().filter(x=>x.k!==t.dataset.pdel)});if(it&&cassets)cassets.delete(it.id).catch(()=>{})}catch(_){toast("Couldn't delete")}}});
-const renderCompete=async()=>{if(window.DIALED_NATIVE_BACKEND&&cjoined&&!S.get('lbName','')&&!S.get('lbAsked',0)&&document.querySelector('[data-t=compete][aria-selected=true]')){S.set('lbAsked',1);setTimeout(()=>{try{openLbName()}catch(_){}},700)}renderPRch();renderFeed();const st=myStats();$('chpts').textContent=st.pts.toLocaleString();
+const renderCompete=async()=>{if(window.DIALED_NATIVE_BACKEND&&cjoined&&!S.get('lbName','')&&!S.get('lbAsked',0)&&document.querySelector('[data-t=compete][aria-selected=true]')){S.set('lbAsked',1);setTimeout(()=>{try{openLbName()}catch(_){}},700)}renderPRch();renderFeed();try{renderLevel()}catch(_){}const st=myStats();$('chpts').textContent=st.pts.toLocaleString();
 const end=new Date(WK+'T12:00');end.setDate(end.getDate()+6);const left=Math.round((end-new Date(today+'T12:00'))/864e5);
 $('chleft').textContent=left<=0?'Ends tonight':`${left} day${left===1?'':'s'} left`;
 let bm=S.get('boardMode','pts');if(!['pts','steps','vol'].includes(bm))bm='pts';document.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bm===bm));
@@ -4033,7 +4110,7 @@ se.innerHTML=`<div class="stepin"><div><b>${v.toLocaleString()}</b><span>your st
 else if(bm==='vol'){se.innerHTML=`<p class="note" style="margin:0 0 8px">Weight × reps for every set you tick this week. You've lifted <b>${fmtVol(weekVol())} lb</b>.</p>`}else se.innerHTML=''}}
 /* board */
 const owner=cuser?await cuser.isOwner().catch(()=>false):false;
-$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now(),me=p.id===myId,cn=cheersFor(p.id);return`<div class="lb${me?' me':''}"><span class="rk">${i+1}</span><div class="av">${avIn(P,p.id,ini(p.id))}</div><div class="lbn"><b>${esc(nm(p.id))}${sc==='friends'&&!me?'':''}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day`:bm==='vol'?`${d.sets||0} sets`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'}`}</span></div><span class="sc">${BL(d)}</span>${me?`<span class="cheer" style="cursor:default" aria-label="${cn} cheers">${ICON.flame}<span>${cn||''}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cn||''}</span></button>`}${me?'<span class="umore-sp"></span>':`<button class="umore" data-umore="${esc(p.id)}" data-addok="${sc==='world'&&!FR.has(p.id)&&cdb?1:''}" data-name="${esc(nm(p.id))}" aria-label="More for ${esc(nm(p.id))}">⋯</button>`}${owner&&!me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
+$('cboard').innerHTML=cur.length?cur.map((p,i)=>{const d=p.d,cool=(S.get('cheerCool',{})[p.id]||0)>Date.now(),me=p.id===myId,cn=cheersFor(p.id);return`<div class="lb${me?' me':''}"><span class="rk">${i+1}</span><div class="av">${avIn(P,p.id,ini(p.id))}${(me?myLevel().lvl:+d.lvl)>0?`<i class="avl">${me?myLevel().lvl:+d.lvl}</i>`:''}</div><div class="lbn"><b>${(()=>{const f=flagOf(me?myCC():d.cc);return f?`<span class="flg" aria-label="${esc(me?myCC():d.cc)}">${f}</span>`:''})()}${esc(nm(p.id))}${sc==='friends'&&!me?'':''}</b><span>${bm==='steps'?`${Math.round((d.steps||0)/7).toLocaleString()} a day`:bm==='vol'?`${d.sets||0} sets`:`${d.workouts||0} workout${(d.workouts||0)===1?'':'s'}`}</span></div><span class="sc">${BL(d)}</span>${me?`<span class="cheer" style="cursor:default" aria-label="${cn} cheers">${ICON.flame}<span>${cn||''}</span></span>`:`<button class="cheer" data-cheer="${esc(p.id)}" ${cool||!cjoined||canW===false?'disabled':''} aria-label="Cheer ${esc(nm(p.id))} on">${ICON.flame}<span>${cn||''}</span></button>`}${me?'<span class="umore-sp"></span>':`<button class="umore" data-umore="${esc(p.id)}" data-addok="${sc==='world'&&!FR.has(p.id)&&cdb?1:''}" data-name="${esc(nm(p.id))}" aria-label="More for ${esc(nm(p.id))}">⋯</button>`}${owner&&!me?`<button class="rm" data-rm="${esc(p.id)}" aria-label="Remove from leaderboard">×</button>`:''}</div>`}).join(''):sc==='friends'&&cdb?'':`<p class="note">${cdb?(cloaded?'No one has joined this week yet. Join, then invite your friends.':'Loading the leaderboard…'):(window.DIALED_NATIVE_BACKEND?'Connecting to the leaderboard… Your points are counting already.':'Friends show up here when Dialed is opened on claude.ai. Your points are counting already.')}</p>`;
 if(sc==='friends'){const n=cur.filter(p=>p.id!==myId).length;$('cboard').insertAdjacentHTML('beforeend',`<div class="frfoot">${n?'':`<div class="frempty"><b>Compete with your friends</b><span>Add friends with their Dialed code, or tap + next to anyone on the World board.</span></div>`}<div class="frbtns"><button class="btn p" id="fradd">Add a friend</button><button class="btn" id="frshare">Share my code</button></div>${n?`<button class="lnk" id="frmanage">Manage friends (${friendIds().length})</button>`:''}</div>`)}
 try{renderReports(owner)}catch(_){}
 /* feed */
@@ -5084,7 +5161,10 @@ const profPhotoHTML=()=>{const src=profPending?profPending.url:S.get('myPhoto','
   return src?`<img src="${esc(src)}" alt="Your profile photo">`:`<span>${esc((nm[0]||'?').toUpperCase())}</span>`};
 const profFields=()=>`<div class="pf">${PROF_PHOTO()?`<button type="button" class="pf-ph" id="pfph" aria-label="Choose a profile photo">${profPhotoHTML()}<i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i></button><input type="file" id="pffile" accept="image/*" class="hid">
   <button type="button" class="lnk pf-lnk" id="pfpick">${S.get('myPhoto','')||profPending?'Change photo':'Add a photo (optional)'}</button>`:''}
-  <label class="pf-l">Name<input type="text" id="lbn" maxlength="30" value="${esc(S.get('lbName','')||'')}" placeholder="e.g. Maya Lifts" autocomplete="nickname" autocapitalize="words"></label></div>`;
+  <label class="pf-l">Name<input type="text" id="lbn" maxlength="30" value="${esc(S.get('lbName','')||'')}" placeholder="e.g. Maya Lifts" autocomplete="nickname" autocapitalize="words"></label>
+  <label class="pf-l">Country<select id="lbcc"><option value="">Don't show a flag</option>${CCLIST().map(([c,n])=>`<option value="${c}" ${c===myCC()?'selected':''}>${flagOf(c)}  ${esc(n)}</option>`).join('')}</select></label></div>`;
+const CC_ALL='AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+let _ccl=null;const CCLIST=()=>{if(_ccl)return _ccl;let dn=null;try{dn=new Intl.DisplayNames([navigator.language||'en'],{type:'region'})}catch(_){}_ccl=CC_ALL.map(c=>[c,(dn&&dn.of(c))||c]).sort((a,b)=>a[1].localeCompare(b[1]));return _ccl};
 const profCheck=v=>{v=(v||'').trim().replace(/\s+/g,' ');if(v.length<2)return[null,'Add your name (at least 2 letters)'];if(isBad(v))return[null,'Pick a different name'];return[v,'']};
 /* save: name first (local right away, server when it can), then the photo */
 const profSave=async v=>{const changed=v!==S.get('lbName','');S.set('lbName',v);
@@ -5097,7 +5177,7 @@ document.addEventListener('input',e=>{if(e.target.id==='lbn'&&!profPending&&!S.g
 document.addEventListener('change',async e=>{if(e.target.id!=='pffile')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   try{const blob=await squareJpeg(f);profPending={blob,url:URL.createObjectURL(blob)};profRefresh();buzz(10)}catch(_){toast("Couldn't read that photo")}});
 const openLbName=()=>{profPending=null;openFin('Your profile',`<p class="note" style="margin:0 0 14px">Shown on leaderboards, the feed and Dialed Live. Use a nickname if you like.</p>${profFields()}<button class="btn p" id="lbsave" style="width:100%;margin-top:14px">Save</button>${S.get('myPhoto','')?'<button class="lnk" id="pfrm" style="display:block;margin:12px auto 0">Remove photo</button>':''}`);
-$('lbsave').onclick=async()=>{const[v,err]=profCheck($('lbn').value);if(!v){toast(err);return}const b=$('lbsave');b.disabled=true;b.innerHTML='<span class="spin"></span>Saving';
+$('lbsave').onclick=async()=>{const[v,err]=profCheck($('lbn').value);if(!v){toast(err);return}{const cc=$('lbcc');if(cc){S.set('country',cc.value||'-');try{syncSoon()}catch(_){}}}const b=$('lbsave');b.disabled=true;b.innerHTML='<span class="spin"></span>Saving';
 try{await profSave(v);closeFin();toast('Profile saved');try{renderCompete()}catch(_){}try{renderProfCard()}catch(_){}}catch(e){b.disabled=false;b.textContent='Save';toast((e&&e.message)||'Couldn’t save. Try again')}};
 const rm=$('pfrm');if(rm)rm.onclick=async()=>{try{if(window.DIALED_PROFILE)await DIALED_PROFILE.removePhoto();S.set('myPhoto','');toast('Photo removed');openLbName();try{renderCompete()}catch(_){}}catch(_){toast('Couldn’t remove. Try again')}}};
 /* retry the name if it was saved offline during setup */
