@@ -1190,7 +1190,7 @@ async function renderCard() {
   const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   el.innerHTML = `<div class="rc-card rc-go">
       <div class="rc-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" ${live ? 'disabled' : ''}>${ICON[k]}<span>${k === 'bike' ? 'Ride' : TYPES[k].n}</span></button>`).join('')}</div>
-      <button class="rc-start rc-hero${live ? ' live' : ''}" id="tkGo"><span class="rc-play">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}</span><b>${startLbl}</b><small>${live ? `${fmtD(A.dist)} ${UL()} · ${fmtT(movingMs())}` : hasGoal ? `${esc(goalTxt)} goal` : '3-second countdown, then go'}</small></button>
+      <button class="rc-start rc-hero${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'}<b>${startLbl}</b></button>
       <div class="rc-foot">${live ? '' : `<button class="rc-goal" id="tkGoal">Goal <b>${esc(goalTxt)}</b>${CHEV}</button>`}<button class="rc-meta" id="tkOpt">${IC.gear}${settings.unit === 'mi' ? 'Miles' : 'Km'} · Auto-pause ${settings.autoPause ? 'on' : 'off'}</button></div>
     </div>
     <div class="rc-sh"><span>This week</span></div>
