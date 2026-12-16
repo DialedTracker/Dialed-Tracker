@@ -520,7 +520,7 @@ async function closeAll() {
 function minimize() {
   destroyMap(); const el = $('#trk'); if (el) el.hidden = true; document.body.classList.remove('tk-open'); ui = null;
   try { AWAKE() && AWAKE().allowSleep(); } catch (_) {}
-  pill();
+  pill(); renderCard();
 }
 function pill() {
   let p = $('#tk-pill');
@@ -730,30 +730,19 @@ function renderSetupPanel() {
 
 /* tracker options: units, auto-pause, voice, dashboard */
 function openOptions() {
-  const t = settings.type, cur = dashFor(t, null);
   const d = document.createElement('div'); d.className = 'tk-confirm pm-sheetwrap';
   const draw = () => {
-    const sel = (settings.dash && settings.dash[t]) || DASH_DEFAULT[t];
-    d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Tracker settings"><i class="grab" aria-hidden="true"></i>
-      <h3>Tracker</h3>
+    d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Run settings"><i class="grab" aria-hidden="true"></i>
+      <h3>Settings</h3>
       <div class="pm-row"><span>Units</span><div class="pm-seg"><button data-u="mi" aria-pressed="${settings.unit === 'mi'}">Miles</button><button data-u="km" aria-pressed="${settings.unit === 'km'}">Km</button></div></div>
       <label class="pm-row"><span>Auto-pause<small>Pauses when you stop moving</small></span><input type="checkbox" class="pm-tg" data-k="autoPause" ${settings.autoPause ? 'checked' : ''}></label>
-
-      <h4>${TYPES[t].n} dashboard <small>Pick up to 6</small></h4>
-      <div class="pm-mets">${Object.keys(METRICS).filter(k => k !== 'back' && (!METRICS[k].only || METRICS[k].only.includes(t))).map(k => { const ok = metricOK(k, t), on = sel.includes(k) && ok;
-        return `<button data-m="${k}" aria-pressed="${on}" ${ok ? '' : 'disabled'}>${metricName(k, t)}${!ok && k === 'cal' ? '<small>Log your weight first</small>' : ''}</button>`; }).join('')}</div>
       <button class="tk-btn p" data-done>Done</button></div>`;
     d.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { settings.unit = b.dataset.u; saveSettings(); haptic('light'); draw(); render(); renderCard(); });
-    d.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { settings[b.dataset.k] = b.checked; saveSettings(); haptic('light'); if (b.dataset.k === 'voice' && b.checked) say('Voice guidance on'); render(); });
-    d.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
-      const s = [...((settings.dash && settings.dash[t]) || DASH_DEFAULT[t])].filter(k => metricOK(k, t)), k = b.dataset.m, i = s.indexOf(k);
-      if (i >= 0) { if (s.length <= 2) { toast('Keep at least 2'); return; } s.splice(i, 1); } else { if (s.length >= 6) { toast('Up to 6 on the dashboard'); return; } s.push(k); }
-      settings.dash = { ...(settings.dash || {}), [t]: Object.keys(METRICS).filter(x => s.includes(x)) }; saveSettings(); haptic('light'); draw(); if (ui === 'rec') buildDash();
-    });
+    d.querySelectorAll('[data-k]').forEach(b => b.onchange = () => { settings[b.dataset.k] = b.checked; saveSettings(); haptic('light'); render(); renderCard(); });
     d.querySelector('[data-done]').onclick = () => d.remove();
   };
   d.onclick = e => { if (e.target === d) d.remove(); };
-  draw(); document.body.appendChild(d); void cur;
+  draw(); document.body.appendChild(d);
 }
 
 /* 3-2-1, then Performance Mode */
@@ -771,63 +760,39 @@ function countdown() {
 /* ---------- Performance Mode ---------- */
 let page = 0, locked = false;
 function renderPerf() {
-  const el = shell(`<div class="pm">
-    <div class="pm-top"><button class="tk-x" data-close aria-label="Minimize">${IC.down}</button>${sigHTML()}<span class="pm-state" id="pmState"></span><span class="sp"></span>
-      <button class="tk-x" data-lock aria-label="Lock screen">${IC.lock}</button></div>
-    <div class="pm-pager" id="pmPager">
-      <div class="pm-pg pm-dash" role="group" aria-label="Dashboard"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="pm-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
-        <div class="pm-goal" id="pmGoal" hidden></div><div class="pm-grid" id="pmGrid"></div><div class="pm-cmp" id="pmCmp" hidden></div></div>
-      <div class="pm-pg pm-mapg" role="group" aria-label="Map"><div class="tk-map pm-map" id="tkmap"></div>
-        <div class="pm-mini" id="pmMini"></div>
-        <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button>
-        <div class="pm-legend" id="pmLegend" aria-label="Route colours show your speed"><span>Slower</span><i class="s"></i><i class="m"></i><i class="f"></i><span>Faster</span></div></div>
-      <div class="pm-pg pm-ana" role="group" aria-label="Analytics"><div id="pmAna"></div></div>
-    </div>
-    <div class="pm-dots" role="tablist" aria-label="Views"><button data-pg="0" aria-label="Dashboard"></button><button data-pg="1" aria-label="Map"></button><button data-pg="2" aria-label="Analytics"></button></div>
-    <div class="pm-ctl" id="pmCtl"></div>
+  const el = shell(`<div class="pm rv">
+    <div class="pm-top"><button class="tk-x" data-close aria-label="Minimize">${IC.down}</button><span class="rv-st" id="pmState"></span><span class="sp"></span>${sigHTML()}<button class="tk-x" data-lock aria-label="Lock screen">${IC.lock}</button></div>
+    <div class="rv-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
+      <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
+    <div class="rv-hero"><b id="tkDist">0.00</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
+    <div class="rv-goal" id="pmGoal" hidden></div>
+    <div class="pm-grid rv-row" id="pmGrid"></div>
+    <div class="rv-ctl" id="pmCtl"></div>
     <div class="pm-lock" id="pmLock" hidden><div class="pm-lk"><span class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36"/></svg></span>${IC.lock}</div><b>Screen locked</b><small>Press and hold to unlock</small></div>
   </div>`);
   el.classList.add('tk-rec', 'pm-on');
   requestAnimationFrame(() => el.classList.add('pm-in'));
   const q = s => el.querySelector(s);
-  /* map lives on the second page; built now so the route is there when you swipe over */
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
   destroyMap(); map = mapInit($('#tkmap'), here, true);
   if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = q('[data-recenter]'); if (b) b.hidden = false; }); if (A.pts.length) drawRoute(false, true); else if (here) centerOn(here); }
   q('[data-close]').onclick = closeAll;
   q('[data-lock]').onclick = lockScreen;
   q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
-  const pager = q('#pmPager');
-  let st = 0; pager.addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => setPage(Math.round(pager.scrollLeft / pager.clientWidth), false), 60); }, { passive: true });
-  q('.pm-dots').querySelectorAll('[data-pg]').forEach(b => b.onclick = () => setPage(+b.dataset.pg, true));
   buildDash(); updatePerf(); updateSignal();
-  const start = A.mode === 'explore' && !A.pts.length ? 1 : page;
-  setPage(start, false, true);
+  setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
 }
-function setPage(i, scroll, instant) {
-  const pager = $('#pmPager'); if (!pager) return;
-  i = Math.max(0, Math.min(2, i)); const changed = i !== page; page = i;
-  if (scroll || instant) pager.scrollTo({ left: i * pager.clientWidth, behavior: instant ? 'auto' : 'smooth' });
-  document.querySelectorAll('.pm-dots [data-pg]').forEach(b => b.setAttribute('aria-selected', String(+b.dataset.pg === i)));
-  if (i === 1 && map) { setTimeout(() => { try { map.invalidateSize(); if (follow) { const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A && A.pts.length ? A.pts[A.pts.length - 1] : null; if (h) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: false }); } } catch (_) {} }, 60); }
-  if (i === 2) renderAnalytics();
-  if (changed && !instant) haptic('light');
-}
+function setPage() {}
+/* three numbers only: time, average pace (speed for rides) and pace right now */
 function buildDash() {
   const g = $('#pmGrid'); if (!g || !A) return;
-  const keys = dashFor(A.type, A.mode);
-  g.className = 'pm-grid n' + keys.length;
+  const keys = ['time', 'avg', 'cur'];
   g.innerHTML = keys.map(k => `<div class="pm-m" data-mk="${k}"><b><span class="v">–</span><small class="u"></small></b><span class="l">${metricName(k, A.type)}</span></div>`).join('');
-  g.oncontextmenu = e => e.preventDefault();
-  let lp = 0; g.onpointerdown = () => { lp = setTimeout(() => { haptic('medium'); openOptions(); }, 600); };
-  g.onpointerup = g.onpointerleave = g.onpointercancel = () => clearTimeout(lp);
   tick();
 }
 function ctlHTML() {
-  const gs = goalState(), r = 46, C = 2 * Math.PI * r, p = gs ? gs.p : 0;
-  const ring = `<svg class="pm-ring" viewBox="0 0 104 104" aria-hidden="true"><circle class="bg" cx="52" cy="52" r="${r}"/><circle class="fg${gs && gs.pace ? (gs.on ? ' on' : ' off') : ''}" id="pmRing" cx="52" cy="52" r="${r}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/></svg>`;
-  if (A.state === 'pause') return `<button class="pm-side pm-fin" data-finish aria-label="Finish">${CTL.flag}<span>Finish</span></button><button class="pm-main go" data-resume aria-label="Resume">${A.goal ? ring : ''}${CTL.play}</button><span class="pm-side ghost" aria-hidden="true"></span>`;
-  return `<span class="pm-side ghost" aria-hidden="true"></span><button class="pm-main" data-pause aria-label="Pause">${A.goal ? ring : ''}${CTL.pause}</button><span class="pm-side ghost" aria-hidden="true"></span>`;
+  if (A.state === 'pause') return `<button class="rv-b go" data-resume>${CTL.play}<span>Resume</span></button><button class="rv-b fin" data-finish>${CTL.flag}<span>Finish</span></button>`;
+  return `<button class="rv-b pause" data-pause>${CTL.pause}<span>Pause</span></button>`;
 }
 let ctlState = '';
 let rtAt = 0;
@@ -836,7 +801,7 @@ function updatePerf() {
   if (!A || ui !== 'rec') return;
   drawRt();
   const el = $('#trk'); if (!el || !el.querySelector('.pm')) { renderPerf(); return; }
-  const s = $('#pmState'); if (s) { s.textContent = A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : ''; s.className = 'pm-state' + (A.state === 'auto' ? ' warn' : A.state === 'pause' ? ' on' : ''); }
+  const s = $('#pmState'); if (s) { s.innerHTML = '<i></i>' + (A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : 'Recording'); s.className = 'rv-st ' + (A.state === 'rec' ? 'rec' : A.state === 'auto' ? 'warn' : 'off'); }
   el.classList.toggle('pm-paused', A.state !== 'rec');
   const key = A.state + (A.goal ? 'g' : '');
   if (key !== ctlState) {
@@ -844,7 +809,7 @@ function updatePerf() {
     const q = x => c.querySelector(x);
     if (q('[data-pause]')) q('[data-pause]').onclick = pauseActivity;
     if (q('[data-resume]')) q('[data-resume]').onclick = resumeActivity;
-    if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox(`Finish your ${noun(A.type)}?`, 'It saves automatically, then you can rename or share it.', 'Finish', finishActivity);
+    if (q('[data-finish]')) q('[data-finish]').onclick = () => confirmBox(`Finish your ${noun(A.type)}?`, 'It saves to your history.', 'Finish', finishActivity, false, 'Keep going', resumeActivity);
   }
   tick();
 }
@@ -907,16 +872,9 @@ function tick() {
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   set('tkDist', fmtD(A.dist));
   document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const k = m.dataset.mk; if (!METRICS[k]) return; let v; try { v = METRICS[k].v(); } catch (_) { v = ['–', '']; } const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });
-  /* goal line + ring */
+  /* goal bar */
   const gs = goalState(), ge = $('#pmGoal');
-  if (ge) { ge.hidden = !gs; if (gs) ge.innerHTML = `<span>${esc(gs.txt)}</span><b class="${gs.pace ? (gs.on ? 'ok' : 'warn') : gs.done ? 'ok' : ''}">${esc(gs.left)}</b>`; }
-  const ring = $('#pmRing'); if (ring && gs && Math.abs(gs.p - lastGoalP) > 0.002) { lastGoalP = gs.p; const C = 2 * Math.PI * 46; ring.style.strokeDashoffset = (C * (1 - gs.p)).toFixed(1); ring.classList.toggle('on', !!(gs.pace && gs.on)); ring.classList.toggle('off', !!(gs.pace && !gs.on)); }
-  /* one comparison line on the dashboard */
-  const cl = $('#pmCmp');
-  if (cl) { const c = compareLine('last') || compareLine('best'); cl.hidden = !c; if (c) { cl.className = 'pm-cmp ' + (c.ahead ? 'up' : c.even || c.done ? '' : 'down'); cl.innerHTML = `<i aria-hidden="true">${c.ahead ? '▲' : c.even || c.done ? '•' : '▼'}</i>${esc(c.txt)}`; } }
-  /* map page mini stats */
-  const mini = $('#pmMini'); if (mini) mini.innerHTML = `<div><b>${fmtD(A.dist)}</b><span>${UL()}</span></div><div><b>${fmtT(movingMs())}</b><span>time</span></div><div><b>${rateStr(A.type, movingMs(), A.dist)}</b><span>${TYPES[A.type].pace ? 'avg ' + rateUnit(A.type) : rateUnit(A.type)}</span></div>`;
-  if (page === 2) renderAnalytics();
+  if (ge) { ge.hidden = !gs; if (gs) ge.innerHTML = `<div class="rv-gt"><span>${esc(gs.txt)}</span><b class="${gs.pace ? (gs.on ? 'ok' : 'warn') : gs.done ? 'ok' : ''}">${esc(gs.left)}</b></div><div class="rv-gb"><i style="width:${(gs.p * 100).toFixed(1)}%"></i></div>`; }
 }
 
 /* ---------- lifecycle ---------- */
@@ -1127,36 +1085,51 @@ async function openSticker(r) {
   await draw();
 }
 
+const SHAREIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
 function showSummary(r, isNew, justSaved) {
   ui = isNew ? 'summary' : 'detail';
-  const el = shell(`<div class="tk-map sum" id="tkmap"></div>
-  <div class="tk-top"><button class="tk-x" data-close aria-label="Close">×</button>${justSaved ? '<span class="tk-chip ok">✓ Saved</span>' : ''}<span class="tk-chip">${TYPES[r.type].n} · ${new Date(r.start).toLocaleString(undefined, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span></div>
-  <div class="tk-sheet scroll">
-    <input class="tk-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name">
-    ${statsHTML(r)}${chartHTML(r)}${splitsHTML(r)}
-    <div class="tk-ctl col">${isNew ? `<button class="tk-btn p" data-save>Save ${TYPES[r.type].n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
-      : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn tk-share" data-stk>${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>'}Share image</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
-  </div>`);
-  destroyMap(); map = mapInit($('#tkmap'));
-  if (map && r.pts && r.pts.length) {
-    const c1 = accentColor('--org'), c2 = accentColor('--red'), segs = segments(r);
-    L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
-    const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
-    const a = r.pts[0], z = r.pts[r.pts.length - 1];
-    L.circleMarker([a[0], a[1]], { radius: 8, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
-    L.marker([z[0], z[1]], { icon: L.divIcon({ className: 'tk-finish', html: '<i></i>', iconSize: [22, 22] }) }).addTo(map);
-    map.fitBounds(ln.getBounds(), { padding: [36, 36] });
+  const T = TYPES[r.type], hasRoute = r.pts && r.pts.length > 1;
+  const when = new Date(r.start).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const cal = caloriesFor(r.type, r.dist, r.moving);
+  const cells = [[rateStr(r.type, r.moving, r.dist), `Avg ${rateLbl(r.type)} ${rateUnit(r.type)}`], [fmtT(r.moving), 'Time'], [elevStr(r.gain || 0), 'Elev. gain'],
+    [maxRate(r), T.pace ? 'Best pace' : 'Max speed'], [fmtT(r.elapsed), 'Elapsed'], cal == null ? [new Date(r.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Start time'] : [String(Math.round(cal)), 'Calories']];
+  const el = shell(`<div class="sv">
+    <div class="sv-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><span class="sp"></span>${isNew ? '' : `<button class="tk-x" data-stk aria-label="Share image">${SHAREIC}</button>`}</div>
+    <div class="sv-scroll">
+      <div class="sv-head"><small>${justSaved ? '<i class="ok" aria-hidden="true"></i>Saved · ' : ''}${esc(when)}</small><input class="sv-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name"></div>
+      ${hasRoute ? `<div class="sv-mapc">${routeSVG(preview(r.pts), 340, 200)}<div class="tk-map sv-map" id="tkmap"></div></div>` : ''}
+      <div class="sv-hero"><b>${fmtD(r.dist)}</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
+      <div class="sv-grid">${cells.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+      ${splitsHTML(r)}${chartHTML(r)}
+      <div class="sv-btns">${isNew ? `<button class="tk-btn p" data-save>Save ${T.n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
+        : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn sv-sh" data-stk2>${SHAREIC}Share image</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
+    </div></div>`);
+  destroyMap();
+  if (hasRoute) {
+    map = mapInit($('#tkmap'));
+    if (map) {
+      const c1 = accentColor('--org'), c2 = accentColor('--red'), segs = segments(r);
+      L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
+      const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
+      const a = r.pts[0], z = r.pts[r.pts.length - 1];
+      L.circleMarker([a[0], a[1]], { radius: 7, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+      L.marker([z[0], z[1]], { icon: L.divIcon({ className: 'tk-finish', html: '<i></i>', iconSize: [22, 22] }) }).addTo(map);
+      setTimeout(() => { try { map.invalidateSize(); map.fitBounds(ln.getBounds(), { padding: [28, 28] }); } catch (_) {} }, 60);
+      map.fitBounds(ln.getBounds(), { padding: [28, 28] });
+    }
   }
   const q = s => el.querySelector(s);
   const nameVal = () => (q('#tkName').value || r.name).trim().slice(0, 50);
-  const leave = async () => { if (!isNew && nameVal() !== r.name) await renameActivity(r.id, nameVal()); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {} renderCard(); } else openHistory(); };
+  const shut = async () => { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; try { AWAKE() && (await AWAKE().allowSleep()); } catch (_) {} renderCard(); };
+  const leave = async () => { if (!isNew && nameVal() !== r.name) await renameActivity(r.id, nameVal()); if (justSaved || backTo !== 'history') shut(); else openHistory(); };
+  const backTo = justSaved ? 'card' : (ui === 'detail' && $('#trk') && document.body.dataset.tkFrom) || 'history';
   q('[data-close]').onclick = () => (isNew ? confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true) : leave());
   const nm = q('#tkName'); if (nm && !isNew) nm.addEventListener('change', async () => { const v = nameVal(); if (v && v !== r.name) { await renameActivity(r.id, v); r.name = v; } });
   if (q('[data-save]')) q('[data-save]').onclick = () => saveActivity({ ...r, name: nameVal() });
   if (q('[data-discard]')) q('[data-discard]').onclick = () => confirmBox('Discard this activity?', 'It won’t be saved.', 'Discard', discardActivity, true);
   if (q('[data-done]')) q('[data-done]').onclick = leave;
-  if (q('[data-stk]')) q('[data-stk]').onclick = () => openSticker({ ...r, name: nameVal() });
-  if (q('[data-del]')) q('[data-del]').onclick = () => confirmBox('Delete this activity?', 'This can’t be undone.', 'Delete', async () => { await deleteActivity(r.id); if (justSaved) { destroyMap(); const t = $('#trk'); if (t) t.hidden = true; document.body.classList.remove('tk-open'); ui = null; renderCard(); } else openHistory(); }, true);
+  el.querySelectorAll('[data-stk],[data-stk2]').forEach(b => b.onclick = () => openSticker({ ...r, name: nameVal() }));
+  if (q('[data-del]')) q('[data-del]').onclick = () => confirmBox('Delete this activity?', 'This can’t be undone.', 'Delete', async () => { await deleteActivity(r.id); if (justSaved || backTo !== 'history') shut(); else openHistory(); }, true);
 }
 
 /* ---------- history ---------- */
@@ -1194,7 +1167,7 @@ async function openHistory() {
     ${idx.length ? idx.map(a => `<button class="tk-hi" data-id="${esc(a.id)}">${routeSVG(a.preview, 96, 72)}<div><b>${esc(a.name)}</b><small>${TYPES[a.type] ? TYPES[a.type].n : ''} · ${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>
       <span>${fmtD(a.dist)} ${UL()} · ${rateStr(a.type, a.moving, a.dist)} ${rateUnit(a.type)} · ${fmtT(a.moving)}</span></div></button>`).join('') : '<p class="tk-empty">No activities yet. Record your first run, ride or walk.</p>'}</div>`);
   el.querySelector('[data-close]').onclick = closeAll;
-  el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.id); if (r) showSummary(r, false); else toast('Could not open that activity'); });
+  el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.id); delete document.body.dataset.tkFrom; if (r) showSummary(r, false); else toast('Could not open that activity'); });
 }
 
 /* ---------- Train tab card ---------- */
@@ -1212,28 +1185,62 @@ async function renderCard() {
   const noun = type === 'bike' ? 'rides' : type === 'walk' ? 'walks' : 'runs';
   const avg = wk.length ? (isPace ? paceStr(mov, dist) : ((dist / UM()) / Math.max(1e-6, mov / 3600000)).toFixed(1)) : '–';
   const startLbl = live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${TYPES[type].verb.toLowerCase()}`;
-  el.innerHTML = `<div class="rc-card rc-wk">
-      <div class="rc-h"><span class="rc-lb">This week</span><div class="rc-u" role="radiogroup" aria-label="Units"><button role="radio" data-u="mi" aria-pressed="${settings.unit === 'mi'}">mi</button><button role="radio" data-u="km" aria-pressed="${settings.unit === 'km'}">km</button></div></div>
+  const g = { ...goalDefaults(), ...(settings.goal || {}) }, hasGoal = settings.mode === 'goal' && (g.kind === 'dist' || g.kind === 'time');
+  const goalTxt = hasGoal ? goalLabel(g, type).join(' ') : 'Just go';
+  const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  el.innerHTML = `<div class="rc-card rc-go">
+      <div class="rc-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" ${live ? 'disabled' : ''}>${ICON[k]}<span>${k === 'bike' ? 'Ride' : TYPES[k].n}</span></button>`).join('')}</div>
+      ${live ? '' : `<button class="rc-goal" id="tkGoal"><span>Goal</span><b>${esc(goalTxt)}</b>${CHEV}</button>`}
+      <button class="rc-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}<b>${startLbl}</b></button>
+      <button class="rc-meta" id="tkOpt">${settings.unit === 'mi' ? 'Miles' : 'Kilometres'} · Auto-pause ${settings.autoPause ? 'on' : 'off'}<span>Change</span></button>
+    </div>
+    <div class="rc-sh"><span>This week</span></div>
+    <div class="rc-card rc-wk">
       <div class="rc-big"><b>${fmtD(dist)}</b><span>${UL()}</span></div>
       <div class="rc-row"><div><b>${wk.length}</b><span>${noun}</span></div><div><b>${fmtT(mov)}</b><span>time</span></div><div><b>${avg}</b><span>${isPace ? 'avg /' + UL() : 'avg ' + (settings.unit === 'mi' ? 'mph' : 'km/h')}</span></div></div>
       <div class="rc-bars" aria-hidden="true">${bars}</div>
     </div>
-    <div class="rc-seg" role="radiogroup" aria-label="Activity type" style="--i:${Object.keys(TYPES).indexOf(type)}"><i class="ind" aria-hidden="true"></i>${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" ${live ? 'disabled' : ''}>${ICON[k]}<span>${k === 'bike' ? 'Ride' : TYPES[k].n}</span></button>`).join('')}</div>
-    <button class="rc-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'}<b>${startLbl}</b></button>
-    <p class="rc-note">GPS starts after a 3-second countdown · Auto-pause ${settings.autoPause ? 'on' : 'off'}</p>
     <div class="rc-sh"><span>Recent ${noun}</span>${idx.length ? '<button id="tkAll">See all</button>' : ''}</div>
     ${mine.length ? `<div class="rc-card rc-list">${mine.slice(0, 4).map(a => `<button class="rc-it" data-tkid="${esc(a.id)}"><span class="rc-th">${a.preview && a.preview.length > 1 ? routeSVG(a.preview, 48, 48) : ICON[a.type] || ICON.run}</span><span class="rc-tx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${rate(a)}</small></span><span class="rc-d"><b>${fmtD(a.dist)}</b><small>${UL()}</small></span></button>`).join('')}</div>`
       : `<div class="rc-card rc-empty">Your ${noun} show up here after you finish one.</div>`}`;
+  const gb = el.querySelector('#tkGoal'); if (gb) gb.onclick = openGoal;
+  el.querySelector('#tkOpt').onclick = () => openOptions();
   el.querySelector('#tkGo').onclick = async () => {
     if (live) return openRecorder();
-    if (settings.mode !== 'quick') { settings.mode = 'quick'; saveSettings(); }
+    if (settings.mode !== 'goal' || !settings.goal || !['dist', 'time'].includes(settings.goal.kind)) settings.mode = 'quick';
     await openRecorder();
     if (ui === 'setup' && !A) setTimeout(() => { if (ui === 'setup' && !A) countdown(); }, 250);
   };
   const all = el.querySelector('#tkAll'); if (all) all.onclick = () => openHistory();
-  el.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { if (settings.unit === b.dataset.u) return; settings.unit = b.dataset.u; saveSettings(); haptic('light'); renderCard(); });
   el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live || settings.type === b.dataset.frt) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
-  el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) showSummary(r, false); });
+  el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) { document.body.dataset.tkFrom = 'card'; showSummary(r, false); } });
+}
+
+function openGoal() {
+  const d = document.createElement('div'); d.className = 'tk-confirm pm-sheetwrap rg';
+  const type = settings.type;
+  settings.goal = { ...goalDefaults(), ...(settings.goal || {}) };
+  if (settings.goal.kind !== 'time') settings.goal.kind = 'dist';
+  let pick = settings.mode === 'goal' ? settings.goal.kind : 'none';
+  const draw = () => {
+    const G = settings.goal, [v, u] = pick === 'none' ? ['', ''] : goalLabel({ ...G, kind: pick }, type);
+    d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Goal"><i class="grab" aria-hidden="true"></i>
+      <h3>Goal</h3>
+      <div class="rg-opts" role="radiogroup">${[['none', 'Just go'], ['dist', 'Distance'], ['time', 'Time']].map(([k, n]) => `<button role="radio" data-gp="${k}" aria-pressed="${pick === k}">${n}</button>`).join('')}</div>
+      ${pick === 'none' ? '<p class="rg-note">No target. Press start and go.</p>' : `<div class="rg-step"><button data-gs="-1" aria-label="Less">−</button><div aria-live="polite"><b>${v}</b><span>${u}</span></div><button data-gs="1" aria-label="More">+</button></div>`}
+      <button class="tk-btn p" data-done>Done</button></div>`;
+    d.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { pick = b.dataset.gp; haptic('light'); draw(); });
+    d.querySelectorAll('[data-gs]').forEach(b => b.onclick = () => {
+      const G = settings.goal, k = pick, st = +b.dataset.gs;
+      if (k === 'dist') G.dist = Math.min(200, Math.max(0.5, Math.round((G.dist + st * 0.5) * 10) / 10));
+      else G.time = Math.min(600, Math.max(5, G.time + st * 5));
+      haptic('light'); draw();
+    });
+    d.querySelector('[data-done]').onclick = close;
+  };
+  const close = () => { if (pick === 'none') settings.mode = 'quick'; else { settings.mode = 'goal'; settings.goal.kind = pick; } saveSettings(); d.remove(); renderCard(); };
+  d.onclick = e => { if (e.target === d) close(); };
+  draw(); document.body.appendChild(d);
 }
 
 async function saveSettings() { await store.set(K.settings, settings); }
