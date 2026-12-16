@@ -84,8 +84,20 @@ if (platform === 'ios') {
     }
   }
   const sbPath = 'ios/App/App/Base.lproj/Main.storyboard';
-  write(sbPath, read(sbPath).replace(/customClass="CAPBridgeViewController" customModule="Capacitor"/,
-    'customClass="MainViewController" customModule="App" customModuleProvider="target"'));
+  {
+    // Point the app's main screen at MainViewController (it registers Dialed's own plugins).
+    // Match the tag whatever order its attributes are in, and say so if it can't be found.
+    let sb = read(sbPath);
+    if (!sb.includes('customClass="MainViewController"')) {
+      const before = sb;
+      sb = sb.replace(/<viewController\b[^>]*customClass="CAPBridgeViewController"[^>]*>/, (tag) =>
+        tag.replace(/\s*customModuleProvider="[^"]*"/, '')
+           .replace(/customClass="CAPBridgeViewController"/, 'customClass="MainViewController"')
+           .replace(/customModule="Capacitor"/, 'customModule="App" customModuleProvider="target"'));
+      if (sb === before) console.warn('WARNING: Main.storyboard has no CAPBridgeViewController; Dialed plugins rely on capacitor.config.json instead');
+      write(sbPath, sb);
+    }
+  }
   // 4b. push notifications: hand the device token to Capacitor's push plugin
   const adPath = 'ios/App/App/AppDelegate.swift';
   let ad = read(adPath);
@@ -140,4 +152,18 @@ if (platform === 'android') {
 
 // 5. copy www/ and plugins into the native project
 run(`npx cap sync ${platform}`);
+
+// 6. iOS: also list Dialed's own plugins in the generated plugin list, so Capacitor loads them
+//    even if the storyboard change above didn't take (cap sync rewrites this file, so do it after).
+if (platform === 'ios') {
+  const cfgPath = 'ios/App/App/capacitor.config.json';
+  if (fs.existsSync(path.join(root, cfgPath))) {
+    const cfg = JSON.parse(read(cfgPath));
+    const list = Array.isArray(cfg.packageClassList) ? cfg.packageClassList : [];
+    for (const c of ['DialedLivePlugin', 'DialedHealthPlugin', 'DialedWatchPlugin']) if (!list.includes(c)) list.push(c);
+    cfg.packageClassList = list;
+    write(cfgPath, JSON.stringify(cfg, null, '\t') + '\n');
+    console.log('Dialed plugins listed in capacitor.config.json: ' + list.filter(c => c.startsWith('Dialed')).join(', '));
+  } else console.warn('WARNING: ' + cfgPath + ' not found');
+}
 console.log(`${platform} project ready (version ${VERSION}, build ${BUILD})`);

@@ -1,13 +1,15 @@
 // MainViewController.swift
 // Registers Dialed's own plugins (Apple Health, Live Activity, Apple Watch) with Capacitor.
 // setup-native.js copies this into the iOS project and points Main.storyboard at it.
+// They are also listed in capacitor.config.json, so skip any Capacitor already loaded.
 import UIKit
 import Capacitor
 
 class MainViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
-        bridge?.registerPluginInstance(DialedHealthPlugin())
-        bridge?.registerPluginInstance(DialedLivePlugin())
-        bridge?.registerPluginInstance(DialedWatchPlugin())
+        guard let b = bridge else { return }
+        if b.plugin(withName: "DialedHealthPlugin") == nil { b.registerPluginInstance(DialedHealthPlugin()) }
+        if b.plugin(withName: "DialedLivePlugin") == nil { b.registerPluginInstance(DialedLivePlugin()) }
+        if b.plugin(withName: "DialedWatchPlugin") == nil { b.registerPluginInstance(DialedWatchPlugin()) }
     }
 }

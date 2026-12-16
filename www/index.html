@@ -3232,7 +3232,7 @@ el.hidden=false;rt.tot=secs;rt.end=Date.now()+secs*1000;clearInterval(rt.iv);rt.
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;if(b.dataset.rest==='skip'){clearInterval(rt.iv);rt.iv=0;$('rest').hidden=true}else{rt.end+=15000;rt.tot+=15;restTick()}buzz(8)});
 /* Live Activity: keeps the workout / run clock on the Lock Screen and in the Dynamic Island (iPhone app only) */
 let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null)||(C.nativePromise?{supported:o=>C.nativePromise('DialedLive','supported',o||{}),status:o=>C.nativePromise('DialedLive','status',o||{}),sync:o=>C.nativePromise('DialedLive','sync',o||{}),end:o=>C.nativePromise('DialedLive','end',o||{})}:null);return laP}catch(_){return null}};let laWarned=false;
-let laKey='',laBusy=false,laAcc='';
+let laKey='',laBusy=false,laAcc='';const laTO=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('no answer from the timer plugin')),ms||4000))]);
 const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
 const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
   try{const tr=window.DialedTracker&&window.DialedTracker.liveState&&window.DialedTracker.liveState();if(tr)return{...base,...tr}}catch(_){}
@@ -3242,15 +3242,16 @@ const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownE
   if(rt.iv&&rt.end>Date.now())return{...base,mode:'workout',title:'Rest',countdownEnd:rt.end/1000,countdownLabel:'Rest',detail:(W&&W[day]?day:'Workout')};
   return null};
 const laSync=async()=>{const P=LAP();if(!P||laBusy||laKey==='test')return;let st=null;try{st=laState()}catch(_){return}const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
-  try{if(!st)await P.end();else{if(!laAcc)laAcc=laAccent();const r=await P.sync({...st,accent:laAcc});if(r&&r.ok===false&&!laWarned){laWarned=true;toast(r.error?('Lock Screen timer: '+String(r.error).slice(0,80)):'Turn on Live Activities: iPhone Settings → Dialed → Live Activities')}}laKey=key}catch(e){if(!laWarned){laWarned=true;toast('Lock Screen timer error: '+String((e&&e.message)||e).slice(0,80))}laKey=key}finally{laBusy=false}};
+  try{if(!st)await laTO(P.end());else{if(!laAcc)laAcc=laAccent();const r=await laTO(P.sync({...st,accent:laAcc}));if(r&&r.ok===false&&!laWarned){laWarned=true;toast(r.error?('Lock Screen timer: '+String(r.error).slice(0,80)):'Turn on Live Activities: iPhone Settings → Dialed → Live Activities')}}laKey=key}catch(e){if(!laWarned){laWarned=true;toast('Lock Screen timer error: '+String((e&&e.message)||e).slice(0,80))}laKey=key}finally{laBusy=false}};
 window.__laState=laState;
 const laTest=async()=>{const P=LAP();const row=(k,v,ok)=>`<div class="rpi" style="cursor:default">${k}<b style="color:${ok?'var(--ok)':'var(--err)'}">${esc(String(v))}</b></div>`;let h='';
   if(!P){openFin('Lock Screen timer',row('Plugin','not found',false));return}
-  let st={};try{st=await P.status()}catch(e){h+=row('Status',(e&&e.message)||'failed',false)}
+  openFin('Lock Screen timer','<p class="note" style="margin:0">Checking…</p>');
+  let st={};try{st=await laTO(P.status())}catch(e){h+=row('Status',(e&&e.message)||'failed',false)}
   h+=row('iOS',st.ios||'?',parseFloat(st.ios)>=16.2)+row('Info.plist key',st.plistKey?'yes':'no',!!st.plistKey)+row('Widget extension',st.extension?'installed':'missing',!!st.extension)+row('Live Activities allowed',st.enabled?'yes':'no — turn on in Settings → Dialed',!!st.enabled);
-  let res;try{res=await P.sync({mode:'workout',title:'Test timer',detail:'This is a test. It ends when you close this.',clockStart:Math.round(Date.now()/1000),clockText:'',countdownEnd:Date.now()/1000+90,countdownLabel:'Rest',distance:'',unit:'mi',paused:false,accent:laAccent()})}catch(e){res={ok:false,error:(e&&e.message)||String(e)}}
+  let res;try{res=await laTO(P.sync({mode:'workout',title:'Test timer',detail:'This is a test. It ends when you close this.',clockStart:Math.round(Date.now()/1000),clockText:'',countdownEnd:Date.now()/1000+90,countdownLabel:'Rest',distance:'',unit:'mi',paused:false,accent:laAccent()}))}catch(e){res={ok:false,error:(e&&e.message)||String(e)}}
   h+=row('Start test',res&&res.ok?'started':('failed'+(res&&res.error?': '+res.error:'')),!!(res&&res.ok));
-  try{const s2=await P.status();h+=row('Running now',(s2.running||0)+' '+(s2.states||[]).join(','),(s2.running||0)>0)}catch(_){}
+  try{const s2=await laTO(P.status());h+=row('Running now',(s2.running||0)+' '+(s2.states||[]).join(','),(s2.running||0)>0)}catch(_){}
   laKey='test';openFin('Lock Screen timer',`<p class="note" style="margin:0 0 10px">Swipe home now: a test timer should show at the top of the screen and on the Lock Screen. Screenshot this if anything is red.</p><div class="rpl">${h}</div><button class="btn" id="latestend" style="width:100%;margin-top:14px">End test</button>`);
   $('latestend').onclick=()=>{try{P.end()}catch(_){}laKey='';closeFin()}};
 {const r=document.getElementById('stLaTest');if(r&&laNative())r.hidden=false}window.DialedLiveSync=()=>{try{laSync()}catch(_){}};function laNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(_){return false}}
