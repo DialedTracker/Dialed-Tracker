@@ -2572,6 +2572,25 @@ html:not(.chrome):not(#_) body .fllb i{background:currentColor}
 .hsw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
 .hsw button{height:44px;border-radius:14px;border:2px solid transparent;color:#fff;font:700 13px var(--sysf);cursor:pointer;text-shadow:0 1px 2px rgba(0,0,0,.35)}
 .hsw button[aria-pressed=true]{border-color:var(--ink)}
+/* light launch screen: black DIALED wordmark */
+html[data-theme=light] #splash .lt{display:contents!important}html[data-theme=light] #splash .dk{display:none!important}
+html[data-theme=light] #splash .sw .lt path[fill="#0b0c10"]{fill:#0b0c10!important}
+html[data-theme=light] #splash .st{color:#555a66!important;opacity:1!important}
+/* accent colour wheel */
+.hwh{position:relative;width:236px;height:236px;margin:16px auto 6px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.hwh .hwr{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,hsl(0 88% 58%),hsl(30 88% 58%),hsl(60 88% 55%),hsl(90 80% 52%),hsl(120 75% 50%),hsl(150 80% 48%),hsl(180 85% 50%),hsl(210 88% 58%),hsl(240 85% 64%),hsl(270 85% 64%),hsl(300 85% 60%),hsl(330 88% 60%),hsl(360 88% 58%));-webkit-mask:radial-gradient(circle,transparent 0 58%,#000 59%);mask:radial-gradient(circle,transparent 0 58%,#000 59%)}
+.hwh .hwc{position:absolute;inset:27%;border-radius:50%;background:var(--gfire);box-shadow:0 0 34px -4px rgba(var(--tN),.55),inset 0 1px 0 #ffffff40;display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px;letter-spacing:.01em;text-shadow:0 1px 6px #0005}
+.hwh .hwk{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:4px solid #fff;box-shadow:0 2px 10px #0007;background:var(--g1b);pointer-events:none}
+.hwhint{text-align:center;font-size:13px;font-weight:600;color:var(--mute);margin:4px 0 2px}
+#hue.hidden-range{display:none!important}
+/* meal plans on/off from the Food screen */
+.fdhide{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:22px 0 6px;padding:14px;border:0;background:none;color:var(--mute);font:600 14px inherit;font-family:inherit;cursor:pointer}
+.fdhide svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fdaddmp{display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 8px;padding:14px 16px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--g1b,#3B82F6) 45%,var(--line));background:color-mix(in srgb,var(--g1b,#3B82F6) 6%,transparent);color:var(--ink);text-align:left;font-family:inherit;cursor:pointer}
+.fdaddmp .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--g1b,#3B82F6) 16%,transparent);flex:none}
+.fdaddmp svg{width:22px;height:22px;fill:none;stroke:var(--g1b,#3B82F6);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fdaddmp>span:nth-child(2){flex:1;display:flex;flex-direction:column;gap:3px}
+.fdaddmp b{font-size:16px;font-weight:800}.fdaddmp small{font-size:13px;color:var(--mute);font-weight:500}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -2585,6 +2604,11 @@ function h2r(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;var q=l<.5?l*(1+s):l+s
 function hs(h,s,l){var c=h2r(h,s,l);return 'rgb('+c.join(',')+')'}
 function tr(h,s,l){return h2r(h,s,l).join(',')}
 window.__dlAcc=function(v){var A=217+(+v||0),B=A+45,C=A-25,r=document.documentElement.style,set=function(k,x){r.setProperty(k,x)};
+ var solid=false;try{solid=JSON.parse(localStorage.getItem('cut_cstyle')||'"grad"')==='solid'}catch(_){}
+ if(solid){var K=hs(A,86,56);set('--g1a',hs(A,92,72));set('--g1b',K);set('--g2a',hs(A,80,84));set('--g2b',hs(A,72,40));set('--g3a',hs(A,55,70));set('--g3b',hs(A,60,32));
+  set('--gfire','linear-gradient(90deg,'+K+','+K+')');set('--tA',tr(A,90,66));set('--tB',tr(A,72,50));set('--tC',tr(A,60,40));set('--tN',tr(A,90,70));
+  set('--au1a',hs(A,90,68));set('--au1b',K);set('--au2a',hs(A,80,62));set('--au2b',hs(A,72,46));set('--gacc',hs(A,92,70));set('--gv',String(A));
+  set('--red',K);set('--org',K);return}
  if(!(+v)){var D={'--g1a':'#67E8F9','--g1b':'#3B82F6','--g2a':'#C4B5FD','--g2b':'#7C3AED','--g3a':'#86EFAC','--g3b':'#22C55E','--gfire':'linear-gradient(90deg,#22D3EE 0%,#3B82F6 45%,#2563EB 100%)','--tA':'96,165,250','--tB':'139,92,246','--tC':'34,197,94','--tN':'110,150,255','--au1a':'#60A5FA','--au1b':'#3B82F6','--au2a':'#8B5CF6','--au2b':'#4F46E5','--gacc':'#60A5FA','--gv':'217'};for(var k in D)set(k,D[k]);return}
  set('--g1a',hs(A,92,72));set('--g1b',hs(A,86,56));set('--g2a',hs(B,90,78));set('--g2b',hs(B,78,58));set('--g3a',hs(C,90,74));set('--g3b',hs(C,85,48));
  set('--gfire','linear-gradient(90deg,'+hs(A-8,88,60)+' 0%,'+hs(A+18,85,62)+' 50%,'+hs(B,78,62)+' 100%)');
@@ -2735,7 +2759,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 <div id="setsheet" hidden><div class="sh" role="dialog" aria-modal="true" aria-labelledby="settitle"><div class="grab"></div><div class="shhead"><h2 id="settitle" style="margin:0">Settings</h2><button class="x" id="setclose" aria-label="Close">×</button></div>
 <button class="sgrp stprof" data-go="lbname" id="stProf"><span class="av" id="stProfAv"></span><span class="stp-t"><b id="stProfName">Add your name</b><small>Edit name &amp; photo</small></span><span class="go">›</span></button>
 <div class="sgrp"><div class="slbl">Appearance</div><div class="seg" role="radiogroup" aria-label="Appearance"><button role="radio" data-th="system">System</button><button role="radio" data-th="light">Light</button><button role="radio" data-th="dark">Dark</button><button role="radio" data-th="chrome">Chrome</button></div></div>
-<div class="sgrp"><div class="slbl" style="display:flex;justify-content:space-between;align-items:center"><span>Accent color</span><button class="hreset" id="hreset">Reset</button></div><div class="hprev" id="hprev"><div class="mesh" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i></div></div><div class="hsw" id="hsw"><button type="button" data-hv="0" style="background:linear-gradient(90deg,#22D3EE,#3B82F6 55%,#7C3AED)">Dialed</button><button type="button" data-hv="143" style="background:linear-gradient(90deg,#F75B4F,#F5B342)">Red</button><button type="button" data-hv="113" style="background:linear-gradient(90deg,#F0508F,#F27255)">Pink</button><button type="button" data-hv="343" style="background:linear-gradient(90deg,#2BB8F0,#4C6FF0)">Blue</button><button type="button" data-hv="288" style="background:linear-gradient(90deg,#2DD27B,#2FB8D9)">Green</button><button type="button" data-hv="168" style="background:linear-gradient(90deg,#F08A2E,#E6D83A)">Orange</button><button type="button" data-hv="53" style="background:linear-gradient(90deg,#9B5CF0,#E555C9)">Purple</button><button type="button" data-hv="318" style="background:linear-gradient(90deg,#14C8B4,#3FB4EE)">Teal</button></div><input type="range" id="hue" class="hue" min="0" max="359" step="1" value="0" aria-label="Accent color (any colour on the wheel)"><div class="seg" role="radiogroup" aria-label="Color style" style="margin-top:12px"><button role="radio" data-cs="grad">Gradient</button><button role="radio" data-cs="solid">Solid</button></div></div>
+<div class="sgrp"><div class="slbl" style="display:flex;justify-content:space-between;align-items:center"><span>Accent color</span><button class="hreset" id="hreset">Reset to Dialed</button></div><div class="seg" role="radiogroup" aria-label="Color style"><button role="radio" data-cs="grad">Gradient</button><button role="radio" data-cs="solid">Solid</button></div><div class="hwh" id="hwh" role="slider" aria-label="Accent color wheel" aria-valuemin="0" aria-valuemax="359" tabindex="0"><div class="hwr"></div><div class="hwc" id="hwc"></div><i class="hwk" id="hwk"></i></div><div class="hwhint">Drag around the wheel</div><input type="range" id="hue" class="hue hidden-range" min="0" max="359" step="1" value="0" aria-hidden="true" tabindex="-1"></div>
 <div class="sgrp"><div class="slbl">Features</div><label class="srow">Workouts<input type="checkbox" data-sf="w"></label><label class="srow">AI food tracking<input type="checkbox" data-sf="f"></label><label class="srow">Meal plans<input type="checkbox" data-sf="m"></label></div>
 <div class="sgrp" id="hkrow"></div>
 <div class="sgrp"><label class="srow">Sound effects<input type="checkbox" id="stSnd"></label><label class="srow">Vibration<input type="checkbox" id="stBuzz"></label><label class="srow">Intro on launch<input type="checkbox" id="stIntro"></label><label class="srow">Show cooldowns<input type="checkbox" id="stCool"></label><label class="srow">Live camera scanner<input type="checkbox" id="stLive"></label></div>
@@ -2884,7 +2908,7 @@ start()})();
 const tabs=[...document.querySelectorAll('nav button')];
 const show=t=>{tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));const fb=document.getElementById('fab');if(fb)fb.hidden=t!=='meals';if(t==='compete'){try{renderCompete()}catch(_){}}if(t==='today'){try{renderTodayWO()}catch(_){}}if(t==='log'){try{renderMS()}catch(_){}}t=({fuel:'meals',start:'today'})[t]||t;tabs.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',(s.dataset.tab||s.id)===t));S.set('tab',t);document.documentElement.dataset.tab=t};
 tabs.forEach(b=>b.addEventListener('click',()=>show(b.dataset.t)));
-show(S.get('tab','today'));
+show('today');
 
 /* targets */
 
@@ -4315,18 +4339,27 @@ const hx2hsl=x=>{const r=parseInt(x.slice(1,3),16)/255,g=parseInt(x.slice(3,5),1
 const rot=(x,v)=>{const[a,s,l]=hx2hsl(x);return`hsl(${((a+v)%360).toFixed(0)} ${s.toFixed(0)}% ${l.toFixed(0)}%)`};
 const setHue=v=>{v=((+v||0)%360+360)%360;ROOT.style.setProperty('--hue',v+'deg');
 if(v){ROOT.style.setProperty('--red',`light-dark(${rot('#2563eb',v)},${rot('#3b82f6',v)})`);ROOT.style.setProperty('--org',`light-dark(${rot('#7c3aed',v)},${rot('#a855f7',v)})`)}else{ROOT.style.removeProperty('--red');ROOT.style.removeProperty('--org')}try{window.__dlAcc&&window.__dlAcc(v)}catch(_){}return v};
-setHue(S.get('hue',0));document.documentElement.classList.toggle('solid',S.get('cstyle','grad')==='solid');
+setHue(S.get('hue',0));
 $('hue').addEventListener('input',e=>{setHue(e.target.value)});
 $('hue').addEventListener('change',e=>{S.set('hue',+e.target.value);buzz(8)});
-$('hsw').addEventListener('click',e=>{const b=e.target.closest('[data-hv]');if(!b)return;const v=+b.dataset.hv;$('hue').value=v;setHue(v);S.set('hue',v);play('up');buzz(10);document.querySelectorAll('#hsw [data-hv]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
-$('hreset').addEventListener('click',()=>{$('hue').value=0;setHue(0);S.set('hue',0);S.set('cstyle','grad');document.documentElement.classList.remove('solid');try{renderSet()}catch(_){}play('up');buzz(10)});
+(()=>{const W=$('hwh'),K=$('hwk'),C=$('hwc');if(!W)return;
+const pos=()=>{const v=+S.get('hue',0),A=(217+v)%360,r=(W.offsetWidth||236)/2,rr=r*0.795,a=(A-90)*Math.PI/180;K.style.transform=`translate(${(Math.cos(a)*rr).toFixed(1)}px,${(Math.sin(a)*rr).toFixed(1)}px)`;C.textContent=v?'':'Dialed';W.setAttribute('aria-valuenow',String(Math.round(A)))};
+window.__hwSync=pos;
+const setV=v=>{setHue(v);S.set('hue',v);$('hue').value=v;pos()};
+const at=e=>{const b=W.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2;const A=((Math.atan2(y,x)*180/Math.PI+90)%360+360)%360;setV(Math.round((A-217+360)%360)||1)};
+let drag=false,last=0;
+W.addEventListener('pointerdown',e=>{drag=true;try{W.setPointerCapture(e.pointerId)}catch(_){}at(e);buzz(8)});
+W.addEventListener('pointermove',e=>{if(!drag)return;at(e);const n=Date.now();if(n-last>110){buzz(4);last=n}});
+const end=()=>{if(drag){drag=false;play('up')}};W.addEventListener('pointerup',end);W.addEventListener('pointercancel',end);
+W.addEventListener('keydown',e=>{const d={ArrowRight:6,ArrowUp:6,ArrowLeft:-6,ArrowDown:-6}[e.key];if(!d)return;e.preventDefault();setV(((+S.get('hue',0)+d)%360+360)%360||1)});
+pos()})(); $('hreset').addEventListener('click',()=>{$('hue').value=0;setHue(0);S.set('hue',0);S.set('cstyle','grad');setHue(0);try{window.__hwSync&&window.__hwSync()}catch(_){}try{renderSet()}catch(_){}play('up');buzz(10)});
 const renderProfCard=()=>{const n=S.get('lbName',''),ph=S.get('myPhoto',''),a=$('stProfAv'),t=$('stProfName');if(t)t.textContent=n||'Add your name';if(a)a.innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc((n[0]||'?').toUpperCase())};
-const renderSet=()=>{try{renderProfCard()}catch(_){}$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);const m=S.get('theme','system');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
+const renderSet=()=>{try{renderProfCard()}catch(_){}$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);try{window.__hwSync&&requestAnimationFrame(window.__hwSync)}catch(_){}const m=S.get('theme','system');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
 $('stSnd').checked=snd;$('stBuzz').checked=vib;$('stIntro').checked=S.get('intro',true);$('stCool').checked=S.get('coolOn',true)!==false;$('stLive').checked=S.get('liveCam',true)!==false;$('stJoin').checked=cjoined;$('stShw').checked=!!S.get('shareW',false);try{renderRem()}catch(_){};const mm=S.get('membership',null);$('stPlan').textContent=mm?PLANS[mm.plan].name+' ›':'Choose ›'};
 const openSet=()=>{renderSet();$('setsheet').hidden=false;play('up');buzz(10)};const closeSet=()=>{$('setsheet').hidden=true};
 $('gear').addEventListener('click',openSet);$('setclose').addEventListener('click',closeSet);
 $('setsheet').addEventListener('click',e=>{if(e.target.id==='setsheet')return closeSet();
-const cs=e.target.closest('[data-cs]');if(cs){S.set('cstyle',cs.dataset.cs);document.documentElement.classList.toggle('solid',cs.dataset.cs==='solid');renderSet();play('up');buzz(10);return} const th=e.target.closest('[data-th]');if(th){S.set('theme',th.dataset.th);applyTheme();renderSet();play('up');buzz(10);return}
+const cs=e.target.closest('[data-cs]');if(cs){S.set('cstyle',cs.dataset.cs);setHue(S.get('hue',0));try{window.__hwSync&&window.__hwSync()}catch(_){}renderSet();play('up');buzz(10);return} const th=e.target.closest('[data-th]');if(th){S.set('theme',th.dataset.th);applyTheme();renderSet();play('up');buzz(10);return}
 const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;
 if(k==='editplan'){closeSet();isCustom()?openEditor(false):openDays()}else if(k==='blocked'){closeSet();openBlocked()}else if(k==='refer'){closeSet();openRefer()}else if(k==='lbname'){closeSet();openLbName()}else if(k==='assistant'){closeSet();openAI()}else if(k==='hq'){closeSet();openHQ()}else if(k==='redeem'){closeSet();openRedeem()}else if(k==='latest'){closeSet();laTest()}else if(k==='support'){location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('Dialed support')}else if(k==='rules'){closeSet();openFin('Community rules','<p class="note" style="margin:0 0 10px">Compete is for friendly competition. To keep it that way:</p><ul class="rules"><li>Be kind. No bullying, harassment or hate.</li><li>No nudity, sexual content or violence.</li><li>No spam, ads or fake accounts.</li><li>Only post photos and videos you have the right to share.</li><li>Don’t share anyone’s private information.</li></ul><p class="note" style="margin:10px 0 0">Tap ⋯ on any post or person to report or block them. We review reports within 24 hours and remove content or people that break these rules.</p>')}else if(k==='goal'){closeSet();openOb()}else if(k==='plan'){closeSet();openPay()}else if(k==='intro'){closeSet();runSplash()}
 else if(k==='manage'){iapManage()}else if(k==='restore'){iapRestore()}else if(k==='privacy'||k==='terms'){closeSet();openLegal(k)}else if(k==='restart'){if(g.dataset.armed){try{Object.keys(localStorage).filter(x=>x.startsWith('cut_')&&!/hint_/.test(x)).forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}else{g.dataset.armed=1;g.firstChild.textContent='Tap again: your plan, logs and settings reset';setTimeout(()=>{if(g.isConnected){delete g.dataset.armed;g.firstChild.textContent='Start setup over'}},4000)}}else if(k==='delete'){closeSet();openDelete()}
@@ -5506,7 +5539,10 @@ var CK=SV('<path d="M5 12.5l4.5 4.5L19 7"/>'),PL=SV('<path d="M12 5v14M5 12h14"/
 var view='tracker',sub=null,pday=null,oday=null,openId=null,pick=null,hm=null,hday=null,logType=null;
 function todayIdx(){var d=new Date();return (d.getDay()+6)%7}
 function mode(){var m=rd('foodmode',null);if(m)return m;var f=F();if(f){var p=f.getMpS();if(p&&p.plan){wr('foodmode','dialed');return 'dialed'}}return null}
-function setMode(m){wr('foodmode',m);view=m==='track'?'tracker':'plan';sub=null;apply();syncSet()}
+function setFeatM(on){var f=F();try{if(f&&f.FEAT){f.FEAT.m=on;wr('feat',f.FEAT)}}catch(_){}document.body.classList.toggle('no-m',!on);$a('[data-sf="m"]').forEach(function(x){x.checked=on});try{f&&f.renderTodayPlan&&f.renderTodayPlan()}catch(_){}}
+function setMode(m){var old=rd('foodmode',null);if(m==='track'&&old&&old!=='track')wr('foodmode_prev',old);wr('foodmode',m);view=m==='track'?'tracker':'plan';sub=null;setFeatM(m!=='track');apply();syncSet()}
+function hidePlans(){setMode('track');try{var f=F();f&&f.toast&&f.toast('Meal plans hidden. Add them back from the Food tab anytime.')}catch(_){}}
+function addPlans(){var p=rd('foodmode_prev',null);if(p==='own'||p==='dialed'){setMode(p);return}pick='dialed';view='choose';sub=null;apply();try{scrollTo({top:0,behavior:'smooth'})}catch(_){}}
 var top=document.createElement('div');top.id='fdtop';var vw=document.createElement('div');vw.id='fdview';
 meals.insertBefore(vw,meals.firstChild);meals.insertBefore(top,vw);
 /* tracker blocks live inside #meals after the overview card */
@@ -5522,10 +5558,12 @@ function apply(){var m=mode(),f=F();if(!f)return;
  if(view==='choose')vw.innerHTML=chooseHTML(m);
  else if(sub==='hist')vw.innerHTML=histHTML();
  else if(sub==='gro')vw.innerHTML=groHTML();
- else if(view==='plan')vw.innerHTML=m==='own'?ownHTML():planHTML();
+ else if(view==='plan')vw.innerHTML=(m==='own'?ownHTML():planHTML())+'<button type="button" class="fdhide" data-fdhide>'+SV('<path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c5 0 8.6 4.4 9.5 6a12.4 12.4 0 0 1-2.6 3.2M6.6 7.6C4.6 8.9 3.2 10.8 2.5 12c.9 1.6 4.5 6 9.5 6 1.5 0 2.9-.4 4.1-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>')+'Hide meal plans</button>';
  else vw.innerHTML='';
- if(trackerMain){placeTrk();trk.innerHTML=trackerHTML(m)}
+ if(trackerMain){placeTrk();trk.innerHTML=trackerHTML(m)+(m==='track'?'<button type="button" class="fdaddmp" data-fdaddmp><span class="ic">'+POT+'</span><span><b>Add a meal plan</b><small>Use your own plan or let Dialed make one</small></span>'+PL+'</button>':'')}
 }
+document.addEventListener('click',function(e){if(e.target.closest('[data-fdhide]')){e.preventDefault();hidePlans()}else if(e.target.closest('[data-fdaddmp]')){e.preventDefault();addPlans()}});
+document.addEventListener('change',function(e){var x=e.target.closest&&e.target.closest('[data-sf="m"]');if(!x)return;var m=mode();if(x.checked){if(m==='track'||!m){var p=rd('foodmode_prev',null);setMode(p==='own'||p==='dialed'?p:'dialed')}}else if(m!=='track')setMode('track')});
 /* ---------- chooser ---------- */
 function chooseHTML(m){var o=[['track','Just track what I eat','Snap, search or describe your meals. No plan needed.',CAM],['own','I have my own meal plan','From a coach or your own. Add your meals once, then log each in one tap.',SV('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>')],['dialed','Plan my meals for me','Dialed picks meals for your budget and writes your grocery list.',POT]];
  var sel=pick||m||'track';
@@ -5548,7 +5586,6 @@ function trackerHTML(m){var f=F(),vd=f.getVd(),isT=vd===f.today,M=f.getMeals(vd)
  o+='<div class="fdsec"><b>'+(isT?'Logged today':'Logged')+'</b><button type="button" class="fdhist" data-fdhist>'+CAL+'History</button></div>';
  o+=M.length?'<div class="fdlist">'+MT.filter(function(k){return grp[k]}).map(function(k){var c=grp[k].reduce(function(a,x){return a+(x.status&&x.status!=='done'?0:(+x.cal||0))},0);return '<div class="fdtype">'+(k==='Snack'?'Snacks':k)+' · '+c.toLocaleString()+' cal</div>'+grp[k].map(mealRow).join('')}).join('')+'</div>':'<div class="fdlist"><div class="fdempty0">Nothing logged '+(isT?'yet today':'on this day')+'.<br>Snap, search or describe a meal to add it.</div></div>';
  if(isT&&m!=='track'){var pl=planned();if(pl.length){o+='<div class="fdsec"><b>Up next from your plan</b><span>'+pl.length+' left</span></div><div class="fdlist">'+pl.map(function(x,i){return '<div class="fdrow"><div class="fdrt"><small>'+(x.type==='Snack'?'Snack':x.type)+'</small><b>'+E(x.name)+'</b><span>'+x.cal+' cal · '+x.p+'g protein</span></div><button type="button" class="fdlog'+(i===0?' p':'')+'" '+x.attr+'>Log</button></div>'}).join('')+'</div>'}}
- if(m==='track')o+='<p style="text-align:center;margin:4px 0 22px"><button type="button" class="fdlink" data-fdv="choose">Want a meal plan? Set one up</button></p>';
  return o}
 function openLogSheet(){var f=F(),t=logType||(function(){var h=new Date().getHours();return h<11?'Breakfast':h<15?'Lunch':h<21?'Dinner':'Snack'})();logType=t;
  var w='<div class="fdwhen" role="radiogroup" aria-label="Meal">'+MT.map(function(k){return '<button type="button" role="radio" data-fdwhen="'+k+'" aria-pressed="'+(k===t)+'">'+(k==='Snack'?'Snack':k)+'</button>'}).join('')+'</div>';
