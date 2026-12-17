@@ -2081,7 +2081,7 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 .su-atmo{position:absolute;inset:0;opacity:0;background:radial-gradient(48% 30% at 50% var(--cy,40%),rgba(var(--g),.30),rgba(var(--g),0) 70%),radial-gradient(90% 46% at 50% var(--cy,42%),rgba(var(--g),.10),rgba(var(--g),0) 75%)}
 .su-pulse{position:absolute;left:50%;top:var(--cy,40%);width:70vmin;height:70vmin;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(var(--g),0) 55%,rgba(var(--g),.55) 72%,rgba(255,255,255,.35) 78%,rgba(var(--g),0) 100%);mix-blend-mode:screen}
 .su-center{position:relative;display:flex;flex-direction:column;align-items:center}
-.su-stage{position:relative;width:min(58vw,260px);aspect-ratio:92/88;opacity:0;will-change:transform,opacity,filter;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+.su-stage{position:relative;width:min(58vw,260px);aspect-ratio:92/70;opacity:0;will-change:transform,opacity,filter;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
 .su-logo{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 22px rgba(var(--g),.35))}
 .su-struck .su-logo{filter:drop-shadow(0 0 30px rgba(var(--g),.55))}
 .su[data-fx=anodized] .su-logo{filter:drop-shadow(0 0 1.5px rgba(200,215,255,.9)) drop-shadow(0 0 26px rgba(var(--g),.6))}
@@ -4315,7 +4315,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  const mStops=k.m.map((c,i)=>`<stop offset="${(metalPos(k)?metalPos(k)[i]/100:i/(k.m.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('');
  const o=document.createElement('div');o.className='su';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);o.dataset.fx=k.fx;o.style.setProperty('--g',k.glow);
  o.innerHTML=`<div class="su-dim"></div><div class="su-wave"></div><div class="su-atmo"></div><div class="su-pulse"></div>
- <div class="su-center"><div class="su-stage"><svg class="su-logo" viewBox="-16.3 6 92 88" aria-hidden="true"><defs>${LOGO_MARK(id)}
+ <div class="su-center"><div class="su-stage"><svg class="su-logo" viewBox="-17.9 15 92 70" aria-hidden="true"><defs>${LOGO_MARK(id)}
   <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1">${mStops}</linearGradient>
   <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2F2F4"/><stop offset="1" stop-color="#DADADF"/></linearGradient>
   <linearGradient id="${id}rf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity="${k.dark?'.45':'.85'}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
