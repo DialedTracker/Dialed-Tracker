@@ -1905,6 +1905,72 @@ html:not(#_) body #today #todaywo .tw-meta{gap:0!important}
 html:not(#_) body #today #todaywo .tw-meta span{background:none!important;padding:0!important;font-size:13px!important;font-weight:500!important;color:var(--mute)!important}
 html:not(#_) body #today #todaywo .tw-meta span+span::before{content:'·';margin:0 5px}
 /* Food: one calorie card with ring + macro bars, 2x2 quick log */
+/* ===== Black & white look (the "Dialed" colourway): html.mono ===== */
+/* ---- Mono look: black on white (light), white on black (dark); rings keep their colour ---- */
+html.mono[data-theme]:not(#_):not(#a):not(#b){--bg:#FFFFFF!important;--card:#F4F4F5!important;--card2:#EAEAEC!important;--ink:#000!important;--mute:#6B6B70!important;--line:#E4E4E7!important;
+ --red:#000!important;--org:#000!important;--blue:#000!important;--fire:#000!important;--gfire:linear-gradient(#000,#000)!important;--brandg:linear-gradient(#000,#000)!important;--gacc:#000!important;--onacc:#fff;
+ --au1a:#000;--au1b:#000;--au2a:#000;--au2b:#000}
+html.mono[data-theme=dark]:not(#_):not(#a):not(#b):not(#c){--bg:#000!important;--card:#141416!important;--card2:#1E1E21!important;--ink:#fff!important;--mute:#9A9AA0!important;--line:#ffffff17!important;
+ --red:#fff!important;--org:#fff!important;--blue:#fff!important;--fire:#fff!important;--gfire:linear-gradient(#fff,#fff)!important;--brandg:linear-gradient(#fff,#fff)!important;--gacc:#fff!important;--onacc:#000}
+html.mono[data-theme]:not(#_):not(#a):not(#b),html.mono[data-theme]:not(#_):not(#a):not(#b) body{background:var(--bg)!important;background-image:none!important}
+html.mono:not(#_) #glaur{display:none!important}
+/* plain cards: no colour tints or glows */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .card,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flq>button,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap[role=tablist]{background:var(--card)!important;background-image:none!important;border-color:var(--line)!important;box-shadow:none!important}
+/* main buttons: ink fill, inverted text */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p *{color:var(--onacc)!important;fill:currentColor}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p{background:var(--ink)!important;background-image:none!important;box-shadow:none!important;border-color:transparent!important}
+html.mono:not(#_) body .gearb,html.mono:not(#_) body .wrap>button{box-shadow:none!important}
+html.mono:not(#_) body em.ok{color:var(--ink)!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b){--fdblue:var(--ink)!important}
+/* header: profile ring, level badges, pill buttons */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header #gear{background:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #gear .lvb svg path,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #compete .lb .avl svg path,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .lvbg svg path{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header .flpill.g{background:var(--ink)!important;color:var(--onacc)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header .flpill.g svg{stroke:var(--onacc)!important}
+/* tab bar: active tab is an ink pill with inverted icon and label */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap .glens{background:var(--ink)!important;background-image:none!important;box-shadow:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true],html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true] *{color:var(--onacc)!important;stroke:var(--onacc)!important}
+/* small icons, sparklines and the Stats chart */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body svg.flic *{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flst svg.flspk rect,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flst svg.flspk circle{fill:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flst svg.flspk polyline{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flst svg.flspk polygon{fill:var(--ink)!important;fill-opacity:.08!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #flprog svg path.ln{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #flprog svg path:not(.ln){fill:var(--ink)!important;fill-opacity:.07!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #flprog svg circle.rw{fill:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #flprog svg circle.dot{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body svg.fig2 .ua{stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body svg.rn-chart path{stroke:var(--ink)!important}
+/* Train week strip */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flcal .h button{color:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flcal .g i{background:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .flcal .g .today b{background:var(--ink)!important;color:var(--onacc)!important}
+/* Stats and Compete text accents */
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .dl.good,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .sx-tag.good,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .sx-hist>summary{color:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .sx-tag.good{background:var(--card2)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #gbar{background:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .seg2 button[aria-pressed=true]{color:var(--ink)!important;border-color:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .seg2 button[aria-pressed=true]::after{background:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header{background:var(--bg)!important;background-image:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true] span{color:var(--onacc)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #livebtn{background:var(--card)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #gear .flav{background:var(--card2)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #fldate{color:var(--mute)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .trseg{background:var(--card)!important;background-image:none!important;border-color:var(--line)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .trseg button[aria-pressed=true],html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .trseg button.on,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .rg>button[aria-pressed=true],html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .ms>button[aria-pressed=true],html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .rg>button.on,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .ms>button.on{background:var(--card2)!important;background-image:none!important;color:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .dl.good{background:var(--card2)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header #gear{box-shadow:0 0 0 2px var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header .mesh{display:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .trseg button[aria-selected=true]{background:var(--card2)!important;background-image:none!important;color:var(--ink)!important;box-shadow:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .trseg button[aria-selected=true] *{color:var(--ink)!important;stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .lbscope button[aria-selected=true]{background:var(--bg)!important;color:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .lbscope button[aria-selected=true] *{color:var(--ink)!important;stroke:var(--ink)!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true]{box-shadow:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p *,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true],html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true] *,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header .flpill.g,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body header .flpill.g *{-webkit-text-fill-color:currentColor!important;background-clip:border-box!important;-webkit-background-clip:border-box!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .btn.p *,html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .wrap button[aria-selected=true] *{background:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body #todaywo::after{background:var(--ink)!important;background-image:none!important}
+html.mono:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .lvbg svg path{fill:var(--card)!important}
+
 @keyframes rgtip{from{opacity:0}to{opacity:1}} .rgtip{animation:rgtip .25s ease-out .75s both} @media (prefers-reduced-motion:reduce){.rgtip{animation:none}}
 html:not(#_) body #meals .ca-cal.flon>*:not(.flcalc){display:none!important}
 html:not(#_) body #meals .ca-cal.flon{padding:18px!important;display:block!important}
@@ -2665,7 +2731,7 @@ svg:has(filter){overflow:visible!important}
 function h2r(h,s,l){h=((h%360)+360)%360/360;s/=100;l/=100;var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;function f(t){if(t<0)t+=1;if(t>1)t-=1;return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p}return [Math.round(f(h+1/3)*255),Math.round(f(h)*255),Math.round(f(h-1/3)*255)]}
 function hs(h,s,l){var c=h2r(h,s,l);return 'rgb('+c.join(',')+')'}
 function tr(h,s,l){return h2r(h,s,l).join(',')}
-window.__dlAcc=function(v){var A=217+(+v||0),B=A+45,C=A-25,r=document.documentElement.style,set=function(k,x){r.setProperty(k,x)};
+window.__dlAcc=function(v){document.documentElement.classList.toggle('mono',!(+v));var A=217+(+v||0),B=A+45,C=A-25,r=document.documentElement.style,set=function(k,x){r.setProperty(k,x)};
  var solid=false;try{solid=JSON.parse(localStorage.getItem('cut_cstyle')||'"grad"')==='solid'}catch(_){}
  if(solid){var K=hs(A,86,56);set('--g1a',hs(A,92,72));set('--g1b',K);set('--g2a',hs(A,80,84));set('--g2b',hs(A,72,40));set('--g3a',hs(A,55,70));set('--g3b',hs(A,60,32));
   set('--gfire','linear-gradient(90deg,'+K+','+K+')');set('--tA',tr(A,90,66));set('--tB',tr(A,72,50));set('--tC',tr(A,60,40));set('--tN',tr(A,90,70));
@@ -4431,8 +4497,8 @@ const tn=$('tnext');if(tn)tn.innerHTML=nx?`${nxt}`:''};
 /* theme + settings */
 const ROOT=document.documentElement,MQ=matchMedia('(prefers-color-scheme: dark)');
 /* the app decides its own theme: System = the phone's setting, ignoring whatever the host page sets */
-const themeNow=()=>{const m=S.get('theme','system');return m==='chrome'?'dark':m==='light'||m==='dark'?m:(MQ.matches?'dark':'light')};
-let applying=false;const applyTheme=()=>{const t=themeNow();applying=true;ROOT.classList.toggle('chrome',S.get('theme','system')==='chrome');if(ROOT.getAttribute('data-theme')!==t)ROOT.setAttribute('data-theme',t);if(ROOT.style.colorScheme!==t)ROOT.style.colorScheme=t;const mc=document.querySelector('meta[name=color-scheme]');if(mc)mc.content=t;applying=false};
+const themeNow=()=>{const m=S.get('theme','dark');return m==='chrome'?'dark':m==='light'||m==='dark'?m:(MQ.matches?'dark':'light')};
+let applying=false;const applyTheme=()=>{const t=themeNow();applying=true;ROOT.classList.toggle('chrome',S.get('theme','dark')==='chrome');if(ROOT.getAttribute('data-theme')!==t)ROOT.setAttribute('data-theme',t);if(ROOT.style.colorScheme!==t)ROOT.style.colorScheme=t;const mc=document.querySelector('meta[name=color-scheme]');if(mc)mc.content=t;applying=false};
 applyTheme();MQ.addEventListener?MQ.addEventListener('change',applyTheme):MQ.addListener(applyTheme);
 new MutationObserver(()=>{if(applying)return;const t=themeNow();if(ROOT.getAttribute('data-theme')!==t||ROOT.style.colorScheme!==t)applyTheme()}).observe(ROOT,{attributes:true,attributeFilter:['data-theme','style']});
 
@@ -4456,7 +4522,7 @@ const end=()=>{if(drag){drag=false;play('up')}};W.addEventListener('pointerup',e
 W.addEventListener('keydown',e=>{const d={ArrowRight:6,ArrowUp:6,ArrowLeft:-6,ArrowDown:-6}[e.key];if(!d)return;e.preventDefault();setV(((+S.get('hue',0)+d)%360+360)%360||1)});
 pos()})(); $('hreset').addEventListener('click',()=>{$('hue').value=0;setHue(0);S.set('hue',0);S.set('cstyle','grad');setHue(0);try{window.__hwSync&&window.__hwSync()}catch(_){}try{renderSet()}catch(_){}play('up');buzz(10)});
 const renderProfCard=()=>{const n=S.get('lbName',''),ph=S.get('myPhoto',''),a=$('stProfAv'),t=$('stProfName');if(t)t.textContent=n||'Add your name';if(a)a.innerHTML=ph?`<img src="${esc(ph)}" alt="">`:esc((n[0]||'?').toUpperCase())};
-const renderSet=()=>{try{renderProfCard()}catch(_){}$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);try{window.__hwSync&&requestAnimationFrame(window.__hwSync)}catch(_){}const m=S.get('theme','system');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
+const renderSet=()=>{try{renderProfCard()}catch(_){}$('setdisc').innerHTML=DISC;document.querySelectorAll('[data-sf]').forEach(x=>x.checked=!!FEAT[x.dataset.sf]);$('hue').value=S.get('hue',0);try{window.__hwSync&&requestAnimationFrame(window.__hwSync)}catch(_){}const m=S.get('theme','dark');document.querySelectorAll('[data-th]').forEach(b=>b.setAttribute('aria-checked',b.dataset.th===m));{const cs=S.get('cstyle','grad');document.querySelectorAll('[data-cs]').forEach(b=>b.setAttribute('aria-checked',b.dataset.cs===cs))}
 $('stSnd').checked=snd;$('stBuzz').checked=vib;$('stIntro').checked=S.get('intro',true);$('stCool').checked=S.get('coolOn',true)!==false;$('stLive').checked=S.get('liveCam',true)!==false;$('stJoin').checked=cjoined;$('stShw').checked=!!S.get('shareW',false);try{renderRem()}catch(_){};const mm=S.get('membership',null);$('stPlan').textContent=mm?PLANS[mm.plan].name+' ›':'Choose ›'};
 const openSet=()=>{renderSet();$('setsheet').hidden=false;play('up');buzz(10)};const closeSet=()=>{$('setsheet').hidden=true};
 $('gear').addEventListener('click',openSet);$('setclose').addEventListener('click',closeSet);

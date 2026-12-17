@@ -19,9 +19,24 @@ if (!['ios', 'android'].includes(platform)) { console.error('Usage: node scripts
 if (!has(platform)) run(platform === 'ios' ? 'npx cap add ios --packagemanager SPM' : 'npx cap add android');
 
 // 2. icons and splash screen from assets/
-run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#07080f" --iconBackgroundColorDark "#07080f" --splashBackgroundColor "#07080f" --splashBackgroundColorDark "#07080f"`);
+run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#ffffff" --iconBackgroundColorDark "#000000" --splashBackgroundColor "#07080f" --splashBackgroundColorDark "#07080f"`);
 
 if (platform === 'ios') {
+  // 2b. app icon follows the phone: black D on white in light mode, white D on black in dark mode (iOS 18+)
+  {
+    const set = 'ios/App/App/Assets.xcassets/AppIcon.appiconset';
+    const cj = path.join(root, set, 'Contents.json');
+    if (fs.existsSync(cj)) {
+      fs.copyFileSync(path.join(root, 'native/icons/dialed-icon-1024-dark.png'), path.join(root, set, 'AppIcon-Dark-1024.png'));
+      const c = JSON.parse(fs.readFileSync(cj, 'utf8'));
+      c.images = (c.images || []).filter(i => !i.appearances);
+      const base = c.images.find(i => i.size === '1024x1024') || {};
+      c.images.push({ appearances: [{ appearance: 'luminosity', value: 'dark' }], filename: 'AppIcon-Dark-1024.png', idiom: base.idiom || 'universal', platform: 'ios', size: '1024x1024' });
+      fs.writeFileSync(cj, JSON.stringify(c, null, 2) + '\n');
+      console.log('App icon: light + dark versions');
+    } else console.warn('WARNING: ' + set + ' not found, dark app icon skipped');
+  }
+
   // 3. Info.plist: permission texts, background GPS, no export-compliance prompt
   const plistPath = 'ios/App/App/Info.plist';
   let plist = read(plistPath);

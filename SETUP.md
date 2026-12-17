@@ -108,7 +108,7 @@ npm run serve             # try the web version in a desktop browser at http://l
 
 ## App icon
 
-`native/icons/dialed-icon-1024-dark.png` (or the light version) is a full-bleed 1024×1024 icon, the size the App Store needs; Apple rounds the corners itself. In Xcode drop it into **App/Assets.xcassets → AppIcon**. For Android use **res → New → Image Asset**.
+`native/icons/dialed-icon-1024-light.png` (black D on white, the main icon) and `-dark.png` (white D on black, used in dark mode on iOS 18+) are full-bleed 1024×1024 icons; the build adds both automatically, the size the App Store needs; Apple rounds the corners itself. In Xcode drop it into **App/Assets.xcassets → AppIcon**. For Android use **res → New → Image Asset**.
 
 
 ## Daily goal reminders
