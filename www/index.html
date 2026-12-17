@@ -2090,9 +2090,9 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 .su-struck .su-glint{animation:suGlint 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--d,0s))}
 @keyframes suGlint{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
 .su-words{position:relative;margin-top:5vh;text-align:center;opacity:0}.su-words>*{opacity:0;will-change:transform,opacity}.su.su-rm .su-words>*{opacity:1}
-.su-words small{display:block;font-weight:600;font-size:12px;letter-spacing:.62em;margin-right:-.62em;color:rgba(255,255,255,.62);margin-bottom:14px}
+html:not(#_):not(#su) body .su-words small{display:block;font-family:DialedDisplay,Anton,Impact,sans-serif!important;font-weight:400;font-size:19px;line-height:1;letter-spacing:.28em;margin-right:-.28em;color:rgba(255,255,255,.88);margin-bottom:14px;text-transform:uppercase}
 .su-words h2{margin:0;font-weight:800;font-size:clamp(28px,8.4vw,40px);letter-spacing:.07em;line-height:1.06;font-style:normal!important;text-transform:none!important;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85))}
-.su-words p{margin:16px 0 0;font-weight:500;font-size:14px;letter-spacing:.14em;color:rgba(255,255,255,.55)}
+html:not(#_):not(#su) body .su-words p{margin:16px 0 0;font-family:DialedDisplay,Anton,Impact,sans-serif!important;font-weight:400;font-size:20px;line-height:1;letter-spacing:.12em;margin-right:-.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
 .su-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:rgba(255,255,255,.85)!important;font:700 14px/1 inherit;padding:10px 16px;border-radius:99px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .su.su-gone{transition:opacity .45s ease;opacity:0}
 .su.su-rm .su-dim{opacity:1;transition:opacity .35s}
