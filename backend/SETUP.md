@@ -15,6 +15,7 @@ This is the private backend for Dialed. It tracks money in, profit, creators, cr
 | `supabase/migrations/0004_app_backend.sql` | What the phone app runs on: Compete (leaderboards, cheers, posts, likes), reports, leaderboard names with a word filter, post photo storage, the daily AI scan cap |
 | `supabase/migrations/0005_refer_a_friend.sql` | Refer a friend: personal codes, who referred whom, free-month rewards (max 12 a year), and an admin view `friend_referrals_admin` |
 | `supabase/migrations/0012_verified.sql` | Verified check marks: owners (admins with role owner) and active creators linked to an app account; optional manual list `verified_users` |
+| `supabase/migrations/0013_skins.sql` | Skins: lets the app save each user's equipped skin, unlocked skins and the reveals they've seen to their account (app_docs collection `skins`). Also allows the existing `refs` collection the app already writes. |
 | `supabase/functions/ai-scan/index.ts` | The AI food scanner. Keeps your Anthropic key on the server and caps scans per person per day |
 | `supabase/functions/delete-account/index.ts` | Settings → Delete account: removes Compete data, posts, contact details and the login |
 
