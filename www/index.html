@@ -2078,9 +2078,10 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 /* ===== Skin unlock reveal ===== */
 .su{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;font-family:inherit;color:#fff;-webkit-user-select:none;user-select:none}
 .su-dim{position:absolute;inset:0;background:rgba(0,0,0,.62);opacity:0}
-.su-atmo{position:absolute;inset:-20%;opacity:0;background:radial-gradient(40% 32% at 50% 40%,rgba(var(--g),.30),rgba(var(--g),0) 70%),radial-gradient(70% 50% at 50% 42%,rgba(var(--g),.10),rgba(var(--g),0) 75%)}
-.su-pulse{position:absolute;left:50%;top:40%;width:70vmin;height:70vmin;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(var(--g),0) 55%,rgba(var(--g),.55) 72%,rgba(255,255,255,.35) 78%,rgba(var(--g),0) 100%);mix-blend-mode:screen}
-.su-stage{position:relative;width:min(58vw,260px);aspect-ratio:92/88;margin-top:-6vh;opacity:0;will-change:transform,opacity,filter;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
+.su-atmo{position:absolute;inset:0;opacity:0;background:radial-gradient(48% 30% at 50% var(--cy,40%),rgba(var(--g),.30),rgba(var(--g),0) 70%),radial-gradient(90% 46% at 50% var(--cy,42%),rgba(var(--g),.10),rgba(var(--g),0) 75%)}
+.su-pulse{position:absolute;left:50%;top:var(--cy,40%);width:70vmin;height:70vmin;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(var(--g),0) 55%,rgba(var(--g),.55) 72%,rgba(255,255,255,.35) 78%,rgba(var(--g),0) 100%);mix-blend-mode:screen}
+.su-center{position:relative;display:flex;flex-direction:column;align-items:center}
+.su-stage{position:relative;width:min(58vw,260px);aspect-ratio:92/88;opacity:0;will-change:transform,opacity,filter;filter:drop-shadow(0 18px 40px rgba(0,0,0,.6))}
 .su-logo{width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 0 22px rgba(var(--g),.35))}
 .su-struck .su-logo{filter:drop-shadow(0 0 30px rgba(var(--g),.55))}
 .su[data-fx=anodized] .su-logo{filter:drop-shadow(0 0 1.5px rgba(200,215,255,.9)) drop-shadow(0 0 26px rgba(var(--g),.6))}
@@ -2088,7 +2089,7 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 .su-glint{position:absolute;width:26px;height:26px;margin:-13px;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%)}
 .su-struck .su-glint{animation:suGlint 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--d,0s))}
 @keyframes suGlint{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
-.su-words{position:relative;margin-top:5vh;text-align:center;opacity:0;will-change:transform,opacity}
+.su-words{position:relative;margin-top:4.5vh;text-align:center;opacity:0;will-change:transform,opacity}
 .su-words small{display:block;font-weight:700;font-size:13px;letter-spacing:.32em;color:rgba(255,255,255,.72);margin-bottom:10px}
 .su-words h2{margin:0;font-weight:900;font-size:clamp(30px,9vw,44px);letter-spacing:.04em;line-height:1.02;font-style:normal!important;text-transform:none!important;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.8)) drop-shadow(0 0 18px rgba(var(--g),.35))}
 .su-words p{margin:12px 0 0;font-weight:600;font-size:15px;letter-spacing:.06em;color:rgba(255,255,255,.62)}
@@ -2098,7 +2099,7 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 .su.su-rm .su-stage,.su.su-rm .su-words,.su.su-rm .su-atmo{transition:opacity .45s ease .1s}
 .su.su-rm.su-in .su-stage,.su.su-rm.su-in .su-words,.su.su-rm.su-in .su-atmo{opacity:1}
 /* the ring of light that carries the new look across the app */
-.su-wave{position:absolute;left:50%;top:40%;width:100vmax;height:100vmax;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,rgba(var(--g),0) 86%,rgba(var(--g),.35) 93%,rgba(255,255,255,.55) 96.5%,rgba(var(--g),.2) 98.5%,rgba(var(--g),0) 100%)}
+.su-wave{position:absolute;left:50%;top:var(--cy,40%);width:100vmax;height:100vmax;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,rgba(var(--g),0) 86%,rgba(var(--g),.35) 93%,rgba(255,255,255,.55) 96.5%,rgba(var(--g),.2) 98.5%,rgba(var(--g),0) 100%)}
 /* ===== Skin collection ===== */
 .sk-top{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .sk-top b{font-weight:800}.sk-top span{color:var(--mute);font-weight:600;font-size:14px}.sk-top .lv-bar{grid-column:1/-1;margin-top:6px}
@@ -4314,7 +4315,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  const mStops=k.m.map((c,i)=>`<stop offset="${(metalPos(k)?metalPos(k)[i]/100:i/(k.m.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('');
  const o=document.createElement('div');o.className='su';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);o.dataset.fx=k.fx;o.style.setProperty('--g',k.glow);
  o.innerHTML=`<div class="su-dim"></div><div class="su-wave"></div><div class="su-atmo"></div><div class="su-pulse"></div>
- <div class="su-stage"><svg class="su-logo" viewBox="-14 6 92 88" aria-hidden="true"><defs>${LOGO_MARK(id)}
+ <div class="su-center"><div class="su-stage"><svg class="su-logo" viewBox="-16.3 6 92 88" aria-hidden="true"><defs>${LOGO_MARK(id)}
   <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1">${mStops}</linearGradient>
   <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2F2F4"/><stop offset="1" stop-color="#DADADF"/></linearGradient>
   <linearGradient id="${id}rf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".45" stop-color="#fff" stop-opacity=".0"/><stop offset=".5" stop-color="#fff" stop-opacity="${k.dark?'.45':'.85'}"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
@@ -4341,9 +4342,10 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  </svg>
  ${k.fx==='prism'?'<i class="su-glint" style="left:30%;top:28%"></i><i class="su-glint" style="left:68%;top:22%;--d:.12s"></i><i class="su-glint" style="left:58%;top:70%;--d:.24s"></i>':''}
  </div>
- <div class="su-words"><small>LEVEL ${lvlNow} REACHED</small><h2>${k.name.length>8?k.name.toUpperCase()+'<br>UNLOCKED':k.name.toUpperCase()+' UNLOCKED'}</h2><p>Earned. Not given.</p></div>
+ <div class="su-words"><small>LEVEL ${lvlNow} REACHED</small><h2>${k.name.length>8?k.name.toUpperCase()+'<br>UNLOCKED':k.name.toUpperCase()+' UNLOCKED'}</h2><p>Earned. Not given.</p></div></div>
  <button class="su-skip" type="button">Skip</button>`;
  document.body.appendChild(o);
+ {const r=o.querySelector('.su-stage').getBoundingClientRect();o.style.setProperty('--cy',(r.top+r.height/2)+'px')}
  const h2=o.querySelector('h2');h2.style.backgroundImage=lg('180deg',k.t||k.m);
  const q=s=>o.querySelector(s),fr=q('#'+id+'fr'),r1=q('#'+id+'r1'),d1=q('#'+id+'d1'),fe=q('#'+id+'fe2'),sw=q('#'+id+'sw'),pl=q('#'+id+'pl'),pz=q('#'+id+'pz'),stage=q('.su-stage'),logo=q('.su-logo'),dim=q('.su-dim'),atmo=q('.su-atmo'),pulse=q('.su-pulse'),wave=q('.su-wave'),words=q('.su-words');
  let raf=0,done=false,t0=0,struck=false,ticks=0,spread=false;let lastBl=-1;const blurApp=v=>{const f=v>0.002?`blur(${(16*v).toFixed(1)}px) saturate(${(1-.45*v).toFixed(2)})`:'';document.querySelectorAll('body>*:not(.su):not(script):not(style)').forEach(e=>{e.style.filter=f})};
@@ -4361,7 +4363,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   dim.style.opacity=dm.toFixed(3);const bl=dm*(1-ease.inout(p(T.spread)));if(Math.abs(bl-lastBl)>.01){lastBl=bl;blurApp(bl)}
   if(t>=T.apply)applyNow();
   /* 7. the new look spreads out from the logo behind a ring of light */
-  if(spp>0){const R=(spp*135).toFixed(2);const m=`radial-gradient(circle at 50% 40%,transparent ${R}vmax,#000 calc(${R}vmax + 18vmin))`;dim.style.webkitMaskImage=dim.style.maskImage=m;wave.style.opacity=(spp<1?Math.min(1,(1-spp)*1.6):0).toFixed(3);wave.style.transform=`translate(-50%,-50%) scale(${(spp*2.75+.02).toFixed(4)})`}
+  if(spp>0){const R=(spp*135).toFixed(2);const m=`radial-gradient(circle at 50% var(--cy,40%),transparent ${R}vmax,#000 calc(${R}vmax + 18vmin))`;dim.style.webkitMaskImage=dim.style.maskImage=m;wave.style.opacity=(spp<1?Math.min(1,(1-spp)*1.6):0).toFixed(3);wave.style.transform=`translate(-50%,-50%) scale(${(spp*2.75+.02).toFixed(4)})`}
   atmo.style.opacity=(ease.out(p([.4,1.6]))*.9*(1-ease.inout(p(T.out)))).toFixed(3);
   /* 2. logo scales in with a spring */
   const lp=p(T.logo),sp=lp>0?ease.spring(lp):0;const outp=ease.inout(p(T.out));
