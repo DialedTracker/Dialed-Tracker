@@ -4295,18 +4295,49 @@ const LOGO_MARK=(id)=>`<mask id="${id}bb" maskUnits="userSpaceOnUse" x="-30" y="
 const suHaptic=(kind)=>{if(!vib)return;try{const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;
  if(H){if(kind==='tick')H.impact({style:'LIGHT'});else if(kind==='rise')H.impact({style:'MEDIUM'});else{H.impact({style:'HEAVY'});setTimeout(()=>{try{H.notification({type:'SUCCESS'})}catch(_){}},140)}}
  else navigator.vibrate&&navigator.vibrate(kind==='tick'?8:kind==='rise'?14:[30,60,18])}catch(_){}};
-const suSound=(k)=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.9;
- const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);
- const env=(g,a,peak,hold,rel)=>{g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(peak,a+hold);g.gain.exponentialRampToValueAtTime(.0001,a+hold+rel)};
- /* low swell while the metal flows */
- const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(k.snd/4,t0);o.frequency.linearRampToValueAtTime(k.snd/2,t0+2.2);env(og,t0+.3,.16,1.9,1.2);o.connect(og);og.connect(out);o.start(t0+.3);o.stop(t0+4);
- /* airy shimmer: soft filtered noise rising */
- const nb=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
- const ns=ac.createBufferSource();ns.buffer=nb;const bp=ac.createBiquadFilter();bp.type='bandpass';bp.Q.value=6;bp.frequency.setValueAtTime(k.snd*4,t0+.8);bp.frequency.exponentialRampToValueAtTime(k.snd*14,t0+2.3);const ng=ac.createGain();env(ng,t0+.8,.05,1.4,.5);ns.connect(bp);bp.connect(ng);ng.connect(out);ns.start(t0+.8);ns.stop(t0+3.2);
- /* the strike: a bell with metal-specific partials */
- const part=k.fx==='prism'?[1,2.01,3.02,4.2,5.4]:k.fx==='anodized'?[1,2.4,3.9,5.1]:k.fx==='warm'?[1,2,2.76,4.1]:[1,2.76,5.4,8.93];
- part.forEach((p,i)=>{const b=ac.createOscillator(),bg=ac.createGain();b.type='sine';b.frequency.value=k.snd*p;env(bg,t0+2.4,.22/(i+1),.008,2.6/(1+i*.5));b.connect(bg);bg.connect(out);b.start(t0+2.4);b.stop(t0+5.4)});
- const sub=ac.createOscillator(),sg=ac.createGain();sub.type='sine';sub.frequency.value=k.snd/4;env(sg,t0+2.4,.3,.01,1.1);sub.connect(sg);sg.connect(out);sub.start(t0+2.4);sub.stop(t0+4)}catch(_){}};
+/* Unlock sound styles. Each draws into `out` starting at t0; the strike lands at t0+2.4 to match the animation. */
+const SU_SOUNDS=(()=>{
+const env=(g,a,peak,hold,rel)=>{g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(peak,a+hold);g.gain.exponentialRampToValueAtTime(.0001,a+hold+rel)};
+const noise=(ac,sec)=>{const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*sec),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+const osc=(ac,out,type,f,a,peak,hold,rel)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;env(g,a,peak,hold,rel);o.connect(g);g.connect(out);o.start(a);o.stop(a+hold+rel+.05);return o};
+const verb=(ac,out,sec,decay,wet)=>{const n=Math.ceil(ac.sampleRate*sec),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)}const cv=ac.createConvolver();cv.buffer=b;const g=ac.createGain();g.gain.value=wet;cv.connect(g);g.connect(out);return cv};
+const nz=(ac,dst,a,dur,type,f0,f1,q,peak,hold,rel)=>{const s=ac.createBufferSource();s.buffer=noise(ac,dur);const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,a);f.frequency.exponentialRampToValueAtTime(f1,a+Math.max(.05,hold));const g=ac.createGain();env(g,a,peak,hold,rel);s.connect(f);f.connect(g);g.connect(dst);s.start(a);s.stop(a+dur);return g};
+const partials=k=>k.fx==='prism'?[1,2.01,3.02,4.2,5.4]:k.fx==='anodized'?[1,2.4,3.9,5.1]:k.fx==='warm'?[1,2,2.76,4.1]:[1,2.76,5.4,8.93];
+const S={
+ /* Forge: low swell, airy shimmer, bell strike tuned per metal */
+ forge(ac,out,t0,k){const o=ac.createOscillator(),og=ac.createGain();o.type='sine';o.frequency.setValueAtTime(k.snd/4,t0);o.frequency.linearRampToValueAtTime(k.snd/2,t0+2.2);env(og,t0+.3,.16,1.9,1.2);o.connect(og);og.connect(out);o.start(t0+.3);o.stop(t0+4);
+  nz(ac,out,t0+.8,3,'bandpass',k.snd*4,k.snd*14,6,.05,1.4,.5);
+  partials(k).forEach((p,i)=>osc(ac,out,'sine',k.snd*p,t0+2.4,.22/(i+1),.008,2.6/(1+i*.5)));
+  osc(ac,out,'sine',k.snd/4,t0+2.4,.3,.01,1.1)},
+ /* Impact: cinematic riser, a beat of silence, then a deep boom with a long hall tail */
+ impact(ac,out,t0,k){const rv=verb(ac,out,3.2,3,.55);
+  nz(ac,out,t0+.5,2.2,'bandpass',300,6000,2.5,.09,1.75,.12);
+  const r=ac.createOscillator(),rg=ac.createGain();r.type='sawtooth';r.frequency.setValueAtTime(55,t0+.6);r.frequency.exponentialRampToValueAtTime(220,t0+2.25);const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(200,t0+.6);lp.frequency.exponentialRampToValueAtTime(1800,t0+2.25);env(rg,t0+.6,.06,1.6,.08);r.connect(lp);lp.connect(rg);rg.connect(out);r.start(t0+.6);r.stop(t0+2.4);
+  const b=ac.createOscillator(),bg=ac.createGain();b.type='sine';b.frequency.setValueAtTime(110,t0+2.4);b.frequency.exponentialRampToValueAtTime(38,t0+3.1);env(bg,t0+2.4,.9,.006,1.6);b.connect(bg);bg.connect(out);bg.connect(rv);b.start(t0+2.4);b.stop(t0+4.2);
+  nz(ac,out,t0+2.4,.4,'lowpass',2500,300,.7,.35,.004,.25);const hit=nz(ac,rv,t0+2.4,.5,'bandpass',1200,800,1.2,.25,.004,.3);
+  partials(k).slice(0,3).forEach((p,i)=>{const g=ac.createGain();g.gain.value=1;g.connect(out);g.connect(rv);osc(ac,g,'sine',k.snd*p,t0+2.45,.07/(i+1),.01,2.4)})},
+ /* Vault: precise mechanical ticks while the metal fills, a heavy lock clunk, then a clean chime */
+ vault(ac,out,t0,k){const rv=verb(ac,out,1.6,4,.3);
+  for(let i=0;i<9;i++){const a=t0+.7+i*(.19-i*.008);nz(ac,out,a,.06,'bandpass',3200+i*180,2600,8,.12+i*.012,.002,.03);osc(ac,out,'sine',1800+i*60,a,.03,.002,.025)}
+  nz(ac,out,t0+2.4,.35,'lowpass',900,120,1,.8,.003,.18);const th=ac.createOscillator(),tg=ac.createGain();th.type='triangle';th.frequency.setValueAtTime(140,t0+2.4);th.frequency.exponentialRampToValueAtTime(55,t0+2.6);env(tg,t0+2.4,.7,.004,.32);th.connect(tg);tg.connect(out);tg.connect(rv);th.start(t0+2.4);th.stop(t0+3);
+  nz(ac,out,t0+2.43,.1,'highpass',4000,4000,1,.18,.002,.05);
+  [1,1.5,2].forEach((m,i)=>{const g=ac.createGain();g.connect(out);g.connect(rv);partials(k).slice(0,2).forEach((p,j)=>osc(ac,g,'sine',k.snd*m*p,t0+2.62+i*.11,.1/(j+1)/(1+i*.3),.006,1.6))})},
+ /* Iron: a barbell plate clang. Raw, heavy, inharmonic, short ring */
+ iron(ac,out,t0,k){const rv=verb(ac,out,1.2,3,.35);
+  nz(ac,out,t0+.9,1.6,'lowpass',180,700,1,.12,1.45,.08);
+  const f=k.snd*.62,pp=[1,1.47,2.09,2.56,3.73,4.94,6.2];
+  pp.forEach((p,i)=>{const g=ac.createGain();g.connect(out);g.connect(rv);osc(ac,g,i%2?'triangle':'sine',f*p,t0+2.4,.24/(1+i*.6),.002,(1.5-i*.15))});
+  nz(ac,out,t0+2.4,.3,'bandpass',2400,1400,1.4,.5,.002,.12);
+  const b=ac.createOscillator(),bg=ac.createGain();b.type='sine';b.frequency.setValueAtTime(90,t0+2.4);b.frequency.exponentialRampToValueAtTime(45,t0+2.8);env(bg,t0+2.4,.7,.004,.5);b.connect(bg);bg.connect(out);b.start(t0+2.4);b.stop(t0+3.1);
+  pp.slice(0,3).forEach((p,i)=>osc(ac,out,'sine',f*p*1.003,t0+2.58,.07/(1+i),.002,.9))},
+ /* Pulse: clean modern synth. Rising arpeggio, then a warm chord bloom */
+ pulse(ac,out,t0,k){const rv=verb(ac,out,2.2,2.5,.4);const r=k.snd/2,steps=[1,1.25,1.5,2,2.5,3,4];
+  steps.forEach((m,i)=>{const a=t0+.8+i*.2,g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1200+i*400;g.connect(lp);lp.connect(out);lp.connect(rv);osc(ac,g,'square',r*m,a,.035,.005,.18)});
+  [1,1.25,1.5,2].forEach((m,i)=>{const g=ac.createGain(),lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(400,t0+2.4);lp.frequency.exponentialRampToValueAtTime(3000,t0+2.6);lp.frequency.exponentialRampToValueAtTime(900,t0+4);g.connect(lp);lp.connect(out);lp.connect(rv);[-6,6].forEach(dt=>{const o=osc(ac,g,'sawtooth',r*m,t0+2.4,.05,.03,1.8);o.detune.value=dt})});
+  osc(ac,out,'sine',r/2,t0+2.4,.4,.01,.9)}
+};
+return S})();
+const suSound=(k)=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.02,out=ac.createGain();out.gain.value=.9;const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);(SU_SOUNDS[S.get('suSnd','impact')]||SU_SOUNDS.impact)(ac,out,t0,k)}catch(_){}};
 const ease={out:t=>1-Math.pow(1-t,3),inout:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,spring:t=>{const c=1-Math.exp(-6.5*t)*Math.cos(9*t);return Math.min(1.04,c)}};
 const clamp01=x=>Math.max(0,Math.min(1,x));
 let suBusy=false;
