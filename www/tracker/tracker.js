@@ -95,7 +95,8 @@ const nameFor = (type, ts) => { const h = new Date(ts).getHours(); const t = h <
 
 /* ---------- geo maths ---------- */
 const hav = (a, b) => { const R = 6371008.8, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); };
-const accentColor = v => { const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c && c !== 'rgba(0, 0, 0, 0)' ? c : '#7c3aed'; };
+/* black & white look: the run screens are always dark, so accents are white */
+const accentColor = v => { if (document.documentElement.classList.contains('mono')) return '#ffffff'; const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c && c !== 'rgba(0, 0, 0, 0)' ? c : '#7c3aed'; };
 
 /* ---------- state ---------- */
 let A = null;           // active activity (persisted every few seconds)
@@ -452,7 +453,7 @@ function mapInit(el, center, forceDark) {
 /* route: a dark casing for contrast, then the route coloured by your speed (relative to your own average) */
 let pieces = [], casings = [], builtN = 0, builtAt = 0, lastBin = null, routeCol = null;
 function routeLayers() {
-  routeCol = { s: accentColor('--g2b') || '#4F46E5', m: accentColor('--g1b') || accentColor('--red'), f: accentColor('--g1a') || '#93C5FD' };
+  if (document.documentElement.classList.contains('mono')) routeCol = { s: '#7A7A80', m: '#BDBDC2', f: '#FFFFFF' }; else routeCol = { s: accentColor('--g2b') || '#4F46E5', m: accentColor('--g1b') || accentColor('--red'), f: accentColor('--g1a') || '#93C5FD' };
   pieces = []; casings = []; builtN = 0; builtAt = 0; lastBin = null;
   routeGlow = routeLine = null;
   meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<s></s><i></i><b></b>', iconSize: [26, 26] }), interactive: false, keyboard: false });
