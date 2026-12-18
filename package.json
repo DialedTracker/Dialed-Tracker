@@ -1,6 +1,6 @@
 {
   "name": "dialed",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "description": "Dialed: workouts, AI food tracking, meal plans and GPS activity tracking",
   "scripts": {
