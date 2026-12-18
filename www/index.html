@@ -2077,15 +2077,15 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 
 /* ===== Skin unlock reveal ===== */
 .su{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;font-family:inherit;color:#fff;-webkit-user-select:none;user-select:none}
-.su-dim{position:absolute;inset:0;background:rgba(3,3,4,.9);opacity:0}
+.su-dim{position:absolute;inset:0;background:rgba(3,3,4,.9);opacity:0;-webkit-backdrop-filter:blur(12px) saturate(.6);backdrop-filter:blur(12px) saturate(.6);will-change:opacity}
 .su-atmo{position:absolute;inset:0;opacity:0;background:radial-gradient(42% 24% at 50% var(--cy,40%),rgba(var(--g),.13),rgba(var(--g),0) 70%),radial-gradient(90% 46% at 50% var(--cy,42%),rgba(255,255,255,.035),rgba(255,255,255,0) 75%)}
-.su-pulse{position:absolute;left:50%;top:var(--cy,40%);width:70vmin;height:70vmin;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(255,255,255,0) 70%,rgba(255,255,255,.22) 77%,rgba(var(--g),.12) 81%,rgba(var(--g),0) 88%);mix-blend-mode:screen}
+.su-pulse{position:absolute;left:50%;top:var(--cy,40%);width:70vmin;height:70vmin;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(.2);background:radial-gradient(closest-side,rgba(255,255,255,0) 70%,rgba(255,255,255,.22) 77%,rgba(var(--g),.12) 81%,rgba(var(--g),0) 88%);will-change:transform,opacity}
 .su-center{position:relative;display:flex;flex-direction:column;align-items:center}
 .su-stage{position:relative;width:min(60vw,270px);aspect-ratio:92/70;opacity:0;will-change:transform,opacity}
 .su-logo{--sh:1;width:100%;height:100%;display:block;overflow:visible;filter:drop-shadow(0 calc(10px * var(--sh)) calc(22px * var(--sh)) rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(var(--g),calc(.10 * var(--sh))))}
 .su-struck .su-logo{filter:drop-shadow(0 calc(10px * var(--sh)) calc(22px * var(--sh)) rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(var(--g),calc(.16 * var(--sh))))}
 .su[data-fx=anodized] .su-logo{filter:drop-shadow(0 0 1.5px rgba(200,215,255,.9)) drop-shadow(0 0 26px rgba(var(--g),.6))}
-.su[data-fx=prism] .su-logo{filter:drop-shadow(0 0 26px rgba(170,215,255,.6))}
+.su[data-fx=prism] .su-logo{filter:none}.su-stage::before{content:'';position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--g),.42),rgba(var(--g),0));pointer-events:none;z-index:-1}
 .su-glint{position:absolute;width:26px;height:26px;margin:-13px;opacity:0;pointer-events:none;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0));clip-path:polygon(50% 0,56% 44%,100% 50%,56% 56%,50% 100%,44% 56%,0 50%,44% 44%)}
 .su-struck .su-glint{animation:suGlint 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--d,0s))}
 @keyframes suGlint{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
@@ -4180,7 +4180,9 @@ const levelUp=I=>{const o=document.createElement('div');o.className='lvup';o.set
  o.innerHTML=`<div class="lvup-c">${lvBadge(I.lvl,'huge')}<small>Level up</small><h2>Level ${I.lvl}</h2><p>${I.title}${I.lvl>1&&LV_T.some(t=>t[0]===I.lvl)?' unlocked':''} · ${I.toNext.toLocaleString()} XP to the next one</p><button class="btn p">Keep going</button></div>`;
  document.body.appendChild(o);requestAnimationFrame(()=>o.classList.add('in'));try{buzz([20,60,30])}catch(_){}try{play('win')}catch(_){}
  const close=()=>{o.classList.remove('in');setTimeout(()=>o.remove(),300)};o.querySelector('button').onclick=close;o.onclick=e=>{if(e.target===o)close()}};
-const checkLevel=()=>{let I;try{I=renderLevel()}catch(_){return}const seen=+S.get('lvlSeen',0);if(!seen||I.lvl<seen){S.set('lvlSeen',I.lvl);return}const busy=window.__noLevelUp||document.body.classList.contains('tk-open')||(()=>{const o=$('onb');return o&&!o.hidden})()||(()=>{const f=$('fin');return f&&!f.hidden&&f.offsetParent})()||document.hidden;
+let LV_BOOT=null;const checkLevel=()=>{let I;try{I=renderLevel()}catch(_){return}const seen=+S.get('lvlSeen',0);if(!seen||I.lvl<seen){S.set('lvlSeen',I.lvl);LV_BOOT=I.lvl;return}
+ /* first check after launch: levels earned before this launch (or by the new level ladder) are applied quietly, no animation and no skin change */
+ if(LV_BOOT===null){LV_BOOT=I.lvl;if(I.lvl>seen){S.set('lvlSeen',I.lvl);const nk=skinForLevelUp(seen,I.lvl);if(nk)setTimeout(()=>toast(`${nk.name} skin unlocked. Find it in Skins.`),600);return}}const busy=window.__noLevelUp||document.body.classList.contains('tk-open')||(()=>{const o=$('onb');return o&&!o.hidden})()||(()=>{const f=$('fin');return f&&!f.hidden&&f.offsetParent})()||document.hidden;
  if(I.lvl>seen&&!busy&&!document.querySelector('.lvup,.su')){S.set('lvlSeen',I.lvl);const nk=skinForLevelUp(seen,I.lvl);if(nk)skinReveal(nk,{level:I.lvl});else levelUp(I);try{syncSoon()}catch(_){}}};
 setTimeout(checkLevel,3000);setInterval(checkLevel,5000);
 
@@ -4407,12 +4409,12 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   <linearGradient id="${id}dk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity="${k.dark?'.55':'.36'}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
   <linearGradient id="${id}pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE7FF" stop-opacity="0"/><stop offset=".35" stop-color="#C7B8FF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFC8EE" stop-opacity=".5"/><stop offset=".65" stop-color="#B4FFE9" stop-opacity=".5"/><stop offset="1" stop-color="#9EE7FF" stop-opacity="0"/></linearGradient>
   <linearGradient id="${id}fe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <filter id="${id}tb" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.08" numOctaves="2" seed="7" result="n"><animate attributeName="baseFrequency" dur="3s" values="0.04 0.08;0.046 0.1;0.04 0.08" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="${id}tb" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.08" numOctaves="2" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
   <filter id="${id}sp" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="bump"/><feSpecularLighting in="bump" surfaceScale="4.5" specularConstant="${k.dark?'.75':'1.1'}" specularExponent="${k.mirror||k.fx==='prism'?44:26}" lighting-color="#ffffff" result="spec"><fePointLight id="${id}pl" x="-40" y="-20" z="70"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/><feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="${k.dark?'.6':'.85'}" k4="0"/></filter>
-  <mask id="${id}fl" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect id="${id}fr" x="-30" y="-10" width="0" height="120" fill="#fff" filter="url(#${id}tb)"/></mask>
+  <mask id="${id}fl" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect id="${id}fr" x="-30" y="-10" width="0" height="120" fill="#fff"/></mask>
   ${k.brush?`<pattern id="${id}bp" width="1.2" height="120" patternUnits="userSpaceOnUse"><rect width=".6" height="120" fill="#fff" opacity=".35"/></pattern>`:''}
  </defs>
- <g filter="url(#${id}sp)"><g mask="url(#${id}lg)">
+ <g><g mask="url(#${id}lg)">
   <rect x="-30" y="-10" width="130" height="120" fill="url(#${id}w)"/>
   <rect id="${id}r0" x="-90" y="-10" width="44" height="120" fill="url(#${id}r0g)" transform="skewX(-20)" opacity="0"/>
   <g mask="url(#${id}fl)"><rect x="-30" y="-10" width="130" height="120" fill="url(#${id}m)"/>
@@ -4422,7 +4424,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
    ${k.fx==='prism'?`<g><path d="M-30 -10 L20 40 L-30 90Z M20 40 L70 -10 L100 30Z M20 40 L60 110 L-10 110Z M70 -10 L100 -10 L100 30Z M100 30 L60 110 L100 110Z" fill="#fff" opacity=".42"/><path d="M-30 -10 L70 -10 L20 40Z M100 30 L20 40 L60 110Z" fill="#3E6E9A" opacity=".38"/><path d="M20 40 L-30 90 L-10 110Z M20 40 L100 30 L70 -10Z" fill="#C7B8FF" opacity=".3"/></g>`:''}
    ${k.fx==='prism'||k.fx==='anodized'?`<rect id="${id}pz" x="-30" y="-10" width="130" height="120" fill="url(#${id}pr)" opacity="${k.fx==='anodized'?'.35':'.0'}" style="mix-blend-mode:${k.fx==='anodized'?'color':'normal'}"/>`:''}
   </g>
-  <rect id="${id}fe2" x="-30" y="-10" width="14" height="120" fill="url(#${id}fe)" filter="url(#${id}tb)" opacity="0"/>
+  <rect id="${id}fe2" x="-30" y="-10" width="14" height="120" fill="url(#${id}fe)" opacity="0"/>
   <rect id="${id}sw" x="-90" y="-10" width="20" height="120" fill="url(#${id}rf)" transform="skewX(-20)" opacity="0"/>
  </g></g>
  </svg>
@@ -4441,7 +4443,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   const ss=R0.width/92,px=R0.left+(31+17.9)*ss,py=R0.top+(50-15)*ss,cx=R0.left+R0.width/2,cy=R0.top+R0.height/2,Sc=sh/ss;
   const tx=ox+(31-vb.x)*sh,ty=oy+(50-vb.y)*sh;return{S:Sc,x:tx-cx-Sc*(px-cx),y:ty-cy-Sc*(py-cy)}};
  let raf=0,done=false,t0=0,struck=false,lastBl=-1,hdrHidden=false;
- const blurApp=v=>{const f=v>0.002?`blur(${(14*v).toFixed(1)}px) saturate(${(1-.4*v).toFixed(2)})`:'';document.querySelectorAll('body>*:not(.su):not(script):not(style)').forEach(e=>{e.style.filter=f})};
+ const blurApp=v=>{};
  const hideHdr=h=>{if(!hdr)return;hdrHidden=h;hdr.style.opacity=h?'0':''};
  /* 0-.6 open, .6-1.4 build, 1.4-3 metal, 3-4.2 words, 4.2-5.5 the app turns */
  const T={dim:[0,.6],blur:[0,.95],logo:[.08,.9],build:[.6,1.5],r0:[.7,2.1],flow:[1.4,3.0],sweep:[2.6,3.3],strike:3.0,w1:[3.05,3.6],w2:[3.3,3.95],w3:[3.62,4.15],wout:[4.2,4.55],apply:4.2,wave:[4.25,5.35],fly:[4.32,5.28],land:[5.12,5.45],end:5.5};let applied=false;
@@ -4455,7 +4457,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   const p=a=>clamp01((t-a[0])/(a[1]-a[0])),io=ease.inout,out=ease.out;
   /* 1. the app fades to near-black and softens, gradually */
   const wv=io(p(T.wave));
-  dim.style.opacity=io(p(T.dim)).toFixed(3);
+  dim.style.opacity=(io(p(T.dim))*(1-wv)).toFixed(3);
   const bl=io(p(T.blur))*(1-wv);if(Math.abs(bl-lastBl)>.008){lastBl=bl;blurApp(bl)}
   /* 2. the logo arrives: controlled scale, no bounce */
   const lp=out(p(T.logo));
@@ -4466,7 +4468,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   const fp=io(p(T.flow));const fx=-30+150*fp;fr.setAttribute('width',(fx+30).toFixed(2));
   fe.setAttribute('x',(fx-12).toFixed(2));fe.setAttribute('opacity',(fp>0&&fp<1?.85:0).toString());
   const rt=t/4.6;r1.setAttribute('x',(-90+190*((rt*1.1)%1.4)).toFixed(2));d1.setAttribute('x',(-60+170*((rt*.75+.3)%1.3)).toFixed(2));
-  pl.setAttribute('x',(-40+130*io(clamp01((t-1.2)/2.6))).toFixed(1));pl.setAttribute('y',(-20+26*Math.sin(t*1.1)).toFixed(1));
+  
   if(pz&&k.fx==='prism')pz.setAttribute('opacity',(.85*clamp01((t-2.2)/.6)*(0.65+.35*Math.sin(t*3.2))).toFixed(3));
   /* narrow cinematic sweep reveals the finished metal */
   const swp=p(T.sweep);sw.setAttribute('opacity',swp>0&&swp<1?'1':'0');sw.setAttribute('x',(-70+170*io(swp)).toFixed(2));
@@ -4478,14 +4480,14 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
   words.style.opacity='1';
   /* 5. the app turns: wave from the logo, blur lifts, logo flies home */
   if(t>=T.apply){applyNow();if(!hdrHidden&&t<T.land[1])hideHdr(true)}
-  if(wv>0){const R=(wv*135).toFixed(2);const m=`radial-gradient(circle at 50% var(--cy,40%),transparent ${R}vmax,#000 calc(${R}vmax + 22vmin))`;dim.style.webkitMaskImage=dim.style.maskImage=m;wave.style.opacity=(wv<1?Math.min(1,(1-wv)*1.5)*.7:0).toFixed(3);wave.style.transform=`translate(-50%,-50%) scale(${(wv*2.75+.02).toFixed(4)})`}
+  if(wv>0){wave.style.opacity=(wv<1?Math.min(1,(1-wv)*1.5)*.7:0).toFixed(3);wave.style.transform=`translate(-50%,-50%) scale(${(wv*2.75+.02).toFixed(4)})`}
   const fl=io(p(T.fly));if(fl>0&&!fly)fly=planFly()||{S:.2,x:0,y:0,none:1};
   const sc=.88+.12*lp;
   if(fly&&!fly.none){stage.style.transform=`translate3d(${(fly.x*fl).toFixed(2)}px,${(fly.y*fl).toFixed(2)}px,0) scale(${(sc+(fly.S-sc)*fl).toFixed(4)})`}
   else stage.style.transform=`translate3d(0,0,0) scale(${(sc*(1-.25*fl)).toFixed(4)})`;
   const ld=io(p(T.land));stage.style.opacity=(clamp01(lp*1.5)*(fly&&fly.none?1-fl:1-ld)).toFixed(3);
   if(ld>0&&hdr){hdr.style.opacity=ld.toFixed(3)}
-  logo.style.setProperty('--sh',(1-fl).toFixed(3));
+  
   if(t>=T.end){finish(false);return}
   if(tm==null)raf=requestAnimationFrame(step)};
  if(opts.manual){o.classList.add('su-in');window.__suRender=tm=>step(0,tm);return}
