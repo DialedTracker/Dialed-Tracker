@@ -4903,7 +4903,11 @@ const VS=`#version 300 es
 in vec2 p;out vec2 uv;void main(){uv=p;gl_Position=vec4(p,0,1);}`;
 const FS=`#version 300 es
 precision highp float;in vec2 uv;out vec4 o;
-uniform mat3 R;uniform vec2 half_;uniform float light,pxu,swp,yo,swA;
+uniform mat3 R;uniform vec2 half_;uniform float light,pxu,swp,yo,swA,dis;
+float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+float rel(vec2 q){return clamp((q.x+40.)/80.,0.,1.)*.85+vn(q*.35)*.18+vn(q*1.3)*.06;}
+
 const vec4 VB=vec4(-15.,10.,92.,80.);const vec2 C=vec2(31.,50.);
 float rb(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float bx(vec2 p,vec2 b){vec2 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,q.y),0.);}
@@ -4939,7 +4943,7 @@ void main(){
  float tn=0.,tf=1e4;{vec3 bmin=vec3(-48.,-42.,-8.),bmax=vec3(48.,42.,8.);vec3 ia=1./rd;vec3 t1=(bmin-ro)*ia,t2=(bmax-ro)*ia;vec3 a=min(t1,t2),b=max(t1,t2);tn=max(max(a.x,a.y),a.z);tf=min(min(b.x,b.y),b.z);}
  if(tf<max(tn,0.)){o=vec4(0);return;}
  float t=max(tn,0.),md=1e9,mt=t;vec2 h;bool hit=false;
- for(int i=0;i<110;i++){vec3 p=ro+rd*t;h=map(p);if(h.x<md){md=h.x;mt=t;}if(h.x<.004*t*.01+.003){hit=true;break;}t+=h.x*.9;if(t>tf)break;}
+ for(int i=0;i<140;i++){vec3 p=ro+rd*t;h=map(p);bool gone=dis>0.&&h.x<.6&&dis>=rel(p.xy);if(h.x<md&&!gone){md=h.x;mt=t;}if(h.x<.003&&!gone){hit=true;break;}t+=gone?max(h.x,.0)+.35:h.x*.9;if(t>tf)break;}
  float pw=pxu*1.15; /* world units per pixel */
  if(!hit){float a=1.-smoothstep(0.,pw,md);if(a<.003){o=vec4(0);return;}vec3 p=ro+rd*mt;h=map(p);}
  vec3 p=ro+rd*(hit?t:mt);vec3 n=nrm(p);
@@ -4974,6 +4978,7 @@ void main(){
   col=col/(1.+col*.22);
  }
  col=light<.5?col:pow(clamp(col,0.,1.2),vec3(.95));
+ if(dis>0.){float e=rel(p.xy)-dis;float em=e>0.&&e<.05?1.-e/.05:0.;col+=vec3(light<.5?.16:.35)*em;}
  float a=1.;if(!hit)a=1.-smoothstep(0.,pw,md);else{/* soften the inner silhouette too */a=1.;}
  o=vec4(col*a,a);}`;
 
@@ -4998,13 +5003,21 @@ void main(){vec2 u=uv*.5+.5;vec4 s=texture(S,u);vec3 b=texture(Bl,u).rgb,st=text
  o=vec4(col,a);}`;
 const PVS=`#version 300 es
 precision highp float;
-in vec2 aP;in vec3 aC;in vec4 aR;/* delay, speed, phase, size */
-uniform float uT;uniform vec2 uS;uniform float uD;out vec3 vC;out float vA;out float vS;
-void main(){float l=uT-aR.x;vec2 p=aP;float a=1.,sz=aR.w;
- if(l>0.){float k=l/1.5;float e=l*aR.y;
-  float th=-.55+.62*sin(aR.z*1.31);p+=vec2(cos(th),sin(th))*e*86.+vec2(sin(aR.z+l*2.6)*8.*l,-l*l*30.+cos(aR.z*1.7+l*2.1)*7.*l);
-  a=pow(max(1.-k,0.),1.5);sz*=mix(1.,1.6,clamp(k*1.4,0.,1.));a*=mix(1.,.55,clamp(k*1.4,0.,1.));}
- vC=aC;vA=a;gl_PointSize=sz*uD;vS=sz*uD;gl_Position=vec4(p.x/uS.x*2.-1.,1.-p.y/uS.y*2.,0,1);}`;
+in vec4 aO;/* object x,y,z, kind (1 = logo, 0 = screen-space wordmark) */in vec3 aC;in vec4 aR;/* rel (wordmark), speed, phase, size */
+uniform float uT,uTap,uOff,uSpin,uD,uUW;uniform vec2 uS,uCen;out vec3 vC;out float vA;out float vS;
+float hsh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+float rel(vec2 q){return clamp((q.x+40.)/80.,0.,1.)*.85+vn(q*.35)*.18+vn(q*1.3)*.06;}
+void main(){float u=uT-uTap;vec2 p;float r;
+ if(aO.w>.5){r=rel(aO.xy);float tg=uTap+r;float ang=radians(360.*(tg-uOff)/uSpin),tl=radians(7.+1.1*sin(.7*(tg-uOff)));
+  float cy=cos(-ang),sy=sin(-ang),cx=cos(-tl),sx=sin(-tl);mat3 R=mat3(vec3(cy,sy*sx,sy*cx),vec3(0,cx,-sx),vec3(-sy,cy*sx,cy*cx));
+  vec3 W=transpose(R)*aO.xyz;vec2 sp=W.xy*260./(260.-W.z)+vec2(0.,.9*sin(1.15*(tg-uOff)));p=uCen+vec2(sp.x,-sp.y)/uUW;}
+ else{r=aR.x;p=aO.xy;}
+ float l=u-r;if(l<0.){if(aO.w>.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vA=0.;vS=0.;vC=aC;return;}l=0.;}
+ float k=l/1.5,e=l*aR.y,th=-.55+.62*sin(aR.z*1.31);float a=1.,sz=aR.w;
+ p+=vec2(cos(th),sin(th))*e*86.+vec2(sin(aR.z+l*2.6)*8.*l,-l*l*30.+cos(aR.z*1.7+l*2.1)*7.*l);
+ a=pow(max(1.-k,0.),1.5);sz*=mix(1.,1.6,clamp(k*1.4,0.,1.));a*=mix(1.,.55,clamp(k*1.4,0.,1.));
+ vC=aC;vA=a*(aO.w>.5?.8:1.);gl_PointSize=sz*uD;vS=sz*uD;gl_Position=vec4(p.x/uS.x*2.-1.,1.-p.y/uS.y*2.,0,1);}`;
 const PFS=`#version 300 es
 precision highp float;in vec3 vC;in float vA;in float vS;out vec4 o;void main(){vec2 d=gl_PointCoord-.5;float r=length(d);float m=(vS<3.5?1.:smoothstep(.5,.3,r))*vA;if(m<.002)discard;o=vec4(vC*m,m);}`;
 let prog,pprog,qprog,bprog,cprog,vao,pvao,tex,U={},PU={},QU={},BU={},CU={},T=null,fext=null;
@@ -5014,7 +5027,7 @@ const size=()=>{cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHe
 const init=async()=>{if(!gl)throw new Error('no webgl2');size();
  prog=mk(VS,FS);pprog=mk(PVS,PFS);qprog=mk(VS,QFS);bprog=mk(VS,BFS);cprog=mk(VS,CFS);fext=gl.getExtension('EXT_color_buffer_float');
  vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
- ['R','half_','light','pxu','swp','yo','swA'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));['S','px','thr'].forEach(k=>QU[k]=gl.getUniformLocation(qprog,k));['S','dir'].forEach(k=>BU[k]=gl.getUniformLocation(bprog,k));['S','Bl','St','bk','sk','ga','tm','asp','gp','light'].forEach(k=>CU[k]=gl.getUniformLocation(cprog,k));['uT','uS','uD'].forEach(k=>PU[k]=gl.getUniformLocation(pprog,k));
+ ['R','half_','light','pxu','swp','yo','swA','dis'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));['S','px','thr'].forEach(k=>QU[k]=gl.getUniformLocation(qprog,k));['S','dir'].forEach(k=>BU[k]=gl.getUniformLocation(bprog,k));['S','Bl','St','bk','sk','ga','tm','asp','gp','light'].forEach(k=>CU[k]=gl.getUniformLocation(cprog,k));['uT','uS','uD','uTap','uOff','uSpin','uUW','uCen'].forEach(k=>PU[k]=gl.getUniformLocation(pprog,k));
  ready=true};
 /* logo viewport: the stage box, padded so the turning logo never clips */
 const vp=()=>{const r=stage.getBoundingClientRect(),padX=r.width*.16,padY=r.height*.16;return{x:r.left-padX,y:r.top-padY,w:r.width+2*padX,h:r.height+2*padY,uw:VB[2]/r.width}};
@@ -5035,7 +5048,7 @@ const drawLogo=(ang,M)=>{const v=vp();gl.bindVertexArray(vao);
  /* 1 scene */
  gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,t.s.fb);gl.viewport(0,0,Wd,Hd);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
  gl.uniformMatrix3fv(U.R,false,rotM(-ang*Math.PI/180,-M.tilt*Math.PI/180));
- const hx=v.w*v.uw/2,hy=v.h*v.uw/2;gl.uniform2f(U.half_,hx,hy);gl.uniform1f(U.light,light?1:0);gl.uniform1f(U.pxu,v.uw/dpr);gl.uniform1f(U.swp,M.sweep);gl.uniform1f(U.swA,M.swA);gl.uniform1f(U.yo,M.yo);
+ const hx=v.w*v.uw/2,hy=v.h*v.uw/2;gl.uniform2f(U.half_,hx,hy);gl.uniform1f(U.light,light?1:0);gl.uniform1f(U.pxu,v.uw/dpr);gl.uniform1f(U.swp,M.sweep);gl.uniform1f(U.swA,M.swA);gl.uniform1f(U.yo,M.yo);gl.uniform1f(U.dis,M.dis||0);
  gl.drawArrays(gl.TRIANGLES,0,3);
  /* 2 bloom + horizontal glare */
  pass(qprog,t.s,t.a,()=>{gl.uniform1i(QU.S,0);gl.uniform2f(QU.px,1/Wd,1/Hd);gl.uniform1f(QU.thr,light?.55:1.02)});
@@ -5047,25 +5060,29 @@ const drawLogo=(ang,M)=>{const v=vp();gl.bindVertexArray(vao);
  /* 3 composite onto the screen */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(cprog);gl.viewport(X,Y,Wd,Hd);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  [[t.s,0,'S'],[t.a,1,'Bl'],[t.d,2,'St']].forEach(([x,i,n])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.tx);gl.uniform1i(CU[n],i)});
- gl.uniform1f(CU.bk,light?.12:.5);gl.uniform1f(CU.sk,light?.0:.55);gl.uniform1f(CU.ga,0.);gl.uniform1f(CU.tm,M.t);gl.uniform1f(CU.asp,Wd/Hd);gl.uniform1f(CU.light,light?1:0);
+ gl.uniform1f(CU.bk,light?.12:.5);gl.uniform1f(CU.sk,light?.0:.55*(1.-cl((M.dis||0)/.15)));gl.uniform1f(CU.ga,0.);gl.uniform1f(CU.tm,M.t);gl.uniform1f(CU.asp,Wd/Hd);gl.uniform1f(CU.light,light?1:0);
  const k=260/(260-4.6);gl.uniform2f(CU.gp,.5+.5*GLINT[0]*k/hx,.5+.5*(GLINT[1]*k+M.yo)/hy);
  gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)};
-/* dust: sample the rendered logo (exact pixels) + the wordmark */
-const buildDust=async()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);const v=vp(),X=Math.round(v.x*dpr),Y=Math.round((innerHeight-v.y-v.h)*dpr),W=Math.round(v.w*dpr),H=Math.round(v.h*dpr);
- const px=new Uint8Array(W*H*4);gl.readPixels(X,Y,W,H,gl.RGBA,gl.UNSIGNED_BYTE,px);
- const pts=[];let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const st=Math.max(1,Math.round(dpr/3));
- const L=v.x,Rr=v.x+v.w;
- for(let y=0;y<H;y+=st)for(let x=0;x<W;x+=st){const i=(y*W+x)*4,a=px[i+3];if(a>110){const cx=v.x+x/dpr,cy=v.y+(H-1-y)/dpr;pts.push([cx,cy,px[i]/a,px[i+1]/a,px[i+2]/a,a])}}
- const wr=wm.getBoundingClientRect(),ww=Math.round(wr.width*dpr),wh=Math.round(wr.height*dpr);
- try{const im=await rasterSvg(wmSvg(ww,wh),ww,wh);const d=im.data;for(let y=0;y<wh;y+=st)for(let x=0;x<ww;x+=st){const i=(y*ww+x)*4;if(d[i+3]>110)pts.push([wr.left+x/dpr,wr.top+y/dpr,d[i]/255,d[i+1]/255,d[i+2]/255,255])}}catch(_){}
- const n=pts.length,P=new Float32Array(n*2),C=new Float32Array(n*3),Rn=new Float32Array(n*4);const minX=Math.min(L,wr.left),maxX=Math.max(Rr,wr.right);
- pts.forEach((p,k)=>{P[k*2]=p[0];P[k*2+1]=p[1];C[k*3]=p[2];C[k*3+1]=p[3];C[k*3+2]=p[4];const fx=(p[0]-minX)/(maxX-minX);
-  Rn[k*4]=fx*.78+rnd()*.16+(p[1]>wr.top-4?.05:0);Rn[k*4+1]=.3+rnd()*1.3;Rn[k*4+2]=rnd()*6.283;Rn[k*4+3]=(1.25+rnd()*.5)*(st/dpr)});
+/* dust, prepared ahead of time: points on the logo's front and back faces (object units), plus the wordmark */
+const buildDust=async()=>{const PPU=3,w=VB[2]*PPU,h=VB[3]*PPU;
+ const sv=inner=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB.join(' ')}" width="${w}" height="${h}">${inner}</svg>`;
+ const dI=await rasterSvg(sv(`<defs><mask id="m" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect x="-30" y="-10" width="130" height="120" fill="#fff"/><g fill="#000">${BB}</g></mask></defs><g transform="${SK}"><path d="${DP}" fill="#fff" fill-rule="evenodd" mask="url(#m)"/></g>`),w,h);
+ const bI=await rasterSvg(sv(`<g transform="${SK}" fill="#fff">${BAR}</g>`),w,h);
+ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const O=[],Cc=[],Rr=[];
+ const base=light?[.07,.075,.085]:[.97,.975,.985];
+ const add=(ox,oy,oz,kind,c,r0)=>{O.push(ox,oy,oz,kind);Cc.push(c[0],c[1],c[2]);Rr.push(r0,.3+rnd()*1.3,rnd()*6.283,0)};
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,inD=dI.data[i+3]>127&&dI.data[i]>127,inB=bI.data[i+3]>127&&bI.data[i]>127;if(!inD&&!inB)continue;
+  const z=inB?6.1:4.6;for(const sg of[1,-1]){const ox=VB[0]+(x+rnd())/PPU-31,oy=50-(VB[1]+(y+rnd())/PPU);const v=(light?0:-.04)+rnd()*.05;add(ox,oy,sg*z,1,[base[0]+v,base[1]+v,base[2]+v],0)}}
+ const nLogo=O.length/4;
+ const wr=wm.getBoundingClientRect(),st=Math.max(1,Math.round(dpr/3)),ww=Math.round(wr.width*dpr),wh=Math.round(wr.height*dpr);
+ try{const im=await rasterSvg(wmSvg(ww,wh),ww,wh);const d=im.data;for(let y=0;y<wh;y+=st)for(let x=0;x<ww;x+=st){const i=(y*ww+x)*4;if(d[i+3]>110){const fx=x/ww;add(wr.left+x/dpr,wr.top+y/dpr,0,0,[d[i]/255,d[i+1]/255,d[i+2]/255],.15+fx*.85+rnd()*.12)}}}catch(_){}
+ const n=O.length/4,R=new Float32Array(Rr);const v=vp(),pxu=VB[2]/stage.getBoundingClientRect().width;
+ for(let k=0;k<n;k++)R[k*4+3]=k<nLogo?(.33*1.05/pxu)*(.8+rnd()*.5):(1.25+rnd()*.5)*(st/dpr);
  gl.useProgram(pprog);pvao=gl.createVertexArray();gl.bindVertexArray(pvao);
  const att=(name,arr,sz)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.STATIC_DRAW);const l=gl.getAttribLocation(pprog,name);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,sz,gl.FLOAT,false,0,0)};
- att('aP',P,2);att('aC',C,3);att('aR',Rn,4);nP=n;P_ready=true};
+ att('aO',new Float32Array(O),4);att('aC',new Float32Array(Cc),3);att('aR',R,4);nP=n;P_ready=true};
 let P_ready=false,dustAt=null,building=false;
-const drawDust=(u)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pprog);gl.bindVertexArray(pvao);gl.uniform1f(PU.uT,u);gl.uniform2f(PU.uS,innerWidth,innerHeight);gl.uniform1f(PU.uD,dpr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,nP)};
+const drawDust=(t)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.useProgram(pprog);gl.bindVertexArray(pvao);const v=vp();gl.uniform1f(PU.uT,t);gl.uniform1f(PU.uTap,tapT);gl.uniform1f(PU.uOff,opts.instant?0:.5);gl.uniform1f(PU.uSpin,SPIN);gl.uniform1f(PU.uUW,v.uw);gl.uniform2f(PU.uCen,v.x+v.w/2,v.y+v.h/2);gl.uniform2f(PU.uS,innerWidth,innerHeight);gl.uniform1f(PU.uD,dpr);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.drawArrays(gl.POINTS,0,nP)};
 /* motion: hold front (sway, light sweep, glint) then one smooth full turn; float throughout */
 const SPIN=6.5;/* seconds per full turn, constant speed */
 const motion=t=>{const ang=360*t/SPIN;const a=((ang%360)+540)%360-180;/* -180..180, 0 = facing front */
@@ -5073,21 +5090,21 @@ const motion=t=>{const ang=360*t/SPIN;const a=((ang%360)+540)%360-180;/* -180..1
  return{ang,sweep:-58+116*k,swA,glint:0,yo:RM?0:.9*Math.sin(t*1.15),tilt:7+(RM?0:1.1*Math.sin(t*.7)),t}};
 const frame=(t)=>{if(!ready)return;
  const inn=opts.instant?1:eo(cl(t/1.1));const tl=Math.max(0,t-(opts.instant?0:.5));
- const M=motion(RM?0:tl);let ang;
- if(tapT==null){ang=RM?0:M.ang;lastAng=ang}else{/* settle the spin to a stop over 0.12s, then break up from that exact angle */const u=Math.min(t-tapT,.12);ang=tapFrom+(RM?0:(360/SPIN)*u*(1-u/.24));M.swA=0}
- M.t=t;
+ if(!building&&(opts.instant||t>1.6)){building=true;buildDust().catch(e=>console.warn('dust',e))}
+ const M=motion(RM?0:tl);const ang=RM?0:M.ang;lastAng=ang;M.t=t;
+ const u=tapT==null?-1:t-tapT;if(u>=0){M.swA*=1-cl(u/.25);M.dis=RM?0:Math.max(u,.0001)}
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
- const wi=opts.instant?1:eo(cl((t-.5)/.9));
- const cs=Math.abs(Math.cos(ang*Math.PI/180));
- if(tapT==null||t-tapT<.14||!P_ready||RM){cv.style.opacity=(tapT!=null&&RM?1-cl((t-tapT)/.4):inn).toFixed(3);drawLogo(ang,M);
-  wm.style.opacity=(tapT!=null&&RM?1-cl((t-tapT)/.4):wi).toFixed(3);wm.style.transform=`translateY(${(8*(1-wi)).toFixed(1)}px)`;
-  sh.style.opacity=(inn*(tapT!=null?1-cl((t-tapT)/.4):1)*(.85+.15*Math.sin(t*1.15+Math.PI))).toFixed(3);sh.style.transform=`scaleX(${((.5+.5*cs)*(1-.04*Math.sin(t*1.15))).toFixed(3)})`;
-  if(tapT!=null&&t-tapT>=.12&&!building&&!RM){building=true;buildDust()}}
- else{wm.style.opacity='0';sh.style.opacity='0';cv.style.opacity='1';if(dustAt==null)dustAt=t;drawDust(t-dustAt)}
- tap.style.opacity=(tapT==null?cl((t-1.8)/.8)*(.4+.14*Math.sin(t*2)):0).toFixed(3);
- if(tapT!=null){const u=t-tapT,bo=eio(cl((u-.75)/1.2));bg.style.opacity=(1-bo).toFixed(3);if(opts.onReveal)opts.onReveal(bo);
-  if(u>2.75&&!done){done=true;if(!manual){el.remove();opts.onDone&&opts.onDone()}}}};
-const go=(tt)=>{if(tapT!=null||!ready)return;const now=tt!=null?tt:(performance.now()-t0)/1000;tapT=now;tapFrom=lastAng;try{opts.onTap&&opts.onTap()}catch(_){}
+ const wi=opts.instant?1:eo(cl((t-.5)/.9));const cs=Math.abs(Math.cos(ang*Math.PI/180));
+ const fadeRM=u>=0&&RM?1-cl(u/.4):1;
+ cv.style.opacity=(inn*fadeRM).toFixed(3);
+ if(u<1.35)drawLogo(ang,M);
+ if(u>=0&&!RM&&P_ready)drawDust(t);
+ wm.style.opacity=(u>=0?(RM?fadeRM:0):wi).toFixed(3);wm.style.transform=`translateY(${(8*(1-wi)).toFixed(1)}px)`;
+ sh.style.opacity=(inn*(u>=0?1-cl(u/.9):1)*(.85+.15*Math.sin(t*1.15+Math.PI))).toFixed(3);sh.style.transform=`scaleX(${((.5+.5*cs)*(1-.04*Math.sin(t*1.15))).toFixed(3)})`;
+ tap.style.opacity=(u<0?cl((t-1.8)/.8)*(.4+.14*Math.sin(t*2)):0).toFixed(3);
+ if(u>=0){const bo=eio(cl((u-.6)/1.2));bg.style.opacity=(1-bo).toFixed(3);if(opts.onReveal)opts.onReveal(bo);
+  if(u>2.7&&!done){done=true;if(!manual){el.remove();opts.onDone&&opts.onDone()}}}};
+const go=(tt)=>{if(tapT!=null||!ready)return;const now=tt!=null?tt:(performance.now()-t0)/1000;tapT=now;if(!building){building=true;buildDust().catch(()=>{})}try{opts.onTap&&opts.onTap()}catch(_){}
  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(H){try{H.impact({style:'MEDIUM'})}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(10)}catch(_){}}};
 el.addEventListener('click',()=>go());el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go()});
 const fail=()=>{/* no WebGL2: flat logo, tap fades */cv.remove();stage.insertAdjacentHTML('afterbegin',`<svg viewBox="${VB.join(' ')}" style="position:absolute;inset:0;width:100%;height:100%"><defs><mask id="fbm" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect x="-30" y="-10" width="130" height="120" fill="#fff"/><g fill="#000">${BB}</g></mask></defs><g transform="${SK}"><path d="${DP}" fill="${wfill}" fill-rule="evenodd" mask="url(#fbm)"/><g fill="${wfill}">${BAR}</g></g></svg>`);
