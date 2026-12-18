@@ -19,7 +19,7 @@ if (!['ios', 'android'].includes(platform)) { console.error('Usage: node scripts
 if (!has(platform)) run(platform === 'ios' ? 'npx cap add ios --packagemanager SPM' : 'npx cap add android');
 
 // 2. icons and splash screen from assets/
-run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#ffffff" --iconBackgroundColorDark "#000000" --splashBackgroundColor "#07080f" --splashBackgroundColorDark "#07080f"`);
+run(`npx @capacitor/assets generate --${platform} --iconBackgroundColor "#ffffff" --iconBackgroundColorDark "#000000" --splashBackgroundColor "#E4E6EA" --splashBackgroundColorDark "#030304"`);
 
 if (platform === 'ios') {
   // 2b. app icon follows the phone: black D on white in light mode, white D on black in dark mode (iOS 18+)
