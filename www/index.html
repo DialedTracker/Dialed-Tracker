@@ -5147,7 +5147,8 @@ const SPLASH=($('splash')||document.createElement('div')).cloneNode(true);
 const introLight=()=>{const m=S.get('theme','dark');return m==='light'||(m!=='dark'&&m!=='chrome'&&!matchMedia('(prefers-color-scheme: dark)').matches)};
 const mountIntro=(cold)=>{const old=$('splash');if(old)old.remove();if(document.querySelector('.di'))return;
  DialedIntro(document.body,{light:introLight(),instant:cold,onTap:()=>{playIntro().then(ok=>{if(!ok)play('win')})}})};
-if(S.get('intro',true))mountIntro(true);else{const sp0=$('splash');if(sp0)sp0.remove()}
+/* first download: straight into setup (the intro plays when setup finishes) */
+if(S.get('intro',true)&&S.get('plan',null))mountIntro(true);else{const sp0=$('splash');if(sp0)sp0.remove()}
 document.addEventListener('click',e=>{if(e.target.id==='replay'){e.stopPropagation();mountIntro(false)}});
 
 
