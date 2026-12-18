@@ -44,6 +44,15 @@ workflows:
         script: xcode-project use-profiles
       - name: Build number
         script: cd ios/App && agvtool new-version -all $((BUILD_NUMBER + 100))
+      - name: Xcode ready
+        script: |
+          xcodebuild -version
+          sudo xcodebuild -runFirstLaunch || xcodebuild -runFirstLaunch || true
+          if ! xcodebuild -project ios/App/App.xcodeproj -scheme App -showBuildSettings > /tmp/bs.txt 2> /tmp/bs.err; then
+            echo "Build settings failed, details:"; tail -40 /tmp/bs.err
+            xcodebuild -downloadPlatform iOS || true
+            xcodebuild -project ios/App/App.xcodeproj -scheme App -showBuildSettings > /dev/null
+          fi
       - name: Build
         script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
     artifacts:
