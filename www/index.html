@@ -3067,7 +3067,8 @@ window.DIALED_CONFIG=Object.assign({
   privacyUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#privacy',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
   termsUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#terms',               /* hosted terms of use */
   instacartApi:'',           /* optional: the cart worker URL once Instacart approves your key */
-  appStoreId:'6840281993',             /* App Store Connect > App Information > Apple ID (numbers only) */
+  appStoreId:'6840281993',
+  appleOfferCodes:['DIALEDFRIENDS'],   /* Apple custom offer codes people can type in the app's code boxes */             /* App Store Connect > App Information > Apple ID (numbers only) */
   appStoreUrl:'https://apps.apple.com/app/id6840281993',            /* your App Store link, used when people share their friend code */
   friendOfferYearly:'FRIEND20Y',      /* App Store offer code: 20% off the first year (custom code, e.g. FRIEND20Y) */
   friendOfferMonthly:'FRIEND20M',     /* App Store offer code: 20% off the first month (e.g. FRIEND20M) */
@@ -5334,7 +5335,14 @@ try{const off=await P.getOfferings();const pk=plan==='yearly'?off.current.annual
 if(!opt){toast('The friend discount isn’t set up in the store yet');return 'error'}
 const r=await P.purchaseSubscriptionOption({subscriptionOption:opt});if(iapActive(r&&r.customerInfo)){S.set('membership',{plan,at:today,store:true});return 'ok'}return 'cancel'}
 catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message))))return 'cancel';toast('Purchase didn’t go through. Try again');return 'error'}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);iapSync().then(()=>{if(isPro()&&!$('onb').hidden){$('onb').hidden=true;party('Welcome to Dialed','Your 20% friend discount is applied. Time to get after it.')}})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapSync().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)party('Free month unlocked','Dialed Premium is yours for a month. Time to get after it.');else if(onb)party('Welcome to Dialed','Your 20% friend discount is applied. Time to get after it.')})}});
+/* Apple offer codes typed in the app: open Apple's own redeem sheet with the code filled in */
+const isAppleOffer=v=>((window.DIALED_CONFIG||{}).appleOfferCodes||[]).includes(v);
+const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/redeem?ctx=offercodes&id=${C.appStoreId}&code=${encodeURIComponent(v)}`;
+S.set('friendRedeem',Date.now());S.set('offerRedeem',v);
+if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios'){window.open(url,'_system');toast('Opening the App Store to apply '+v)}
+else{toast(v+' works in the Dialed iPhone app');}
+return true};
 /* creator code at checkout */
 let ccOpen=false,ccErr='';
 const codeBox=()=>{const c=S.get('creatorCode',''),f=S.get('friendCode','');
@@ -5367,9 +5375,10 @@ const claimOwner=async v=>{{const r=String(v).replace(/[^A-Z0-9]/gi,'').toUpperC
   catch(_){ccErr="Couldn't reach Dialed. Check your connection.";toast(ccErr);return false}};
 /* confirm owner status with the server on launch; only act on a clear yes or no (offline leaves it alone) */
 if(window.DIALED_OWNER)setTimeout(()=>DIALED_OWNER.isOwner().then(o=>{if(o===true&&!ownerOn())setOwner(true);else if(o===false&&ownerOn())setOwner(false);else{const g=$('hqgrp');if(g)g.hidden=!ownerOn()}}),1500);
-const openRedeem=()=>openFin('Redeem a code','<p class="note" style="margin:0 0 12px">Enter a creator code or an owner code.</p><div class="ccrow"><input id="rdin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code"><button class="btn sm p" id="rdgo">Apply</button></div><p class="ccerr" id="rderr" role="alert"></p>');
+const openRedeem=()=>openFin('Redeem a code','<p class="note" style="margin:0 0 12px">Enter a friend, creator or owner code.</p><div class="ccrow"><input id="rdin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code"><button class="btn sm p" id="rdgo">Apply</button></div><p class="ccerr" id="rderr" role="alert"></p>');
 document.addEventListener('click',async e=>{if(e.target.id!=='rdgo')return;const v=(($('rdin')||{}).value||'').trim().toUpperCase(),er=$('rderr');
   if(!v){er.textContent='Enter a code first';return}
+  if(isAppleOffer(v)){redeemAppleOffer(v);closeFin();return}
   if(/^OWN/.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
   if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3–24 letters or numbers';return}
   S.set('creatorCode',v);rcAttr(v);play('win');toast('Creator code '+v+' saved');closeFin()});
@@ -5395,7 +5404,7 @@ $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" ari
 $('obbody').addEventListener('click',e=>{if(e.target.id==='ckback'){renderPay();play('up')}
 const w=$('ccwrap');if(!w)return;
 if(e.target.id==='ccopen'){ccOpen=true;ccErr='';w.innerHTML=codeBox();setTimeout(()=>{const i=$('ccin');if(i)i.focus()},30);play('up');return}
-if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(/^OWN/.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
+if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(isAppleOffer(v)){ccErr='';redeemAppleOffer(v);return}if(/^OWN/.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
 if(e.target.id==='ccrm'){if(friendOn()){S.set('friendCode','');ccOpen=true;renderPay();toast('Code removed');return}S.set('creatorCode','');ccOpen=true;w.innerHTML=codeBox();toast('Code removed');return}});
 $('obbody').addEventListener('keydown',e=>{if(e.target.id==='ccin'&&e.key==='Enter'){e.preventDefault();const b=$('ccapply');if(b)b.click()}});
 $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');try{e.target.setSelectionRange(c,c)}catch(_){}}});
