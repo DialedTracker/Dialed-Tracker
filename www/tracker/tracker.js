@@ -1088,6 +1088,8 @@ async function autoSave(r) {
   if (!(r.dist > 0 || r.moving >= 60000)) { await clearActive(); toast('Nothing recorded, so nothing was saved'); closeAll(); return; }
   await recordActivity(r);
   showSummary(r, false, true);
+  // a finished run, ride or walk of 1 km+ is a good moment for Apple's rating prompt (the app limits how often)
+  if (r.dist >= 1000) try { window.__askReview && window.__askReview(); } catch (_) {}
 }
 async function recordActivity(r) {
   await files.write(r.id, r);
