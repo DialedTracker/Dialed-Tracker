@@ -553,8 +553,8 @@ body.no-f #fuel{padding-top:22px}
 #injtxt{min-height:130px;line-height:1.45}
 /* tap rewards */
 .burst{position:fixed;width:9px;height:9px;border-radius:50%;pointer-events:none;z-index:95;animation:fly .65s ease-out forwards}
-#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translate(-50%,30px);opacity:0;z-index:85;background:var(--ink);color:var(--bg);font-weight:600;font-size:14.5px;line-height:1.35;padding:11px 18px;border-radius:14px;box-shadow:0 10px 30px #0004;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:min(calc(100vw - 32px),380px);box-sizing:border-box;overflow-wrap:anywhere;transition:opacity .2s,transform .3s cubic-bezier(.3,1.6,.5,1)}
-#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));top:auto;transform:translate(-50%,14px) scale(.96);opacity:0;z-index:85;display:flex;align-items:center;gap:9px;background:rgba(18,18,20,.92);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);color:#f4f3f0;border:1px solid rgba(255,255,255,.08);font-weight:500;font-size:14px;line-height:1.3;padding:10px 16px 10px 12px;border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.35);pointer-events:none;white-space:normal;text-align:left;width:max-content;max-width:min(calc(100vw - 32px),360px);box-sizing:border-box;overflow-wrap:anywhere;transition:opacity .18s,transform .28s cubic-bezier(.2,.9,.3,1)}#toast::before{content:'';flex:none;width:16px;height:16px;border-radius:50%;background:center/10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 5.2l2 2 4-4.4' fill='none' stroke='%23111' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") #f4f3f0}#toast.bad::before{background:center/10px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 2.4v3.2M5 7.4v.1' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") #e5484d}
+#toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #party{position:fixed;inset:0;z-index:90;display:grid;place-content:center;text-align:center;background:color-mix(in srgb,var(--bg) 70%,transparent);backdrop-filter:blur(6px);padding:24px}
 #party[hidden]{display:none}
 #party .medal{width:140px;height:140px;margin:0 auto 18px;border-radius:50%;background:var(--fire);display:grid;place-content:center;box-shadow:0 0 0 14px color-mix(in srgb,var(--org) 25%,transparent);animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
@@ -1172,7 +1172,7 @@ body>nav .wrap{border-radius:24px!important}
 .ai-in textarea,#aiin,.aiform input{border-width:1.5px!important}
 .sgrp .slbl+div,.sgrp>b{font-style:normal}
 .pra-pick{display:flex;flex-direction:column;gap:8px}.pra-pick select,.pra-pick input{width:100%;height:46px;padding:0 14px;font:inherit;font-size:16px}.pra-row{display:flex;gap:8px}.pra-row input{flex:1}.pra-row .btn{flex:none;min-width:84px}
-#toast,.toast{font-style:normal!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-family:inherit!important;font-size:14.5px!important;line-height:1.35!important;white-space:normal!important;max-width:min(calc(100vw - 32px),380px)!important}
+#toast,.toast{font-style:normal!important;text-transform:none!important;letter-spacing:0!important;font-weight:500!important;font-family:inherit!important;font-size:14px!important;line-height:1.3!important;white-space:normal!important;max-width:min(calc(100vw - 32px),360px)!important}
 
 /* review pass */
 [hidden]{display:none!important}
@@ -1536,7 +1536,7 @@ html body header .gearb svg{stroke:var(--chromeInk)!important}
 /* ===== Light mode: dark grey instead of black ===== */
 html{--dg:light-dark(#2c2c2e,#0b0b0c);--dg2:light-dark(#3a3a3c,#1c1c1e)}
 html:not([data-theme=dark]) body .pbi{background:#2c2c2e!important}
-html:not([data-theme=dark]) body #toast{background:#2c2c2e!important;color:#fff!important}
+html:not([data-theme=dark]) body #toast{background:rgba(28,28,30,.94)!important;color:#fff!important}
 html:not([data-theme=dark]) body #coolsheet{background:#2c2c2e!important}
 html:not([data-theme=dark]) body #trk,html:not([data-theme=dark]) body #trk .tk-nomap{background:#2c2c2e!important}
 html:not([data-theme=dark]) body #trk .tk-sheet{background:#3a3a3c!important;border-top-color:#ffffff1a!important}
@@ -3144,7 +3144,7 @@ if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(3
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
 for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.PI*2*i/n+Math.random()*.5,dist=36+Math.random()*(n>20?220:34);d.className='burst';d.style.left=(x-4)+'px';d.style.top=(y-4)+'px';d.style.background=colors[i%colors.length];d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
-let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.toggle('bad',/couldn|can.t|n.t |not |invalid|incomplete|failed|error|try again|enter a|only |offline/i.test(String(t)));e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
 /* "Rate Dialed": Apple's own prompt, only after a win, at most every 4 months, never in the first 3 days */
 const askReview=()=>{if(!isNativeApp())return;const first=S.get('firstOpen',today);if((new Date(today)-new Date(first))/864e5<3)return;
 const last=S.get('reviewAt',0);if(Date.now()-last<120*864e5)return;
