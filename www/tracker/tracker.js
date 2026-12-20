@@ -362,7 +362,7 @@ function worldRings() {
 function addWorld(m) {
   if (NATIVE) return;
   try { m.createPane('world'); m.getPane('world').style.zIndex = 150; m.getPane('world').style.pointerEvents = 'none';
-    L.polygon(worldRings(), { pane: 'world', interactive: false, color: '#6b76a3', weight: 1, fillColor: '#2a3150', fillOpacity: 1 }).addTo(m);
+    L.polygon(worldRings(), { pane: 'world', interactive: false, color: '#3a3a3f', weight: 1, fillColor: '#1c1c1f', fillOpacity: 1 }).addTo(m);
     m.attributionControl.addAttribution('Outlines: Natural Earth');
   } catch (_) {}
 }
@@ -374,14 +374,24 @@ const followZoom = () => (tilesOK ? 16 : 4);
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const MAP_ATTR = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
-const MAP_PAL = dark => dark ? {
-  bg: '#0b0d18', land: '#0d1020', park: '#0f1d22', water: '#17163d', waterLine: '#2b2a72', waterText: '#7a78d8',
-  build: '#141829', buildLine: '#1b2036', road: '#252a47', minor: '#1b1f37', major: '#3b2f78', motorway: '#5a3fb0',
-  casing: '#0b0d18', rail: '#272b45', border: '#3d3a78', label: '#8f95bd', labelMajor: '#e4e5f7', halo: '#0b0d18'
-} : {
-  bg: '#f3f3fa', land: '#eff0f8', park: '#dcefe4', water: '#c8d3fb', waterLine: '#a6b8f7', waterText: '#4d62c4',
-  build: '#e5e6f0', buildLine: '#d7d9e6', road: '#ffffff', minor: '#fbfbfe', major: '#e6ddff', motorway: '#cbb8ff',
-  casing: '#dcdcea', rail: '#cfd1de', border: '#b6aee0', label: '#5d6075', labelMajor: '#23253a', halo: '#ffffff'
+/* map colours come from the app's own theme (background, cards, lines, text), so the map matches
+   light / dark mode and the black-and-white Dialed look instead of a fixed navy palette */
+const cssCol = (v, fb) => { try { const t = document.createElement('i'); t.style.color = `var(${v})`; t.style.display = 'none'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); const m = c && c.match(/[\d.]+/g); if (m && m.length >= 3 && !(m.length > 3 && +m[3] === 0)) return [+m[0], +m[1], +m[2]]; } catch (_) {} return fb; };
+const hexOf = c => '#' + c.map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
+const mixC = (a, b, t) => hexOf(a.map((x, i) => x + (b[i] - x) * t));
+const MAP_PAL = dark => {
+  const bg = cssCol('--bg', dark ? [11, 11, 12] : [239, 237, 232]), ink = cssCol('--ink', dark ? [244, 243, 240] : [17, 17, 17]);
+  const lum = c => (c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114) / 255;
+  // the map is drawn for the mode asked for; if the theme colours are the other way round, use safe defaults
+  const B = (lum(bg) < 0.5) === dark ? bg : (dark ? [11, 11, 12] : [239, 237, 232]);
+  const I = (lum(ink) < 0.5) !== dark ? ink : (dark ? [244, 243, 240] : [17, 17, 17]);
+  const m = t => mixC(B, I, t);
+  const cool = dark ? [24, 26, 32] : [214, 219, 226], leaf = dark ? [19, 22, 20] : [222, 230, 220];
+  return {
+    bg: hexOf(B), land: m(dark ? 0.03 : 0.02), park: mixC(B, leaf, 0.85), water: mixC(B, cool, 0.9), waterLine: m(dark ? 0.12 : 0.14), waterText: m(0.45),
+    build: m(dark ? 0.06 : 0.06), buildLine: m(dark ? 0.09 : 0.1), road: dark ? m(0.14) : '#ffffff', minor: dark ? m(0.09) : m(0.01), major: m(dark ? 0.2 : 0.1), motorway: m(dark ? 0.27 : 0.16),
+    casing: hexOf(B), rail: m(dark ? 0.12 : 0.14), border: m(dark ? 0.22 : 0.25), label: m(0.5), labelMajor: m(0.9), halo: hexOf(B)
+  };
 };
 function recolorStyle(st, P) {
   for (const l of st.layers || []) {
@@ -436,14 +446,14 @@ function mapInit(el, center, forceDark) {
       try { layer.getMaplibreMap().on('error', () => {}); } catch (_) {}
       // follow light / dark changes live while the map is open
       if (typeof MutationObserver === 'undefined') return;
-      let mode = dark;
+      let mode = dark + JSON.stringify(P);
       const obs = new MutationObserver(() => {
-        const d = !!forceDark || isDark(); if (d === mode) return; mode = d;
+        const d = !!forceDark || isDark(); const sig = d + JSON.stringify(MAP_PAL(d)); if (sig === mode) return; mode = sig;
         if (!el.isConnected) { obs.disconnect(); return; }
         const Q = MAP_PAL(d); el.classList.toggle('tk-dark', d); el.classList.toggle('tk-light', !d); el.style.background = Q.bg;
         try { layer.getMaplibreMap().setStyle(recolorStyle(JSON.parse(JSON.stringify(st)), Q)); } catch (_) {}
       });
-      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+      obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style', 'class'] });
       m.on('unload', () => obs.disconnect());
     }).catch(e => { if (el.querySelector('.leaflet-gl-layer,.maplibregl-canvas')) return; if (NATIVE) why('map style download failed (' + (e && e.message || e) + ')'); el.classList.remove('tk-vector'); rasterBase(m, el); });
   } else rasterBase(m, el);
@@ -788,6 +798,7 @@ function renderPerf() {
     <div class="dl-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
       <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
     <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="dl-hr" id="dlHr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><b></b></span><span class="sp"></span>${sigHTML()}</div>
+    <div class="dl-seg" role="tablist" aria-label="View"><button role="tab" data-seg="data" aria-selected="${lview === 'data'}">Stats</button><button role="tab" data-seg="map" aria-selected="${lview === 'map'}">Map</button><i aria-hidden="true"></i></div>
     <div class="dl-data">
       <div class="dl-dialw" style="--k:0">${dialSVG()}
         <button class="dl-c" data-mpick="c" aria-label="Change main number"><b id="dlCv">–</b><span id="dlCl"></span></button>
@@ -815,6 +826,7 @@ function renderPerf() {
   q('.dl-map').addEventListener('click', e => { if (lview === 'data' && !e.target.closest('button') && !swiped()) setView('map'); });
   el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => { if (!swiped()) pickMetric(b.dataset.mpick); });
   const gb = q('.dl-grab'); if (gb) gb.onclick = () => { if (!swiped()) setView(lview === 'map' ? 'data' : 'map'); };
+  el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => setView(b.dataset.seg));
   bindSwipe(q('.pm'));
   ctlState = ''; updatePerf(); updateSignal();
   setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
@@ -864,6 +876,7 @@ function setView(v, fromSwipe) {
   pmEl.style.setProperty('--p', v === 'map' ? '1' : '0');
   if (v === lview) return; lview = v; haptic('light');
   pmEl.classList.toggle('v-map', v === 'map'); pmEl.classList.toggle('v-data', v === 'data');
+  pmEl.querySelectorAll('[data-seg]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.seg === v)));
   ctlState = ''; updatePerf();
   const t0 = nowMs(); const step = () => { try { map && map.invalidateSize({ pan: false }); } catch (_) {} if (nowMs() - t0 < 520) requestAnimationFrame(step); else { try { const h = A && A.pts.length ? A.pts[A.pts.length - 1] : gpsFix ? [gpsFix.lat, gpsFix.lon] : null; if (follow && h && map) map.setView([h[0], h[1]], map.getZoom(), { animate: true }); } catch (_) {} } };
   requestAnimationFrame(step);
