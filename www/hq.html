@@ -5,7 +5,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0d10;--card:#17191e;--card2:#20232a;--ink:#f7f7f8;--mute:#9a9ea8;--line:#2a2d35;--red:#f4f3f0;--org:#8e8d89;--err:#f87171;--ok:#22d36b;--warn:#fbbf24;--fire:linear-gradient(120deg,var(--red),var(--org))}
+:root{color-scheme:dark;--bg:#0c0d10;--card:#17191e;--card2:#20232a;--ink:#f7f7f8;--mute:#9a9ea8;--line:#2a2d35;--red:#f4f3f0;--org:#8e8d89;--err:#f87171;--ok:#30D158;--warn:#fbbf24;--fire:linear-gradient(120deg,var(--red),var(--org))}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Archivo,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
@@ -50,7 +50,7 @@ h3{font-size:15px;margin:0 0 10px}
 .row .m{flex:1;min-width:0}.row .m b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row .m small{display:block;color:var(--mute);font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}.row .v small{display:block;color:var(--mute);font-weight:700;font-size:12px}
 .pill{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;background:var(--card2);color:var(--mute)}
-.pill.ok{background:#22d36b22;color:var(--ok)}.pill.warn{background:#fbbf2422;color:var(--warn)}.pill.bad{background:#f8717122;color:var(--err)}.pill.fire{background:var(--fire);color:#fff}
+.pill.ok{background:#30D15822;color:var(--ok)}.pill.warn{background:#fbbf2422;color:var(--warn)}.pill.bad{background:#f8717122;color:var(--err)}.pill.fire{background:var(--fire);color:#fff}
 .btn{border:0;border-radius:16px;min-height:48px;padding:0 18px;font-weight:900;font-size:15px;background:var(--card2);border:1.5px solid var(--line);cursor:pointer}
 .btn.p{background:var(--fire);border-color:transparent;color:#fff}
 .btn.arm{background:#dc2626!important;border-color:transparent!important;color:#fff!important}
@@ -89,7 +89,7 @@ header{padding-top:18px}
 .own{margin-left:auto}
 .live{margin-top:14px;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 8px 8px 12px;border-radius:14px;background:#ffffff0d;border:1px solid #ffffff14;color:#fffc;font-size:13px;font-weight:700}
 .live .btn{background:#ffffff14;border-color:#ffffff22}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:0;box-shadow:0 0 0 4px #22d36b33}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px;vertical-align:0;box-shadow:0 0 0 4px #30D15833}
 .kpi b.dn{color:var(--err)}
 nav.tabs{padding-bottom:6px}
 .wrap{padding-bottom:96px}
@@ -127,6 +127,24 @@ nav.tabs button[aria-selected=true] svg{stroke:var(--ink)}
 .sample{background:#1f1f21;border-color:var(--line);color:var(--mute);font-weight:500}
 .toast{background:rgba(22,22,24,.96)!important;color:#f4f3f0!important;border:1px solid rgba(255,255,255,.1);font-weight:500!important;border-radius:16px!important}
 .kpi small .up,.hero small .up{color:var(--ok)}.kpi small .dn,.hero small .dn{color:var(--err)}
+
+/* a little colour: Apple system colours, used for meaning, not decoration */
+:root{--acc:#0A84FF;--grn:#30D158;--org2:#FF9F0A;--pur:#BF5AF2;--ok:#30D158}
+.grid .kpi{position:relative}
+.grid .kpi span::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;vertical-align:1px;background:var(--acc)}
+.grid .kpi:nth-child(2) span::before{background:var(--grn)}
+.grid .kpi:nth-child(3) span::before{background:var(--org2)}
+.grid .kpi:nth-child(4) span::before{background:var(--pur)}
+.kpi.hot{border-color:color-mix(in srgb,var(--acc) 55%,var(--line));background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 10%,var(--card)),var(--card) 70%)}
+.hero b{background:linear-gradient(180deg,#fff 0%,#f4f3f0 55%,#cfd6e6 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent}
+header{background:radial-gradient(120% 90% at 0% 0%,rgba(10,132,255,.10),rgba(10,132,255,0) 60%),var(--bg)}
+.own i{background:var(--grn);box-shadow:0 0 0 3px rgba(48,209,88,.18)}
+.av{background:color-mix(in srgb,var(--acc) 16%,#1f1f21);border-color:color-mix(in srgb,var(--acc) 30%,var(--line))}
+.prog i{background:var(--acc)}
+.pill.ok{background:rgba(48,209,88,.14);color:var(--grn)}
+nav.tabs button[aria-selected=true]{color:var(--ink)}nav.tabs button[aria-selected=true] svg{stroke:var(--acc)}
+.btn.p{background:var(--ink);color:#0b0b0c}
+.seg button[aria-pressed=true]{background:color-mix(in srgb,var(--acc) 18%,var(--card2));color:#fff}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f3f0"/><stop offset="1" stop-color="#8e8d89"/></linearGradient></defs></svg>
 <header><div class="wrap" style="padding-bottom:0">
@@ -219,7 +237,7 @@ const owedNow=()=>D.comm.filter(c=>c.status==='approved'&&!c.payout);
 /* ---------- chart ---------- */
 function bars(el,series,keys,colors,labels){const W=el.clientWidth||340,H=190,Pd=22,bw=(W-Pd)/series.length;
   const mx=Math.max(1,...series.flatMap(s=>keys.map(k=>s[k])));const mn=Math.min(0,...series.flatMap(s=>keys.map(k=>s[k])));const y=v=>H-24-(v-mn)/(mx-mn)*(H-40);
-  let g=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#f4f3f0"/><stop offset="1" stop-color="#8e8d89"/></linearGradient></defs>`;
+  let g=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="bg1" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#0A84FF" stop-opacity=".55"/><stop offset="1" stop-color="#0A84FF"/></linearGradient></defs>`;
   g+=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#2a2d35"/>`;
   series.forEach((s,i)=>{const x0=Pd/2+i*bw,iw=(bw-14)/keys.length;keys.forEach((k,j)=>{const v=s[k],top=Math.min(y(v),y(0)),h=Math.max(2,Math.abs(y(v)-y(0)));g+=`<rect x="${x0+7+j*iw}" y="${top}" width="${Math.max(3,iw-4)}" height="${h}" rx="5" fill="${colors[j]}" data-i="${i}"/>`});
     g+=`<text x="${x0+bw/2}" y="${H-6}" text-anchor="middle" fill="#9a9ea8" font-size="11" font-weight="700">${s.lbl||mlabel(s.m)}</text>`});
@@ -247,13 +265,13 @@ function over(){const S=monthStats(),c=S[5],p=monthStats(mtd())[4],R=D.mrr;const
     <div class="card kpi"><span>Money in</span><b>${$k(c.gross)}</b><small class="${pct(c.gross,p.gross)>=0?'up':'dn'}">${pct(c.gross,p.gross)>=0?'▲':'▼'} ${Math.abs(pct(c.gross,p.gross))}% vs ${mlabel(p.m)} 1–${NOW.getDate()}</small></div>
     <div class="card kpi"><span>New paid</span><b>${c.newPaid}</b><small class="note">${c.renew} renewals</small></div>
     <div class="card kpi"><span>Owed to creators</span><b>${$$(owed)}</b><small class="note">ready to pay</small></div></div>
-  <div class="two" style="margin-top:12px"><div class="card"><h3>Revenue vs profit</h3><div class="chart" id="ch1"></div><div class="legend"><span><i style="background:linear-gradient(#8e8d89,#f4f3f0)"></i>Net revenue</span><span><i style="background:#22d36b"></i>Profit</span></div></div>
+  <div class="two" style="margin-top:12px"><div class="card"><h3>Revenue vs profit</h3><div class="chart" id="ch1"></div><div class="legend"><span><i style="background:#0A84FF"></i>Net revenue</span><span><i style="background:#30D158"></i>Profit</span></div></div>
   <div class="card"><h3>Top creators</h3>${top.length?`<div class="rows">${top.slice(0,4).map(cr=>`<div class="row"><div class="av">${esc(cr.name[0])}</div><div class="m"><b>${esc(cr.name)}</b><small>${esc(cr.code)} · ${Math.round(cr.rate*100)}%</small></div><div class="v">${$k(cr.rev)}<small>brought in</small></div></div>`).join('')}</div>`:'<p class="empty">No creators yet</p>'}</div></div>${appBlock()}`;
-  bars($('#ch1'),S,['net','profit'],['url(#bg1)','#22d36b'],['Net','Profit']);
+  bars($('#ch1'),S,['net','profit'],['url(#bg1)','#30D158'],['Net','Profit']);
   const sg=(D.app&&D.app.signups14)||[];if($('#ch2'))bars($('#ch2'),sg.map(x=>({lbl:new Date(x.d+'T12:00:00').toLocaleDateString('en-CA',{day:'numeric'}),n:+x.n||0,fmt:1})),['n'],['url(#bg1)'],['Sign-ups'])}
 function money(){const S=monthStats();const T=S.reduce((a,s)=>{for(const k in s)if(typeof s[k]==='number')a[k]=(a[k]||0)+s[k];return a},{});const G=T.gross||1;
   $('#t-money').innerHTML=`<h2>Money</h2><div class="card"><h3>Where every dollar goes · last 6 months</h3>
-  ${[['Money in (incl. tax)',T.gross,'#f4f3f0'],['Refunds',-T.refunds,'#f87171'],['Sales tax (to government)',-T.tax,'#9a9ea8'],['Apple / Google fees',-T.fees,'#9a9ea8'],['Creator commissions',-T.comm,'#8e8d89'],['Expenses',-T.exp,'#fbbf24']].map(([l,v,c])=>`<div class="row"><div class="m"><b>${l}</b><div class="prog"><i style="width:${Math.min(100,Math.abs(v)/G*100)}%;background:${c}"></i></div></div><div class="v">${$$(v)}</div></div>`).join('')}
+  ${[['Money in (incl. tax)',T.gross,'#0A84FF'],['Refunds',-T.refunds,'#FF453A'],['Sales tax (to government)',-T.tax,'#9a9ea8'],['Apple / Google fees',-T.fees,'#9a9ea8'],['Creator commissions',-T.comm,'#BF5AF2'],['Expenses',-T.exp,'#FF9F0A']].map(([l,v,c])=>`<div class="row"><div class="m"><b>${l}</b><div class="prog"><i style="width:${Math.min(100,Math.abs(v)/G*100)}%;background:${c}"></i></div></div><div class="v">${$$(v)}</div></div>`).join('')}
   <div class="row"><div class="m"><b style="font-weight:700;font-size:18px">Profit</b></div><div class="v" style="font-family:var(--num);font-weight:400;font-size:30px;line-height:1;color:${T.profit>=0?'var(--ok)':'var(--err)'}">${$$(T.profit)}</div></div></div>
   <div class="card" style="margin-top:12px"><h3>By month</h3><div class="tscroll"><table><thead><tr><th>Month</th><th class="n">Money in</th><th class="n">Fees + tax</th><th class="n">Net</th><th class="n">Creators</th><th class="n">Expenses</th><th class="n">Profit</th></tr></thead><tbody>
   ${S.slice().reverse().map(s=>`<tr><td>${s.m.toLocaleDateString('en-CA',{month:'short',year:'numeric'})}</td><td class="n">${$$(s.gross)}</td><td class="n">${$$(s.fees+s.tax)}</td><td class="n">${$$(s.net)}</td><td class="n">${$$(s.comm)}</td><td class="n">${$$(s.exp)}</td><td class="n" style="color:${s.profit>=0?'var(--ok)':'var(--err)'}">${$$(s.profit)}</td></tr>`).join('')}</tbody></table></div></div>
