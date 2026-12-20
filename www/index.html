@@ -834,15 +834,22 @@ input[type=checkbox]:not(.srow input):not(.have input):checked{border-color:tran
 .stepin b{display:block;font:900 italic 24px Archivo,sans-serif}.stepin span{font-size:12px;font-weight:700;color:var(--mute)}.stepin small{font-weight:800;color:var(--mute)}
 .stepin form{display:flex;gap:6px}.stepin input{width:96px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:16px;padding:0 10px}
 .lb .sc small{display:block;font-size:10px;font-weight:800;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;text-align:right}
-.ccopen{display:block;margin:14px auto 0;border:0;background:none;color:var(--org);font:inherit;font-weight:800;font-size:15px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
-.ccode{margin:14px 0 0;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);text-align:left}
-.ccode label{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
-.ccrow{display:flex;gap:8px}.ccrow input{flex:1;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:inherit;font:800 17px Archivo,sans-serif;letter-spacing:.06em;padding:0 12px;text-transform:uppercase}
-.ccrow .btn{min-height:48px;padding:0 18px}.ccerr{margin:8px 0 0;color:#ef4444;font-size:13px;font-weight:700}
-.ccode.on{display:flex;align-items:center;gap:12px;border-color:color-mix(in srgb,var(--org) 50%,var(--line));background:color-mix(in srgb,var(--org) 10%,var(--card))}
-.ccode.on>div{flex:1;min-width:0}.ccode.on b{display:block;font:900 italic 16px Archivo,sans-serif;text-transform:uppercase}.ccode.on span{display:block;font-size:13px;font-weight:600;color:var(--mute)}
-.ccode.on button{border:0;background:none;color:var(--mute);font:inherit;font-weight:800;font-size:13px;min-height:40px;cursor:pointer}
-.ccode.on .cci{width:30px;height:30px;min-width:30px;flex:none;border-radius:50%;background:linear-gradient(135deg,var(--red),var(--org));display:grid!important;place-items:center}.ccode.on .cci::after{content:"";width:10px;height:6px;border:solid #fff;border-width:0 0 2.5px 2.5px;transform:translateY(-1px) rotate(-45deg)}
+.ccopen{display:block;margin:14px auto 0;border:0;background:none;color:var(--mute);font:inherit;font-weight:500;font-size:14px;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ccode{margin:14px 0 0;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:left}
+.ccode label{display:block;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-bottom:8px}
+.ccrow{display:flex;gap:8px}.ccrow input{flex:1;min-width:0;min-height:46px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;font:600 16px Archivo,sans-serif;letter-spacing:.08em;padding:0 12px;text-transform:uppercase;transition:border-color .2s}
+.ccrow input:focus{outline:none;border-color:color-mix(in srgb,var(--ink,#fff) 45%,var(--line))}
+.ccode.err .ccrow input,.ccrow.err input{border-color:color-mix(in srgb,var(--err) 60%,var(--line))}
+.ccrow .btn{min-height:46px;padding:0 18px}
+.ccerr{margin:8px 0 0;color:var(--err);font-size:12.5px;font-weight:500;letter-spacing:.01em;line-height:1.35}
+.ccerr:empty{display:none}
+.ccode.on{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-color:var(--line);background:var(--card)}
+.ccode.on>div{flex:1;min-width:0}
+.ccode.on b{display:block;font:600 11px/1.2 Archivo,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.ccode.on b em{display:block;font-style:normal;font-size:16px;letter-spacing:.1em;color:var(--ink,#fff);margin-top:3px}
+.ccode.on span{display:block;font-size:12.5px;font-weight:500;color:var(--mute);margin-top:3px}
+.ccode.on button{border:0;background:none;color:var(--mute);font:inherit;font-weight:500;font-size:12.5px;min-height:40px;padding:0 4px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--mute) 40%,transparent)}
+.ccode.on .cci{width:22px;height:22px;min-width:22px;flex:none;border-radius:50%;border:1px solid color-mix(in srgb,var(--ink,#fff) 30%,var(--line));background:none;display:grid!important;place-items:center}.ccode.on .cci::after{content:"";width:8px;height:4.5px;border:solid var(--ink,#fff);border-width:0 0 1.5px 1.5px;transform:translateY(-1px) rotate(-45deg)}
 .trseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin:0 0 16px;position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:5}
 .trseg button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;border-radius:14px;background:none;color:var(--mute);font:900 italic 15px Archivo,sans-serif;text-transform:uppercase;letter-spacing:.01em;cursor:pointer}
 .trseg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -5346,10 +5353,10 @@ return true};
 /* creator code at checkout */
 let ccOpen=false,ccErr='';
 const codeBox=()=>{const c=S.get('creatorCode',''),f=S.get('friendCode','');
-if(FRX.test(f))return`<div class="ccode on"><span class="cci" aria-hidden="true"></span><div><b>Friend code ${esc(f)}</b><span>20% off applied to your first ${paySel==='yearly'?'year':'month'}.</span></div><button id="ccrm">Remove</button></div>`;
-if(c)return`<div class="ccode on"><span class="cci" aria-hidden="true"></span><div><b>Creator code ${esc(c)}</b><span>Applied. Your creator gets credit for your membership.</span></div><button id="ccrm">Remove</button></div>`;
+if(FRX.test(f))return`<div class="ccode on"><span class="cci" aria-hidden="true"></span><div><b>Friend code<em>${esc(f)}</em></b><span>20% off your first ${paySel==='yearly'?'year':'month'}</span></div><button id="ccrm">Remove</button></div>`;
+if(c)return`<div class="ccode on"><span class="cci" aria-hidden="true"></span><div><b>Creator code<em>${esc(c)}</em></b><span>Your membership supports ${esc(c)}</span></div><button id="ccrm">Remove</button></div>`;
 if(!ccOpen)return`<button class="ccopen" id="ccopen">Have a friend or creator code?</button>`;
-return`<div class="ccode"><label for="ccin">Friend or creator code</label><div class="ccrow"><input id="ccin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIALK7Q2M or KAY20"><button class="btn sm p" id="ccapply">Apply</button></div>${ccErr?`<p class="ccerr" role="alert">${esc(ccErr)}</p>`:''}</div>`};
+return`<div class="ccode${ccErr?' err':''}"><label for="ccin">Friend or creator code</label><div class="ccrow"><input id="ccin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIALK7Q2M or KAY20"><button class="btn sm p" id="ccapply">Apply</button></div>${ccErr?`<p class="ccerr" role="alert">${esc(ccErr)}</p>`:''}</div>`};
 const applyCode=()=>{const v=($('ccin').value||'').trim().toUpperCase();
 if(!v){ccErr='Enter a code first';return false}if(!/^[A-Z0-9_-]{3,24}$/.test(v)){ccErr='Codes are 3–24 letters or numbers';return false}
 ccErr='';S.set('creatorCode',v);
@@ -5365,22 +5372,22 @@ const setOwner=on=>{S.set('owner',on?1:0);try{if(on&&!chatOwner){chatOwner=true;
   else if(m&&m.owner)S.set('membership',null);
   try{renderMember()}catch(_){}try{refreshPro()}catch(_){}};
 const claimOwner=async v=>{{const r=String(v).replace(/[^A-Z0-9]/gi,'').toUpperCase();if(/^OWN[A-Z0-9]{12}$/.test(r))v='OWN-'+r.slice(3,7)+'-'+r.slice(7,11)+'-'+r.slice(11)}
-  if(!OWNRX.test(v)){ccErr='That owner code looks incomplete. It\'s OWN- then 12 letters and numbers, like OWN-ABCD-EFGH-JKLM.';toast(ccErr);return false}
+  if(!OWNRX.test(v)){ccErr='Owner codes look like OWN-XXXX-XXXX-XXXX.';toast(ccErr);return false}
   if(!window.DIALED_OWNER){ccErr='Owner codes work in the Dialed iPhone app.';toast(ccErr);return false}
   try{const r=await DIALED_OWNER.claim(v);
     if(r&&r.ok){ccErr='';setOwner(true);play('win');buzz([20,40,20]);
       if($('onb')&&!$('onb').hidden){$('onb').hidden=true;try{getDialed()}catch(_){}}
       try{closeFin()}catch(_){}party('Owner access on','Dialed HQ is in Settings. Your own workouts and food stay separate.');return true}
-    ccErr=(r&&r.error)||"That code isn't valid.";toast(ccErr);return false}
+    ccErr=(r&&r.error)||"That code isn’t valid.";toast(ccErr);return false}
   catch(_){ccErr="Couldn't reach Dialed. Check your connection.";toast(ccErr);return false}};
 /* confirm owner status with the server on launch; only act on a clear yes or no (offline leaves it alone) */
 if(window.DIALED_OWNER)setTimeout(()=>DIALED_OWNER.isOwner().then(o=>{if(o===true&&!ownerOn())setOwner(true);else if(o===false&&ownerOn())setOwner(false);else{const g=$('hqgrp');if(g)g.hidden=!ownerOn()}}),1500);
 const openRedeem=()=>openFin('Redeem a code','<p class="note" style="margin:0 0 12px">Enter a friend, creator or owner code.</p><div class="ccrow"><input id="rdin" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your code"><button class="btn sm p" id="rdgo">Apply</button></div><p class="ccerr" id="rderr" role="alert"></p>');
 document.addEventListener('click',async e=>{if(e.target.id!=='rdgo')return;const v=(($('rdin')||{}).value||'').trim().toUpperCase(),er=$('rderr');
-  if(!v){er.textContent='Enter a code first';return}
+  if(!v){er.textContent='Enter a code.';return}
   if(isAppleOffer(v)){redeemAppleOffer(v);closeFin();return}
   if(/^OWN/.test(v)){e.target.disabled=true;const ok=await claimOwner(v);e.target.disabled=false;if(!ok&&er)er.textContent=ccErr;return}
-  if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3–24 letters or numbers';return}
+  if(!/^[A-Z0-9_-]{3,24}$/.test(v)){er.textContent='Codes are 3 to 24 letters or numbers.';return}
   S.set('creatorCode',v);rcAttr(v);play('win');toast('Creator code '+v+' saved');closeFin()});
 
 const openHQ=()=>{if(!window.DialedSB||!window.DIALED_OWNER){openFin('Dialed HQ','<p class="note">Dialed HQ works in the iPhone app.</p>');return}
@@ -5404,7 +5411,7 @@ $('obbody').innerHTML=`<div class="pw ck"><button class="ckback" id="ckback" ari
 $('obbody').addEventListener('click',e=>{if(e.target.id==='ckback'){renderPay();play('up')}
 const w=$('ccwrap');if(!w)return;
 if(e.target.id==='ccopen'){ccOpen=true;ccErr='';w.innerHTML=codeBox();setTimeout(()=>{const i=$('ccin');if(i)i.focus()},30);play('up');return}
-if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(isAppleOffer(v)){ccErr='';redeemAppleOffer(v);return}if(/^OWN/.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=r.reason||'Code not found';w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
+if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCase();if(isAppleOffer(v)){ccErr='';redeemAppleOffer(v);return}if(/^OWN/.test(v)){e.target.disabled=true;claimOwner(v).then(()=>{e.target.disabled=false;const w2=$('ccwrap');if(w2&&$('onb')&&!$('onb').hidden)w2.innerHTML=codeBox()});return}if(FRX.test(v)){e.target.disabled=true;checkFriendCode(v).then(r=>{if(r.ok){ccErr='';S.set('friendCode',v);play('win');buzz([15,30,15]);toast('20% off applied');renderPay()}else{ccErr=(r.reason||'Code not found')+(/[.!?]$/.test(r.reason||'')?'':'.');w.innerHTML=codeBox()}});return}applyCode();w.innerHTML=codeBox();return}
 if(e.target.id==='ccrm'){if(friendOn()){S.set('friendCode','');ccOpen=true;renderPay();toast('Code removed');return}S.set('creatorCode','');ccOpen=true;w.innerHTML=codeBox();toast('Code removed');return}});
 $('obbody').addEventListener('keydown',e=>{if(e.target.id==='ccin'&&e.key==='Enter'){e.preventDefault();const b=$('ccapply');if(b)b.click()}});
 $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');try{e.target.setSelectionRange(c,c)}catch(_){}}});
