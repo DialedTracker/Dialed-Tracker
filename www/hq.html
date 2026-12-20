@@ -151,6 +151,11 @@ nav.tabs button[aria-selected=true]{color:var(--ink)}nav.tabs button[aria-select
 .hero b{font-family:var(--num)!important;font-weight:700!important;font-size:clamp(44px,12.5vw,64px)!important;letter-spacing:-.035em!important;line-height:1!important;font-variant-numeric:tabular-nums}
 .kpi b{font-family:var(--num)!important;font-weight:700!important;font-size:30px!important;letter-spacing:-.03em!important;line-height:1.05!important;font-variant-numeric:tabular-nums}
 .row .v,td{font-variant-numeric:tabular-nums}
+
+/* heavier numbers: SF Pro Display Heavy / Black */
+.hero b{font-weight:900!important;letter-spacing:-.04em!important}
+.kpi b{font-weight:800!important;letter-spacing:-.035em!important}
+.row .v{font-weight:700}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="navg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f3f0"/><stop offset="1" stop-color="#8e8d89"/></linearGradient></defs></svg>
 <header><div class="wrap" style="padding-bottom:0">
@@ -278,7 +283,7 @@ function over(){const S=monthStats(),c=S[5],p=monthStats(mtd())[4],R=D.mrr;const
 function money(){const S=monthStats();const T=S.reduce((a,s)=>{for(const k in s)if(typeof s[k]==='number')a[k]=(a[k]||0)+s[k];return a},{});const G=T.gross||1;
   $('#t-money').innerHTML=`<h2>Money</h2><div class="card"><h3>Where every dollar goes · last 6 months</h3>
   ${[['Money in (incl. tax)',T.gross,'#0A84FF'],['Refunds',-T.refunds,'#FF453A'],['Sales tax (to government)',-T.tax,'#9a9ea8'],['Apple / Google fees',-T.fees,'#9a9ea8'],['Creator commissions',-T.comm,'#BF5AF2'],['Expenses',-T.exp,'#FF9F0A']].map(([l,v,c])=>`<div class="row"><div class="m"><b>${l}</b><div class="prog"><i style="width:${Math.min(100,Math.abs(v)/G*100)}%;background:${c}"></i></div></div><div class="v">${$$(v)}</div></div>`).join('')}
-  <div class="row"><div class="m"><b style="font-weight:700;font-size:18px">Profit</b></div><div class="v" style="font-family:var(--num);font-weight:700;font-size:26px;letter-spacing:-.03em;line-height:1;color:${T.profit>=0?'var(--ok)':'var(--err)'}">${$$(T.profit)}</div></div></div>
+  <div class="row"><div class="m"><b style="font-weight:700;font-size:18px">Profit</b></div><div class="v" style="font-family:var(--num);font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:1;color:${T.profit>=0?'var(--ok)':'var(--err)'}">${$$(T.profit)}</div></div></div>
   <div class="card" style="margin-top:12px"><h3>By month</h3><div class="tscroll"><table><thead><tr><th>Month</th><th class="n">Money in</th><th class="n">Fees + tax</th><th class="n">Net</th><th class="n">Creators</th><th class="n">Expenses</th><th class="n">Profit</th></tr></thead><tbody>
   ${S.slice().reverse().map(s=>`<tr><td>${s.m.toLocaleDateString('en-CA',{month:'short',year:'numeric'})}</td><td class="n">${$$(s.gross)}</td><td class="n">${$$(s.fees+s.tax)}</td><td class="n">${$$(s.net)}</td><td class="n">${$$(s.comm)}</td><td class="n">${$$(s.exp)}</td><td class="n" style="color:${s.profit>=0?'var(--ok)':'var(--err)'}">${$$(s.profit)}</td></tr>`).join('')}</tbody></table></div></div>
   <div class="bar" style="margin-top:20px"><h2 style="margin:0;flex:1">Expenses</h2><button class="btn p sm" id="addExp">+ Add expense</button></div>
