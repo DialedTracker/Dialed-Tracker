@@ -2097,9 +2097,9 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 .su-struck .su-glint{animation:suGlint 1.1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--d,0s))}
 @keyframes suGlint{0%{opacity:0;transform:scale(.3) rotate(0)}35%{opacity:1;transform:scale(1.1) rotate(20deg)}100%{opacity:0;transform:scale(.6) rotate(45deg)}}
 .su-words{position:relative;margin-top:5vh;text-align:center;opacity:0}.su-words>*{opacity:0;will-change:transform,opacity}.su.su-rm .su-words>*{opacity:1}
-html:not(#_):not(#su) body .su-words small{display:block;font-family:DialedDisplay,Anton,Impact,sans-serif!important;font-weight:400;font-size:19px;line-height:1;letter-spacing:.28em;margin-right:-.28em;color:rgba(255,255,255,.88);margin-bottom:14px;text-transform:uppercase}
+html:not(#_):not(#su) body .su-words small{display:block;font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,'Inter Display',Inter,system-ui,sans-serif!important;font-weight:700;font-size:13px;line-height:1;letter-spacing:.14em;margin-right:-.14em;color:rgba(255,255,255,.62);margin-bottom:14px;text-transform:uppercase;font-style:normal}
 .su-words h2{margin:0;font-weight:800;font-size:clamp(28px,8.4vw,40px);letter-spacing:.07em;line-height:1.06;font-style:normal!important;text-transform:none!important;background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 0 rgba(0,0,0,.85))}
-html:not(#_):not(#su) body .su-words p{margin:16px 0 0;font-family:DialedDisplay,Anton,Impact,sans-serif!important;font-weight:400;font-size:20px;line-height:1;letter-spacing:.12em;margin-right:-.12em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+html:not(#_):not(#su) body .su-words p{margin:14px 0 0;font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,'Inter Display',Inter,system-ui,sans-serif!important;font-weight:600;font-size:17px;line-height:1.2;letter-spacing:-.01em;text-transform:none;font-style:normal;color:rgba(255,255,255,.58)}
 .su-skip{position:absolute;top:calc(env(safe-area-inset-top,0px) + 14px);right:16px;border:1px solid rgba(255,255,255,.22)!important;background:rgba(255,255,255,.08)!important;color:rgba(255,255,255,.85)!important;-webkit-text-fill-color:rgba(255,255,255,.85)!important;font:700 14px/1 inherit;padding:10px 16px;border-radius:99px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .su.su-gone{transition:opacity .45s ease;opacity:0}
 .su.su-rm .su-dim{opacity:1;transition:opacity .35s}
@@ -2107,6 +2107,22 @@ html:not(#_):not(#su) body .su-words p{margin:16px 0 0;font-family:DialedDisplay
 .su.su-rm.su-in .su-stage,.su.su-rm.su-in .su-words,.su.su-rm.su-in .su-atmo{opacity:1}
 /* the ring of light that carries the new look across the app */
 .su-wave{position:absolute;left:50%;top:var(--cy,40%);width:100vmax;height:100vmax;border-radius:50%;opacity:0;pointer-events:none;transform:translate(-50%,-50%) scale(0);background:radial-gradient(closest-side,rgba(var(--g),0) 88%,rgba(var(--g),.16) 94%,rgba(255,255,255,.34) 97%,rgba(var(--g),.1) 98.8%,rgba(var(--g),0) 100%)}
+
+/* v2 reveal layers: still images moved by the compositor (no per-frame repaint) */
+.sv2 .su-dim{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(3,3,4,.95)}
+.sv2 .su-stage>*{position:absolute;inset:0}
+.sv2 .sv-l,.sv2 .sv-shadow{width:100%;height:100%;display:block;-webkit-user-drag:none;pointer-events:none}
+.sv2 .sv-shadow{transform:translate3d(0,7%,0) scale(1.03);filter:blur(9px);opacity:.75}
+.sv2 .sv-rv,.sv2 .sv-rvi{overflow:hidden;will-change:transform;backface-visibility:hidden}
+.sv2 .sv-fx{overflow:hidden;-webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;pointer-events:none}
+.sv2 .sv-fx i{position:absolute;top:0;bottom:0;left:0;width:100%;opacity:0;will-change:transform,opacity;backface-visibility:hidden}
+.sv2 .sv-sheen{background:linear-gradient(105deg,rgba(255,255,255,0) 32%,rgba(255,255,255,.12) 42%,rgba(255,255,255,.55) 50%,rgba(255,255,255,.12) 58%,rgba(255,255,255,0) 68%)}
+.sv2 .sv-edge{background:linear-gradient(90deg,rgba(255,255,255,0) 78%,rgba(255,255,255,.25) 90%,rgba(255,255,255,.95) 98.5%,rgba(255,255,255,0) 100%)}
+.sv2 .sv-sweep{background:linear-gradient(105deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.35) 48%,rgba(255,255,255,1) 50%,rgba(255,255,255,.35) 52%,rgba(255,255,255,0) 56%)}
+.sv2.su-rm .sv-rv,.sv2.su-rm .sv-rvi{transform:none}
+/* no coloured glow behind the logo: the metal carries itself on near-black */
+.sv2 .su-stage::before{display:none}
+.sv2 .su-atmo{display:none}
 /* ===== Skin collection ===== */
 .sk-top{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .sk-top b{font-weight:800}.sk-top span{color:var(--mute);font-weight:600;font-size:14px}.sk-top .lv-bar{grid-column:1/-1;margin-top:6px}
@@ -4290,12 +4306,13 @@ ${P} .playbtn .pbi{background:${k.ink}!important;box-shadow:inset 0 1px 0 rgba(2
 ${P} .rc-start svg,${P} .rc-start svg *,${P} #tkGo svg,${P} #tkGo svg *{fill:${k.ink}!important}
 ${P} .wrap[role=tablist] button[aria-selected=true]{background:${btn.replace(base,tab)}!important;box-shadow:${bevel},0 4px 12px rgba(0,0,0,.4)!important;animation:skSheen 6.5s cubic-bezier(.42,0,.25,1) infinite}
 ${P} .wrap[role=tablist] button[aria-selected=true],${P} .wrap[role=tablist] button[aria-selected=true] *{color:${k.ink}!important;stroke:${k.ink}!important;-webkit-text-fill-color:${k.ink}!important}
-${P} header .wm2 svg>g path,${P} header .wm2 svg>g rect{fill:url(#skmetal)!important}
-${L} header .wm2 svg>g path,${L} header .wm2 svg>g rect{fill:url(#skmetalL)!important}
+${P} header .wm2 svg>g path,${P} header .wm2 svg>g rect{fill:url(#skmetal_${k.id})!important}
+${L} header .wm2 svg>g path,${L} header .wm2 svg>g rect{fill:url(#skmetalL_${k.id})!important}
 ${P} header #gear{background:${fullEdge}!important;animation:skEdge 12s linear infinite}
-${P} #gear .lvb svg path,${P} .lvbg svg path{stroke:url(#skgrad)!important}
+${P} #gear .lvb svg path,${P} .lvbg svg path{stroke:url(#skgrad_${k.id})!important}
 ${P} .lv-bar i{background:${lg('90deg',[k.m[3],k.m[2],k.m[1]])}!important}
-${P} .flst svg.flspk rect{fill:url(#skgrad)!important;fill-opacity:.85!important}
+${P} .flst svg.flspk rect{fill:url(#skgrad_${k.id})!important;fill-opacity:.85!important}
+${P} .flpair .flst .flspk rect{filter:none!important}${P} .flpair .flst .flspk rect:last-child{fill-opacity:1!important}
 /* light theme: clean white with metal accents */
 ${L} .card{border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 8px 24px rgba(20,20,30,.08)!important}
 ${L} .wrap[role=tablist]{background:rgba(255,255,255,.94)!important;border:1px solid rgba(0,0,0,.06)!important;box-shadow:0 10px 26px rgba(20,20,30,.10)!important}
@@ -4330,9 +4347,14 @@ function applySkin(id,quiet){
   if(S.get('hue',0)){S.set('hue',0);try{window.__dlAcc&&window.__dlAcc(0)}catch(_){}}
   st.textContent=skinCSS(k);html.classList.add('skin');html.dataset.skin=k.id;
   rings={c:k.r.c,p:k.r.p,l:k.r.l,a:k.r.l};
-  g.querySelector('linearGradient').innerHTML=(k.dark&&k.t?[k.t[0],k.t[1],k.t[2],k.t[3]]:[k.m[0],k.m[2],k.m[4],k.m[1]]).map((c,i)=>`<stop offset="${i/3}" stop-color="${c}"/>`).join('');
-  const mp=metalPos(k);let gm=$('skmetal');if(!gm){g.querySelector('defs').insertAdjacentHTML('beforeend','<linearGradient id="skmetal" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84"></linearGradient><linearGradient id="skmetalL" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84"></linearGradient>');gm=$('skmetal')}
-  gm.innerHTML=(k.dark&&k.t?k.t.map((c,i)=>`<stop offset="${(i/(k.t.length-1)).toFixed(3)}" stop-color="${c}"/>`):k.m.map((c,i)=>`<stop offset="${(mp?mp[i]/100:i/(k.m.length-1)).toFixed(3)}" stop-color="${c}"/>`)).join('');$('skmetalL').innerHTML=k.tl.map((c,i)=>`<stop offset="${(i/(k.tl.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('');
+  /* each skin gets its own gradient ids, so the header logo can never keep showing an older skin's colours */
+  const defs=g.querySelector('defs');const mk=(gid,attrs,stops)=>{let el=document.getElementById(gid);if(!el){defs.insertAdjacentHTML('beforeend',`<linearGradient id="${gid}" ${attrs}></linearGradient>`);el=document.getElementById(gid)}el.innerHTML=stops};
+  const mp=metalPos(k);
+  mk('skgrad_'+k.id,'x1="0" y1="0" x2="1" y2="1"',(k.dark&&k.t?[k.t[0],k.t[1],k.t[2],k.t[3]]:[k.m[0],k.m[2],k.m[4],k.m[1]]).map((c,i)=>`<stop offset="${i/3}" stop-color="${c}"/>`).join(''));
+  mk('skmetal_'+k.id,'gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84"',(k.dark&&k.t?k.t.map((c,i)=>`<stop offset="${(i/(k.t.length-1)).toFixed(3)}" stop-color="${c}"/>`):k.m.map((c,i)=>`<stop offset="${(mp?mp[i]/100:i/(k.m.length-1)).toFixed(3)}" stop-color="${c}"/>`)).join(''));
+  mk('skmetalL_'+k.id,'gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84"',k.tl.map((c,i)=>`<stop offset="${(i/(k.tl.length-1)).toFixed(3)}" stop-color="${c}"/>`).join(''));
+  /* nudge WebKit to repaint the header logo with the new fill */
+  requestAnimationFrame(()=>{const hs=document.querySelector('header .wm2 svg');if(hs){hs.style.transform='translateZ(0)';requestAnimationFrame(()=>{hs.style.transform=''})}});
  }else{st.textContent='';html.classList.remove('skin');delete html.dataset.skin}
  setRings(rings);
  window.__skinId=k&&skinUnlocked(k)?k.id:'';
@@ -4403,103 +4425,99 @@ const ease={out:t=>1-Math.pow(1-t,3),inout:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/
 const clamp01=x=>Math.max(0,Math.min(1,x));
 let suBusy=false;
 function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
+ /* Rebuilt for smoothness: every layer is drawn ONCE as a still image, then only moved / faded with the
+    Web Animations API (transform + opacity). Those run on the GPU compositor, so nothing is repainted per
+    frame and the reveal stays at full frame rate even while the app is busy. */
  const rm=reducedMotion(),lvlNow=opts.level||k.lvl,id='su'+Date.now().toString(36);
- /* start from the skin the user has on now (white if none), flow into the new one */
  const curK=SKIN_BY(S.get('skin',''));const from=curK&&curK.id!==k.id&&skinUnlocked(curK)?curK:null;
  const stops=kk=>kk.m.map((c,i)=>`<stop offset="${(metalPos(kk)?metalPos(kk)[i]/100:i/(kk.m.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('');
- const o=document.createElement('div');o.className='su';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);o.dataset.fx=k.fx;o.style.setProperty('--g',k.glow);
+ const VB='-17.9 15 92 70';
+ /* one logo picture, filled with a given finish (+ optional texture) */
+ const logoImg=(fill,extra)=>{const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="920" height="700"><defs>${LOGO_MARK('m')}<linearGradient id="f" x1="0" y1="0" x2="0" y2="1">${fill}</linearGradient>${extra&&extra.defs||''}</defs><g mask="url(#mlg)"><rect x="-30" y="-10" width="130" height="120" fill="url(#f)"/>${extra&&extra.body||''}</g></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
+ const WHITE='<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2F2F4"/><stop offset="1" stop-color="#DADADF"/>';
+ const tex={defs:'',body:''};
+ if(k.brush){tex.defs+='<pattern id="bp" width="1.2" height="120" patternUnits="userSpaceOnUse"><rect width=".6" height="120" fill="#fff" opacity=".35"/></pattern>';tex.body+='<rect x="-30" y="-10" width="130" height="120" fill="url(#bp)" opacity=".5"/>'}
+ if(k.fx==='prism')tex.body+='<path d="M-30 -10 L20 40 L-30 90Z M20 40 L70 -10 L100 30Z M20 40 L60 110 L-10 110Z M70 -10 L100 -10 L100 30Z M100 30 L60 110 L100 110Z" fill="#fff" opacity=".42"/><path d="M-30 -10 L70 -10 L20 40Z M100 30 L20 40 L60 110Z" fill="#3E6E9A" opacity=".38"/><path d="M20 40 L-30 90 L-10 110Z M20 40 L100 30 L70 -10Z" fill="#C7B8FF" opacity=".3"/>';
+ if(k.fx==='anodized'){tex.defs+='<linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE7FF" stop-opacity="0"/><stop offset=".35" stop-color="#C7B8FF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFC8EE" stop-opacity=".5"/><stop offset=".65" stop-color="#B4FFE9" stop-opacity=".5"/><stop offset="1" stop-color="#9EE7FF" stop-opacity="0"/></linearGradient>';tex.body+='<rect x="-30" y="-10" width="130" height="120" fill="url(#pr)" opacity=".35"/>'}
+ const imgOld=logoImg(from?stops(from):WHITE),imgNew=logoImg(stops(k),tex);
+ const imgMask=logoImg('<stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>');
+ const imgShadow=logoImg('<stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#000"/>');
+ const o=document.createElement('div');o.className='su sv2';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);o.dataset.fx=k.fx;o.style.setProperty('--g',k.glow);
  o.innerHTML=`<div class="su-dim"></div><div class="su-wave"></div><div class="su-atmo"></div><div class="su-pulse"></div>
- <div class="su-center"><div class="su-stage"><svg class="su-logo" viewBox="-17.9 15 92 70" aria-hidden="true"><defs>${LOGO_MARK(id)}
-  <linearGradient id="${id}m" x1="0" y1="0" x2="0" y2="1">${stops(k)}</linearGradient>
-  <linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1">${from?stops(from):'<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2F2F4"/><stop offset="1" stop-color="#DADADF"/>'}</linearGradient>
-  <linearGradient id="${id}rf" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".42" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity="${k.dark?'.5':'.9'}"/><stop offset=".58" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="${id}r0g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <linearGradient id="${id}dk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".5" stop-color="#000" stop-opacity="${k.dark?'.55':'.36'}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
-  <linearGradient id="${id}pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE7FF" stop-opacity="0"/><stop offset=".35" stop-color="#C7B8FF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFC8EE" stop-opacity=".5"/><stop offset=".65" stop-color="#B4FFE9" stop-opacity=".5"/><stop offset="1" stop-color="#9EE7FF" stop-opacity="0"/></linearGradient>
-  <linearGradient id="${id}fe" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".7" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <filter id="${id}tb" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="0.04 0.08" numOctaves="2" seed="7" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
-  <filter id="${id}sp" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="bump"/><feSpecularLighting in="bump" surfaceScale="4.5" specularConstant="${k.dark?'.75':'1.1'}" specularExponent="${k.mirror||k.fx==='prism'?44:26}" lighting-color="#ffffff" result="spec"><fePointLight id="${id}pl" x="-40" y="-20" z="70"/></feSpecularLighting><feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/><feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3="${k.dark?'.6':'.85'}" k4="0"/></filter>
-  <mask id="${id}fl" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect id="${id}fr" x="-30" y="-10" width="0" height="120" fill="#fff"/></mask>
-  ${k.brush?`<pattern id="${id}bp" width="1.2" height="120" patternUnits="userSpaceOnUse"><rect width=".6" height="120" fill="#fff" opacity=".35"/></pattern>`:''}
- </defs>
- <g><g mask="url(#${id}lg)">
-  <rect x="-30" y="-10" width="130" height="120" fill="url(#${id}w)"/>
-  <rect id="${id}r0" x="-90" y="-10" width="44" height="120" fill="url(#${id}r0g)" transform="skewX(-20)" opacity="0"/>
-  <g mask="url(#${id}fl)"><rect x="-30" y="-10" width="130" height="120" fill="url(#${id}m)"/>
-   ${k.brush?`<rect x="-30" y="-10" width="130" height="120" fill="url(#${id}bp)" opacity=".5"/>`:''}
-   <rect id="${id}d1" x="-90" y="-10" width="70" height="120" fill="url(#${id}dk)" transform="skewX(-20)"/>
-   <rect id="${id}r1" x="-90" y="-10" width="52" height="120" fill="url(#${id}rf)" transform="skewX(-20)" opacity=".8"/>
-   ${k.fx==='prism'?`<g><path d="M-30 -10 L20 40 L-30 90Z M20 40 L70 -10 L100 30Z M20 40 L60 110 L-10 110Z M70 -10 L100 -10 L100 30Z M100 30 L60 110 L100 110Z" fill="#fff" opacity=".42"/><path d="M-30 -10 L70 -10 L20 40Z M100 30 L20 40 L60 110Z" fill="#3E6E9A" opacity=".38"/><path d="M20 40 L-30 90 L-10 110Z M20 40 L100 30 L70 -10Z" fill="#C7B8FF" opacity=".3"/></g>`:''}
-   ${k.fx==='prism'||k.fx==='anodized'?`<rect id="${id}pz" x="-30" y="-10" width="130" height="120" fill="url(#${id}pr)" opacity="${k.fx==='anodized'?'.35':'.0'}" style="mix-blend-mode:${k.fx==='anodized'?'color':'normal'}"/>`:''}
-  </g>
-  <rect id="${id}fe2" x="-30" y="-10" width="14" height="120" fill="url(#${id}fe)" opacity="0"/>
-  <rect id="${id}sw" x="-90" y="-10" width="20" height="120" fill="url(#${id}rf)" transform="skewX(-20)" opacity="0"/>
- </g></g>
- </svg>
- ${k.fx==='prism'?'<i class="su-glint" style="left:30%;top:28%"></i><i class="su-glint" style="left:68%;top:22%;--d:.12s"></i><i class="su-glint" style="left:58%;top:70%;--d:.24s"></i>':''}
+ <div class="su-center"><div class="su-stage">
+  <img class="sv-shadow" src="${imgShadow}" alt="">
+  <img class="sv-l sv-old" src="${imgOld}" alt="">
+  <div class="sv-rv"><div class="sv-rvi"><img class="sv-l" src="${imgNew}" alt=""></div></div>
+  <div class="sv-fx" style="-webkit-mask-image:url('${imgMask}');mask-image:url('${imgMask}')">
+   <i class="sv-sheen sv-a"></i><i class="sv-edge"></i><i class="sv-sheen sv-b"></i><i class="sv-sweep"></i>
+  </div>
+  ${k.fx==='prism'?'<i class="su-glint" style="left:30%;top:28%"></i><i class="su-glint" style="left:68%;top:22%;--d:.12s"></i><i class="su-glint" style="left:58%;top:70%;--d:.24s"></i>':''}
  </div>
- <div class="su-words"><small>LEVEL ${lvlNow}</small><h2>${k.name.length>8?k.name.toUpperCase()+'<br>UNLOCKED':k.name.toUpperCase()+' UNLOCKED'}</h2><p>Earned. Not given.</p></div></div>
+ <div class="su-words"><small>Level ${lvlNow}</small><h2>${k.name.length>8?k.name.toUpperCase()+'<br>UNLOCKED':k.name.toUpperCase()+' UNLOCKED'}</h2><p>Earned, not given.</p></div></div>
  <button class="su-skip" type="button">Skip</button>`;
  document.body.appendChild(o);
- const q=s=>o.querySelector(s),fr=q('#'+id+'fr'),r0=q('#'+id+'r0'),r1=q('#'+id+'r1'),d1=q('#'+id+'d1'),fe=q('#'+id+'fe2'),sw=q('#'+id+'sw'),pl=q('#'+id+'pl'),pz=q('#'+id+'pz'),stage=q('.su-stage'),logo=q('.su-logo'),dim=q('.su-dim'),atmo=q('.su-atmo'),pulse=q('.su-pulse'),wave=q('.su-wave'),words=q('.su-words'),wl=[...words.children];
+ const q=s=>o.querySelector(s),stage=q('.su-stage'),words=q('.su-words'),wl=[...words.children];
  const R0=stage.getBoundingClientRect();o.style.setProperty('--cy',(R0.top+R0.height/2)+'px');
  q('h2').style.backgroundImage=lg('180deg',k.t||k.m,k.t?null:metalPos(k));
- /* the header logo the big logo lands on */
- const hdr=document.querySelector('header .wm2 svg');let fly=null;
+ /* where the big logo lands: the header logo */
+ const hdr=document.querySelector('header .wm2 svg');
  const planFly=()=>{if(!hdr)return null;const H=hdr.getBoundingClientRect();if(H.width<4||H.bottom<0||H.top>innerHeight)return null;
   const vb=hdr.viewBox&&hdr.viewBox.baseVal;if(!vb||!vb.width)return null;const sh=Math.min(H.width/vb.width,H.height/vb.height),ox=H.left+(H.width-vb.width*sh)/2,oy=H.top+(H.height-vb.height*sh)/2;
   const ss=R0.width/92,px=R0.left+(31+17.9)*ss,py=R0.top+(50-15)*ss,cx=R0.left+R0.width/2,cy=R0.top+R0.height/2,Sc=sh/ss;
   const tx=ox+(31-vb.x)*sh,ty=oy+(50-vb.y)*sh;return{S:Sc,x:tx-cx-Sc*(px-cx),y:ty-cy-Sc*(py-cy)}};
- let raf=0,done=false,t0=0,struck=false,lastBl=-1,hdrHidden=false;
- const blurApp=v=>{};
- const hideHdr=h=>{if(!hdr)return;hdrHidden=h;hdr.style.opacity=h?'0':''};
- /* 0-.6 open, .6-1.4 build, 1.4-3 metal, 3-4.2 words, 4.2-5.5 the app turns */
- const T={dim:[0,.6],blur:[0,.95],logo:[.08,.9],build:[.6,1.5],r0:[.7,2.1],flow:[1.4,3.0],sweep:[2.6,3.3],strike:3.0,w1:[3.05,3.6],w2:[3.3,3.95],w3:[3.62,4.15],wout:[4.2,4.55],apply:4.2,wave:[4.25,5.35],fly:[4.32,5.28],land:[5.12,5.45],end:5.5};let applied=false;
+ const fly=planFly();
+ const END=5.5,ms=s=>Math.round(s*1000);
+ const anims=[],timers=[];let done=false,applied=false,hdrHidden=false;
+ const A=(el,kf,start,dur,ease,extra)=>{if(!el)return null;const a=el.animate(kf,Object.assign({delay:ms(start),duration:ms(dur),easing:ease||'cubic-bezier(.4,0,.2,1)',fill:'both'},extra||{}));anims.push(a);return a};
+ const at=(s,fn)=>{timers.push({s,fn,done:false})};
  const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''))};
- const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);blurApp(0);applyNow();hideHdr(false);
+ const hideHdr=h=>{if(!hdr)return;hdrHidden=h;hdr.style.opacity=h?'0':''};
+ let tick=0;
+ const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(tick);applyNow();hideHdr(false);
+  anims.forEach(a=>{try{a.cancel()}catch(_){}});
   if(skipped||rm){o.classList.add('su-gone');setTimeout(()=>{o.remove();suBusy=false},460)}else{o.remove();suBusy=false}};
  q('.su-skip').onclick=e=>{e.stopPropagation();finish(true)};
  if(!opts.silent)suSound(k);
- if(rm){o.classList.add('su-rm');fr.setAttribute('width','130');fr.setAttribute('x','-30');requestAnimationFrame(()=>o.classList.add('su-in'));setTimeout(()=>suHaptic('strike'),400);setTimeout(()=>finish(false),2600);return}
- const step=(now,tm)=>{if(!t0)t0=now;const t=tm!=null?tm:(now-t0)/1000;
-  const p=a=>clamp01((t-a[0])/(a[1]-a[0])),io=ease.inout,out=ease.out;
-  /* 1. the app fades to near-black and softens, gradually */
-  const wv=io(p(T.wave));
-  dim.style.opacity=(io(p(T.dim))*(1-wv)).toFixed(3);
-  const bl=io(p(T.blur))*(1-wv);if(Math.abs(bl-lastBl)>.008){lastBl=bl;blurApp(bl)}
-  /* 2. the logo arrives: controlled scale, no bounce */
-  const lp=out(p(T.logo));
-  /* 2b. anticipation: faint light behind, a slow reflection over the current finish */
-  atmo.style.opacity=(.85*io(p(T.build))*(1-io(p(T.wout)))).toFixed(3);
-  const rp=io(p(T.r0));r0.setAttribute('x',(-80+190*rp).toFixed(2));r0.setAttribute('opacity',(rp>0&&rp<1?Math.sin(rp*Math.PI)*.9:0).toFixed(3));
-  /* 3. liquid metal travels across with a molten edge */
-  const fp=io(p(T.flow));const fx=-30+150*fp;fr.setAttribute('width',(fx+30).toFixed(2));
-  fe.setAttribute('x',(fx-12).toFixed(2));fe.setAttribute('opacity',(fp>0&&fp<1?.85:0).toString());
-  const rt=t/4.6;r1.setAttribute('x',(-90+190*((rt*1.1)%1.4)).toFixed(2));d1.setAttribute('x',(-60+170*((rt*.75+.3)%1.3)).toFixed(2));
-  
-  if(pz&&k.fx==='prism')pz.setAttribute('opacity',(.85*clamp01((t-2.2)/.6)*(0.65+.35*Math.sin(t*3.2))).toFixed(3));
-  /* narrow cinematic sweep reveals the finished metal */
-  const swp=p(T.sweep);sw.setAttribute('opacity',swp>0&&swp<1?'1':'0');sw.setAttribute('x',(-70+170*io(swp)).toFixed(2));
-  /* 4. the hit: haptic + sound land as the metal completes */
-  if(t>=T.strike&&!struck){struck=true;suHaptic('strike');o.classList.add('su-struck')}
-  const ps=clamp01((t-T.strike)/1.2);pulse.style.opacity=(ps>0?(1-ps)*.5:0).toFixed(3);pulse.style.transform=`translate(-50%,-50%) scale(${(.3+2.6*out(ps)).toFixed(3)})`;
-  /* staggered type */
-  const wo=1-io(p(T.wout));[T.w1,T.w2,T.w3].forEach((w,i)=>{const e=wl[i];if(!e)return;const v=out(p(w));e.style.opacity=(v*wo).toFixed(3);e.style.transform=`translate3d(0,${(10*(1-v)).toFixed(1)}px,0)`});
-  words.style.opacity='1';
-  /* 5. the app turns: wave from the logo, blur lifts, logo flies home */
-  if(t>=T.apply){applyNow();if(!hdrHidden&&t<T.land[1])hideHdr(true)}
-  if(wv>0){wave.style.opacity=(wv<1?Math.min(1,(1-wv)*1.5)*.7:0).toFixed(3);wave.style.transform=`translate(-50%,-50%) scale(${(wv*2.75+.02).toFixed(4)})`}
-  const fl=io(p(T.fly));if(fl>0&&!fly)fly=planFly()||{S:.2,x:0,y:0,none:1};
-  const sc=.88+.12*lp;
-  if(fly&&!fly.none){stage.style.transform=`translate3d(${(fly.x*fl).toFixed(2)}px,${(fly.y*fl).toFixed(2)}px,0) scale(${(sc+(fly.S-sc)*fl).toFixed(4)})`}
-  else stage.style.transform=`translate3d(0,0,0) scale(${(sc*(1-.25*fl)).toFixed(4)})`;
-  const ld=io(p(T.land));stage.style.opacity=(clamp01(lp*1.5)*(fly&&fly.none?1-fl:1-ld)).toFixed(3);
-  if(ld>0&&hdr){hdr.style.opacity=ld.toFixed(3)}
-  
-  if(t>=T.end){finish(false);return}
-  if(tm==null)raf=requestAnimationFrame(step)};
- if(opts.manual){o.classList.add('su-in');window.__suRender=tm=>step(0,tm);return}
- requestAnimationFrame(()=>{o.classList.add('su-in');raf=requestAnimationFrame(step)});
+ if(rm){o.classList.add('su-rm');q('.sv-rv').style.transform='none';q('.sv-rvi').style.transform='none';requestAnimationFrame(()=>o.classList.add('su-in'));setTimeout(()=>suHaptic('strike'),400);setTimeout(()=>finish(false),2600);return}
+ o.classList.add('su-in');
+ const EO='cubic-bezier(.16,1,.3,1)',EIO='cubic-bezier(.65,0,.35,1)',LIN='linear';
+ /* 1. the app dims (no live blur: it was the main cause of the stutter) */
+ A(q('.su-dim'),[{opacity:0},{opacity:1}],0,.6,EIO);
+ A(q('.su-atmo'),[{opacity:0},{opacity:.85}],.6,.9,EIO);
+ /* 2. the logo arrives: slow, controlled push-in */
+ A(stage,[{opacity:0,transform:'translate3d(0,10px,0) scale(.9)'},{opacity:1,transform:'translate3d(0,0,0) scale(1)'}],.08,.95,EO);
+ /* anticipation: one soft reflection glides over the current finish */
+ A(q('.sv-a'),[{transform:'translate3d(-100%,0,0)',opacity:0},{opacity:.9,offset:.5},{transform:'translate3d(100%,0,0)',opacity:0}],.7,1.4,EIO);
+ /* 3. liquid metal pours across, a bright molten edge leading it */
+ const FL=[1.4,1.6];
+ A(q('.sv-rv'),[{transform:'translate3d(-101%,0,0)'},{transform:'translate3d(0,0,0)'}],FL[0],FL[1],EIO);
+ A(q('.sv-rvi'),[{transform:'translate3d(101%,0,0)'},{transform:'translate3d(0,0,0)'}],FL[0],FL[1],EIO);
+ A(q('.sv-edge'),[{transform:'translate3d(-101%,0,0)',opacity:0},{opacity:1,offset:.06},{opacity:1,offset:.88},{transform:'translate3d(0,0,0)',opacity:0}],FL[0],FL[1],EIO);
+ /* a second, slower highlight rolls over the new metal */
+ A(q('.sv-b'),[{transform:'translate3d(-100%,0,0)',opacity:0},{opacity:.7,offset:.4},{transform:'translate3d(100%,0,0)',opacity:0}],2.2,1.6,EIO);
+ /* narrow cinematic sweep as the metal completes */
+ A(q('.sv-sweep'),[{transform:'translate3d(-100%,0,0)',opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.8},{transform:'translate3d(100%,0,0)',opacity:0}],2.75,.6,EIO);
+ /* 4. the hit */
+ at(3.0,()=>{suHaptic('strike');o.classList.add('su-struck')});
+ A(q('.su-pulse'),[{opacity:.5,transform:'translate(-50%,-50%) scale(.3)'},{opacity:0,transform:'translate(-50%,-50%) scale(2.9)'}],3.0,1.2,EO,{fill:'forwards'});
+ A(stage,[{transform:'translate3d(0,0,0) scale(1)'},{transform:'translate3d(0,0,0) scale(1.035)',offset:.35},{transform:'translate3d(0,0,0) scale(1)'}],3.0,.5,EIO,{fill:'none',composite:'replace'});
+ /* staggered words */
+ A(words,[{opacity:1},{opacity:1}],0,.01);
+ [[3.05,0],[3.3,1],[3.62,2]].forEach(([s,i])=>{const e=wl[i];if(!e)return;A(e,[{opacity:0,transform:'translate3d(0,12px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],s,.55,EO);A(e,[{opacity:1},{opacity:0}],4.2,.35,EIO,{fill:'forwards',composite:'replace'})});
+ A(q('.su-atmo'),[{opacity:.85},{opacity:0}],4.2,.35,EIO,{fill:'forwards'});
+ /* 5. the app turns: skin applied under the dim, a ring of light carries it out, the logo flies home */
+ at(4.2,()=>{applyNow();hideHdr(true)});
+ A(q('.su-wave'),[{opacity:.7,transform:'translate(-50%,-50%) scale(.02)'},{opacity:.7,offset:.3},{opacity:0,transform:'translate(-50%,-50%) scale(2.77)'}],4.25,1.1,EIO);
+ A(q('.su-dim'),[{opacity:1},{opacity:0}],4.25,1.1,EIO,{fill:'forwards'});
+ if(fly){A(stage,[{transform:'translate3d(0,0,0) scale(1)',opacity:1},{opacity:1,offset:.82},{transform:`translate3d(${fly.x.toFixed(1)}px,${fly.y.toFixed(1)}px,0) scale(${fly.S.toFixed(4)})`,opacity:0}],4.32,1.1,'cubic-bezier(.7,0,.2,1)',{fill:'forwards'});
+  if(hdr)A(hdr,[{opacity:0},{opacity:1}],5.12,.33,EIO,{fill:'forwards'})}
+ else A(stage,[{transform:'translate3d(0,0,0) scale(1)',opacity:1},{transform:'translate3d(0,0,0) scale(.75)',opacity:0}],4.32,.96,EIO,{fill:'forwards'});
+ /* timed events + end, driven by the same clock as the animations */
+ const t0=performance.now();
+ const run=tm=>{const t=tm!=null?tm:(performance.now()-t0)/1000;timers.forEach(x=>{if(!x.done&&t>=x.s){x.done=true;x.fn()}});
+  if(t>=END){if(hdr)hdr.style.opacity='';finish(false);return}if(tm==null)tick=requestAnimationFrame(()=>run())};
+ if(opts.manual){anims.forEach(a=>a.pause());window.__suRender=tm=>{anims.forEach(a=>{a.currentTime=Math.round(tm*1000)});timers.forEach(x=>{if(!x.done&&tm>=x.s){x.done=true;try{x.fn()}catch(_){}}})};return}
+ tick=requestAnimationFrame(()=>run());
 }
 window.__skinReveal=(id,lvl)=>{const k=SKIN_BY(id);if(k)skinReveal(k,{level:lvl||k.lvl,noEquip:!skinUnlocked(k)})};
 
