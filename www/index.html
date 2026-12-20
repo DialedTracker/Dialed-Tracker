@@ -2123,6 +2123,31 @@ html:not(#_):not(#su) body .su-words p{margin:14px 0 0;font-family:-apple-system
 /* no coloured glow behind the logo: the metal carries itself on near-black */
 .sv2 .su-stage::before{display:none}
 .sv2 .su-atmo{display:none}
+
+/* ===== Welcome tour ===== */
+.tour{position:fixed;inset:0;z-index:10040;opacity:0;transition:opacity .25s ease;font-family:inherit}
+.tour.on{opacity:1}
+.tour-spot{position:fixed;box-shadow:0 0 0 3000px rgba(0,0,0,.72);outline:1.5px solid rgba(255,255,255,.9);outline-offset:3px;pointer-events:none;transition:left .38s cubic-bezier(.2,.9,.3,1),top .38s cubic-bezier(.2,.9,.3,1),width .38s cubic-bezier(.2,.9,.3,1),height .38s cubic-bezier(.2,.9,.3,1),border-radius .38s}
+.tour-tip{position:fixed;left:16px;right:16px;max-width:420px;margin:0 auto;background:rgba(22,22,24,.97);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:16px 16px 14px;color:#f4f3f0;box-shadow:0 18px 50px rgba(0,0,0,.55);transition:top .38s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.tour.moving .tour-tip,.tour.moving .tour-arrow{opacity:0}
+.tour-k{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+html:not(#_) body .tour-tip h3{margin:6px 0 4px;font-family:inherit!important;font-style:normal!important;text-transform:none!important;font-size:19px!important;font-weight:700!important;letter-spacing:-.01em;color:#f4f3f0;-webkit-text-fill-color:#f4f3f0;background:none}
+.tour-tip p{margin:0;font-size:14.5px;line-height:1.35;color:rgba(255,255,255,.66)}
+.tour-row{display:flex;align-items:center;justify-content:space-between;margin-top:14px}
+.tour-dots{display:flex;gap:5px}.tour-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.22);transition:width .3s,background .3s}.tour-dots i.on{width:18px;background:#f4f3f0}
+.tour-btns{display:flex;gap:6px;align-items:center}
+.tour-skip{border:0;background:none;color:rgba(255,255,255,.55);font:500 14px/1 inherit;font-family:inherit;padding:0 10px;min-height:40px;cursor:pointer}
+.tour-next{border:0;height:38px;padding:0 18px;border-radius:19px;background:#f4f3f0;color:#0b0b0c;font-family:inherit;font-weight:700;font-size:14.5px;cursor:pointer}
+.tour-arrow{position:fixed;width:14px;height:14px;background:rgba(22,22,24,.97);border-left:1px solid rgba(255,255,255,.1);border-top:1px solid rgba(255,255,255,.1);transform:rotate(45deg);transition:top .38s cubic-bezier(.2,.9,.3,1),left .38s cubic-bezier(.2,.9,.3,1),opacity .2s}
+.tour-arrow.up{transform:rotate(225deg)}
+@media (prefers-reduced-motion:reduce){.tour-spot,.tour-tip,.tour-arrow{transition:none}}
+/* How Dialed works */
+.gd-replay{width:100%;margin:2px 0 14px}
+.gd-list{border-radius:18px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.gd-it{display:flex;gap:14px;align-items:center;padding:14px 16px;border-top:1px solid var(--line)}.gd-it:first-child{border-top:0}
+.gd-ic{width:34px;height:34px;border-radius:10px;background:var(--card2);display:grid;place-items:center;flex:none}
+.gd-ic svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gd-it b{display:block;font-size:15.5px;font-weight:600}.gd-it span{display:block;font-size:13px;color:var(--mute);margin-top:1px;line-height:1.3}
 /* ===== Skin collection ===== */
 .sk-top{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:6px;display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
 .sk-top b{font-weight:800}.sk-top span{color:var(--mute);font-weight:600;font-size:14px}.sk-top .lv-bar{grid-column:1/-1;margin-top:6px}
@@ -3067,7 +3092,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 <div class="sgrp" hidden><div id="stMus"></div></div>
 <div class="sgrp"><button class="srow sbtn" data-go="editplan">Edit my workout plan<span>›</span></button><button class="srow sbtn" data-go="goal">Change goal &amp; rebuild plan<span>›</span></button><button class="srow sbtn" data-go="plan">Membership<span id="stPlan">›</span></button><button class="srow sbtn" data-go="intro">Replay intro<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Subscription</div><button class="srow sbtn" data-go="manage">Manage subscription<span>›</span></button><button class="srow sbtn" data-go="restore">Restore purchases<span>›</span></button><button class="srow sbtn" data-go="redeem">Redeem a code<span>›</span></button></div>
-<div class="sgrp"><div class="slbl">Legal</div><button class="srow sbtn" data-go="privacy">Privacy Policy<span>›</span></button><button class="srow sbtn" data-go="terms">Terms of Use<span>›</span></button></div>
+<div class="sgrp"><div class="slbl">Help</div><button class="srow sbtn" data-go="guide">How Dialed works<span>›</span></button></div><div class="sgrp"><div class="slbl">Legal</div><button class="srow sbtn" data-go="privacy">Privacy Policy<span>›</span></button><button class="srow sbtn" data-go="terms">Terms of Use<span>›</span></button></div>
 <div class="sgrp" id="hqgrp" hidden><div class="slbl">Owner</div><button class="srow sbtn" data-go="hq">Dialed HQ<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Skins</div><button class="srow sbtn" data-go="skins">Skin collection<span>›</span></button></div> <div class="sgrp"><div class="slbl">Help</div><button class="srow sbtn" data-go="assistant"><span id="aisetlbl">Ask your assistant</span><span>›</span></button><button class="srow sbtn" data-go="latest" id="stLaTest" hidden>Test Lock Screen timer<span>›</span></button><button class="srow sbtn" data-go="support">Contact support<span>›</span></button><button class="srow sbtn" data-go="rules">Community rules<span>›</span></button></div>
 <div class="sgrp"><div class="slbl">Account</div><button class="srow sbtn" data-go="restart">Start setup over<span>›</span></button><button class="srow sbtn danger" data-go="delete">Delete account &amp; data</button></div>
@@ -5280,7 +5305,7 @@ $('gear').addEventListener('click',openSet);$('setclose').addEventListener('clic
 $('setsheet').addEventListener('click',e=>{if(e.target.id==='setsheet')return closeSet();
 const cs=e.target.closest('[data-cs]');if(cs){S.set('cstyle',cs.dataset.cs);setHue(S.get('hue',0));try{window.__hwSync&&window.__hwSync()}catch(_){}renderSet();play('up');buzz(10);return} const th=e.target.closest('[data-th]');if(th){S.set('theme',th.dataset.th);applyTheme();renderSet();play('up');buzz(10);return}
 const g=e.target.closest('[data-go]');if(!g)return;const k=g.dataset.go;
-if(k==='editplan'){closeSet();isCustom()?openEditor(false):openDays()}else if(k==='blocked'){closeSet();openBlocked()}else if(k==='refer'){closeSet();openRefer()}else if(k==='lbname'){closeSet();openLbName()}else if(k==='assistant'){closeSet();openAI()}else if(k==='hq'){closeSet();openHQ()}else if(k==='redeem'){closeSet();openRedeem()}else if(k==='latest'){closeSet();laTest()}else if(k==='skins'){closeSet();openSkins()}else if(k==='support'){location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('Dialed support')}else if(k==='rules'){closeSet();openFin('Community rules','<p class="note" style="margin:0 0 10px">Compete is for friendly competition. To keep it that way:</p><ul class="rules"><li>Be kind. No bullying, harassment or hate.</li><li>No nudity, sexual content or violence.</li><li>No spam, ads or fake accounts.</li><li>Only post photos and videos you have the right to share.</li><li>Don’t share anyone’s private information.</li></ul><p class="note" style="margin:10px 0 0">Tap ⋯ on any post or person to report or block them. We review reports within 24 hours and remove content or people that break these rules.</p>')}else if(k==='goal'){closeSet();openOb()}else if(k==='plan'){closeSet();openPay()}else if(k==='intro'){closeSet();mountIntro(false)}
+if(k==='guide'){closeSet();openGuide()}else if(k==='editplan'){closeSet();isCustom()?openEditor(false):openDays()}else if(k==='blocked'){closeSet();openBlocked()}else if(k==='refer'){closeSet();openRefer()}else if(k==='lbname'){closeSet();openLbName()}else if(k==='assistant'){closeSet();openAI()}else if(k==='hq'){closeSet();openHQ()}else if(k==='redeem'){closeSet();openRedeem()}else if(k==='latest'){closeSet();laTest()}else if(k==='skins'){closeSet();openSkins()}else if(k==='support'){location.href='mailto:'+SUPPORT_EMAIL+'?subject='+encodeURIComponent('Dialed support')}else if(k==='rules'){closeSet();openFin('Community rules','<p class="note" style="margin:0 0 10px">Compete is for friendly competition. To keep it that way:</p><ul class="rules"><li>Be kind. No bullying, harassment or hate.</li><li>No nudity, sexual content or violence.</li><li>No spam, ads or fake accounts.</li><li>Only post photos and videos you have the right to share.</li><li>Don’t share anyone’s private information.</li></ul><p class="note" style="margin:10px 0 0">Tap ⋯ on any post or person to report or block them. We review reports within 24 hours and remove content or people that break these rules.</p>')}else if(k==='goal'){closeSet();openOb()}else if(k==='plan'){closeSet();openPay()}else if(k==='intro'){closeSet();mountIntro(false)}
 else if(k==='manage'){iapManage()}else if(k==='restore'){iapRestore()}else if(k==='privacy'||k==='terms'){closeSet();openLegal(k)}else if(k==='restart'){if(g.dataset.armed){try{Object.keys(localStorage).filter(x=>x.startsWith('cut_')&&!/hint_/.test(x)).forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}else{g.dataset.armed=1;g.firstChild.textContent='Tap again: your plan, logs and settings reset';setTimeout(()=>{if(g.isConnected){delete g.dataset.armed;g.firstChild.textContent='Start setup over'}},4000)}}else if(k==='delete'){closeSet();openDelete()}
 else if(k==='reset'){if(g.dataset.armed){try{Object.keys(localStorage).filter(x=>x.startsWith('cut_')).forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}else{g.dataset.armed=1;g.textContent='Tap again to erase everything';setTimeout(()=>{if(g.isConnected){delete g.dataset.armed;g.textContent='Reset all data'}},4000)}}});
 $('setsheet').addEventListener('change',e=>{const t=e.target;if(t.dataset.sf){if(!t.checked&&Object.values(FEAT).filter(Boolean).length===1){t.checked=true;toast('Keep at least one');return}FEAT[t.dataset.sf]=t.checked;S.set('feat',FEAT);applyFeat();renderTodayWO&&renderTodayWO();return}if(t.id==='stSnd'){snd=t.checked;S.set('snd',snd)}if(t.id==='stBuzz'){vib=t.checked;S.set('vib',vib)}if(t.id==='stIntro')S.set('intro',t.checked);if(t.id==='stLive')S.set('liveCam',t.checked);if(t.id==='stJoin'){cjoined=t.checked;S.set('joined',cjoined);lastSent='';if(cjoined)syncSoon();else if(cdb&&myId){cdb.doc('players/'+myId).delete().catch(()=>{})}try{renderCompete()}catch(_){}toast(cjoined?'You\'re on the leaderboards':'Hidden from leaderboards')}if(t.id==='stShw'){S.set('shareW',t.checked);lastSent='';syncSoon()}if(t.id==='stCool'){S.set('coolOn',t.checked);try{renderTrain()}catch(_){}}});
@@ -5817,8 +5842,63 @@ const renderMus=()=>{const el=$('stMus');if(!el)return;el.innerHTML=Object.entri
 document.addEventListener('click',e=>{const pb=e.target.closest('[data-mplay]');if(pb){const k=pb.dataset.mplay;document.querySelectorAll('.mplay.playing').forEach(x=>x.classList.remove('playing'));playMus(k,true);pb.classList.add('playing');setTimeout(()=>pb.classList.remove('playing'),3200);buzz(10);return}const b=e.target.closest('[data-mus]');if(!b)return;musSel=b.dataset.mus;S.set('mus',musSel);renderMus();const nb=document.querySelector(`[data-mus="${musSel}"]`);if(musSel!=='off'){if(!snd)toast('Sound effects are off. Previewing anyway');playMus(musSel,true);nb.classList.add('playing');setTimeout(()=>nb.classList.remove('playing'),2600)}buzz(10)});
 renderMus();
 const MTIME={victory:[1.02,1.36,1.71,3.7]};
+/* ===== Welcome tour: 5 quick spotlights after setup, replayable from Settings ===== */
+const TOUR=[
+ {tab:'today',k:'Today',h:'Your day at a glance',p:'Calories, protein and your workout. Close all three rings and the day is done.',t:['#flTop .flring','#flTop','#today .card.hero']},
+ {tab:'meals',k:'Food',h:'Snap your meal',p:'Take a photo and Dialed counts the calories and macros. Search, describe or scan a barcode too.',t:['.fdlogbtn','#scanbtn','.fdopts'],alt:{'.fdopts':{h:'Set up your food',p:'Pick how you track. Snap a photo of any meal and Dialed counts the calories and macros.'}}},
+ {tab:'train',k:'Train',h:'Your plan is ready',p:'Workouts built for your goal. Tap Start and every rep and pound is tracked.',t:['#train .gwgo','#trlift .btn.p'],r:25,pre:()=>{const b=document.querySelector('.trseg [data-tm=lift]');if(b&&b.getAttribute('aria-selected')!=='true')b.click()}},
+ {tab:'train',k:'Runs',h:'Run, walk or ride',p:'GPS maps, splits and pace. Everything saves when you finish.',t:['.trseg [data-tm=run]'],r:16},
+ {tab:'compete',k:'Compete',h:'Earn your skins',p:'Challenges and levels unlock metal looks for the whole app. Gold is waiting.',t:['nav [data-t=compete]'],r:28}
+];
+let tourOn=false;
+function startTour(replay){
+ if(tourOn)return;const vis=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.width>8&&r.height>8&&getComputedStyle(el).visibility!=='hidden'};
+ const navOK=tab=>{const b=document.querySelector('nav [data-t='+tab+']');return b&&getComputedStyle(b).display!=='none'};
+ const steps=TOUR.filter(s=>navOK(s.tab));if(!steps.length)return;tourOn=true;
+ const o=document.createElement('div');o.className='tour';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Quick tour');
+ o.innerHTML='<div class="tour-spot"></div><i class="tour-arrow"></i><div class="tour-tip"><div class="tour-k"></div><h3></h3><p></p><div class="tour-row"><div class="tour-dots">'+steps.map(()=>'<i></i>').join('')+'</div><div class="tour-btns"><button class="tour-skip" type="button">Skip tour</button><button class="tour-next" type="button">Next</button></div></div></div>';
+ document.body.appendChild(o);
+ const q=s=>o.querySelector(s),spot=q('.tour-spot'),tip=q('.tour-tip'),ar=q('.tour-arrow');let i=0,tgt=null;
+ const end=done=>{S.set('tourDone',1);tourOn=false;o.classList.remove('on');setTimeout(()=>o.remove(),260);window.removeEventListener('resize',place);
+  try{const b=document.querySelector('nav [data-t=today]');b&&b.click();window.scrollTo(0,0)}catch(_){}if(done){try{buzz([12,30,12])}catch(_){}toast('You’re Dialed. Let’s go.')}};
+ function place(){if(!tgt)return;const r=tgt.getBoundingClientRect(),pad=6,st=steps[i];
+  const x=r.left-pad,y=r.top-pad,w=r.width+pad*2,h=r.height+pad*2;
+  spot.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${h}px;border-radius:${st.r||Math.min(28,h/2)}px`;
+  spot.style.setProperty('box-shadow','0 0 0 3000px rgba(0,0,0,.72)','important');spot.style.setProperty('outline','1.5px solid rgba(255,255,255,.9)','important');spot.style.setProperty('outline-offset','3px','important');
+  const th=tip.offsetHeight,below=y+h+14+th<innerHeight-16;const ty=below?y+h+14:Math.max(16,y-14-th);
+  tip.style.top=ty+'px';const ax=Math.max(30,Math.min(innerWidth-30,r.left+r.width/2));
+  ar.style.left=(ax-7)+'px';ar.style.top=(below?ty-7:ty+th-7)+'px';ar.classList.toggle('up',!below)}
+ function go(n){i=n;const st=steps[i];
+  try{const b=document.querySelector('nav [data-t='+st.tab+']');if(b&&b.getAttribute('aria-selected')!=='true')b.click()}catch(_){}
+  try{st.pre&&st.pre()}catch(_){}
+  o.classList.add('moving');
+  setTimeout(()=>{tgt=st.t.map(s=>document.querySelector(s)).find(vis)||null;
+   if(!tgt){if(i<steps.length-1)return go(i+1);return end(true)}
+   if(st.tab!=='compete'&&!/^nav/.test(st.t[0])){const r=tgt.getBoundingClientRect();if(r.top<90||r.bottom>innerHeight-220)tgt.scrollIntoView({block:'center',behavior:'instant'})}
+   const al=st.alt&&Object.entries(st.alt).find(([sel])=>tgt.matches(sel));const tx=al?al[1]:st;
+   q('.tour-k').textContent=st.k+' · '+(i+1)+' of '+steps.length;q('h3').textContent=tx.h;q('p').textContent=tx.p;
+   q('.tour-next').textContent=i===steps.length-1?'Let’s go':'Next';
+   o.querySelectorAll('.tour-dots i').forEach((d,j)=>d.classList.toggle('on',j===i));
+   requestAnimationFrame(()=>{place();o.classList.remove('moving');o.classList.add('on')});try{buzz(8)}catch(_){}
+  },i===0&&!replay?120:300)}
+ q('.tour-next').onclick=()=>{if(i<steps.length-1)go(i+1);else end(true)};
+ q('.tour-skip').onclick=()=>end(false);
+ o.addEventListener('click',e=>{if(e.target===o||e.target===spot)e.stopPropagation()});
+ window.addEventListener('resize',place);go(0)}
+const openGuide=()=>{const it=(ic,b,s)=>`<div class="gd-it"><i class="gd-ic" aria-hidden="true">${ic}</i><div><b>${b}</b><span>${s}</span></div></div>`;
+ const sv=d=>`<svg viewBox="0 0 24 24">${d}</svg>`;
+ openFin('How Dialed works',`<button class="btn p gd-replay" id="gdreplay" type="button">Replay the tour</button><div class="gd-list">
+ ${it(sv('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>'),'Today','Your three rings: calories, protein and workout')}
+ ${it(sv('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),'Snap a meal','Photo in, calories and macros out')}
+ ${it(sv('<path d="M3 12h2M19 12h2M6 8v8M18 8v8M8 12h8"/>'),'Your plan','Workouts built for your goal, every rep tracked')}
+ ${it(sv('<path d="M12 21s-6-5.3-6-10a6 6 0 0 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2"/>'),'Runs, walks and rides','GPS map, splits and pace')}
+ ${it(sv('<path d="M6 4h12v4a6 6 0 0 1-12 0zM9 20h6M12 14v6"/>'),'Compete and skins','Challenges, levels and metal looks')}
+ ${it(sv('<path d="M5 6h14M5 12h14M5 18h9"/>'),'Meal prep','A weekly plan and your grocery list')}
+ </div>`);
+ const b=$('gdreplay');if(b)b.onclick=()=>{closeFin();setTimeout(()=>startTour(true),350)}};
+window.__startTour=startTour;
 const getDialed=()=>{$('onb').hidden=true;try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
- DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}}})};
+ DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}})};
 const showPlan=p=>{const G=GOALS[p.goal],t=calc();
 $('obbody').innerHTML=`<h2>Your plan is ready</h2>${p.injNote?`<div class="injnote"><b>Built around your injuries.</b> ${esc(p.injNote)}</div>`:''}<p class="lead">${(p.sport&&p.sport!=='gym')?(p.sportName||SPORTS[p.sport].t)+' · ':''}${goalLabel(p)} · ${p.days} days a week · ${({gym:'Full gym',db:'Dumbbells',bw:'Bodyweight',cali:'Calisthenics'})[p.eq]}</p>
 <div class="grid" style="margin-bottom:16px"><div class="stat r"><div class="v">${t.c.toLocaleString()}</div><div class="l">calories / day</div></div><div class="stat"><div class="v">${t.p} g</div><div class="l">protein / day</div></div><div class="stat lbs"><div class="v">${p.cw}<i>→</i>${p.gw}</div><div class="l">pounds</div></div></div>
