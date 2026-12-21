@@ -4511,10 +4511,13 @@ const su3Mat=k=>Object.assign({style:2},SU3_MAT[k&&k.id]||(k?{c:k.m[2],metal:1,r
 const SU3_GRID={x0:-27.9,y0:0,w:112,h:100,ppu:8};
 function su3BuildSDF(){if(SU3.sdf)return Promise.resolve(SU3.sdf);if(SU3.busy)return SU3.busy;
  const G=SU3_GRID,W=G.w*G.ppu,H=G.h*G.ppu;
- const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${G.x0} ${G.y0} ${G.w} ${G.h}" width="${W}" height="${H}"><defs>${LOGO_MARK('m')}</defs><g mask="url(#mlg)"><rect x="-40" y="-20" width="160" height="160" fill="#fff"/></g></svg>`;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${G.x0} ${G.y0} ${G.w} ${G.h}" width="${W*3}" height="${H*3}"><defs>${LOGO_MARK('m')}</defs><g mask="url(#mlg)"><rect x="-40" y="-20" width="160" height="160" fill="#fff"/></g></svg>`;
  SU3.busy=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{
-  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
-  const a=cx.getImageData(0,0,W,H).data,N=W*H,inside=new Uint8Array(N);let x0=W,x1=0,y0=H,y1=0;
+  /* drawn 3x larger and averaged down, so every edge pixel carries an accurate coverage value */
+  const SS=3,cv=document.createElement('canvas');cv.width=W*SS;cv.height=H*SS;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W*SS,H*SS);
+  const big=cx.getImageData(0,0,W*SS,H*SS).data,N=W*H,a=new Uint8ClampedArray(N*4),inside=new Uint8Array(N);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let sum=0;for(let j=0;j<SS;j++){const row=((y*SS+j)*W*SS+x*SS)*4;for(let i=0;i<SS;i++)sum+=big[row+i*4+3]}a[(y*W+x)*4+3]=sum/(SS*SS)}
+  cv.width=1;cv.height=1;let x0=W,x1=0,y0=H,y1=0;
   for(let i=0;i<N;i++){if(a[i*4+3]>127){inside[i]=1;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
   const INF=1e20,edt=(f)=>{/* Felzenszwalb squared EDT, in place */const n=Math.max(W,H),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),g=new Float64Array(n);
    const pass=(len,get,set)=>{for(let q=0;q<len;q++)g[q]=get(q);let k=0;v[0]=0;z[0]=-INF;z[1]=INF;
@@ -4526,6 +4529,8 @@ function su3BuildSDF(){if(SU3.sdf)return Promise.resolve(SU3.sdf);if(SU3.busy)re
   edt(fo);edt(fi);
   const bw=x1-x0+1,wpp=2/bw;/* world units per pixel: the logo is 2 units wide */
   let sd=new Float32Array(N);for(let i=0;i<N;i++)sd[i]=(inside[i]?-(Math.sqrt(fi[i])-.5):(Math.sqrt(fo[i])-.5))*wpp;
+  /* along the outline, use the anti-aliased coverage for sub-pixel accuracy: smooth, ripple-free walls */
+  for(let i=0;i<N;i++){const al=a[i*4+3];if(al>3&&al<252)sd[i]=(.5-al/255)*wpp}
   /* light smoothing removes the stair-steps a raster outline leaves on the bevels */
   for(let p=0;p<5;p++){const t=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;const l=sd[y*W+Math.max(0,x-1)],r=sd[y*W+Math.min(W-1,x+1)],u=sd[Math.max(0,y-1)*W+x],dn=sd[Math.min(H-1,y+1)*W+x];t[i]=sd[i]*.5+(l+r+u+dn)*.125}sd=t}
   const cxp=(x0+x1+1)/2,cyp=(y0+y1+1)/2;
@@ -4538,7 +4543,7 @@ const SU3_VS=`#version 300 es
 in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
 const SU3_FS=`#version 300 es
 precision highp float;
-uniform sampler2D uSdf;uniform vec2 uRes,uTex,uC;uniform float uWpp,uHalfH;
+uniform sampler2D uSdf;uniform vec2 uRes,uTex,uC;uniform float uWpp,uHalfH;uniform vec3 uU;
 uniform float uTime,uCam,uLight,uT,uBurst,uPulse,uStrip,uEnvRot,uHalo,uExp;
 uniform mat3 uRot;uniform vec3 uPos,uGlow;
 uniform vec4 uMA,uMB,uPA,uPB;uniform int uStyle;
@@ -4550,11 +4555,24 @@ vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
 vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=9.,d2=9.;vec2 id=vec2(0);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=g+h2(i+g)*.85;float d=length(c-f);if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d;}return vec3(id,d2-d1);}
-float sdf2(vec2 q){vec2 px=vec2(q.x/uWpp+uC.x,uC.y-q.y/uWpp);vec2 uv=px/uTex;
- if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return length(max(abs(q)-vec2(1.05,uHalfH+.05),0.))+.05;
- return texture(uSdf,uv).r;}
+/* the logo itself, as exact shapes in its own units (no texture, so no stair-steps on any edge) */
+float sdRB(vec2 p,vec2 c,vec2 h,float r){vec2 q=abs(p-c)-h+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+float sdBx(vec2 p,vec2 c,vec2 h){vec2 q=abs(p-c)-h;return length(max(q,0.))+min(max(q.x,q.y),0.);}
+float halfD(vec2 p,float xl,float r){vec2 q=p-vec2(28.,50.);if(q.x>0.)return length(q)-r;vec2 d=vec2(xl-p.x,abs(q.y)-r);return length(max(d,0.))+min(max(d.x,d.y),0.);}
+float logoU(vec2 P){vec2 p=vec2(P.x+.15838*(P.y-50.),P.y);
+ float d=max(halfD(p,0.,34.),-halfD(p,15.,19.));
+ float bb=min(min(sdRB(p,vec2(31.,50.),vec2(27.6,5.85),4.1),min(sdRB(p,vec2(2.75,50.),vec2(5.85,15.6),4.8),sdRB(p,vec2(59.25,50.),vec2(5.85,15.6),4.8))),min(sdRB(p,vec2(-2.9,50.),vec2(4.4,10.92),4.2),sdRB(p,vec2(64.9,50.),vec2(4.4,10.92),4.2)));
+ d=max(d,-bb);
+ float bar=min(min(sdRB(p,vec2(31.,50.),vec2(25.,3.25),1.5),min(sdRB(p,vec2(2.75,50.),vec2(3.25,13.),2.2),sdRB(p,vec2(59.25,50.),vec2(3.25,13.),2.2))),min(sdRB(p,vec2(-2.9,50.),vec2(1.8,8.32),1.6),sdRB(p,vec2(64.9,50.),vec2(1.8,8.32),1.6)));
+ return min(d,bar)*.988;}
+float sdf2(vec2 q){return logoU(vec2(uU.x+q.x*uU.z,uU.y-q.y*uU.z))/uU.z;}
+float sdf2c(vec2 q){return sdf2(q);}
 float map(vec3 p){float d=sdf2(p.xy),z=abs(p.z)-HZ;return max(max(d,z),(d+z+CH)*.7071)-.004;}
-vec3 nrm(vec3 p){vec2 e=vec2(.0035,-.0035);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+/* exact normals from the smooth outline: flat face, machined chamfer or wall, softly blended at the seams */
+vec3 nrm(vec3 p){float w=.004;vec2 g=vec2(sdf2c(p.xy+vec2(w,0))-sdf2c(p.xy-vec2(w,0)),sdf2c(p.xy+vec2(0,w))-sdf2c(p.xy-vec2(0,w)));g=dot(g,g)>1e-12?normalize(g):vec2(1,0);
+ float d=sdf2c(p.xy),sz=p.z<0.?-1.:1.,z=abs(p.z)-HZ,c=(d+z+CH)*.7071,m=max(max(d,z),c),k=.0018;
+ float wd=exp((d-m)/k),wz=exp((z-m)/k),wc=exp((c-m)/k);
+ return normalize(wd*vec3(g,0.)+wz*vec3(0.,0.,sz)+wc*normalize(vec3(g,sz)));}
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 /* studio: dark room, large softbox overhead, warm strip left, cool strip that sweeps in from the right, faint front fill */
 vec3 env(vec3 d,float r){d.xz=r2(uEnvRot)*d.xz;float s=.035+r*.9;
@@ -4597,8 +4615,8 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  vec3 Lw=normalize(vec3(-.45,.8,.55));Lw.xz=r2(uEnvRot)*Lw.xz;vec3 Hh=normalize(Lw+V);
  float ndl=max(dot(N,Lw),0.),ndh=max(dot(N,Hh),0.);float al=max(m.rough*m.rough,.002);float D=al*al/(3.1416*pow(ndh*ndh*(al*al-1.)+1.,2.));
  /* soft shadow from the key light, inside the object's own space */
- vec3 Lo=transpose(uRot)*Lw;float sh=1.,t=.02;for(int i=0;i<14;i++){float h=map(op+n*.004+Lo*t);sh=min(sh,10.*h/t);t+=clamp(h,.015,.12);if(sh<.02||t>1.2)break;}sh=clamp(sh,0.,1.);
- float ao=clamp(map(op+n*.05)/.05,0.,1.)*.45+.55;
+ vec3 Lo=transpose(uRot)*Lw;float sh=1.,t=.035;if(abs(n.z)>.3)for(int i=0;i<14;i++){float h=map(op+n*.02+Lo*t);sh=min(sh,8.*h/t);t+=clamp(h,.015,.12);if(sh<.02||t>1.2)break;}sh=clamp(sh,0.,1.);
+ float ao=clamp(map(op+n*.06)/.06,0.,1.)*.4+.6;
  vec3 col;
  if(m.gem>.01){float F=.17+.83*pow(1.-ndv,5.);vec3 tint=m.c;float g=min(m.gem,1.),disp=.012*m.gem;
   vec3 T=refract(rd,N,1./2.4);vec3 rr=vec3(env(normalize(T+vec3(disp,0,0)),.05).r,env(T,.05).g,env(normalize(T-vec3(disp,0,0)),.05).b);
@@ -4630,10 +4648,10 @@ void main(){vec2 sp=(gl_FragCoord.xy*2.-uRes)/uRes.y;float tf=tan(FOV*.5);
  float ta=max(max(tn.x,tn.y),tn.z),tb=min(min(tx.x,tx.y),tx.z);
  vec4 res=vec4(bg,max(bg.r,max(bg.g,bg.b)));
  if(tb>max(ta,0.)){float t=max(ta,0.),md=1e9,mt=0.;bool hit=false;float pw=2.*tf/uRes.y;
-  for(int i=0;i<90;i++){vec3 p=rot+rdo*t;float d=map(p);
-   if(d<.0006*t){hit=true;break;}if(d<pw*t*1.5&&d<md){md=d;mt=t;}t+=d*.92;if(t>tb)break;}
+  for(int i=0;i<120;i++){vec3 p=rot+rdo*t;float d=map(p);
+   if(d<.00025*t){hit=true;break;}if(d<pw*t*1.5&&d<md){md=d;mt=t;}t+=d*.92;if(t>tb)break;}
   if(hit){vec3 p=rot+rdo*t;vec3 c=shade(p,nrm(p),rd,ro+rd*t);res=vec4(c,1.);}
-  else if(mt>0.&&md<pw*mt*1.5){vec3 p=rot+rdo*mt;float cov=1.-md/(pw*mt*1.5);vec3 c=shade(p,nrm(p),rd,ro+rd*mt);res=vec4(mix(res.rgb,c,cov),max(res.a,cov));}}
+  else if(mt>0.&&md<pw*mt*1.5){vec3 p=rot+rdo*mt;float cov=1.-md/(pw*mt*1.5);vec3 c=shade(p,nrm(p),rd,ro+rd*mt)*.8;cov*=cov;res=vec4(mix(res.rgb,c,cov),max(res.a,cov));}}
  vec3 c=aces(res.rgb*uExp);c=pow(c,vec3(1./2.2));float a=clamp(res.a,0.,1.);
  o=vec4(c*a,a);}`;
 function su3GL(cv){const gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)return null;
@@ -4645,8 +4663,8 @@ function su3GL(cv){const gl=cv.getContext('webgl2',{premultipliedAlpha:true,alph
  gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,S.W,S.H,0,gl.RED,gl.FLOAT,S.data);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
- const U={};['uSdf','uRes','uTex','uC','uWpp','uHalfH','uTime','uCam','uLight','uT','uBurst','uPulse','uStrip','uEnvRot','uHalo','uExp','uRot','uPos','uGlow','uMA','uMB','uPA','uPB','uStyle'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
- gl.uniform1i(U.uSdf,0);gl.uniform2f(U.uTex,S.W,S.H);gl.uniform2f(U.uC,S.cx,S.cy);gl.uniform1f(U.uWpp,S.wpp);gl.uniform1f(U.uHalfH,S.halfH);
+ const U={};['uSdf','uRes','uTex','uC','uWpp','uHalfH','uTime','uCam','uLight','uT','uBurst','uPulse','uStrip','uEnvRot','uHalo','uExp','uRot','uPos','uGlow','uMA','uMB','uPA','uPB','uStyle','uU'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ gl.uniform1i(U.uSdf,0);gl.uniform2f(U.uTex,S.W,S.H);gl.uniform2f(U.uC,S.cx,S.cy);gl.uniform1f(U.uWpp,S.wpp);gl.uniform1f(U.uHalfH,S.halfH);gl.uniform3f(U.uU,S.ux,S.uy,S.uw/2);
  return{gl,U,lose:()=>{try{const e=gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}catch(_){}}}}
 /* sound: low build, forging strikes while the metal forms, the impact, a soft landing */
 function su3Sound(k,st){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
