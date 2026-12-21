@@ -827,6 +827,8 @@ function renderPerf() {
   el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => { if (!swiped()) pickMetric(b.dataset.mpick); });
   const gb = q('.dl-grab'); if (gb) gb.onclick = () => { if (!swiped()) setView(lview === 'map' ? 'data' : 'map'); };
   el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => setView(b.dataset.seg));
+  /* on the map, tapping the stats strip at the bottom also takes you back to the full stats */
+  const bar = q('.dl-bar'); if (bar) { bar.style.cursor = 'pointer'; bar.onclick = () => { if (lview === 'map' && !swiped() && !locked) setView('data'); }; }
   bindSwipe(q('.pm'));
   ctlState = ''; updatePerf(); updateSignal();
   setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
@@ -870,6 +872,13 @@ function bindSwipe(pmEl) {
     setView(toMap ? 'map' : 'data', true);
   };
   pmEl.addEventListener('pointerup', end); pmEl.addEventListener('pointercancel', end);
+  /* on the map: a swipe in from the left edge (like iOS Back) returns to the stats */
+  let edge = null;
+  pmEl.addEventListener('pointerdown', e => { if (lview === 'map' && !locked && e.clientX < 28) { edge = { id: e.pointerId, x: e.clientX, y: e.clientY }; e.stopPropagation(); } }, true);
+  pmEl.addEventListener('pointermove', e => { if (!edge || e.pointerId !== edge.id) return; e.stopPropagation(); e.preventDefault();
+    if (e.clientX - edge.x > 56 && Math.abs(e.clientY - edge.y) < 90) { edge = null; swipeAt = nowMs(); setView('data'); } }, true);
+  const edgeEnd = e => { if (edge && e.pointerId === edge.id) edge = null; };
+  pmEl.addEventListener('pointerup', edgeEnd, true); pmEl.addEventListener('pointercancel', edgeEnd, true);
 }
 function setView(v, fromSwipe) {
   const pmEl = $('#trk .pm.dl'); if (!pmEl) return;
