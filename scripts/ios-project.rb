@@ -106,7 +106,7 @@ if ENV['WATCH_APP'] == '1' && !project.targets.any? { |t| t.name == WATCH_NAME }
     b['INFOPLIST_KEY_CFBundleDisplayName'] = 'Dialed'
     b['INFOPLIST_KEY_WKApplication'] = 'YES'
     b['INFOPLIST_KEY_WKCompanionAppBundleIdentifier'] = ENV.fetch('BUNDLE_ID', 'com.dialedtracker.app')
-    b['INFOPLIST_KEY_NSHealthShareUsageDescription'] = 'Dialed reads your heart rate during runs, walks and rides.'
+    b['INFOPLIST_KEY_NSHealthShareUsageDescription'] = 'DIALED reads your heart rate during runs, walks and rides.'
     b['INFOPLIST_KEY_NSHealthUpdateUsageDescription'] = 'Dialed records your run, walk or ride as a workout.'
     b['INFOPLIST_KEY_UISupportedInterfaceOrientations'] = 'UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown'
     b['ASSETCATALOG_COMPILER_APPICON_NAME'] = 'AppIcon'

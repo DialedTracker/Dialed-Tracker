@@ -1,8 +1,8 @@
-/* Dialed activity tracker (native build)
+/* DIALED activity tracker (native build)
    GPS tracking for Run, Bike and Walk.
    Native: @capacitor-community/background-geolocation keeps recording with the screen locked.
    Web (dev in a browser): falls back to navigator.geolocation so you can try the UI.
-   Uses the app's own CSS variables (--red, --org, --fire, --bg, --card, --ink) so it looks like Dialed. */
+   Uses the app's own CSS variables (--red, --org, --fire, --bg, --card, --ink) so it looks like DIALED. */
 (() => {
 'use strict';
 
@@ -25,7 +25,7 @@ const D = () => window.DialedApp || {};
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const toast = t => (D().toast ? D().toast(t) : console.log('[Dialed]', t));
+const toast = t => (D().toast ? D().toast(t) : console.log('[DIALED]', t));
 const haptic = async kind => {
   try {
     const h = HAP();
@@ -256,10 +256,10 @@ async function stopPreview() {
   try { if (GEO()) await GEO().clearWatch({ id: previewWatch }); else if (previewWatch !== 'demo') navigator.geolocation.clearWatch(previewWatch); } catch (_) {}
   previewWatch = null;
 }
-const notifText = () => (A ? `${TYPES[A.type].n} in progress – ${fmtD(A.dist)} ${UL()} – ${fmtT(movingMs())}` : 'Dialed');
+const notifText = () => (A ? `${TYPES[A.type].n} in progress – ${fmtD(A.dist)} ${UL()} – ${fmtT(movingMs())}` : 'DIALED');
 async function addBgWatcher() {
   return BG().addWatcher({
-    backgroundTitle: 'Dialed', backgroundMessage: notifText(),
+    backgroundTitle: 'DIALED', backgroundMessage: notifText(),
     requestPermissions: false, stale: false, distanceFilter: 3
   }, (loc, err) => {
     if (err) { if (err.code === 'NOT_AUTHORIZED') showPermDenied(); return; }
@@ -310,9 +310,9 @@ async function ensurePermissions() {
 function explain(kind) {
   return new Promise(resolve => {
     const copy = {
-      location: { t: 'Map your route', b: 'Dialed uses your location to draw your route and measure distance, pace and splits. Your location stays on your phone.', cta: 'Allow location' },
+      location: { t: 'Map your route', b: 'DIALED uses your location to draw your route and measure distance, pace and splits. Your location stays on your phone.', cta: 'Allow location' },
       notif: { t: 'Live stats on your lock screen', b: 'Android shows a small notification while you record, like “Run in progress – 2.4 mi – 18:32”, so tracking keeps going when your screen is off.', cta: 'Allow notifications' },
-      background: { t: 'Keep tracking when your screen locks', b: PLATFORM === 'ios' ? 'Lock your phone and keep moving. Dialed keeps recording and you’ll see a location indicator at the top of the screen. If iOS later asks, choose “Change to Always Allow”.' : 'Dialed records with a notification showing, so your run keeps going with the screen off. For the best results, allow Dialed to run without battery restrictions.', cta: 'Got it' }
+      background: { t: 'Keep tracking when your screen locks', b: PLATFORM === 'ios' ? 'Lock your phone and keep moving. DIALED keeps recording and you’ll see a location indicator at the top of the screen. If iOS later asks, choose “Change to Always Allow”.' : 'DIALED records with a notification showing, so your run keeps going with the screen off. For the best results, allow DIALED to run without battery restrictions.', cta: 'Got it' }
     }[kind];
     ui = 'perm';
     shell(`<div class="tk-perm"><div class="tk-perm-ic">${kind === 'notif' ? '<svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 0 1 12 0c0 6 3 7 3 7H3s3-1 3-7M10 20a2 2 0 0 0 4 0"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'}</div>
@@ -337,7 +337,7 @@ function showPermDenied() {
     ? ['Open Settings', 'Tap <b>Location</b>', 'Choose <b>While Using the App</b> or <b>Always</b>', 'Turn on <b>Precise Location</b>']
     : ['Open Settings', 'Tap <b>Permissions → Location</b>', 'Choose <b>Allow only while using the app</b> or <b>Allow all the time</b>', 'Turn on <b>Use precise location</b>'];
   shell(`<div class="tk-perm"><div class="tk-perm-ic off"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.3-7-11.5a7 7 0 0 1 14 0C19 14.7 12 21 12 21z"/><path d="M4 4l16 16"/></svg></div>
-    <h2>Location is off for Dialed</h2><p>Dialed can’t map your ${TYPES[settings.type].n.toLowerCase()} without it.</p>
+    <h2>Location is off for DIALED</h2><p>DIALED can’t map your ${TYPES[settings.type].n.toLowerCase()} without it.</p>
     <ol class="tk-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol>
     ${NATIVE ? '<button class="tk-btn p" data-set>Open Settings</button>' : '<p class="tk-small">In a browser, allow location for this site in your browser settings.</p>'}
     <button class="tk-link" data-close>Close</button></div>`);
@@ -369,13 +369,13 @@ function addWorld(m) {
 let tilesOK = true;
 const followZoom = () => (tilesOK ? 16 : 4);
 
-/* Dialed map style: OpenFreeMap vector tiles (free, no key, commercial use allowed), recolored to the app's
+/* DIALED map style: OpenFreeMap vector tiles (free, no key, commercial use allowed), recolored to the app's
    navy / blue / purple look. Falls back to a dark-tinted raster map if vector maps can't load. */
 const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 const MAP_ATTR = '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openmaptiles.org/" target="_blank">OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a>';
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches); };
 /* map colours come from the app's own theme (background, cards, lines, text), so the map matches
-   light / dark mode and the black-and-white Dialed look instead of a fixed navy palette */
+   light / dark mode and the black-and-white DIALED look instead of a fixed navy palette */
 const cssCol = (v, fb) => { try { const t = document.createElement('i'); t.style.color = `var(${v})`; t.style.display = 'none'; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); const m = c && c.match(/[\d.]+/g); if (m && m.length >= 3 && !(m.length > 3 && +m[3] === 0)) return [+m[0], +m[1], +m[2]]; } catch (_) {} return fb; };
 const hexOf = c => '#' + c.map(x => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('');
 const mixC = (a, b, t) => hexOf(a.map((x, i) => x + (b[i] - x) * t));
@@ -772,7 +772,7 @@ function countdown() {
   const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 850);
 }
 
-/* ---------- Dialed Live: the Dial, two views, hold-to-finish ---------- */
+/* ---------- DIALED Live: the Dial, two views, hold-to-finish ---------- */
 let page = 0, locked = false, lview = 'data', splitMkN = 0, splitMks = [], insightAt = 0;
 const LIVE_DEFAULT = { run: { c: 'dist', r: ['cur', 'time', 'avg'] }, walk: { c: 'time', r: ['dist', 'cur', 'cal'] }, bike: { c: 'cur', r: ['dist', 'time', 'elev'] } };
 function liveCfg(t) {
@@ -1161,7 +1161,7 @@ function chartHTML(r) {
 }
 
 
-/* ---------- Share sticker: a transparent PNG (route + stats) to drop on a story or photo. Dialed's own design. ---------- */
+/* ---------- Share sticker: a transparent PNG (route + stats) to drop on a story or photo. DIALED's own design. ---------- */
 const STK_W = 1080, STK_H = 1800;
 async function stickerFont() { try { await document.fonts.load('120px DialedDisplay'); } catch (_) {} return document.fonts && document.fonts.check && document.fonts.check('40px DialedDisplay') ? 'DialedDisplay' : 'Impact, "Arial Narrow", sans-serif'; }
 function stkRoute(ctx, r, box) {
@@ -1210,7 +1210,7 @@ async function makeSticker(r, style) {
     ctx.font = `700 30px -apple-system, "SF Pro Text", Inter, Arial, sans-serif`; ctx.save(); ctx.globalAlpha = .85; if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '6px'; ctx.fillText(l, cx, y3 + 52); ctx.restore();
     if (i) { shadow(false); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(cx - cw / 2 - 1.5, y3 - 92, 3, 140); }
   });
-  // Dialed mark
+  // DIALED mark
   shadow(true); ctx.font = `64px ${F}`; ctx.fillStyle = '#fff';
   ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore();
   const c1 = accentColor('--red'), c2 = accentColor('--org'); const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);

@@ -32,7 +32,7 @@ struct DialedMark: View {
                 .scaledToFit()
                 .frame(height: height)
                 .foregroundColor(tint)
-                .accessibilityLabel("Dialed")
+                .accessibilityLabel("DIALED")
         } else {
             Text("D").font(.system(size: height, weight: .black)).foregroundColor(tint)
         }
