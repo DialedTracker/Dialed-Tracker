@@ -6,7 +6,7 @@ project = Xcodeproj::Project.open(proj_path)
 target  = project.targets.find { |t| t.name == 'App' } or abort('App target not found')
 group   = project.main_group['App']
 if group.respond_to?(:files)
-  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedActivityAttributes.swift].each do |f|
+  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedActivityAttributes.swift].each do |f|
     next if group.files.any? { |r| r.path == f }
     ref = group.new_reference(f)
     target.source_build_phase.add_file_reference(ref)
@@ -131,6 +131,30 @@ if ENV['WATCH_APP'] == '1' && !project.targets.any? { |t| t.name == WATCH_NAME }
   bf = embed.add_file_reference(w.product_reference, true)
   bf.settings = { 'ATTRIBUTES' => ['RemoveHeadersOnCopy'] }
   puts "Added #{WATCH_NAME} Apple Watch app (#{WATCH_ID})"
+end
+
+# ---- Meta SDK (FacebookCore) for ads measurement ----
+# Only when setup-native.js found the Meta app ID and client token (META_SDK=1).
+if ENV['META_SDK'] == '1'
+  %w[AppTrackingTransparency AdSupport].each { |fw| target.add_system_framework(fw) }
+  url = 'https://github.com/facebook/facebook-ios-sdk'
+  pkg = project.root_object.package_references.find { |r| r.respond_to?(:repositoryURL) && r.repositoryURL == url }
+  unless pkg
+    pkg = project.new(Xcodeproj::Project::Object::XCRemoteSwiftPackageReference)
+    pkg.repositoryURL = url
+    pkg.requirement = { 'kind' => 'upToNextMajorVersion', 'minimumVersion' => '18.0.0' }
+    project.root_object.package_references << pkg
+  end
+  unless target.package_product_dependencies.any? { |d| d.product_name == 'FacebookCore' }
+    dep = project.new(Xcodeproj::Project::Object::XCSwiftPackageProductDependency)
+    dep.package = pkg
+    dep.product_name = 'FacebookCore'
+    target.package_product_dependencies << dep
+    bf = project.new(Xcodeproj::Project::Object::PBXBuildFile)
+    bf.product_ref = dep
+    target.frameworks_build_phase.files << bf
+  end
+  puts 'Added Meta SDK (FacebookCore)'
 end
 
 project.save

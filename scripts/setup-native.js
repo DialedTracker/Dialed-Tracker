@@ -47,10 +47,41 @@ if (platform === 'ios') {
     if (plist.includes(`<key>${key}</key>`)) continue;
     plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${val.trim()}\n</dict>\n</plist>\n`);
   }
+  // 3b. Meta ads measurement: only when the Meta app ID and client token are set in Codemagic.
+  //     Without them nothing Meta-related goes into the app (no SDK, no tracking prompt).
+  {
+    const id = (process.env.DIALED_META_APP_ID || '').trim(), tok = (process.env.DIALED_META_CLIENT_TOKEN || '').trim();
+    if (id && tok && /^\d+$/.test(id)) {
+      const esc = v => v.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      const metaKeys = [
+        ['FacebookAppID', `<string>${esc(id)}</string>`],
+        ['FacebookClientToken', `<string>${esc(tok)}</string>`],
+        ['FacebookDisplayName', '<string>DIALED</string>'],
+        ['FacebookAutoLogAppEventsEnabled', '<true/>'],
+        ['FacebookAdvertiserIDCollectionEnabled', '<true/>'],
+        ['NSUserTrackingUsageDescription', '<string>DIALED uses this to see which of our ads brought you here, so we can show our ads to people who will enjoy the app. We never sell your data.</string>'],
+      ];
+      for (const [key, val] of metaKeys) {
+        if (plist.includes(`<key>${key}</key>`)) continue;
+        plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${val}\n</dict>\n</plist>\n`);
+      }
+      // Meta's SKAdNetwork IDs, so Apple can credit installs from Meta ads
+      if (!plist.includes('<key>SKAdNetworkItems</key>')) {
+        const ids = ['v9wttpbfk9.skadnetwork', 'n38lu8286q.skadnetwork'];
+        const arr = ids.map(i => `\t\t<dict>\n\t\t\t<key>SKAdNetworkIdentifier</key>\n\t\t\t<string>${i}</string>\n\t\t</dict>`).join('\n');
+        plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>SKAdNetworkItems</key>\n\t<array>\n${arr}\n\t</array>\n</dict>\n</plist>\n`);
+      }
+      process.env.META_SDK = '1';
+      console.log('Meta ads measurement: ON (app ID set)');
+    } else {
+      process.env.META_SDK = '0';
+      console.log('Meta ads measurement: off (DIALED_META_APP_ID / DIALED_META_CLIENT_TOKEN not set)');
+    }
+  }
   write(plistPath, plist);
 
   // 4. Apple Health plugin + entitlement
-  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
+  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedMetaPlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
     fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
   // Live Activity widget extension (target is added by ios-project.rb)
   fs.mkdirSync(path.join(root, 'ios/App/DialedLive'), { recursive: true });

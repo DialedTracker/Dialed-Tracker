@@ -6434,7 +6434,7 @@ ${days.map(([n,ex],i)=>i===0?`<div class="pday"><h3>${n}<small>${dlabel(p,n,i)} 
 `<div class="pday locked"><h3>${n}<small>${dlabel(p,n,i)}</small></h3><ol>${ex.slice(0,4).map(e=>`<li>${esc(e[0])} <span>${e[1]} × ${e[2]}</span></li>`).join('')}</ol><div class="lockov"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>${ex.length} exercises</div></div>`).join('')}
 <div class="ob-nav" style="position:sticky;bottom:0;padding:12px 0 6px;background:linear-gradient(transparent,var(--bg) 30%)"><button class="btn p" id="unlock">Unlock my full plan</button></div>`;
 $('onb').scrollTop=0;play('win');buzz([20,40,20])};
-$('obbody').addEventListener('click',e=>{if(e.target.id==='unlock'){const p=S.get('plan',null);openPay(getDialed)}});
+$('obbody').addEventListener('click',e=>{if(e.target.id==='unlock'){const p=S.get('plan',null);const go=()=>openPay(getDialed);if(!metaP()){go();return}let done=false;const once=()=>{if(!done){done=true;go()}};metaAsk().then(once,once);setTimeout(once,20000)}});
 
 
 /* intro music engine */
@@ -6622,7 +6622,12 @@ const iapInit=()=>{const P=IAP();if(!P)return Promise.resolve(null);if(iapReady)
 iapReady=(async()=>{if(!key||/YOUR_/.test(key))return null;await P.configure({apiKey:key});
 try{if(window.DialedSB){const sb=await window.DialedSB();const{data}=await sb.auth.getUser();if(data&&data.user)await P.logIn({appUserID:data.user.id})}}catch(_){}
 try{const off=await P.getOfferings();const c=off&&off.current;const ps=pk=>pk&&pk.product&&pk.product.priceString;if(c){iapPrices={yearly:ps(c.annual),monthly:ps(c.monthly)};Object.keys(iapPrices).forEach(k=>{if(!iapPrices[k])delete iapPrices[k]});if(!$('onb').hidden&&$('paygo'))renderPay()}}catch(_){}
-return P})().catch(()=>null);return iapReady};
+metaLink(P);return P})().catch(()=>null);return iapReady};
+/* Meta ads measurement (iPhone, only when the build has Meta's app ID): Apple's tracking prompt once at the end of setup,
+   then RevenueCat gets the device IDs so it can send trials and subscriptions to Meta. Purchases are never logged from the app. */
+const metaP=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.DialedMeta)||null}catch(_){return null}};
+const metaLink=async P=>{const M=metaP();if(!M||!P)return;try{const s=await M.status();if(!s||!s.enabled)return;if(P.collectDeviceIdentifiers)await P.collectDeviceIdentifiers();if(s.anonId&&P.setFBAnonymousID)await P.setFBAnonymousID({fbAnonymousID:s.anonId})}catch(_){}};
+const metaAsk=async()=>{const M=metaP();if(!M)return;try{const s=await M.requestTracking();if(!s||!s.enabled)return;if(!S.get('metaReg',0)){S.set('metaReg',1);M.logEvent({name:'fb_mobile_complete_registration',params:{fb_registration_method:'setup'}}).catch(()=>{})}await metaLink(await iapInit())}catch(_){}};
 const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};
 const rcErr=(e,d)=>{if(!e)return d;const u=e.underlyingErrorMessage||(e.userInfo&&(e.userInfo.underlyingErrorMessage||e.userInfo.NSUnderlyingError))||'';const c=e.readableErrorCode||e.code||'';return [e.message||d,u&&String(u)!==e.message?String(u):'',c?'('+c+')':''].filter(Boolean).join(' — ').slice(0,220)};
 const iapActive=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[RC.entitlement]);
