@@ -5463,7 +5463,7 @@ void main(){
   vec3 alb=vec3(.014,.015,.018);
   float dif=dk*.7+df*.25+.2;
   col=alb*dif*ao+env(rf)*(fr*.95+.06)*ao*1.25+vec3(1.)*spk*.75;
-  col+=vec3(1.)*(band*.85+halo*.08);
+  col+=vec3(1.)*(band*.35+halo*.05);
   col=col/(1.+col*.22);
  }
  col=light<.5?col:pow(clamp(col,0.,1.2),vec3(.95));
@@ -5550,7 +5550,7 @@ const drawLogo=(ang,M)=>{const v=vp();gl.bindVertexArray(vao);
  /* 3 composite onto the screen */
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(cprog);gl.viewport(X,Y,Wd,Hd);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
  [[t.s,0,'S'],[t.a,1,'Bl'],[t.d,2,'St']].forEach(([x,i,n])=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,x.tx);gl.uniform1i(CU[n],i)});
- gl.uniform1f(CU.bk,light?.12:.5);gl.uniform1f(CU.sk,light?.0:.55*(1.-cl((M.dis||0)/.15)));gl.uniform1f(CU.ga,0.);gl.uniform1f(CU.tm,M.t);gl.uniform1f(CU.asp,Wd/Hd);gl.uniform1f(CU.light,light?1:0);
+ gl.uniform1f(CU.bk,light?.1:.22);gl.uniform1f(CU.sk,0.);/* no horizontal lens streak */gl.uniform1f(CU.ga,0.);gl.uniform1f(CU.tm,M.t);gl.uniform1f(CU.asp,Wd/Hd);gl.uniform1f(CU.light,light?1:0);
  const k=260/(260-4.6);gl.uniform2f(CU.gp,.5+.5*GLINT[0]*k/hx,.5+.5*(GLINT[1]*k+M.yo)/hy);
  gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)};
 /* dust, prepared ahead of time: points on the logo's front and back faces (object units), plus the wordmark */
