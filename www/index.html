@@ -5379,9 +5379,9 @@ const el=document.createElement('div');el.className='di'+(light?' di-l':'');el.s
 el.innerHTML=`<div class="di-bg"></div><div class="di-grp"><div class="di-stage"><div class="di-sh"></div></div>${opts.welcome?'<div class="di-wl">Welcome to</div>':''}<div class="di-wm">${wmSvg()}</div></div><canvas class="di-gl"></canvas><div class="di-tap">Tap to enter</div>`;
 root.appendChild(el);
 const q=s=>el.querySelector(s),wl=q('.di-wl'),stage=q('.di-stage'),sh=q('.di-sh'),wm=q('.di-wm'),tap=q('.di-tap'),bg=q('.di-bg'),cv=q('.di-gl');
-const dpr=opts.dpr||Math.min(3,window.devicePixelRatio||1);
+const dpr=opts.dpr||Math.min(2,window.devicePixelRatio||1);let sc=1,slowN=0,lastNow=0;/* sc: logo render scale, lowered automatically if frames run long */
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches&&!manual;
-const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:true});
+const gl=cv.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:false,preserveDrawingBuffer:manual,powerPreference:'high-performance',desynchronized:true});
 const cl=x=>Math.max(0,Math.min(1,x)),eo=x=>1-Math.pow(1-x,3),eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
 let ready=false,done=false,tapT=null,tapFrom=0,tapTo=0,lastAng=0,P=null,nP=0;
 const t0=performance.now();
@@ -5432,7 +5432,7 @@ void main(){
  float tn=0.,tf=1e4;{vec3 bmin=vec3(-48.,-42.,-8.),bmax=vec3(48.,42.,8.);vec3 ia=1./rd;vec3 t1=(bmin-ro)*ia,t2=(bmax-ro)*ia;vec3 a=min(t1,t2),b=max(t1,t2);tn=max(max(a.x,a.y),a.z);tf=min(min(b.x,b.y),b.z);}
  if(tf<max(tn,0.)){o=vec4(0);return;}
  float t=max(tn,0.),md=1e9,mt=t;vec2 h;bool hit=false;
- for(int i=0;i<140;i++){vec3 p=ro+rd*t;h=map(p);bool gone=dis>0.&&h.x<.6&&dis>=rel(p.xy);if(h.x<md&&!gone){md=h.x;mt=t;}if(h.x<.003&&!gone){hit=true;break;}t+=gone?max(h.x,.0)+.35:h.x*.9;if(t>tf)break;}
+ for(int i=0;i<110;i++){vec3 p=ro+rd*t;h=map(p);bool gone=dis>0.&&h.x<.6&&dis>=rel(p.xy);if(h.x<md&&!gone){md=h.x;mt=t;}if(h.x<.003&&!gone){hit=true;break;}t+=gone?max(h.x,.0)+.35:h.x*.9;if(t>tf)break;}
  float pw=pxu*1.15; /* world units per pixel */
  if(!hit){float a=1.-smoothstep(0.,pw,md);if(a<.003){o=vec4(0);return;}vec3 p=ro+rd*mt;h=map(p);}
  vec3 p=ro+rd*(hit?t:mt);vec3 n=nrm(p);
@@ -5440,7 +5440,7 @@ void main(){
  mat3 Rt=transpose(R);vec3 nw=Rt*n,vw=Rt*rd;
  vec3 rf=reflect(vw,nw);float nv=clamp(dot(nw,-vw),0.,1.);
  float fr=mix(light>.5?.06:.04,1.,pow(1.-nv,5.));
- float ao=1.;{float s=0.;for(int k=1;k<5;k++){float hh=.5*float(k);s+=(hh-map(p+n*hh).x)/pow(2.,float(k));}ao=clamp(1.-1.4*s,0.,1.);}
+ float ao=1.;{float s=0.;for(int k=1;k<4;k++){float hh=.5*float(k);s+=(hh-map(p+n*hh).x)/pow(2.,float(k));}ao=clamp(1.-1.4*s,0.,1.);}
  vec3 key=normalize(vec3(-.45,.75,.6)),fill=normalize(vec3(.75,.15,.55));
  float dk=max(dot(nw,key),0.),df=max(dot(nw,fill),0.);
  vec3 hv=normalize(key-vw);float spk=pow(max(dot(nw,hv),0.),90.);
@@ -5517,6 +5517,7 @@ const init=async()=>{if(!gl)throw new Error('no webgl2');size();
  prog=mk(VS,FS);pprog=mk(PVS,PFS);qprog=mk(VS,QFS);bprog=mk(VS,BFS);cprog=mk(VS,CFS);fext=gl.getExtension('EXT_color_buffer_float');
  vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
  ['R','half_','light','pxu','swp','yo','swA','dis'].forEach(k=>U[k]=gl.getUniformLocation(prog,k));['S','px','thr'].forEach(k=>QU[k]=gl.getUniformLocation(qprog,k));['S','dir'].forEach(k=>BU[k]=gl.getUniformLocation(bprog,k));['S','Bl','St','bk','sk','ga','tm','asp','gp','light'].forEach(k=>CU[k]=gl.getUniformLocation(cprog,k));['uT','uS','uD','uTap','uOff','uSpin','uUW','uCen'].forEach(k=>PU[k]=gl.getUniformLocation(pprog,k));
+ try{building=true;await buildDust()}catch(e){console.warn('dust',e)}
  ready=true};
 /* logo viewport: the stage box, padded so the turning logo never clips */
 const vp=()=>{const r=stage.getBoundingClientRect(),padX=r.width*.16,padY=r.height*.16;return{x:r.left-padX,y:r.top-padY,w:r.width+2*padX,h:r.height+2*padY,uw:VB[2]/r.width}};
@@ -5533,15 +5534,15 @@ const targets=(W,H)=>{if(T&&T.W===W&&T.H===H)return T;if(T)[T.s,T.a,T.b,T.c,T.d]
 const pass=(pr,src,dst,set)=>{gl.useProgram(pr);gl.bindFramebuffer(gl.FRAMEBUFFER,dst.fb);gl.viewport(0,0,dst.w,dst.h);gl.disable(gl.BLEND);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,src.tx);set();gl.drawArrays(gl.TRIANGLES,0,3)};
 const GLINT=[25.6,29];/* top-right of the D, where the sweep leaves */
 const drawLogo=(ang,M)=>{const v=vp();gl.bindVertexArray(vao);
- const X=Math.round(v.x*dpr),Y=Math.round((innerHeight-v.y-v.h)*dpr),Wd=Math.round(v.w*dpr),Hd=Math.round(v.h*dpr);const t=targets(Wd,Hd);
+ const X=Math.round(v.x*dpr),Y=Math.round((innerHeight-v.y-v.h)*dpr),Wd=Math.round(v.w*dpr),Hd=Math.round(v.h*dpr),Ws=Math.round(Wd*sc),Hs=Math.round(Hd*sc);const t=targets(Ws,Hs);
  /* 1 scene */
- gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,t.s.fb);gl.viewport(0,0,Wd,Hd);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
+ gl.useProgram(prog);gl.bindFramebuffer(gl.FRAMEBUFFER,t.s.fb);gl.viewport(0,0,Ws,Hs);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
  gl.uniformMatrix3fv(U.R,false,rotM(-ang*Math.PI/180,-M.tilt*Math.PI/180));
- const hx=v.w*v.uw/2,hy=v.h*v.uw/2;gl.uniform2f(U.half_,hx,hy);gl.uniform1f(U.light,light?1:0);gl.uniform1f(U.pxu,v.uw/dpr);gl.uniform1f(U.swp,M.sweep);gl.uniform1f(U.swA,M.swA);gl.uniform1f(U.yo,M.yo);gl.uniform1f(U.dis,M.dis||0);
+ const hx=v.w*v.uw/2,hy=v.h*v.uw/2;gl.uniform2f(U.half_,hx,hy);gl.uniform1f(U.light,light?1:0);gl.uniform1f(U.pxu,v.uw/(dpr*sc));gl.uniform1f(U.swp,M.sweep);gl.uniform1f(U.swA,M.swA);gl.uniform1f(U.yo,M.yo);gl.uniform1f(U.dis,M.dis||0);
  gl.drawArrays(gl.TRIANGLES,0,3);
  /* 2 bloom + horizontal glare */
- pass(qprog,t.s,t.a,()=>{gl.uniform1i(QU.S,0);gl.uniform2f(QU.px,1/Wd,1/Hd);gl.uniform1f(QU.thr,light?.55:1.02)});
- pass(qprog,t.s,t.c,()=>{gl.uniform1i(QU.S,0);gl.uniform2f(QU.px,1/Wd,1/Hd);gl.uniform1f(QU.thr,light?.7:1.3)});
+ pass(qprog,t.s,t.a,()=>{gl.uniform1i(QU.S,0);gl.uniform2f(QU.px,1/Ws,1/Hs);gl.uniform1f(QU.thr,light?.55:1.02)});
+ pass(qprog,t.s,t.c,()=>{gl.uniform1i(QU.S,0);gl.uniform2f(QU.px,1/Ws,1/Hs);gl.uniform1f(QU.thr,light?.7:1.3)});
  const qw=t.a.w,qh=t.a.h;
  pass(bprog,t.a,t.b,()=>{gl.uniform1i(BU.S,0);gl.uniform2f(BU.dir,1.2/qw,0)});pass(bprog,t.b,t.a,()=>{gl.uniform1i(BU.S,0);gl.uniform2f(BU.dir,0,1.2/qh)});
  pass(bprog,t.a,t.b,()=>{gl.uniform1i(BU.S,0);gl.uniform2f(BU.dir,3/qw,0)});pass(bprog,t.b,t.a,()=>{gl.uniform1i(BU.S,0);gl.uniform2f(BU.dir,0,3/qh)});
@@ -5603,7 +5604,7 @@ el.addEventListener('click',()=>go());el.addEventListener('keydown',e=>{if(e.key
 const fail=()=>{/* no WebGL2: flat logo, tap fades */cv.remove();stage.insertAdjacentHTML('afterbegin',`<svg viewBox="${VB.join(' ')}" style="position:absolute;inset:0;width:100%;height:100%"><defs><mask id="fbm" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect x="-30" y="-10" width="130" height="120" fill="#fff"/><g fill="#000">${BB}</g></mask></defs><g transform="${SK}"><path d="${DP}" fill="${wfill}" fill-rule="evenodd" mask="url(#fbm)"/><g fill="${wfill}">${BAR}</g></g></svg>`);
  el.addEventListener('click',()=>{el.style.transition='opacity .5s';el.style.opacity='0';try{opts.onTap&&opts.onTap()}catch(_){};setTimeout(()=>{el.remove();opts.onDone&&opts.onDone()},520)},{once:true})};
 init().then(()=>{if(manual){window.__diDraw=t=>frame(t);window.__diTap=t=>go(t);window.__diReady=()=>ready;window.__diDust=()=>P_ready;return}
- const loop=()=>{if(done)return;frame((performance.now()-t0)/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}).catch(e=>{console.warn('intro3d',e);fail();if(manual)window.__diReady=()=>true});
+ const loop=()=>{if(done)return;const now=performance.now();if(lastNow){const dt=now-lastNow;if(dt>20&&dt<200)slowN++;else slowN=Math.max(0,slowN-.5);if(slowN>6&&sc>.6){sc=Math.round(sc*.8*100)/100;slowN=0}}lastNow=now;frame((now-t0)/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}).catch(e=>{console.warn('intro3d',e);fail();if(manual)window.__diReady=()=>true});
 addEventListener('resize',()=>{if(!done&&gl)size()});
 return el};
 /* launch: the 3D logo waits for a tap, then breaks into dust and the app shows */
