@@ -3179,7 +3179,7 @@ window.DIALED_CONFIG=Object.assign({
   termsUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#terms',               /* hosted terms of use */
   instacartApi:'',           /* optional: the cart worker URL once Instacart approves your key */
   appStoreId:'6840281993',
-  appleOfferCodes:['DIALEDFRIENDS'],   /* Apple custom offer codes people can type in the app's code boxes */             /* App Store Connect > App Information > Apple ID (numbers only) */
+  appleOfferCodes:['DIALEDFRIENDS1Y','DIALEDFRIENDS'],   /* Apple custom offer codes people can type in the app's code boxes */             /* App Store Connect > App Information > Apple ID (numbers only) */
   appStoreUrl:'https://apps.apple.com/app/id6840281993',            /* your App Store link, used when people share their friend code */
   friendOfferYearly:'FRIEND20Y',      /* App Store offer code: 20% off the first year (custom code, e.g. FRIEND20Y) */
   friendOfferMonthly:'FRIEND20M',     /* App Store offer code: 20% off the first month (e.g. FRIEND20M) */
@@ -5841,7 +5841,7 @@ try{const off=await P.getOfferings();const pk=plan==='yearly'?off.current.annual
 if(!opt){toast('The friend discount isn’t set up in the store yet');return 'error'}
 const r=await P.purchaseSubscriptionOption({subscriptionOption:opt});if(iapActive(r&&r.customerInfo)){S.set('membership',{plan,at:today,store:true});return 'ok'}return 'cancel'}
 catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message))))return 'cancel';toast('Purchase didn’t go through. Try again');return 'error'}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapSync().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)party('Free month unlocked','DIALED Premium is yours for a month. Time to get after it.');else if(onb)party('Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.')})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapSync().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)(/1Y$/.test(ofc)?party('Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.'):party('Free month unlocked','DIALED Premium is yours for a month. Time to get after it.'));else if(onb)party('Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.')})}});
 /* Apple offer codes typed in the app: open Apple's own redeem sheet with the code filled in */
 const isAppleOffer=v=>((window.DIALED_CONFIG||{}).appleOfferCodes||[]).includes(v);
 const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/redeem?ctx=offercodes&id=${C.appStoreId}&code=${encodeURIComponent(v)}`;
