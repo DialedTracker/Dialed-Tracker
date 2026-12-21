@@ -4745,7 +4745,7 @@ function skinReveal3D(k,opts){
   else A(cv,[{transform:'scale(1)',opacity:1},{transform:'scale(.8)',opacity:0}],TL.fly0,.8,EIO,{fill:'forwards'});
   if(opts.manual)anims.forEach(a=>{a.pause();a.currentTime=ms(tNow)})});
  /* the app turns over to the new skin while it is still dark behind the finished logo, so the old colour is never seen again */
- at(TL.hit+.4,()=>{applyNow();hideHdr(true)});
+ at(TL.form1-.05,()=>{applyNow();hideHdr(true)});
  at(TL.fly1-.02,()=>{wave()});
  /* the whole app turns over to the new material: a circle of it spreads out from the header mark */
  /* landing: the logo settles into the header with a soft ring of the new material */
