@@ -4580,7 +4580,7 @@ struct M{vec3 c;float metal,rough,brush,gem,carbon;};
 vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  vec3 wn=uRot*n;vec2 q=op.xy;float face=ss(.85,.97,abs(n.z));
  /* the transformation front, travelling diagonally with an organic edge */
- vec2 dv=normalize(vec2(1.,.42));float front=mix(-1.45,1.45,uT);
+ vec2 dv=normalize(vec2(1.,.42));float front=mix(-1.95,1.75,uT);
  float s=dot(q,dv)+(fbm(q*3.2+uTime*.25)-.5)*.34-front;float mN=ss(.014,-.014,s),bh=max(-s,0.);
  float em=0.;vec3 emc=vec3(0);vec3 pert=vec3(0);float rAdd=0.,flash=0.;
  if(uStyle==0||uStyle==1){/* hot metal: glows where it has just formed, cools to polish */
@@ -4599,6 +4599,8 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  else{/* crystal growth: facets seed and grow across the surface */
   vec3 v=facet(q*3.6);vec2 cc=vec2(v.x*.5/3.6,v.y/3.6);float sc=dot(cc,dv)+(h1(v.xy)-.5)*.35-front;mN=ss(.02,-.02,sc);bh=max(-sc,0.);
   flash=exp(-bh*12.)*mN*1.2;}
+ /* nothing of the new material shows before the transformation begins */
+ mN*=ss(0.,.04,uT);flash*=ss(0.,.04,uT);em*=ss(0.,.04,uT);emc*=ss(0.,.04,uT);
  M a=M(uMA.rgb,uMA.a,uPA.x,uPA.y,uPA.z,uPA.w),b=M(uMB.rgb,uMB.a,uPB.x,uPB.y,uPB.z,uPB.w);
  M m=M(mix(a.c,b.c,mN),mix(a.metal,b.metal,mN),mix(a.rough,b.rough,mN)+rAdd,mix(a.brush,b.brush,mN),mix(a.gem,b.gem,mN),mix(a.carbon,b.carbon,mN));
  float fb=1.;if(m.gem>.01){vec3 v=facet(q*3.6);pert.xy+=(h2(v.xy+3.)-.5)*.34*face*min(m.gem,1.);fb=mix(1.,.45+1.1*h1(v.xy+7.),face);}
@@ -4626,7 +4628,7 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
   vec3 dif=m.metal>.5?vec3(0):m.c*(env(N,1.)*.55+ndl*sh*uLight*1.1)*(1.-F);
   col=(spec+dif)*ao;}
  col*=mix(1.,.7+.3*sh,.6);if(uStyle<=1)col*=1.-ss(0.,.6,em)*.88;
- col+=emc*(1.-em*.15)+flash*uLight*vec3(1.,.98,.95)*1.4;
+ col+=emc*(1.-em*.15)+flash*uLight*mix(vec3(1.,.98,.95),b.c,.65)*(uStyle==4?.8:1.4);
  /* sparks riding the front: a handful, not a shower */
  vec2 sg=floor(q*95.+vec2(0.,uTime*3.));float sp=step(.988,h1(sg))*exp(-abs(s)*55.)*(.5+.5*sin(uTime*30.+h1(sg)*40.));
  col+=sp*(uStyle<=1?vec3(1.,.7,.35):vec3(.95,.97,1.))*3.*face*step(uT,.995);
