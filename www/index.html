@@ -2127,10 +2127,10 @@ html:not(#_):not(#su) body .su-words p{margin:14px 0 0;font-family:-apple-system
 .s3-cv{position:absolute;opacity:0;will-change:transform,opacity;transform-origin:50% 50%;pointer-events:none}
 .s3-words{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
 .s3-words>*{opacity:0;will-change:transform,opacity}
-html:not(#_):not(#s3) body .s3-words small{display:block;font:800 15px/1 var(--dsp)!important;letter-spacing:.2em;color:#fff!important;-webkit-text-fill-color:#fff!important;text-transform:uppercase!important;font-style:normal!important;margin:0 0 14px}
+html:not(#_):not(#s3) body .s3-words small{display:block;font:900 17px/1 var(--dsp)!important;letter-spacing:.18em;-webkit-text-stroke:.6px #fff;color:#fff!important;-webkit-text-fill-color:#fff!important;text-transform:uppercase!important;font-style:normal!important;margin:0 0 14px}
 html:not(#_):not(#s3) body .s3-words h2{margin:0;font:800 clamp(32px,9.6vw,46px)/1.04 -apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:.05em!important;font-style:normal!important;text-transform:none!important;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;}
 .s3-nm{will-change:transform,opacity,clip-path}
-html:not(#_):not(#s3) body .s3-words p{margin:12px 0 0;font:800 28px/1.1 var(--dsp)!important;letter-spacing:-.01em;color:#fff!important;-webkit-text-fill-color:#fff!important;font-style:normal!important;text-transform:none!important}
+html:not(#_):not(#s3) body .s3-words p{margin:12px 0 0;font:800 28px/1.1 var(--dsp)!important;letter-spacing:.02em;text-transform:uppercase!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-style:normal!important;text-transform:none!important}
 .s3.s3-gone{transition:opacity .4s ease;opacity:0}
 .s3-wave{position:fixed!important;z-index:10051;pointer-events:none}
 html.vt-skin::view-transition-old(root),html.vt-skin::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -4687,7 +4687,7 @@ function skinReveal3D(k,opts){
  const mA=su3Mat(from),mB=su3Mat(k),style=mB.style;window.__su3last={style,mA,mB};
  const o=document.createElement('div');o.className='s3';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);
  o.innerHTML=`<div class="s3-blur"></div><div class="s3-dim"></div>
- <div class="s3-words"><small>Level ${lvlNow}</small><div class="s3-nm"><h2>${k.name.toUpperCase()}</h2></div><p>Dialed.</p></div><button class="su-skip" type="button">Skip</button>`;
+ <div class="s3-words"><small>Level ${lvlNow}</small><div class="s3-nm"><h2>${k.name.toUpperCase()}</h2></div><p>DIALED.</p></div><button class="su-skip" type="button">Skip</button>`;
  document.body.appendChild(o);
  const q=s=>o.querySelector(s),cv=(SU3.cv&&!SU3.cv.isConnected?SU3.cv:document.createElement('canvas')),words=q('.s3-words'),wl=[...words.children],h2=q('h2');
  h2.style.backgroundImage=lg('180deg',k.t||k.m,k.t?null:metalPos(k));
