@@ -2120,6 +2120,20 @@ html:not(#_):not(#su) body .su-words p{margin:14px 0 0;font-family:-apple-system
 .sv2 .sv-edge{background:linear-gradient(90deg,rgba(255,255,255,0) 78%,rgba(255,255,255,.25) 90%,rgba(255,255,255,.95) 98.5%,rgba(255,255,255,0) 100%)}
 .sv2 .sv-sweep{background:linear-gradient(105deg,rgba(255,255,255,0) 44%,rgba(255,255,255,.35) 48%,rgba(255,255,255,1) 50%,rgba(255,255,255,.35) 52%,rgba(255,255,255,0) 56%)}
 .sv2.su-rm .sv-rv,.sv2.su-rm .sv-rvi{transform:none}
+/* cinematic 3D skin unlock */
+.s3{position:fixed;inset:0;z-index:10050;color:#fff;-webkit-user-select:none;user-select:none;overflow:hidden}
+.s3-blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(18px) saturate(.6);backdrop-filter:blur(18px) saturate(.6);opacity:0}
+.s3-dim{position:absolute;inset:0;background:radial-gradient(120% 75% at 50% 40%,rgba(4,4,6,.94),rgba(0,0,0,.985));opacity:0}
+.s3-cv{position:absolute;opacity:0;will-change:transform,opacity;transform-origin:50% 50%;pointer-events:none}
+.s3-words{position:absolute;left:0;right:0;text-align:center;pointer-events:none}
+.s3-words>*{opacity:0;will-change:transform,opacity}
+html:not(#_):not(#s3) body .s3-words small{display:block;font:700 12.5px/1 -apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:.32em;color:rgba(255,255,255,.6)!important;-webkit-text-fill-color:rgba(255,255,255,.6)!important;text-transform:uppercase!important;font-style:normal!important;margin:0 0 14px}
+html:not(#_):not(#s3) body .s3-words h2{margin:0;font:800 clamp(32px,9.6vw,46px)/1.04 -apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:.05em!important;font-style:normal!important;text-transform:none!important;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent!important;}
+.s3-nm{will-change:transform,opacity,clip-path}
+html:not(#_):not(#s3) body .s3-words p{margin:14px 0 0;font:600 16px/1.2 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:-.01em;color:rgba(255,255,255,.5)!important;-webkit-text-fill-color:rgba(255,255,255,.5)!important;font-style:normal!important;text-transform:none!important}
+.s3.s3-gone{transition:opacity .4s ease;opacity:0}
+.s3-wave{position:fixed!important;z-index:10051;pointer-events:none}
+html.vt-skin::view-transition-old(root),html.vt-skin::view-transition-new(root){animation:none;mix-blend-mode:normal}
 /* soft coloured glow behind the logo (a still radial gradient, so it costs nothing per frame) */
 
 /* ===== Welcome tour ===== */
@@ -4468,7 +4482,304 @@ const suSound=(k)=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.w
 const ease={out:t=>1-Math.pow(1-t,3),inout:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,spring:t=>{const c=1-Math.exp(-6.5*t)*Math.cos(9*t);return Math.min(1.04,c)}};
 const clamp01=x=>Math.max(0,Math.min(1,x));
 let suBusy=false;
-function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
+/* ===== Skin unlock, cinematic 3D (WebGL2) =====
+   The logo is real 3D: its exact outline is turned into a distance field once, then ray-marched as a
+   machined solid (flat faces, 45° chamfered edges) and lit with a studio environment and physically based
+   metal / gem shading. DOM layers (dim, blur, words, the trip home) run on the compositor via WAAPI.
+   Falls back to the 2D reveal when WebGL2 is missing or reduced motion is on. */
+const SU3={sdf:null,busy:null};
+const su3Lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255].map(v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4)})};
+/* material + transformation style per skin. style: 0 heat-cooling, 1 molten, 2 liquid-crystallize, 3 machined assembly, 4 crystal growth */
+const SU3_MAT={
+ none:{c:'#F1F1F3',metal:0,rough:.3,brush:0,gem:0,carbon:0},
+ carbon:{c:'#1B1D22',metal:0,rough:.2,brush:0,gem:0,carbon:1,style:3},
+ bronze:{c:'#D49560',metal:1,rough:.27,brush:0,gem:0,carbon:0,style:0},
+ copper:{c:'#E99671',metal:1,rough:.19,brush:0,gem:0,carbon:0,style:0},
+ silver:{c:'#E9E6E1',metal:1,rough:.2,brush:1,gem:0,carbon:0,style:2},
+ rosegold:{c:'#F3BCAA',metal:1,rough:.18,brush:0,gem:0,carbon:0,style:0},
+ gold:{c:'#F8C662',metal:1,rough:.14,brush:0,gem:0,carbon:0,style:1},
+ emerald:{c:'#18B36B',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
+ platinum:{c:'#D9DDE2',metal:1,rough:.13,brush:.55,gem:0,carbon:0,style:3},
+ sapphire:{c:'#2E5EE0',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
+ chrome:{c:'#F4F6F9',metal:1,rough:.03,brush:0,gem:0,carbon:0,style:2},
+ ruby:{c:'#D9213F',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
+ titanium:{c:'#4A4E57',metal:1,rough:.26,brush:1,gem:0,carbon:0,style:3},
+ diamond:{c:'#F2F0FF',metal:0,rough:.01,brush:0,gem:1.6,carbon:0,style:4}
+};
+const su3Mat=k=>Object.assign({style:2},SU3_MAT[k&&k.id]||(k?{c:k.m[2],metal:1,rough:.2,brush:0,gem:0,carbon:0,style:2}:SU3_MAT.none));
+/* the logo's outline as a signed distance field: 8 px per logo unit, with room around it */
+const SU3_GRID={x0:-27.9,y0:0,w:112,h:100,ppu:8};
+function su3BuildSDF(){if(SU3.sdf)return Promise.resolve(SU3.sdf);if(SU3.busy)return SU3.busy;
+ const G=SU3_GRID,W=G.w*G.ppu,H=G.h*G.ppu;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${G.x0} ${G.y0} ${G.w} ${G.h}" width="${W}" height="${H}"><defs>${LOGO_MARK('m')}</defs><g mask="url(#mlg)"><rect x="-40" y="-20" width="160" height="160" fill="#fff"/></g></svg>`;
+ SU3.busy=new Promise((res,rej)=>{const im=new Image();im.onload=()=>{try{
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(im,0,0,W,H);
+  const a=cx.getImageData(0,0,W,H).data,N=W*H,inside=new Uint8Array(N);let x0=W,x1=0,y0=H,y1=0;
+  for(let i=0;i<N;i++){if(a[i*4+3]>127){inside[i]=1;const x=i%W,y=(i/W)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  const INF=1e20,edt=(f)=>{/* Felzenszwalb squared EDT, in place */const n=Math.max(W,H),d=new Float64Array(n),v=new Int32Array(n),z=new Float64Array(n+1),g=new Float64Array(n);
+   const pass=(len,get,set)=>{for(let q=0;q<len;q++)g[q]=get(q);let k=0;v[0]=0;z[0]=-INF;z[1]=INF;
+    for(let q=1;q<len;q++){let s=((g[q]+q*q)-(g[v[k]]+v[k]*v[k]))/(2*q-2*v[k]);while(s<=z[k]){k--;s=((g[q]+q*q)-(g[v[k]]+v[k]*v[k]))/(2*q-2*v[k])}k++;v[k]=q;z[k]=s;z[k+1]=INF}
+    k=0;for(let q=0;q<len;q++){while(z[k+1]<q)k++;d[q]=(q-v[k])*(q-v[k])+g[v[k]]}for(let q=0;q<len;q++)set(q,d[q])};
+   for(let x=0;x<W;x++)pass(H,y=>f[y*W+x],(y,val)=>{f[y*W+x]=val});
+   for(let y=0;y<H;y++)pass(W,x=>f[y*W+x],(x,val)=>{f[y*W+x]=val});return f};
+  const fo=new Float64Array(N),fi=new Float64Array(N);for(let i=0;i<N;i++){fo[i]=inside[i]?0:INF;fi[i]=inside[i]?INF:0}
+  edt(fo);edt(fi);
+  const bw=x1-x0+1,wpp=2/bw;/* world units per pixel: the logo is 2 units wide */
+  let sd=new Float32Array(N);for(let i=0;i<N;i++)sd[i]=(inside[i]?-(Math.sqrt(fi[i])-.5):(Math.sqrt(fo[i])-.5))*wpp;
+  /* light smoothing removes the stair-steps a raster outline leaves on the bevels */
+  for(let p=0;p<5;p++){const t=new Float32Array(N);for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;const l=sd[y*W+Math.max(0,x-1)],r=sd[y*W+Math.min(W-1,x+1)],u=sd[Math.max(0,y-1)*W+x],dn=sd[Math.min(H-1,y+1)*W+x];t[i]=sd[i]*.5+(l+r+u+dn)*.125}sd=t}
+  const cxp=(x0+x1+1)/2,cyp=(y0+y1+1)/2;
+  SU3.sdf={W,H,data:sd,wpp,cx:cxp,cy:cyp,halfH:(y1-y0+1)/2*wpp,
+   /* the logo's centre and width in logo units, to aim the trip home at the header mark */
+   ux:G.x0+cxp/G.ppu,uy:G.y0+cyp/G.ppu,uw:bw/G.ppu};res(SU3.sdf)}catch(e){rej(e)}};im.onerror=rej;
+  im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});return SU3.busy}
+
+const SU3_VS=`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`;
+const SU3_FS=`#version 300 es
+precision highp float;
+uniform sampler2D uSdf;uniform vec2 uRes,uTex,uC;uniform float uWpp,uHalfH;
+uniform float uTime,uCam,uLight,uT,uBurst,uPulse,uStrip,uEnvRot,uHalo,uExp;
+uniform mat3 uRot;uniform vec3 uPos,uGlow;
+uniform vec4 uMA,uMB,uPA,uPB;uniform int uStyle;
+out vec4 o;
+float ss(float a,float b,float x){return a<b?smoothstep(a,b,x):1.-smoothstep(b,a,x);}
+const float HZ=.085,CH=.038,FOV=.52;
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+vec2 h2(vec2 p){return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+17.1;a*=.5;}return s;}
+vec3 vor(vec2 p){vec2 i=floor(p),f=fract(p);float d1=9.,d2=9.;vec2 id=vec2(0);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 g=vec2(x,y),c=g+h2(i+g)*.85;float d=length(c-f);if(d<d1){d2=d1;d1=d;id=i+g;}else if(d<d2)d2=d;}return vec3(id,d2-d1);}
+float sdf2(vec2 q){vec2 px=vec2(q.x/uWpp+uC.x,uC.y-q.y/uWpp);vec2 uv=px/uTex;
+ if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.)return length(max(abs(q)-vec2(1.05,uHalfH+.05),0.))+.05;
+ return texture(uSdf,uv).r;}
+float map(vec3 p){float d=sdf2(p.xy),z=abs(p.z)-HZ;return max(max(d,z),(d+z+CH)*.7071)-.004;}
+vec3 nrm(vec3 p){vec2 e=vec2(.0035,-.0035);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
+/* studio: dark room, large softbox overhead, warm strip left, cool strip that sweeps in from the right, faint front fill */
+vec3 env(vec3 d,float r){d.xz=r2(uEnvRot)*d.xz;float s=.035+r*.9;
+ vec3 c=vec3(.006,.006,.008)*(1.+d.y);
+ c+=vec3(1.,.98,.95)*2.6*ss(.52-s,.52+s,d.y)*ss(.95+s,.45-s*.5,abs(d.x));
+ c+=vec3(1.,.9,.78)*2.2*exp(-pow((d.x+.78)/(.05+s),2.))*ss(-.55,.1,d.y)*ss(.95,.45,d.y);
+ c+=vec3(.78,.88,1.)*2.4*exp(-pow((d.x-uStrip)/(.04+s),2.))*ss(-.7,0.,d.y)*ss(.9,.35,d.y);
+ c+=vec3(.9,.92,1.)*.35*ss(.55-s,1.,d.z);
+ c+=vec3(.12,.1,.09)*ss(-.05,-.8,d.y);
+ return c*uLight;}
+vec3 bb(float t){return vec3(.9,.12,.02)*pow(t,1.2)+vec3(.1,.25,.04)*pow(t,3.)+vec3(0.,.08,.04)*pow(t,8.);}
+struct M{vec3 c;float metal,rough,brush,gem,carbon;};
+vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
+ vec3 wn=uRot*n;vec2 q=op.xy;float face=ss(.85,.97,abs(n.z));
+ /* the transformation front, travelling diagonally with an organic edge */
+ vec2 dv=normalize(vec2(1.,.42));float front=mix(-1.45,1.45,uT);
+ float s=dot(q,dv)+(fbm(q*3.2+uTime*.25)-.5)*.34-front;float mN=ss(.014,-.014,s),bh=max(-s,0.);
+ float em=0.;vec3 emc=vec3(0);vec3 pert=vec3(0);float rAdd=0.,flash=0.;
+ if(uStyle==0||uStyle==1){/* hot metal: glows where it has just formed, cools to polish */
+  float k=uStyle==0?1.7:1.3;float t=exp(-bh*k)*mN*(1.-ss(.985,1.,uT)*.0);
+  if(uStyle==1)t*=.7+.6*fbm(q*4.-vec2(uTime*.5,uTime*.18));
+  em=t;emc=bb(t)*(uStyle==1?vec3(1.,1.3,1.2):vec3(1.))*3.2;rAdd=t*.5;
+  vec2 g=vec2(fbm(q*9.+uTime*.7)-fbm(q*9.+vec2(.02,0)+uTime*.7),fbm(q*9.+uTime*.7)-fbm(q*9.+vec2(0,.02)+uTime*.7));pert.xy+=g*t*(uStyle==1?5.:2.)*face;}
+ else if(uStyle==2){/* liquid metal that ripples, then crystallises, then settles mirror smooth */
+  float liq=exp(-bh*9.)*mN;vec2 g=vec2(vn(q*14.+uTime*2.)-.5,vn(q*14.+31.-uTime*2.)-.5);pert.xy+=g*liq*.55*face;
+  vec3 v=vor(q*9.);float cr=exp(-pow((bh-.32)/.13,2.))*mN;pert.xy+=(h2(v.xy)-.5)*cr*.42*face;flash=cr*ss(.08,0.,v.z)*.6;
+  em=exp(-abs(s)*38.)*.5;emc=vec3(.85,.92,1.)*em*2.;}
+ else if(uStyle==3){/* machined panels lock in one by one, seams flash as they seat */
+  vec2 cs=vec2(.105);vec2 ci=floor(q/cs),cf=fract(q/cs);float sc=dot((ci+.5)*cs,dv)+(h1(ci)-.5)*.3-front;
+  mN=ss(.02,-.02,sc);bh=max(-sc,0.);float seam=1.-ss(0.,.07,min(min(cf.x,1.-cf.x),min(cf.y,1.-cf.y)));
+  float hot=exp(-bh*7.)*mN;em=seam*hot;emc=vec3(.8,.9,1.)*em*2.6;flash=hot*.35*face;}
+ else{/* crystal growth: facets seed and grow across the surface */
+  vec3 v=vor(q*7.5);vec2 cc=v.xy/7.5;float sc=dot(cc,dv)+(h1(v.xy)-.5)*.35-front;mN=ss(.02,-.02,sc);bh=max(-sc,0.);
+  flash=exp(-bh*12.)*mN*1.2;}
+ M a=M(uMA.rgb,uMA.a,uPA.x,uPA.y,uPA.z,uPA.w),b=M(uMB.rgb,uMB.a,uPB.x,uPB.y,uPB.z,uPB.w);
+ M m=M(mix(a.c,b.c,mN),mix(a.metal,b.metal,mN),mix(a.rough,b.rough,mN)+rAdd,mix(a.brush,b.brush,mN),mix(a.gem,b.gem,mN),mix(a.carbon,b.carbon,mN));
+ if(m.gem>.01){vec3 v=vor(q*7.5);pert.xy+=(h2(v.xy+3.)-.5)*.55*face*min(m.gem,1.);}
+ vec3 N=normalize(wn+uRot*pert);vec3 V=-rd;float ndv=max(dot(N,V),0.);
+ vec3 R=reflect(rd,N);if(m.brush>0.){R.x+=(h1(vec2(floor(op.y*700.),0.))-.5)*.05*m.brush*face;R=normalize(R);}
+ vec3 Lw=normalize(vec3(-.45,.8,.55));Lw.xz=r2(uEnvRot)*Lw.xz;vec3 Hh=normalize(Lw+V);
+ float ndl=max(dot(N,Lw),0.),ndh=max(dot(N,Hh),0.);float al=max(m.rough*m.rough,.002);float D=al*al/(3.1416*pow(ndh*ndh*(al*al-1.)+1.,2.));
+ /* soft shadow from the key light, inside the object's own space */
+ vec3 Lo=transpose(uRot)*Lw;float sh=1.,t=.02;for(int i=0;i<14;i++){float h=map(op+n*.004+Lo*t);sh=min(sh,10.*h/t);t+=clamp(h,.015,.12);if(sh<.02||t>1.2)break;}sh=clamp(sh,0.,1.);
+ float ao=clamp(map(op+n*.05)/.05,0.,1.)*.45+.55;
+ vec3 col;
+ if(m.gem>.01){float F=.17+.83*pow(1.-ndv,5.);vec3 tint=m.c;float g=min(m.gem,1.),disp=.012*m.gem;
+  vec3 T=refract(rd,N,1./2.4);vec3 rr=vec3(env(normalize(T+vec3(disp,0,0)),.05).r,env(T,.05).g,env(normalize(T-vec3(disp,0,0)),.05).b);
+  vec3 T2=reflect(T,normalize(N+vec3(.3,-.2,0)));vec3 inner=(rr*1.9+env(T2,.08)*.9)*tint+tint*.07*uLight;
+  float spark=(pow(max(dot(reflect(-Lw,N),V),0.),70.)*7.+pow(max(dot(reflect(-normalize(vec3(.85,.2,.5)),N),V),0.),110.)*5.)*face;
+  col=mix(inner,env(R,.02),F)+spark*uLight*sh;col=mix(m.c*.2*uLight,col,g);}
+ else if(m.carbon>.01){float w=step(.5,fract((op.x+op.y)*22.))*.5+step(.5,fract((op.x-op.y)*22.))*.5;vec3 base=mix(vec3(.025),vec3(.07),w);
+  float F=.04+.96*pow(1.-ndv,5.);col=base*(env(N,1.)*.5+ndl*sh*uLight*1.2)+env(R,.02)*F+D*F*sh*uLight*.8;}
+ else{vec3 F0=m.metal>.5?m.c:vec3(.04);vec3 F=F0+(1.-F0)*pow(1.-ndv,5.);
+  vec3 spec=env(R,m.rough)*F*(1.-m.rough*.45)+D*F*ndl*sh*uLight*.9;
+  vec3 dif=m.metal>.5?vec3(0):m.c*(env(N,1.)*.55+ndl*sh*uLight*1.1)*(1.-F);
+  col=(spec+dif)*ao;}
+ col*=mix(1.,.7+.3*sh,.6);if(uStyle<=1)col*=1.-ss(0.,.6,em)*.88;
+ col+=emc*(1.-em*.15)+flash*uLight*vec3(1.,.98,.95)*1.4;
+ /* sparks riding the front: a handful, not a shower */
+ vec2 sg=floor(q*95.+vec2(0.,uTime*3.));float sp=step(.988,h1(sg))*exp(-abs(s)*55.)*(.5+.5*sin(uTime*30.+h1(sg)*40.));
+ col+=sp*(uStyle<=1?vec3(1.,.7,.35):vec3(.95,.97,1.))*3.*face*step(uT,.995);
+ /* the energy pulse as the new metal completes: a controlled rim of light */
+ col+=uGlow*pow(1.-ndv,3.)*uPulse*2.2;
+ return col;}
+vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
+void main(){vec2 sp=(gl_FragCoord.xy*2.-uRes)/uRes.y;float tf=tan(FOV*.5);
+ vec3 ro=vec3(0,0,uCam),rd=normalize(vec3(sp*tf,-1.));
+ /* background: the soft halo and the light burst behind the logo */
+ float r=length(sp*vec2(.85,1.)-vec2(uPos.x,uPos.y)/uCam*1.9);
+ vec3 bg=uGlow*(uHalo*.14/(1.+r*r*7.)+uBurst*(.7/(1.+r*r*16.)+.45*exp(-sp.y*sp.y*700.)*exp(-sp.x*sp.x*.9)));
+ vec3 rot=transpose(uRot)*(ro-uPos),rdo=transpose(uRot)*rd;
+ vec3 bx=vec3(1.07,uHalfH+.07,HZ+.02);vec3 iv=1./rdo,t0=(-bx-rot)*iv,t1=(bx-rot)*iv,tn=min(t0,t1),tx=max(t0,t1);
+ float ta=max(max(tn.x,tn.y),tn.z),tb=min(min(tx.x,tx.y),tx.z);
+ vec4 res=vec4(bg,max(bg.r,max(bg.g,bg.b)));
+ if(tb>max(ta,0.)){float t=max(ta,0.),md=1e9,mt=0.;bool hit=false;float pw=2.*tf/uRes.y;
+  for(int i=0;i<90;i++){vec3 p=rot+rdo*t;float d=map(p);
+   if(d<.0006*t){hit=true;break;}if(d<pw*t*1.5&&d<md){md=d;mt=t;}t+=d*.92;if(t>tb)break;}
+  if(hit){vec3 p=rot+rdo*t;vec3 c=shade(p,nrm(p),rd,ro+rd*t);res=vec4(c,1.);}
+  else if(mt>0.&&md<pw*mt*1.5){vec3 p=rot+rdo*mt;float cov=1.-md/(pw*mt*1.5);vec3 c=shade(p,nrm(p),rd,ro+rd*mt);res=vec4(mix(res.rgb,c,cov),max(res.a,cov));}}
+ vec3 c=aces(res.rgb*uExp);c=pow(c,vec3(1./2.2));float a=clamp(res.a,0.,1.);
+ o=vec4(c*a,a);}`;
+function su3GL(cv){const gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)return null;
+ const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
+ const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,SU3_VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,SU3_FS));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(pr));
+ gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
+ const S=SU3.sdf,tx=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tx);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.R16F,S.W,S.H,0,gl.RED,gl.FLOAT,S.data);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ const U={};['uSdf','uRes','uTex','uC','uWpp','uHalfH','uTime','uCam','uLight','uT','uBurst','uPulse','uStrip','uEnvRot','uHalo','uExp','uRot','uPos','uGlow','uMA','uMB','uPA','uPB','uStyle'].forEach(n=>U[n]=gl.getUniformLocation(pr,n));
+ gl.uniform1i(U.uSdf,0);gl.uniform2f(U.uTex,S.W,S.H);gl.uniform2f(U.uC,S.cx,S.cy);gl.uniform1f(U.uWpp,S.wpp);gl.uniform1f(U.uHalfH,S.halfH);
+ return{gl,U,lose:()=>{try{const e=gl.getExtension('WEBGL_lose_context');e&&e.loseContext()}catch(_){}}}}
+/* sound: low build, forging strikes while the metal forms, the impact, a soft landing */
+function su3Sound(k,st){if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
+ const t0=ac.currentTime+.03,out=ac.createGain();out.gain.value=.9;const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);
+ const pick=S.get('suSnd','impact');if(pick!=='impact'&&SU_SOUNDS[pick]){SU_SOUNDS[pick](ac,out,t0+2.1,k);return}
+ const nb=sec=>{const b=ac.createBuffer(1,Math.ceil(ac.sampleRate*sec),ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b};
+ const rv=(()=>{const n=Math.ceil(ac.sampleRate*3),b=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}const cv=ac.createConvolver();cv.buffer=b;const g=ac.createGain();g.gain.value=.45;cv.connect(g);g.connect(out);return cv})();
+ const tone=(type,f,a,pk,at,rel,dst,f2,ft)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+(ft||rel));g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(pk,a+at);g.gain.exponentialRampToValueAtTime(.0001,a+at+rel);o.connect(g);g.connect(dst||out);o.start(a);o.stop(a+at+rel+.05)};
+ const noise=(a,dur,type,f0,f1,q,pk,at,rel,dst)=>{const s=ac.createBufferSource();s.buffer=nb(dur);const f=ac.createBiquadFilter();f.type=type;f.Q.value=q;f.frequency.setValueAtTime(f0,a);f.frequency.exponentialRampToValueAtTime(f1,a+dur);const g=ac.createGain();g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(pk,a+at);g.gain.exponentialRampToValueAtTime(.0001,a+at+rel);s.connect(f);f.connect(g);g.connect(dst||out);s.start(a);s.stop(a+dur)};
+ const T=st.hit;/* deep build: a sub that rises, a filtered rumble underneath */
+ const sub=ac.createOscillator(),sg=ac.createGain();sub.type='sine';sub.frequency.setValueAtTime(34,t0+.2);sub.frequency.exponentialRampToValueAtTime(52,t0+T);sg.gain.setValueAtTime(0,t0+.2);sg.gain.linearRampToValueAtTime(.42,t0+T-.05);sg.gain.linearRampToValueAtTime(0,t0+T+.02);sub.connect(sg);sg.connect(out);sub.start(t0+.2);sub.stop(t0+T+.1);
+ const rs=ac.createBufferSource();rs.buffer=nb(T);const rf=ac.createBiquadFilter();rf.type='lowpass';rf.frequency.setValueAtTime(90,t0+.4);rf.frequency.exponentialRampToValueAtTime(900,t0+T);const rg=ac.createGain();rg.gain.setValueAtTime(0,t0+.4);rg.gain.linearRampToValueAtTime(.11,t0+T-.08);rg.gain.linearRampToValueAtTime(0,t0+T);rs.connect(rf);rf.connect(rg);rg.connect(out);rs.start(t0+.4);rs.stop(t0+T);
+ /* forging: muted hammer + ringing metal while the material forms */
+ const f=k.snd||262,pp=[1,2.76,5.4];st.forge.forEach((a,i)=>{noise(t0+a,.08,'lowpass',900,200,1,.22,.002,.06);pp.forEach((p,j)=>tone('sine',f*p*(1+i*.02),t0+a,.05/(j+1),.003,.5-j*.12,rv))});
+ if(st.style<=1)noise(t0+st.forge[0]-.2,2.6,'bandpass',5000,3000,1.5,.025,.4,1.6);/* hot metal hiss */
+ if(st.style===4)[0,1,2].forEach(i=>tone('sine',f*4*(1+i*.25),t0+st.forge[0]+i*.45,.025,.004,1.2,rv));/* glassy forming */
+ /* impact: boom, body, metal ring */
+ tone('sine',120,t0+T,1.,.005,1.5,out,36,.7);tone('sine',120,t0+T,.4,.005,1.2,rv,40,.7);
+ noise(t0+T,.45,'lowpass',2600,250,.7,.38,.003,.28);noise(t0+T,.5,'bandpass',1300,800,1.2,.22,.003,.3,rv);
+ [1,2.76,5.4,8.93].forEach((p,i)=>tone('sine',f*p,t0+T+.03,.09/(i+1),.008,2.4-i*.4,rv));
+ /* landing: an air whoosh into a small click */
+ noise(t0+st.land-.45,.5,'bandpass',600,3200,1.2,.06,.35,.1);noise(t0+st.land,.06,'highpass',5000,5000,1,.08,.002,.04);
+}catch(_){}}
+function skinReveal3D(k,opts){
+ if(!window.WebGL2RenderingContext)return false;
+ const lvlNow=opts.level||k.lvl,curK=SKIN_BY(S.get('skin',''));const from=curK&&curK.id!==k.id&&skinUnlocked(curK)?curK:null;
+ const mA=su3Mat(from),mB=su3Mat(k),style=mB.style;window.__su3last={style,mA,mB};
+ const o=document.createElement('div');o.className='s3';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);
+ o.innerHTML=`<div class="s3-blur"></div><div class="s3-dim"></div><canvas class="s3-cv" aria-hidden="true"></canvas>
+ <div class="s3-words"><small>Level ${lvlNow}</small><div class="s3-nm"><h2>${k.name.toUpperCase()}</h2></div><p>Earned, not given.</p></div><button class="su-skip" type="button">Skip</button>`;
+ document.body.appendChild(o);
+ const q=s=>o.querySelector(s),cv=q('.s3-cv'),words=q('.s3-words'),wl=[...words.children],h2=q('h2');
+ h2.style.backgroundImage=lg('180deg',k.t||k.m,k.t?null:metalPos(k));
+ /* the canvas: a square centred where the logo sits */
+ const CW=Math.min(innerWidth,560),cyPx=Math.round(innerHeight*.4);
+ Object.assign(cv.style,{width:CW+'px',height:CW+'px',left:((innerWidth-CW)/2)+'px',top:(cyPx-CW/2)+'px'});
+ words.style.top=(cyPx+CW*.41)+'px';
+ let scale=Math.min(devicePixelRatio||1,2);
+ const sizeCv=()=>{cv.width=Math.round(CW*scale);cv.height=Math.round(CW*scale)};sizeCv();
+ const hdr=document.querySelector('header .wm2 svg');
+ const anims=[],timers=[];let done=false,applied=false,raf=0,G=null,started=false,t0=0,tNow=0,slow=0,frames=0;
+ const ms=s=>Math.round(s*1000);
+ const A=(el,kf,start,dur,ease,extra)=>{if(!el)return null;const a=el.animate(kf,Object.assign({delay:ms(start),duration:ms(dur),easing:ease||'cubic-bezier(.4,0,.2,1)',fill:'both'},extra||{}));anims.push(a);if(opts.manual)a.pause();return a};
+ const at=(s,fn)=>timers.push({s,fn,done:false});
+ const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''));paintHdr()};
+ const hideHdr=h=>{if(hdr)hdr.style.opacity=h?'0':''};
+ /* timeline (s) */
+ const TL={dim:0,enter:.2,form0:1.9,form1:4.45,hit:4.5,float1:6.5,fly0:6.55,fly1:7.45,end:7.5};
+ const forge=[2.25,2.95,3.6,4.1];
+ const EO='cubic-bezier(.16,1,.3,1)',EIO='cubic-bezier(.65,0,.35,1)',EI='cubic-bezier(.55,0,.75,.2)';
+ /* where the header mark is, for the trip home */
+ const planFly=()=>{const SD=SU3.sdf;if(!hdr||!SD)return null;const H=hdr.getBoundingClientRect();if(H.width<4||H.bottom<0||H.top>innerHeight)return null;
+  const vb=hdr.viewBox&&hdr.viewBox.baseVal;if(!vb||!vb.width)return null;const sh=Math.min(H.width/vb.width,H.height/vb.height),ox=H.left+(H.width-vb.width*sh)/2,oy=H.top+(H.height-vb.height*sh)/2;
+  const tx=ox+(SD.ux-vb.x)*sh,ty=oy+(SD.uy-vb.y)*sh,tw=SD.uw*sh;
+  const camEnd=6.2,logoW=CW*2/(2*camEnd*Math.tan(.26));const sc=tw/logoW;return{S:sc,x:tx-innerWidth/2,y:ty-cyPx,cam:camEnd}};
+ const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);applyNow();hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);
+  anims.forEach(a=>{try{a.cancel()}catch(_){}});if(G)G.lose();
+  document.documentElement.classList.remove('vt-skin');
+  if(skipped){o.classList.add('s3-gone');setTimeout(()=>{o.remove();suBusy=false},420)}else{o.remove();suBusy=false;if(!opts.silent&&!opts.noEquip)try{window.__askReview&&window.__askReview()}catch(_){}}};
+ q('.su-skip').onclick=e=>{e.stopPropagation();finish(true)};
+ /* DOM choreography */
+ A(q('.s3-blur'),[{opacity:0},{opacity:1}],0,.9,EIO);
+ A(q('.s3-dim'),[{opacity:0},{opacity:1}],.1,1.3,EIO);
+ A(cv,[{opacity:0},{opacity:1}],.45,.9,'linear');
+ /* staggered words: the level tracks in, the name opens from the centre, the line settles */
+ A(wl[0],[{opacity:0,transform:'translate3d(0,6px,0) scaleX(1.25)'},{opacity:1,transform:'translate3d(0,0,0) scaleX(1)'}],4.62,.75,EO);
+ A(wl[1],[{opacity:0,clipPath:'inset(0 50% 0 50%)',transform:'translate3d(0,10px,0) scale(.96)'},{opacity:1,clipPath:'inset(0 0% 0 0%)',transform:'translate3d(0,0,0) scale(1)'}],4.78,.8,EO);
+ A(wl[2],[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],5.15,.6,EO);
+ wl.forEach((e,i)=>A(e,[{opacity:1},{opacity:0}],6.25+i*.04,.3,EIO,{fill:'forwards',composite:'replace'}));
+ A(q('.s3-dim'),[{opacity:1},{opacity:0}],6.95,.5,EIO,{fill:'forwards',composite:'replace'});
+ A(q('.s3-blur'),[{opacity:1},{opacity:0}],6.9,.55,EIO,{fill:'forwards',composite:'replace'});
+ let fly=null;
+ /* haptics + timed events */
+ forge.forEach(s=>at(s,()=>suHaptic('tick')));at(4.15,()=>suHaptic('rise'));at(TL.hit,()=>suHaptic('strike'));
+ at(TL.fly0-.05,()=>{fly=planFly();hideHdr(true);
+  if(fly)A(cv,[{transform:'translate3d(0,0,0) scale(1)',opacity:1},{opacity:1,offset:.86},{transform:`translate3d(${fly.x.toFixed(1)}px,${fly.y.toFixed(1)}px,0) scale(${fly.S.toFixed(4)})`,opacity:.0}],TL.fly0,TL.fly1-TL.fly0,'cubic-bezier(.7,0,.2,1)',{fill:'forwards'});
+  else A(cv,[{transform:'scale(1)',opacity:1},{transform:'scale(.8)',opacity:0}],TL.fly0,.8,EIO,{fill:'forwards'});
+  if(opts.manual)anims.forEach(a=>{a.pause();a.currentTime=ms(tNow)})});
+ at(TL.fly1-.02,()=>{wave()});
+ /* the whole app turns over to the new material: a circle of it spreads out from the header mark */
+ const wave=()=>{const H=hdr&&hdr.getBoundingClientRect(),x=H&&H.width?H.left+H.width/2:innerWidth/2,y=H&&H.width?H.top+H.height/2:cyPx;
+  const R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+  if(document.startViewTransition&&!opts.manual){document.documentElement.classList.add('vt-skin');
+   const vt=document.startViewTransition(()=>{applyNow();hideHdr(false);o.style.display='none'});
+   vt.ready.then(()=>{document.documentElement.animate({clipPath:[`circle(0px at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:1150,easing:'cubic-bezier(.45,0,.2,1)',pseudoElement:'::view-transition-new(root)'})}).catch(()=>{});
+   vt.finished.finally(()=>finish(false));}
+  else{applyNow();hideHdr(false);const w=document.createElement('div');w.className='su-wave s3-wave';w.style.setProperty('--g',k.glow);w.style.left=x+'px';w.style.top=y+'px';document.body.appendChild(w);
+   w.animate([{opacity:.8,transform:'translate(-50%,-50%) scale(.02)'},{opacity:.6,offset:.3},{opacity:0,transform:'translate(-50%,-50%) scale(2.8)'}],{duration:1100,easing:EIO,fill:'forwards'}).finished.finally(()=>w.remove());
+   if(!opts.manual)finish(false)}};
+ /* per-frame 3D state */
+ const cl=x=>Math.max(0,Math.min(1,x)),sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+ const glow=k.glow.split(',').map(v=>Math.pow(+v/255,2.2));
+ const lin=m=>su3Lin(m.c);
+ const state=t=>{const e=eo((t-TL.enter)/1.7);
+  let cam=12.5-6.3*e;/* emerge toward the camera */
+  const push=sm(TL.hit-.02,TL.hit+.28,t)-sm(TL.hit+.35,TL.hit+1.6,t)*.55;cam-=push*.9;
+  const fl=sm(TL.fly0-.6,TL.fly0,t);cam=cam*(1-fl)+6.2*fl;
+  /* slow turn that shows the thickness, easing to face-on before the trip home */
+  const settle=1-sm(5.4,TL.fly0-.05,t);
+  let yaw=(-.75+.75*e)+.42*Math.sin((t-1.2)*.85)*sm(1.,2.2,t);yaw*=settle;
+  let pitch=(.18*(1-e)+.09*Math.sin(t*.7))*settle;
+  const bob=Math.sin((t-TL.hit)*2.1)*.028*sm(TL.hit+.3,TL.hit+.9,t)*settle;
+  return{cam,yaw,pitch,pos:[0,bob,0],light:sm(.6,2.2,t),strip:1.7-.85*eo((t-.3)/2.2),envRot:-.25+.2*Math.sin(t*.4),
+   T:eio((t-TL.form0)/(TL.form1-TL.form0)),burst:t<TL.hit?0:Math.exp(-(t-TL.hit)*2.6)*(1-sm(TL.fly0-.2,TL.fly0+.4,t))+.12*sm(TL.hit,TL.hit+.4,t)*(1-sm(TL.fly0-.4,TL.fly0,t)),
+   pulse:t<TL.hit-.08?0:Math.exp(-Math.max(0,t-TL.hit)*3.2)*sm(TL.hit-.08,TL.hit,t),halo:sm(.5,2.,t)*(1-sm(TL.fly0-.5,TL.fly0,t)),exp:.3+.55*sm(.4,2.,t)}};
+ const draw=t=>{if(!G)return;const{gl,U}=G,s=state(t);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
+  const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pitch),spp=Math.sin(s.pitch);
+  /* R = Ry * Rx, column-major */
+  gl.uniformMatrix3fv(U.uRot,false,[cy,0,-sy, sy*spp,cp,cy*spp, sy*cp,-spp,cy*cp]);
+  gl.uniform2f(U.uRes,cv.width,cv.height);gl.uniform1f(U.uTime,t);gl.uniform1f(U.uCam,s.cam);gl.uniform1f(U.uLight,s.light);gl.uniform1f(U.uT,s.T);
+  gl.uniform1f(U.uBurst,s.burst);gl.uniform1f(U.uPulse,s.pulse);gl.uniform1f(U.uStrip,s.strip);gl.uniform1f(U.uEnvRot,s.envRot);gl.uniform1f(U.uHalo,s.halo);gl.uniform1f(U.uExp,s.exp);
+  gl.uniform3f(U.uPos,s.pos[0],s.pos[1],s.pos[2]);gl.uniform3f(U.uGlow,glow[0],glow[1],glow[2]);
+  const a=lin(mA),b=lin(mB);gl.uniform4f(U.uMA,a[0],a[1],a[2],mA.metal);gl.uniform4f(U.uMB,b[0],b[1],b[2],mB.metal);
+  gl.uniform4f(U.uPA,mA.rough,mA.brush,mA.gem,mA.carbon);gl.uniform4f(U.uPB,mB.rough,mB.brush,mB.gem,mB.carbon);gl.uniform1i(U.uStyle,style);
+  gl.drawArrays(gl.TRIANGLES,0,3)};
+ const step=(t)=>{tNow=t;timers.forEach(x=>{if(!x.done&&t>=x.s){x.done=true;try{x.fn()}catch(_){}}});draw(t)};
+ const loop=()=>{const now=performance.now(),t=(now-t0)/1000;
+  /* keep 60 fps: if frames run long, render the logo at a lower internal resolution */
+  if(frames++>8){const dt=now-(loop.last||now);if(dt>21)slow++;else slow=Math.max(0,slow-1);if(slow>10&&scale>.8){scale*=.78;sizeCv();slow=0}}loop.last=now;
+  step(t);if(t>=TL.end+1.6){finish(false);return}if(!done)raf=requestAnimationFrame(loop)};
+ const go=()=>{if(done)return;try{G=su3GL(cv)}catch(e){console.warn('su3',e)}
+  if(!G){/* no GPU path after all: hand over to the 2D reveal */o.remove();anims.forEach(a=>{try{a.cancel()}catch(_){}});suBusy=false;skinRevealV2(k,opts);return}
+  started=true;if(!opts.silent)su3Sound(k,{hit:TL.hit,forge,land:TL.fly1,style});
+  if(opts.manual){window.__suRender=t=>{anims.forEach(a=>{a.currentTime=ms(t)});step(t)};step(0);return}
+  t0=performance.now();raf=requestAnimationFrame(loop)};
+ su3BuildSDF().then(go).catch(()=>{o.remove();suBusy=false;skinRevealV2(k,opts)});
+ return true}
+
+/* entry: the cinematic 3D reveal where the device can draw it, the 2D reveal otherwise */
+function skinReveal(k,opts){opts=opts||{};if(suBusy)return;
+ if(!reducedMotion()&&!opts.v2&&window.WebGL2RenderingContext){suBusy=true;try{if(skinReveal3D(k,opts))return}catch(e){console.warn('su3',e)}suBusy=false}
+ skinRevealV2(k,opts)}
+function skinRevealV2(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  /* Rebuilt for smoothness: every layer is drawn ONCE as a still image, then only moved / faded with the
     Web Animations API (transform + opacity). Those run on the GPU compositor, so nothing is repainted per
     frame and the reveal stays at full frame rate even while the app is busy. */
@@ -4573,6 +4884,7 @@ function skinReveal(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  if(opts.manual){anims.forEach(a=>a.pause());window.__suRender=tm=>{anims.forEach(a=>{a.currentTime=Math.round(tm*1000)});timers.forEach(x=>{if(!x.done&&tm>=x.s){x.done=true;try{x.fn()}catch(_){}}})};return}
  tick=requestAnimationFrame(()=>run());
 }
+setTimeout(()=>{try{(window.requestIdleCallback||setTimeout)(()=>su3BuildSDF().catch(()=>{}))}catch(_){}},2500);
 window.__skinReveal=(id,lvl)=>{const k=SKIN_BY(id);if(k)skinReveal(k,{level:lvl||k.lvl,noEquip:!skinUnlocked(k)})};
 
 /* ---------- collection ---------- */
