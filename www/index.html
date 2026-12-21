@@ -4495,13 +4495,13 @@ const SU3_MAT={
  carbon:{c:'#1B1D22',metal:0,rough:.2,brush:0,gem:0,carbon:1,style:3},
  bronze:{c:'#C98B55',metal:1,rough:.17,brush:0,gem:0,carbon:0,style:0},
  copper:{c:'#E0875F',metal:1,rough:.1,brush:0,gem:0,carbon:0,style:0},
- silver:{c:'#F1EFEC',metal:1,rough:.11,brush:.5,gem:0,carbon:0,style:2},
+ silver:{c:'#EFE7DA',metal:1,rough:.22,brush:1.2,gem:0,carbon:0,style:2},
  rosegold:{c:'#EDB09B',metal:1,rough:.1,brush:0,gem:0,carbon:0,style:0},
  gold:{c:'#F5C15A',metal:1,rough:.08,brush:0,gem:0,carbon:0,style:1},
  emerald:{c:'#17A866',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
- platinum:{c:'#DCDFE3',metal:1,rough:.09,brush:.35,gem:0,carbon:0,style:3},
+ platinum:{c:'#A3A9B2',metal:1,rough:.17,brush:0,gem:0,carbon:0,style:3},
  sapphire:{c:'#2E5EE0',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
- chrome:{c:'#F5F7FA',metal:1,rough:.015,brush:0,gem:0,carbon:0,style:2},
+ chrome:{c:'#EAF1FF',metal:1,rough:.002,brush:0,gem:0,carbon:0,style:2},
  ruby:{c:'#D9213F',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
  titanium:{c:'#5A5F69',metal:1,rough:.18,brush:.7,gem:0,carbon:0,style:3},
  diamond:{c:'#F2F0FF',metal:0,rough:.01,brush:0,gem:1.6,carbon:0,style:4}
@@ -4572,7 +4572,7 @@ vec3 env(vec3 d,float r){d.xz=r2(uEnvRot)*d.xz;float s=.02+r*.85;
  c+=vec3(1.,.93,.84)*1.9*sl*vy*(.6+.4*ss(-.4,.6,d.y));
  c+=vec3(.82,.9,1.)*1.9*sr*vy*(.6+.4*ss(-.4,.6,d.y));
  c+=vec3(1.)*5.*exp(-pow(acos(clamp(dot(d,normalize(vec3(.55,.5,.67))),-1.,1.))/(.05+s*.8),2.));
- if(d.z>.05){vec2 u=d.xy/d.z;float fp=ss(1.1+s*2.,.85-s,abs(u.x))*ss(.95+s*2.,.75-s,abs(u.y-.1));float sw=ss(-.16-s,.16+s,u.y+.45*u.x-.02);c+=vec3(.96,.97,1.)*fp*(.12+1.35*sw*(.75+.25*ss(-.5,.6,u.y)));}
+ if(d.z>.05){vec2 u=d.xy/d.z;float fp=ss(1.1+s*2.,.85-s,abs(u.x))*ss(.95+s*2.,.75-s,abs(u.y-.1));float sw=ss(-.025-s*1.6,.025+s*1.6,u.y+.45*u.x-.02);c+=vec3(.96,.97,1.)*fp*(.03+s*.5+1.45*sw*(.75+.25*ss(-.5,.6,u.y)));}
  c+=vec3(.06,.05,.045)*ss(-.1,-.85,d.y);
  return c*uLight;}
 vec3 bb(float t){return vec3(.9,.12,.02)*pow(t,1.2)+vec3(.1,.25,.04)*pow(t,3.)+vec3(0.,.08,.04)*pow(t,8.);}
