@@ -2054,7 +2054,7 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .agree input{border-color:var(--line)!important}
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .build .on i{background:linear-gradient(135deg,#4F46E5,#A855F7)!important;border-color:#7C3AED!important}
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .build .on i::before{border-color:#fff!important}
-html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .perks li::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/64% no-repeat,linear-gradient(135deg,#4F46E5,#A855F7)!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .perks li::before{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230B0B0C' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/64% no-repeat,linear-gradient(160deg,#FFFFFF,#C9CDD6)!important}
 /* paywall: holographic plan cards in the DIALED colours (dark card on both themes) */
 @keyframes holoSheen{0%{background-position:-240% 0}60%,100%{background-position:340% 0}}
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan{color:#fff!important;border:2px solid transparent!important;border-radius:22px!important;overflow:visible!important;
@@ -2078,9 +2078,30 @@ html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) bo
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .rd{border:2px solid #ffffff55!important;background:none!important}
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true] .rd{border-color:transparent!important;background:linear-gradient(135deg,#4F46E5,#A855F7)!important}
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true] .rd::after{background:#fff!important}
+/* plan cards, premium pass: a black brushed-metal card with a fine silver-foil edge and a soft, low-key holographic
+   sheen (no purple glow); the other plan is quiet smoked glass */
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan{border:1px solid transparent!important;border-radius:22px!important;
+ background:linear-gradient(180deg,#141416,#0C0C0E) padding-box,linear-gradient(160deg,#ffffff26,#ffffff0a 45%,#ffffff1c) border-box!important;
+ box-shadow:0 1px 0 #ffffff12 inset,0 10px 24px #0007!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true]{border-width:1.5px!important;
+ background:
+  linear-gradient(115deg,transparent 20%,rgba(190,210,255,.10) 38%,rgba(255,200,235,.08) 46%,rgba(200,255,240,.07) 54%,transparent 72%) padding-box,
+  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px) padding-box,
+  radial-gradient(120% 90% at 85% 0%,#2A2A2F 0%,#151518 45%,#09090B 100%) padding-box,
+  linear-gradient(125deg,#F5F5F7 0%,#8E8E96 22%,#FFFFFF 38%,#B9C4D8 52%,#7C7C84 70%,#F1F1F4 86%,#9A9AA2 100%) border-box!important;
+ box-shadow:0 18px 40px #000a,0 0 0 1px #00000080,0 0 32px rgba(220,225,255,.08),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(0,0,0,.6)!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan::after{border-radius:21px;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.05) 46%,rgba(255,255,255,.13) 50%,rgba(255,255,255,.05) 54%,transparent 62%) 340% 0/60% 100% no-repeat;opacity:.5}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true]::after{opacity:.9;animation:holoSheen 5.5s cubic-bezier(.45,.05,.35,1) infinite}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .pn .sv{background:linear-gradient(90deg,#FFFFFF,#D9E2F5 45%,#F3D9EA 75%,#FFFFFF);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent!important;color:#E6E9F2!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .rd{border:1.5px solid #ffffff4d!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true] .rd{background:#fff!important;border-color:#fff!important;box-shadow:0 0 0 4px rgba(255,255,255,.08)}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan[aria-checked=true] .rd::after{background:#0B0B0C!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .badge{background:#fff!important;color:#0B0B0C!important;-webkit-text-fill-color:#0B0B0C!important;box-shadow:0 4px 14px #0008!important;border:0!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .badge.g{background:linear-gradient(#141416,#141416) padding-box,linear-gradient(125deg,#F5F5F7,#8E8E96 40%,#FFFFFF 60%,#A9B3C6) border-box!important;border:1px solid transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+
 html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .badge{background:#fff!important;color:#000!important;-webkit-text-fill-color:#000!important;border-color:#fff!important}
-html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .badge.g{background:linear-gradient(135deg,#4F46E5,#A855F7)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:transparent!important}
-html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .assure span::before{color:#8B5CF6!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .plan .badge.g{background:linear-gradient(#141416,#141416) padding-box,linear-gradient(125deg,#F5F5F7,#8E8E96 40%,#FFFFFF 60%,#A9B3C6) border-box!important;border:1px solid transparent!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+html.mono[data-theme]:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f) body .assure span::before{color:#fff!important}
 
 /* ===== Skin unlock reveal ===== */
 .su{position:fixed;inset:0;z-index:10050;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:auto;font-family:inherit;color:#fff;-webkit-user-select:none;user-select:none}
@@ -2169,6 +2190,24 @@ html[data-theme=light] body #setsheet .sh .seg button[aria-checked=true]{backgro
 html body #setsheet .stprof{padding:12px 16px!important}html body #setsheet .stp-t b{font:600 20px -apple-system,system-ui,sans-serif!important}
 html body #setsheet .stp-t small{font:400 14px -apple-system,system-ui,sans-serif!important}
 html body #setsheet>.sh>.note{font:400 13px/1.4 -apple-system,system-ui,sans-serif!important;color:var(--mute)!important;margin-top:28px!important}
+
+/* paywall type: Apple's own typeface instead of heavy italic display type; plan names and prices in polished chrome */
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw h2{font:700 31px/1.12 -apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:-.022em!important;font-style:normal!important;text-transform:none!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .lead,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .mine{font:400 16px/1.4 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:-.01em!important;font-style:normal!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .mine b{font-weight:600!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .perks li{font:500 16.5px/1.35 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:-.012em!important;font-style:normal!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pn b,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pp b{font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;font-style:normal!important;letter-spacing:-.02em!important;background:linear-gradient(180deg,#FFFFFF 0%,#F1F2F5 30%,#B9BEC7 47%,#6E737C 52%,#C9CDD4 64%,#FFFFFF 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;color:#E8EAEE!important;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pn b{font-weight:700!important;font-size:22px!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pp b{font-weight:700!important;font-size:27px!important;font-variant-numeric:tabular-nums}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pn span,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pp span{font:400 13.5px/1.35 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:-.005em!important;font-style:normal!important;color:#A1A1AA!important;-webkit-text-fill-color:#A1A1AA!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pn .sv{font-weight:600!important;background:linear-gradient(180deg,#FFFFFF 0%,#F1F2F5 30%,#B9BEC7 47%,#6E737C 52%,#C9CDD4 64%,#FFFFFF 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .pp s{font:400 14px -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;font-style:normal!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .badge{font:700 10.5px/1 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;letter-spacing:.09em!important;text-transform:uppercase!important;font-style:normal!important;padding:6px 10px!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .plan .badge:not(.g){background:linear-gradient(180deg,#FFFFFF 0%,#F1F2F5 30%,#B9BEC7 47%,#6E737C 52%,#C9CDD4 64%,#FFFFFF 100%)!important;color:#0B0B0C!important;-webkit-text-fill-color:#0B0B0C!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .assure,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .assure span{font:500 14px -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;font-style:normal!important;letter-spacing:-.01em!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .tline b{font:600 16px/1.3 -apple-system,'SF Pro Text',system-ui,sans-serif!important;font-style:normal!important;letter-spacing:-.012em!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .tline span{font:400 14.5px/1.35 -apple-system,'SF Pro Text',system-ui,sans-serif!important;font-style:normal!important;color:#A1A1AA!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw li b,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .tl b,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g) body #obbody .pw .tl strong{font-family:-apple-system,'SF Pro Display',BlinkMacSystemFont,system-ui,sans-serif!important;font-style:normal!important}
 /* cinematic 3D skin unlock */
 .s3{position:fixed;inset:0;z-index:10050;color:#fff;-webkit-user-select:none;user-select:none;overflow:hidden}
 .s3-blur{position:absolute;inset:0;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);opacity:0;will-change:opacity}
