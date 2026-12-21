@@ -9,7 +9,7 @@ definitions:
     groups:
       - dialed_config          # your keys: DIALED_SUPABASE_URL, DIALED_REVENUECAT_IOS, ... (see BUILD_WITHOUT_MAC.md)
     vars:
-      APP_VERSION: 1.2.0       # bump this for each App Store / Play release
+      APP_VERSION: 1.3.0       # bump this for each App Store / Play release
     node: 22
 
 workflows:
