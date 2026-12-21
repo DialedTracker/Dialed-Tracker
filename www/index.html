@@ -3221,7 +3221,10 @@ const assets={upload:async blob=>{const sb=await load(),me=await uid();const id=
   const{error}=await sb.storage.from('posts').upload(id,blob,{contentType:blob.type||'image/jpeg'});if(error)throw error;return{id,url:sb.storage.from('posts').getPublicUrl(id).data.publicUrl}},
  delete:async id=>{const sb=await load();await sb.storage.from('posts').remove([id])}};
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-const sample={limits:async()=>({images:true}),json:async(text,o={})=>{const sb=await load();const images=await Promise.all((o.images||[]).slice(0,3).map(async b=>({type:b.type||'image/jpeg',data:await b64(b)})));
+const sample={limits:async()=>({images:true}),
+ /* wake the scanner up ahead of time (no scan is used): the first real scan skips the cold start */
+ warm:async()=>{try{const sb=await load();await uid();await sb.functions.invoke('ai-scan',{body:{prompt:''}})}catch(_){}},
+ json:async(text,o={})=>{const sb=await load();const images=await Promise.all((o.images||[]).slice(0,3).map(async b=>({type:b.type||'image/jpeg',data:await b64(b)})));
   const{data,error}=await sb.functions.invoke('ai-scan',{body:{prompt:text,images,mode:['assistant','judge'].includes(o.mode)?o.mode:'scan'}});
   if(error){let m='Scan failed. Try again.';try{const j=await error.context.json();if(j&&j.error)m=j.error}catch(_){}throw new Error(m)}return data}};
 window.DIALED_OWNER={claim:async c=>{const sb=await load();await uid();const{data,error}=await sb.rpc('claim_owner',{p_code:c});if(error)throw error;return data||{ok:false}},isOwner:async()=>{try{const sb=await load();await uid();const{data,error}=await sb.rpc('is_owner');if(error)return null;return!!data}catch(_){return null}},stats:async()=>{const sb=await load();await uid();const{data,error}=await sb.rpc('hq_stats');if(error)throw error;return data}};
@@ -3742,6 +3745,9 @@ const fail=e=>e&&e.code==='rate_limited'?'Too many scans in a row. Wait a minute
    3. If the two passes disagree, a third pass looks at the photo and both answers and decides.
    4. Confidence + ± range, and up to 2 quick questions that tighten the estimate. */
 const SCHEMA2=`{"food":true,"name":"short specific meal name","items":[{"name":"","cooking":"e.g. grilled, pan-fried in oil, raw","grams":0,"portion":"human-friendly amount, e.g. 1 cup, 2 slices","kcal100":0,"p100":0,"c100":0,"f100":0,"conf":0.0}],"reference":"what you used for scale","questions":[{"q":"","opts":[{"l":"","mult":1,"kcal":0,"p":0,"c":0,"f":0}]}],"score":0,"tip":""}`;
+/* speed: the scan replies in a compact form (short keys, minified), which cuts the answer to a fraction of the tokens */
+const SCHEMA_FAST=`{"food":true,"name":"meal name","items":[{"n":"item","ck":"cooking or empty","g":0,"pt":"1 cup","k":0,"p":0,"c":0,"f":0,"cf":0.0}],"q":[{"q":"","o":[{"l":"","m":1,"kcal":0,"p":0,"c":0,"f":0}]}],"s":0,"t":"tip"}`;
+const FAST_RULES=(withQ)=>`Output format (keys): n=item name (max 4 words), ck=cooking method, g=grams, pt=human portion, k/p/c/f=kcal, protein, carbs, fat PER 100 g, cf=confidence 0-1, s=health score 1-10, t=tip (max 12 words).${withQ?' q=up to 2 quick questions only if they change calories by 15%+ (o=options, m=portion multiplier, extra kcal/p/c/f; first option = your best guess, no change).':' Set "q" to [].'} At most 8 items. Reply with minified JSON only, no spaces or line breaks.`;
 const recentFoods=()=>{const out=new Set();for(let i=0;i<14&&out.size<15;i++){const x=new Date(today+'T12:00');x.setDate(x.getDate()-i);(S.get('m_'+x.toISOString().slice(0,10),[])||[]).forEach(m=>{if(m.name&&m.status!=='error'&&m.name!=='Analyzing…')out.add(m.name)})}return[...out].slice(0,15)};
 const mealSlot=()=>{const h=new Date().getHours();return h<10?'breakfast':h<15?'lunch':h<18?'afternoon snack':'dinner'};
 const PROMPT2=(src,variant,nImg)=>`You are the precision food-recognition engine of a calorie tracking app. Your numbers must be as accurate as a registered dietitian weighing the food.
@@ -3758,14 +3764,17 @@ Work through these steps silently, then output only JSON:
 Context: it's ${mealSlot()} time. ${recentFoods().length?`Foods this person logs often: ${recentFoods().join('; ')}. Use these to recognise familiar meals, but only if they match what you see.`:''}
 ${typeof dietNote==='function'?dietNote():''}
 If there is no food, set "food" to false.
-Reply with JSON only: ${SCHEMA2}`;
+${variant==='B'?FAST_RULES(false):FAST_RULES(true)}
+Reply with JSON only: ${SCHEMA_FAST}`;
 const JUDGE=(a,b,nImg)=>`Two independent estimates of the same meal photo${nImg>1?'s':''} disagree. Look at the photo${nImg>1?'s':''} carefully and produce ONE final, most accurate estimate.
 Estimate A: ${JSON.stringify(a)}
 Estimate B: ${JSON.stringify(b)}
 For each item decide which grams are more realistic given the plate, utensils and food density, fix any wrong identifications, keep hidden fats that are really there, and drop items that aren't in the photo.
 Reply with JSON only in the same format: ${SCHEMA2}`;
 const askImgs=async(text,imgs,mode)=>{if(!await aiConsent())throw new Error(NOAI);const o=imgs&&imgs.length?{images:imgs}:{};if(mode&&window.DIALED_NATIVE_BACKEND)o.mode=mode;if(typeof sample.json==='function')return await sample.json(text,o);const r=await sample(text,o);return JSON.parse(r.text.match(/\{[\s\S]*\}/)[0])};
-const normV2=r=>{const items=(r.items||[]).filter(i=>i&&i.name).map(i=>{const g=Math.max(0,+i.grams||0),k=Math.max(0,+i.kcal100||0),P=Math.max(0,+i.p100||0),C=Math.max(0,+i.c100||0),F=Math.max(0,+i.f100||0);
+const normV2=r=>{if(r&&r.s!=null&&r.score==null)r.score=r.s;if(r&&r.t!=null&&r.tip==null)r.tip=r.t;if(r&&Array.isArray(r.q)&&!r.questions)r.questions=r.q.map(x=>({q:x.q,opts:(x.o||x.opts||[]).map(o=>({l:o.l,mult:o.m!=null?o.m:o.mult,kcal:o.kcal,p:o.p,c:o.c,f:o.f}))}));
+ (r.items||[]).forEach(i=>{if(!i)return;if(i.n!=null&&i.name==null)i.name=i.n;if(i.ck!=null&&i.cooking==null)i.cooking=i.ck;if(i.g!=null&&i.grams==null)i.grams=i.g;if(i.pt!=null&&i.portion==null)i.portion=i.pt;if(i.k!=null&&i.kcal100==null)i.kcal100=i.k;if(i.p!=null&&i.p100==null)i.p100=i.p;if(i.c!=null&&i.c100==null)i.c100=i.c;if(i.f!=null&&i.f100==null)i.f100=i.f;if(i.cf!=null&&i.conf==null)i.conf=i.cf});
+ const items=(r.items||[]).filter(i=>i&&i.name).map(i=>{const g=Math.max(0,+i.grams||0),k=Math.max(0,+i.kcal100||0),P=Math.max(0,+i.p100||0),C=Math.max(0,+i.c100||0),F=Math.max(0,+i.f100||0);
 let p=P*g/100,c=C*g/100,f=F*g/100,cal=k*g/100;const atw=4*p+4*c+9*f;if(atw>20&&Math.abs(cal-atw)>Math.max(25,.2*atw))cal=(cal+atw)/2;
 const cook=i.cooking&&!/^(raw|none|n\/a)$/i.test(i.cooking)&&!String(i.name).toLowerCase().includes(String(i.cooking).toLowerCase())?` (${i.cooking})`:'';
 return{name:String(i.name)+cook,portion:`${Math.round(g)} g${i.portion?' · '+String(i.portion):''}`,g,k100:k,p100:P,c100:C,f100:F,cal:num(cal),p:r1(p),c:r1(c),f:r1(f),conf:Math.min(1,Math.max(0,+i.conf||.6))}});
@@ -3774,14 +3783,20 @@ return{name:String(r.name||'Meal'),items,qs,score:Math.min(10,Math.max(1,num(r.s
 const totCal=n=>n.items.reduce((a,i)=>a+i.cal,0);
 const avgConf=n=>n.items.length?n.items.reduce((a,i)=>a+i.conf*Math.max(1,i.cal),0)/Math.max(1,n.items.reduce((a,i)=>a+Math.max(1,i.cal),0)):.5;
 const scaleN=(n,k)=>{n.items.forEach(i=>{i.g*=k;i.cal=num(i.cal*k);i.p=r1(i.p*k);i.c=r1(i.c*k);i.f=r1(i.f*k);i.portion=i.portion.replace(/^\d+ g/,Math.round(i.g)+' g')});return n};
-const precisionScan=async imgs=>{const n=imgs.length;const runs=await Promise.allSettled([askImgs(PROMPT2('in the photo','A',n),imgs,'judge'),askImgs(PROMPT2('in the photo','B',n),imgs)]);
-const ok=runs.filter(x=>x.status==='fulfilled'&&x.value&&x.value.food!==false).map(x=>x.value);
-if(!ok.length){const rej=runs.find(x=>x.status==='rejected');if(rej)throw rej.reason;throw{msg:'No food found. Try again closer, with the whole plate in frame.'}}
-let A=normV2(ok[0]),agree=0;if(ok.length===1){A.conf=avgConf(A)*.85;return A}
-const B=normV2(ok[1]),ta=totCal(A),tb=totCal(B),mean=(ta+tb)/2||1,diff=Math.abs(ta-tb)/mean;
-if(diff<=.15){const best=A;scaleN(best,(totCal(A)*.6+totCal(B)*.4)/Math.max(1,totCal(best)));if(!best.qs.length)best.qs=B.qs;best.conf=Math.min(.97,avgConf(best)*.6+.4*(1-diff/.15));return best}
-try{const j=await askImgs(JUDGE(ok[0],ok[1],n),imgs,'judge');if(j&&j.food!==false){const J=normV2(j);J.conf=Math.max(.35,avgConf(J)*.8);if(!J.qs.length)J.qs=A.qs.length?A.qs:B.qs;return J}}catch(_){}
-const best=avgConf(A)>=avgConf(B)?A:B;scaleN(best,mean/Math.max(1,totCal(best)));best.conf=.4;return best};
+/* speed first: two fast passes run at once and the meal is logged as soon as the first good answer lands (about 2 s).
+   When the second pass arrives it refines the numbers in place: agreeing answers are blended, very different ones lower the confidence. */
+const precisionScan=async(imgs,onRefine)=>{const n=imgs.length;const pA=askImgs(PROMPT2('in the photo','A',n),imgs),pB=askImgs(PROMPT2('in the photo','B',n),imgs);
+ const good=v=>v&&v.food!==false&&Array.isArray(v.items)&&v.items.length;
+ let first=null,firstKey=null;const errs=[];
+ await new Promise(res=>{let left=2;const on=(k,p)=>p.then(v=>{if(!first&&good(v)){first=v;firstKey=k;res()}else if(!good(v))errs.push({msg:'No food found. Try again closer, with the whole plate in frame.'})},e=>errs.push(e)).finally(()=>{if(--left===0)res()});on('A',pA);on('B',pB)});
+ if(!first){throw errs.find(e=>e&&!e.msg)||errs[0]||{msg:'No food found. Try again closer, with the whole plate in frame.'}}
+ const F=normV2(first);F.conf=avgConf(F)*.88;
+ const other=firstKey==='A'?pB:pA;
+ other.then(v=>{if(!good(v)||!onRefine)return;const O=normV2(v),tf=totCal(F),to=totCal(O),mean=(tf+to)/2||1,diff=Math.abs(tf-to)/mean;
+  const R=JSON.parse(JSON.stringify(F));if(!R.qs.length&&O.qs.length)R.qs=O.qs;
+  if(diff<=.35){scaleN(R,(tf*.55+to*.45)/Math.max(1,tf));R.conf=Math.min(.97,avgConf(R)*.6+.4*(1-diff/.35))}else R.conf=Math.max(.35,avgConf(R)*.7);
+  onRefine(R)},()=>{});
+ return F};
 /* personal calibration: when someone corrects a scanned meal, remember how far off we were and lean future scans that way (gently, after 3+ corrections) */
 const CAL_KEY='scanCalib';
 const calibK=()=>{const L=(S.get(CAL_KEY,[])||[]).slice(-20);if(L.length<3)return 1;const v=[...L].sort((a,b)=>a-b),med=v[Math.floor(v.length/2)];return Math.min(1.3,Math.max(.8,Math.pow(med,.6)))};
@@ -3789,7 +3804,8 @@ const noteCorrection=m=>{try{if(!m||!m.v2||!m.base||!m.base.length)return;const 
 const confLabel=c=>c>=.78?'High':c>=.55?'Medium':'Low';
 const confRange=(cal,c)=>Math.max(15,Math.round(cal*(c>=.78?.08:c>=.55?.15:.25)/5)*5);
 const analyzePhoto=async(id,imgs,d=vd)=>{busyIds.add(id);tick();
-try{const n=await precisionScan(imgs);const ck=calibK();if(Math.abs(ck-1)>.02){scaleN(n,ck);n.cal_k=ck}upd8(id,m=>{Object.assign(m,{name:n.name,items:n.items,score:n.score,tip:n.tip,qs:n.qs,qa:{},base:JSON.parse(JSON.stringify(n.items)),conf:n.conf,ref:n.ref,status:'done',manual:false,v2:1});recalc(m)},d);play('up');buzz([20,40,20]);toast(n.qs.length?'Meal logged. Tap it to fine-tune':'Meal logged')}
+try{const ck=calibK();const refine=R=>{try{if(Math.abs(ck-1)>.02)scaleN(R,ck);let changed=false;upd8(id,m=>{if(m.status!=='done'||m.manual||(m.qa&&Object.keys(m.qa).length)||m.refined)return;Object.assign(m,{items:R.items,qs:m.qs&&m.qs.length?m.qs:R.qs,base:JSON.parse(JSON.stringify(R.items)),conf:R.conf,refined:1});recalc(m);changed=true},d);if(changed)renderMeals()}catch(_){}};
+const n=await precisionScan(imgs,refine);if(Math.abs(ck-1)>.02){scaleN(n,ck);n.cal_k=ck}upd8(id,m=>{Object.assign(m,{name:n.name,items:n.items,score:n.score,tip:n.tip,qs:n.qs,qa:{},base:JSON.parse(JSON.stringify(n.items)),conf:n.conf,ref:n.ref,status:'done',manual:false,v2:1});recalc(m)},d);play('up');buzz([20,40,20]);toast(n.qs.length?'Meal logged. Tap it to fine-tune':'Meal logged')}
 catch(e){upd8(id,m=>{m.status='error';m.err=e&&e.msg||fail(e)},d)}
 finally{busyIds.delete(id);renderMeals()}};
 /* answering a quick question re-computes the meal from its original estimate */
@@ -3800,13 +3816,13 @@ try{const r=await ask(prompt,blob);if(!r||r.food===false)throw{msg:'No food foun
 const n=norm(r);upd8(id,m=>{Object.assign(m,n,{status:'done',manual:false});recalc(m)},d);play('up');buzz([20,40,20]);toast('Meal logged');}
 catch(e){upd8(id,m=>{m.status='error';m.err=e&&e.msg||fail(e)},d)}
 finally{busyIds.delete(id);renderMeals()}};
-let tk=0;const tick=()=>{if(tk)return;tk=setInterval(()=>{const now=Date.now();document.querySelectorAll('.mcard.an').forEach(el=>{const m=getMeals().find(x=>String(x.id)===el.dataset.id);if(!m)return;const p=Math.min(97,Math.round(100*(1-Math.exp(-(now-m.start)/3500))));el.querySelector('.pc').textContent=p+'%';const c=el.querySelectorAll('circle')[1];if(c){const C=+c.getAttribute('stroke-dasharray');c.setAttribute('stroke-dashoffset',C*(1-p/100))}});if(!busyIds.size){clearInterval(tk);tk=0}},150)};
+let tk=0;const tick=()=>{if(tk)return;tk=setInterval(()=>{const now=Date.now();document.querySelectorAll('.mcard.an').forEach(el=>{const m=getMeals().find(x=>String(x.id)===el.dataset.id);if(!m)return;const p=Math.min(97,Math.round(100*(1-Math.exp(-(now-m.start)/900))));el.querySelector('.pc').textContent=p+'%';const c=el.querySelectorAll('circle')[1];if(c){const C=+c.getAttribute('stroke-dasharray');c.setAttribute('stroke-dashoffset',C*(1-p/100))}});if(!busyIds.size){clearInterval(tk);tk=0}},150)};
 const toCanvas=(file,max)=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c)};img.onerror=()=>{URL.revokeObjectURL(u);rej()};img.src=u});
 const PRO_SCANS=25;
 const scanOK=()=>{S.set('scanTried',1);if(isPro()){const k='scans_'+today,n=S.get(k,0);if(n>=PRO_SCANS){toast(`You've hit today's ${PRO_SCANS} AI scans. Search or describe food until tomorrow`);return false}S.set(k,n+1);return true}const k='scans_'+today,n=S.get(k,0);if(n>=FREE_SCANS){toast(FREE_SCANS===1?"You've used today's free AI scan":`You've used today's ${FREE_SCANS} free AI scans`);openPay(()=>{$('onb').hidden=true;refreshPro()});return false}S.set(k,n+1);if(n+1===FREE_SCANS)setTimeout(()=>toast(FREE_SCANS===1?'That was your free AI scan for today':'Last free AI scan today'),900);return true};
 const startScan=async(file,label,more)=>{closeM();show('meals');if(sample&&canImg&&!scanOK())return;
 if(!sample||!canImg){msg((window.DIALED_NATIVE_BACKEND?'Photo scanning needs an internet connection.':'Photo scanning works when DIALED is opened on claude.ai.')+' Use Food database or Describe meanwhile.',1);toast('AI scanning unavailable here');return}
-try{const toBlob=async f=>{const c=await toCanvas(f,1568);return await new Promise(r=>c.toBlob(r,'image/jpeg',label?.9:.88))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
+try{const toBlob=async f=>{const c=await toCanvas(f,label?1280:1024);return await new Promise(r=>c.toBlob(r,'image/jpeg',label?.86:.8))};const sm=await toCanvas(file,360);const blob=await toBlob(file);const extra=[];for(const f of (more||[]).slice(0,2))try{extra.push(await toBlob(f))}catch(_){}
 const m=addMeal({name:'Analyzing…',status:'analyzing',start:Date.now(),img:sm.toDataURL('image/jpeg',.72),cal:0,p:0,c:0,f:0,mode:label==='bar'?'bar':label?'label':'photo'});blobs[m.id]=blob;msg('');play('up');buzz(15);
 setTimeout(()=>document.querySelector(`.mcard[data-id="${m.id}"]`)?.scrollIntoView({behavior:'smooth',block:'center'}),60);
 if(label)analyze(m.id,label==='bar'?BARCODE:LABEL,blob);else{blobs[m.id]=[blob,...extra];analyzePhoto(m.id,[blob,...extra])}}catch(_){msg("Couldn't read that image. Try a JPG or PNG.",1)}};
@@ -3815,7 +3831,7 @@ $('cam').addEventListener('change',onFile(false));$('up').addEventListener('chan
 
 $('mbody').addEventListener('click',e=>{const q=e.target.closest('[data-qa]');if(!q||ms.mode!=='nut')return;e.stopPropagation();const[qi,oi]=q.dataset.qa.split(':').map(Number);const d=ms.draft;d.qa={...(d.qa||{}),[qi]:oi};applyQA(d);recalc(d);play('up');buzz(10);renderM()},true);
 $('angle').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f||ms.mode!=='nut')return;const id=ms.id;
-try{const c=await toCanvas(f,1568);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
+try{const c=await toCanvas(f,1024);const nb=await new Promise(r=>c.toBlob(r,'image/jpeg',.8));const prev=[].concat(blobs[id]||[]);const imgs=[...prev,nb].slice(-3);blobs[id]=imgs;
 $('msheet').hidden=true;ms={mode:''};upd8(id,m=>{m.status='analyzing';m.start=Date.now()});renderMeals();toast(prev.length?'Re-checking with both angles':'Re-checking with the new photo');analyzePhoto(id,imgs)}catch(_){toast("Couldn't read that photo")}});
 
 /* ===== live auto-scan camera: hold the phone steady over food and it captures by itself ===== */
@@ -3855,7 +3871,8 @@ const dbScore=(cal,p,f)=>Math.max(1,Math.min(10,Math.round(3+(cal?p*4/cal:0)*14-
 
 /* sheets: add menu, database, describe, saved, nutrition */
 let ms={mode:'',id:null,edit:-1,draft:null};
-const openM=(mode,id)=>{ms={mode,id,edit:-1,fixing:false};if(mode==='nut'){const m=getMeals().find(x=>String(x.id)===String(id));if(!m)return;ms.draft=JSON.parse(JSON.stringify(m));if(!ms.draft.items)ms.draft.items=[];if(!ms.draft.per)ms.draft.per={cal:m.cal,p:m.p,c:m.c,f:m.f}}$('msheet').hidden=false;renderM();play('up');buzz(10)};
+let aiWarmAt=0;const warmAI=()=>{try{if(!sample||!sample.warm||Date.now()-aiWarmAt<240000)return;aiWarmAt=Date.now();sample.warm()}catch(_){}};
+const openM=(mode,id)=>{warmAI();ms={mode,id,edit:-1,fixing:false};if(mode==='nut'){const m=getMeals().find(x=>String(x.id)===String(id));if(!m)return;ms.draft=JSON.parse(JSON.stringify(m));if(!ms.draft.items)ms.draft.items=[];if(!ms.draft.per)ms.draft.per={cal:m.cal,p:m.p,c:m.c,f:m.f}}$('msheet').hidden=false;renderM();play('up');buzz(10)};
 const closeM=()=>{if(ms.mode==='nut'&&ms.draft)saveDraft(true);$('msheet').hidden=true;ms={mode:''}};
 const saveDraft=quiet=>{const d=recalc(ms.draft);upd8(d.id,m=>Object.assign(m,d));renderMeals();if(!quiet)toast('Saved')};
 const savedList=()=>S.get('saved',[]);
@@ -3930,7 +3947,7 @@ if(c&&!c.classList.contains('an')){const m=getMeals().find(x=>String(x.id)===c.d
 $('todayfood').addEventListener('click',e=>{if(e.target.id==='gomeals'){vd=today;show('meals');renderMeals()}});
 /* clean up scans that were interrupted by closing the app */
 (()=>{const M=S.get('m_'+today,[]);let ch=0;M.forEach(m=>{if(m.status==='analyzing'){m.status='error';m.err='Scan was interrupted. Scan the photo again.';ch=1}});if(ch)S.set('m_'+today,M)})();
-(async()=>{try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample){try{canImg=!!(await sample.limits()).images}catch(_){canImg=true}}}}catch(_){sample=null}
+(async()=>{try{if(window.claude&&claude.use){sample=await claude.use('sample');if(sample){try{canImg=!!(await sample.limits()).images}catch(_){canImg=true}}}}catch(_){sample=null};setTimeout(()=>{try{warmAI()}catch(_){}},4000)
 if(!sample)msg((window.DIALED_NATIVE_BACKEND?'AI scanning needs an internet connection.':(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())?'AI scanning isn\'t connected in this version of the app yet.':'AI scanning lights up when DIALED is opened on claude.ai.')+' Food database and saved foods work everywhere.')})();
 
 ['fw','fa','fs'].forEach(id=>$(id).addEventListener('input',renderMeals));
