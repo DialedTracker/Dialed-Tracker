@@ -4493,17 +4493,17 @@ const su3Lin=h=>{const n=parseInt(h.slice(1),16);return[(n>>16)&255,(n>>8)&255,n
 const SU3_MAT={
  none:{c:'#F1F1F3',metal:0,rough:.3,brush:0,gem:0,carbon:0},
  carbon:{c:'#1B1D22',metal:0,rough:.2,brush:0,gem:0,carbon:1,style:3},
- bronze:{c:'#D49560',metal:1,rough:.27,brush:0,gem:0,carbon:0,style:0},
- copper:{c:'#E99671',metal:1,rough:.19,brush:0,gem:0,carbon:0,style:0},
- silver:{c:'#E9E6E1',metal:1,rough:.2,brush:1,gem:0,carbon:0,style:2},
- rosegold:{c:'#F3BCAA',metal:1,rough:.18,brush:0,gem:0,carbon:0,style:0},
- gold:{c:'#F8C662',metal:1,rough:.14,brush:0,gem:0,carbon:0,style:1},
+ bronze:{c:'#C98B55',metal:1,rough:.17,brush:0,gem:0,carbon:0,style:0},
+ copper:{c:'#E0875F',metal:1,rough:.1,brush:0,gem:0,carbon:0,style:0},
+ silver:{c:'#F1EFEC',metal:1,rough:.11,brush:.5,gem:0,carbon:0,style:2},
+ rosegold:{c:'#EDB09B',metal:1,rough:.1,brush:0,gem:0,carbon:0,style:0},
+ gold:{c:'#F5C15A',metal:1,rough:.08,brush:0,gem:0,carbon:0,style:1},
  emerald:{c:'#18B36B',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
- platinum:{c:'#D9DDE2',metal:1,rough:.13,brush:.55,gem:0,carbon:0,style:3},
+ platinum:{c:'#DCDFE3',metal:1,rough:.09,brush:.35,gem:0,carbon:0,style:3},
  sapphire:{c:'#2E5EE0',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
- chrome:{c:'#F4F6F9',metal:1,rough:.03,brush:0,gem:0,carbon:0,style:2},
+ chrome:{c:'#F5F7FA',metal:1,rough:.015,brush:0,gem:0,carbon:0,style:2},
  ruby:{c:'#D9213F',metal:0,rough:.02,brush:0,gem:1,carbon:0,style:4},
- titanium:{c:'#4A4E57',metal:1,rough:.26,brush:1,gem:0,carbon:0,style:3},
+ titanium:{c:'#5A5F69',metal:1,rough:.18,brush:.7,gem:0,carbon:0,style:3},
  diamond:{c:'#F2F0FF',metal:0,rough:.01,brush:0,gem:1.6,carbon:0,style:4}
 };
 const su3Mat=k=>Object.assign({style:2},SU3_MAT[k&&k.id]||(k?{c:k.m[2],metal:1,rough:.2,brush:0,gem:0,carbon:0,style:2}:SU3_MAT.none));
@@ -4560,13 +4560,18 @@ vec3 nrm(vec3 p){float w=.004;vec2 g=vec2(sdf2c(p.xy+vec2(w,0))-sdf2c(p.xy-vec2(
  return normalize(wd*vec3(g,0.)+wz*vec3(0.,0.,sz)+wc*normalize(vec3(g,sz)));}
 mat2 r2(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}
 /* studio: dark room, large softbox overhead, warm strip left, cool strip that sweeps in from the right, faint front fill */
-vec3 env(vec3 d,float r){d.xz=r2(uEnvRot)*d.xz;float s=.035+r*.9;
- vec3 c=vec3(.006,.006,.008)*(1.+d.y);
- c+=vec3(1.,.98,.95)*2.6*ss(.52-s,.52+s,d.y)*ss(.95+s,.45-s*.5,abs(d.x));
- c+=vec3(1.,.9,.78)*1.7*exp(-pow((d.x+.78)/(.08+s),2.))*ss(-.55,.1,d.y)*ss(.95,.45,d.y);
- c+=vec3(.78,.88,1.)*1.7*exp(-pow((d.x-uStrip)/(.07+s),2.))*ss(-.7,0.,d.y)*ss(.9,.35,d.y);
- c+=vec3(.9,.92,1.)*.35*ss(.55-s,1.,d.z);
- c+=vec3(.12,.1,.09)*ss(-.05,-.8,d.y);
+/* product-photography studio: graded overhead softbox, two tall strip lights, a small kicker for a crisp
+   specular, a dark floor with a faint warm bounce. Flat faces pick up a clean bright-to-dark sweep. */
+vec3 env(vec3 d,float r){d.xz=r2(uEnvRot)*d.xz;float s=.02+r*.85;
+ vec3 c=vec3(.003,.003,.004)+vec3(.016,.016,.019)*ss(-.35,.9,d.y);
+ if(d.y>.05){vec2 u=d.xz/d.y;float bx=ss(.75+s*2.,.62-s,abs(u.x))*ss(1.05+s*2.,.9-s,abs(u.y-.25));
+  c+=vec3(1.,.985,.96)*3.*bx*(.55+.45*ss(1.1,-.6,u.y))*ss(.05,.3,d.y);}
+ float sl=exp(-pow((d.x+.8)/(.045+s),2.)),sr=exp(-pow((d.x-uStrip)/(.04+s),2.));float vy=ss(-.5,.05,d.y)*ss(.92,.4,d.y);
+ c+=vec3(1.,.93,.84)*1.9*sl*vy*(.6+.4*ss(-.4,.6,d.y));
+ c+=vec3(.82,.9,1.)*1.9*sr*vy*(.6+.4*ss(-.4,.6,d.y));
+ c+=vec3(1.)*5.*exp(-pow(acos(clamp(dot(d,normalize(vec3(.55,.5,.67))),-1.,1.))/(.05+s*.8),2.));
+ if(d.z>.05){vec2 u=d.xy/d.z;float fp=ss(1.1+s*2.,.85-s,abs(u.x))*ss(.95+s*2.,.75-s,abs(u.y-.1));float sw=ss(-.16-s,.16+s,u.y+.45*u.x-.02);c+=vec3(.96,.97,1.)*fp*(.12+1.35*sw*(.75+.25*ss(-.5,.6,u.y)));}
+ c+=vec3(.06,.05,.045)*ss(-.1,-.85,d.y);
  return c*uLight;}
 vec3 bb(float t){return vec3(.9,.12,.02)*pow(t,1.2)+vec3(.1,.25,.04)*pow(t,3.)+vec3(0.,.08,.04)*pow(t,8.);}
 struct M{vec3 c;float metal,rough,brush,gem,carbon;};
@@ -4577,7 +4582,7 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  float s=dot(q,dv)+(fbm(q*3.2+uTime*.25)-.5)*.34-front;float mN=ss(.014,-.014,s),bh=max(-s,0.);
  float em=0.;vec3 emc=vec3(0);vec3 pert=vec3(0);float rAdd=0.,flash=0.;
  if(uStyle==0||uStyle==1){/* hot metal: glows where it has just formed, cools to polish */
-  float k=uStyle==0?1.7:1.3;float t=exp(-bh*k)*mN*(1.-ss(.985,1.,uT)*.0);
+  float k=uStyle==0?2.6:2.;float t=exp(-bh*k)*mN*(1.-ss(.72,1.,uT));
   if(uStyle==1)t*=.7+.6*fbm(q*4.-vec2(uTime*.5,uTime*.18));
   em=t;emc=bb(t)*(uStyle==1?vec3(1.,1.3,1.2):vec3(1.))*3.2;rAdd=t*.5;
   vec2 g=vec2(fbm(q*9.+uTime*.7)-fbm(q*9.+vec2(.02,0)+uTime*.7),fbm(q*9.+uTime*.7)-fbm(q*9.+vec2(0,.02)+uTime*.7));pert.xy+=g*t*(uStyle==1?5.:2.)*face;}
@@ -4596,7 +4601,7 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  M m=M(mix(a.c,b.c,mN),mix(a.metal,b.metal,mN),mix(a.rough,b.rough,mN)+rAdd,mix(a.brush,b.brush,mN),mix(a.gem,b.gem,mN),mix(a.carbon,b.carbon,mN));
  if(m.gem>.01){vec3 v=vor(q*7.5);pert.xy+=(h2(v.xy+3.)-.5)*.55*face*min(m.gem,1.);}
  vec3 N=normalize(wn+uRot*pert);vec3 V=-rd;float ndv=max(dot(N,V),0.);
- vec3 R=reflect(rd,N);if(m.brush>0.){R.x+=(h1(vec2(floor(op.y*700.),0.))-.5)*.05*m.brush*face;R=normalize(R);}
+ vec3 R=reflect(rd,N);if(m.brush>0.){float bn=vn(vec2(op.x*6.,op.y*900.))*.6+vn(vec2(op.x*2.,op.y*2400.))*.4;R.x+=(bn-.5)*.06*m.brush*face;R=normalize(R);}
  vec3 Lw=normalize(vec3(-.45,.8,.55));Lw.xz=r2(uEnvRot)*Lw.xz;vec3 Hh=normalize(Lw+V);
  float ndl=max(dot(N,Lw),0.),ndh=max(dot(N,Hh),0.);float al=max(m.rough*m.rough,.002);float D=al*al/(3.1416*pow(ndh*ndh*(al*al-1.)+1.,2.));
  /* soft shadow from the key light, inside the object's own space */
@@ -4623,6 +4628,7 @@ vec3 shade(vec3 op,vec3 n,vec3 rd,vec3 wp){
  /* the energy pulse as the new metal completes: a controlled rim of light */
  col+=uGlow*m.c*pow(1.-ndv,3.)*uPulse*.9;
  return col;}
+vec3 neutralTM(vec3 c){float x=min(c.r,min(c.g,c.b));float off=x<.08?x-6.25*x*x:.04;c-=off;float p=max(c.r,max(c.g,c.b));const float s0=.76,dd=.15;if(p<s0)return c;float q=1.-s0;float np=1.-q*q/(p+q-s0);float g=1./(dd*(p-np)+1.);return mix(c*(np/p),vec3(np),1.-g);}
 vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){vec2 sp=(gl_FragCoord.xy*2.-uRes)/uRes.y;float tf=tan(FOV*.5);
  vec3 ro=vec3(0,0,uCam),rd=normalize(vec3(sp*tf,-1.));
@@ -4638,7 +4644,7 @@ void main(){vec2 sp=(gl_FragCoord.xy*2.-uRes)/uRes.y;float tf=tan(FOV*.5);
    if(d<.0004*t){hit=true;break;}if(d<pw*t*1.5&&d<md){md=d;mt=t;}t+=d*.92;if(t>tb)break;}
   if(hit){vec3 p=rot+rdo*t;vec3 c=shade(p,nrm(p),rd,ro+rd*t);res=vec4(c,1.);}
   else if(mt>0.&&md<pw*mt*1.5){vec3 p=rot+rdo*mt;float cov=1.-md/(pw*mt*1.5);vec3 c=shade(p,nrm(p),rd,ro+rd*mt)*.55;cov*=cov;res=vec4(mix(res.rgb,c,cov),max(res.a,cov));}}
- vec3 c=aces(res.rgb*uExp);c=pow(c,vec3(1./2.2));float a=clamp(res.a,0.,1.);
+ vec3 c=neutralTM(res.rgb*uExp);c=pow(c,vec3(1./2.2));float a=clamp(res.a,0.,1.);
  o=vec4(c*a,a);}`;
 function su3GL(cv){const gl=cv.getContext('webgl2',{premultipliedAlpha:true,alpha:true,antialias:false,powerPreference:'high-performance'});if(!gl)return null;
  const sh=(t,s)=>{const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(x));return x};
@@ -4757,7 +4763,7 @@ function skinReveal3D(k,opts){
   const bob=Math.sin((t-TL.hit)*2.1)*.028*sm(TL.hit+.3,TL.hit+.9,t)*settle;
   return{cam,yaw,pitch,pos:[0,bob,0],light:sm(.6,2.2,t),strip:1.7-.85*eo((t-.3)/2.2),envRot:-.25+.2*Math.sin(t*.4),
    T:eio((t-TL.form0)/(TL.form1-TL.form0)),burst:t<TL.hit?0:(Math.exp(-(t-TL.hit)*2.6)+.12*sm(TL.hit,TL.hit+.4,t))*(1-sm(TL.fly0-.75,TL.fly0-.12,t)),
-   pulse:t<TL.hit-.08?0:Math.exp(-Math.max(0,t-TL.hit)*3.2)*sm(TL.hit-.08,TL.hit,t),halo:sm(.5,2.,t)*(1-sm(TL.fly0-.75,TL.fly0-.12,t)),exp:.3+.55*sm(.4,2.,t)}};
+   pulse:t<TL.hit-.08?0:Math.exp(-Math.max(0,t-TL.hit)*3.2)*sm(TL.hit-.08,TL.hit,t),halo:sm(.5,2.,t)*(1-sm(TL.fly0-.75,TL.fly0-.12,t)),exp:.3+.62*sm(.4,2.,t)}};
  const draw=t=>{if(!G)return;const{gl,U}=G,s=state(t);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pitch),spp=Math.sin(s.pitch);
   /* R = Ry * Rx, column-major */
