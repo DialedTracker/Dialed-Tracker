@@ -3348,7 +3348,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 <div class="sgrp"><div class="slbl">Features</div><label class="srow">Workouts<input type="checkbox" data-sf="w"></label><label class="srow">AI food tracking<input type="checkbox" data-sf="f"></label><label class="srow">Meal plans<input type="checkbox" data-sf="m"></label></div>
 <div class="sgrp" id="hkrow"></div>
 <div class="sgrp"><div class="slbl">Sound &amp; haptics</div><label class="srow">Sound effects<input type="checkbox" id="stSnd"></label><label class="srow">Vibration<input type="checkbox" id="stBuzz"></label></div>
-<div class="sgrp"><div class="slbl">Preferences</div><label class="srow">Show cooldowns<input type="checkbox" id="stCool"></label><label class="srow">Live camera scanner<input type="checkbox" id="stLive"></label><label class="srow">Intro on launch<input type="checkbox" id="stIntro"></label></div>
+<div class="sgrp"><div class="slbl">Preferences</div><label class="srow">Show cooldowns<input type="checkbox" id="stCool"></label><label class="srow">Live camera scanner<input type="checkbox" id="stLive"></label><label class="srow" style="display:none" aria-hidden="true">Intro on launch<input type="checkbox" id="stIntro" tabindex="-1"></label></div>
 <div class="sgrp"><div class="slbl">Your plan</div><button class="srow sbtn" data-go="editplan">Edit my workout plan<span>›</span></button><button class="srow sbtn" data-go="goal">Change goal &amp; rebuild plan<span>›</span></button></div>
 <div class="sgrp" id="remgrp"><div class="slbl">Reminders</div><label class="srow" id="liveRow" hidden>DIALED Live updates<input type="checkbox" id="stLive"></label><label class="srow">Daily goal reminders<input type="checkbox" id="stRem"></label><label class="srow rsub">Evening check-in<input type="time" class="rtime" id="stRemT" value="19:00"></label><label class="srow rsub">Today’s workout<input type="checkbox" id="stRemWO"></label><label class="srow rsub rwot">Workout alert time<input type="time" class="rtime" id="stRemWOT" value="07:30"></label><label class="srow rsub">Morning kickoff<input type="checkbox" id="stRemAM"></label><label class="srow rsub ramt">Morning time<input type="time" class="rtime" id="stRemAMT" value="08:00"></label><button class="srow sbtn rsub" id="stRemTest">Preview a reminder<span>›</span></button><p class="note" id="remnote"></p></div>
 <div class="sgrp"><div class="slbl">Compete</div><label class="srow">Show me on leaderboards<input type="checkbox" id="stJoin"></label><label class="srow">Share % progress to goal weight<input type="checkbox" id="stShw"></label><button class="srow sbtn" data-go="lbname" id="stLbName" hidden>Name &amp; photo<span id="stLbVal">›</span></button><button class="srow sbtn" data-go="blocked">Blocked people<span>›</span></button><button class="srow sbtn" data-go="refer">Refer a friend · 20% off<span>›</span></button></div>
@@ -5830,7 +5830,7 @@ const introLight=()=>{const m=S.get('theme','dark');return m==='light'||(m!=='da
 const mountIntro=(cold)=>{const old=$('splash');if(old)old.remove();if(document.querySelector('.di'))return;
  DialedIntro(document.body,{light:introLight(),instant:cold,onTap:()=>{playIntro().then(ok=>{if(!ok)play('win')})}})};
 /* first download: straight into setup (the intro plays when setup finishes) */
-if(S.get('intro',true)&&S.get('plan',null))mountIntro(true);else{const sp0=$('splash');if(sp0)sp0.remove()}
+/* the launch intro plays once, right after setup (getDialed); opening the app goes straight in */{const sp0=$('splash');if(sp0)sp0.remove()}
 document.addEventListener('click',e=>{if(e.target.id==='replay'){e.stopPropagation();mountIntro(false)}});
 
 
@@ -6082,7 +6082,7 @@ try{const off=await P.getOfferings();const pk=plan==='yearly'?off.current.annual
 if(!opt){toast('The friend discount isn’t set up in the store yet');return 'error'}
 const r=await P.purchaseSubscriptionOption({subscriptionOption:opt});if(iapActive(r&&r.customerInfo)){S.set('membership',{plan,at:today,store:true});return 'ok'}return 'cancel'}
 catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message))))return 'cancel';toast('Purchase didn’t go through. Try again');return 'error'}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapSync().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)(/1Y$/.test(ofc)?party('Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.'):party('Free month unlocked','DIALED Premium is yours for a month. Time to get after it.'));else if(onb)party('Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.')})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapFreshAt=Date.now();(async()=>{const P=await iapInit();if(P){try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}}await iapSync()})().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)(/1Y$/.test(ofc)?party('Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.'):party('Free month unlocked','DIALED Premium is yours for a month. Time to get after it.'));else if(onb)party('Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.')})}});
 /* Apple offer codes typed in the app: open Apple's own redeem sheet with the code filled in */
 const isAppleOffer=v=>((window.DIALED_CONFIG||{}).appleOfferCodes||[]).includes(v);
 const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/redeem?ctx=offercodes&id=${C.appStoreId}&code=${encodeURIComponent(v)}`;
@@ -6686,7 +6686,9 @@ const openGuide=()=>{const it=(ic,b,s)=>`<div class="gd-it"><i class="gd-ic" ari
  </div>`);
  const b=$('gdreplay');if(b)b.onclick=()=>{closeFin();setTimeout(()=>startTour(true),350)}};
 window.__startTour=startTour;
-const getDialed=()=>{$('onb').hidden=true;try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
+const getDialed=()=>{try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
+ /* the intro mounts over the plans screen first, then setup closes underneath it, so there is no flash of the app */
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{$('onb').hidden=true}));
  DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}})};
 const showPlan=p=>{const G=GOALS[p.goal],t=calc();
 $('obbody').innerHTML=`<h2>Your plan is ready</h2>${p.injNote?`<div class="injnote"><b>Built around your injuries.</b> ${esc(p.injNote)}</div>`:''}<p class="lead">${(p.sport&&p.sport!=='gym')?(p.sportName||SPORTS[p.sport].t)+' · ':''}${goalLabel(p)} · ${p.days} days a week · ${({gym:'Full gym',db:'Dumbbells',bw:'Bodyweight',cali:'Calisthenics'})[p.eq]}</p>
@@ -6741,11 +6743,19 @@ if(plan==='yearly'){try{const LN=Capacitor.Plugins.LocalNotifications;const at=t
 return 'ok'}toast('Purchase pending. You\'ll get access once it goes through');return 'pending'}
 catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message||''))))return 'cancel';toast(rcErr(e,'Purchase failed'));return 'error'}};
 const iapRestore=async()=>{const P=await iapInit();if(!P){toast('Restore works in the App Store version of DIALED');return}
-try{const r=await P.restorePurchases();if(iapActive(r&&r.customerInfo)){await iapSync();play('win');toast('Purchases restored')}else toast('No active subscription found on this account')}catch(_){toast('Couldn\'t restore right now. Try again')}};
+try{try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}const r=await P.restorePurchases();if(iapActive(r&&r.customerInfo)){await iapSync();play('win');toast('Purchases restored')}else toast('No active subscription found on this account')}catch(_){toast('Couldn\'t restore right now. Try again')}};
 const iapManage=async()=>{const P=await iapInit();let url=null;if(P){try{const r=await P.getCustomerInfo();url=r&&r.customerInfo&&r.customerInfo.managementURL}catch(_){}}
 const plat=window.Capacitor&&Capacitor.getPlatform?Capacitor.getPlatform():'web';url=url||(plat==='android'?'https://play.google.com/store/account/subscriptions':plat==='ios'?'https://apps.apple.com/account/subscriptions':null);
 if(!url){toast('You\'ll manage your subscription in the App Store or Google Play once DIALED launches');return}window.open(url,'_blank')};
-iapSync();
+/* A code redeemed in the App Store (offer codes, gifts) happens outside the app, and the cached
+   membership can be minutes old. So when someone without a membership opens or returns to the app,
+   ask the store for fresh purchases (no Apple sign-in prompt), then unlock if one is active. */
+let iapFreshAt=0;
+const iapFresh=async(force)=>{if(isPro()&&!force)return;if(!force&&Date.now()-iapFreshAt<45000)return;iapFreshAt=Date.now();const P=await iapInit();if(!P)return;
+ const was=isPro();try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}
+ await iapSync();if(!was&&isPro()){const onb=$('onb')&&!$('onb').hidden&&$('paygo');if(onb)$('onb').hidden=true;try{refreshPro()}catch(_){}party('DIALED Premium unlocked','Your code is applied. Time to get after it.')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>iapFresh(),1200)});
+iapSync().then(()=>setTimeout(()=>iapFresh(),2500));
 
 /* ===== Simple sheet for legal pages, dietary needs, account deletion ===== */
 
