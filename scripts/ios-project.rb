@@ -6,7 +6,7 @@ project = Xcodeproj::Project.open(proj_path)
 target  = project.targets.find { |t| t.name == 'App' } or abort('App target not found')
 group   = project.main_group['App']
 if group.respond_to?(:files)
-  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedScanPlugin.swift DialedActivityAttributes.swift DialedActivityIntents.swift].each do |f|
+  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedScanPlugin.swift DialedApplePlugin.swift DialedActivityAttributes.swift DialedActivityIntents.swift].each do |f|
     next if group.files.any? { |r| r.path == f }
     ref = group.new_reference(f)
     target.source_build_phase.add_file_reference(ref)
@@ -23,6 +23,7 @@ target.build_configurations.each do |c|
   c.build_settings['INFOPLIST_KEY_CFBundleDisplayName'] = 'Dialed'
   c.build_settings['TARGETED_DEVICE_FAMILY'] = '1'   # iPhone only: no iPad screenshots or iPad review
 end
+target.add_system_framework('AuthenticationServices') unless project.frameworks_group.files.any? { |f| f.path.to_s.include?('AuthenticationServices') }
 unless project.frameworks_group.files.any? { |f| f.path.to_s.include?('HealthKit') }
   target.add_system_framework('HealthKit')
 end

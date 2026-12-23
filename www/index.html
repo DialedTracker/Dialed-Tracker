@@ -2289,6 +2289,14 @@ html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) bod
 html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-links button,html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-skip{background:none;border:0;padding:8px 4px;font:500 14px -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;color:#A1A1AA!important;-webkit-text-fill-color:#A1A1AA!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-skip{display:block;margin:6px auto 0}
 html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .agree{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-apple{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:14px;background:#fff;color:#000!important;-webkit-text-fill-color:#000!important;font:600 18px/1 -apple-system,'SF Pro Display',system-ui,sans-serif!important;letter-spacing:-.01em;cursor:pointer;margin:4px 0 6px}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-apple svg{width:20px;height:20px;margin-top:-3px}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-apple:active{transform:scale(.985)}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-ok{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:#0E0E10;border:1px solid rgba(34,197,94,.45);margin:4px 0 6px}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-ok>span{flex:0 0 24px;height:24px;border-radius:50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%230B0B0C' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat,linear-gradient(135deg,#4ADE80,#22C55E)}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-ok b{display:block;font:600 15px -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;color:#F5F5F7!important}
+html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .obx .obx-ok small{display:block;margin-top:2px;font:400 13px -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif!important;color:#8E8E96!important}
 /* ===== premium paywall (.pv) ===== */
 html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb:has(.pv){background:#000!important}
 html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) body #onb .pv{--pvg:#22C55E;max-width:480px;margin:0 auto;padding:4px 2px 0;color:#F5F5F7;text-align:left;font:400 15px/1.4 -apple-system,'SF Pro Text',BlinkMacSystemFont,system-ui,sans-serif}
@@ -6603,7 +6611,7 @@ const opt=(k,v,t,s)=>`<button class="opt" data-k="${k}" data-v="${v}" aria-press
 let FEAT=Object.assign({w:true,f:true,m:true},S.get('feat',{}));
 const applyFeat=()=>{const b=document.body.classList;b.toggle('no-w',!FEAT.w);b.toggle('no-f',!FEAT.f);b.toggle('no-m',!FEAT.m);b.toggle('no-food',!FEAT.f&&!FEAT.m);
 const cur=(document.querySelector('nav button[aria-selected=true]')||{}).dataset;if(cur&&((cur.t==='train'&&!FEAT.w)||(cur.t==='meals'&&!FEAT.f&&!FEAT.m)))show('today')};
-const NEEDW=new Set();const NEEDA=new Set();const okStep=i=>!(typeof STEPS!=='undefined'&&/What do you want help with\?/.test(String(STEPS[i]||'')))&&!(NEEDA.has(i)&&!!S.get('acctEmail',''))&&!(typeof NEEDP!=='undefined'&&NEEDP.has(i)&&obSkipName)&&!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
+const NEEDW=new Set();const NEEDA=new Set();const okStep=i=>!(typeof STEPS!=='undefined'&&/What do you want help with\?/.test(String(STEPS[i]||'')))&&!(NEEDA.has(i)&&!!S.get('acctEmail','')&&!!S.get('acctContact',''))&&!(typeof NEEDP!=='undefined'&&NEEDP.has(i)&&obSkipName)&&!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
 const stepFrom=(i,d)=>{i+=d;while(i>=0&&i<STEPS.length&&!okStep(i))i+=d;return i};
 const DISC=`<p><b>DIALED is not medical advice.</b> It gives general fitness and nutrition information and does not replace a doctor, registered dietitian or physical therapist.</p>
 <p><b>Talk to your doctor first</b> before starting any new exercise or diet program, especially if you have a health condition, injury or disability, are pregnant or postpartum, or take medication.</p>
@@ -6620,70 +6628,59 @@ const obTone=f=>{const t=String(f);return /training for|workout plan|physical li
 const obRings=()=>{const R=obRC(),rs=[['c',62,.82],['p',47,.68],['l',32,.54]],C=r=>2*Math.PI*r;
  return`<div class="obx-hero" aria-hidden="true"><svg viewBox="0 0 150 150">${rs.map(([k,r])=>`<defs><linearGradient id="obg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${R[k][0]}"/><stop offset="1" stop-color="${R[k][2]}"/></linearGradient></defs>`).join('')}
  ${rs.map(([k,r,p])=>`<circle cx="75" cy="75" r="${r}" fill="none" stroke="${R[k][1]}" stroke-opacity=".16" stroke-width="11"/><circle class="obx-arc" cx="75" cy="75" r="${r}" fill="none" stroke="url(#obg${k})" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C(r).toFixed(1)}" style="--o:${C(r).toFixed(1)};--to:${(C(r)*(1-p)).toFixed(1)}" stroke-dashoffset="${(C(r)*(1-p)).toFixed(1)}" transform="rotate(-90 75 75)"/>`).join('')}</svg><div class="obx-logo">${brandPair('iconL','icon')}</div></div>`};
-/* ===== account: email (+ optional phone) so people can sign back in after reinstalling or signing out =====
-   Email is verified with a 6-digit code (Supabase Auth). Phone is optional and stored for the account only.
-   With an account, the app keeps a copy of your data in the cloud (backups table) and restores it at sign-in. */
+/* ===== account: Sign in with Apple (no passwords, no email codes), plus email and optional phone for contact =====
+   Signing in gives the person a permanent account; the app keeps a copy of their data in the cloud (backups table)
+   and restores it when they sign in again after reinstalling, signing out or getting a new iPhone. */
 const acValidEmail=v=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v);
 const acE164=ph=>{const d=String(ph||'').replace(/\D/g,'');if(!d)return '';if(d.length===10)return '+1'+d;if(d.length===11&&d[0]==='1')return '+'+d;if(/^\s*\+/.test(ph)&&d.length>=8&&d.length<=15)return '+'+d;return null};
-const acFields=()=>{const a=ob.acct||(ob.acct={email:'',phone:'',mk:false,sent:0});
- if(a.sent)return`<p class="lead">We sent a 6-digit code to <b>${esc(a.email)}</b>. Enter it to save your account.</p>
- <label class="obf"><span>Code</span><input id="accode" class="obcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit code"></label>
- <div class="obx-links"><button data-acresend>Resend code</button><span aria-hidden="true">·</span><button data-acchange>Change email</button></div>`;
- return`<p class="lead">Add your email so you can sign back in on a new phone or after reinstalling. We’ll send a code to confirm it.</p>
+const appleP=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.DialedApple)||null}catch(_){return null}};
+const APPLE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.1 8.79.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.14.84-1.23 1.19-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.18 6.15c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>';
+const acSignedIn=()=>!!S.get('acctEmail','');
+const acFields=()=>{const a=ob.acct||(ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone',''),mk:false});const on=acSignedIn();
+ return`<p class="lead">Sign in so you can get everything back on a new iPhone or after reinstalling. No password needed.</p>
+ ${on?`<div class="obx-ok"><span aria-hidden="true"></span><div><b>Signed in with Apple</b><small>Your progress is saved to your account.</small></div></div>`:`<button class="obx-apple" data-apple="setup">${APPLE_SVG}Sign in with Apple</button>`}
+ <div class="obq">How can we reach you?</div>
  <label class="obf"><span>Email</span><input type="email" id="acem" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(a.email)}"></label>
  <label class="obf"><span>Phone number <i>optional</i></span><input type="tel" id="acph" autocomplete="tel" inputmode="tel" placeholder="(403) 555-0123" value="${esc(a.phone)}"></label>
  <label class="agree"><input type="checkbox" id="acmk"${a.mk?' checked':''}><span>Send me training tips and offers by email and text. You can stop anytime.</span></label>
- <button class="obx-skip" data-acskip>Not now</button>`};
-const acAdvance=()=>{if(ob.acctOnly){ob.acctOnly=0;$('onb').hidden=true;toast('Email saved');return}const nx=stepFrom(step,1);if(nx<STEPS.length){step=nx;renderOb()}else finishOb()};
+ ${on?'':'<button class="obx-skip" data-acskip>Not now</button>'}`};
+const acAdvance=()=>{if(ob.acctOnly){ob.acctOnly=0;$('onb').hidden=true;toast('Saved');return}const nx=stepFrom(step,1);if(nx<STEPS.length){step=nx;renderOb()}else finishOb()};
 const acBusy=on=>{const b=$('obnext');if(b){b.disabled=on;b.style.opacity=on?.6:''}};
-const acSaveExtras=async sb=>{try{const a=ob.acct||{};const{data}=await sb.auth.getUser();const id=data&&data.user&&data.user.id;if(!id)return;
- if(a.phone){S.set('acctPhone',a.phone);await sb.from('contacts').update({phone_e164:a.phone}).eq('user_id',id)}
- if(a.mk){const w='Send me training tips and offers by email and text. You can stop anytime.';await sb.from('consents').insert(['email','sms'].filter(c=>c==='email'||a.phone).map(ch=>({user_id:id,channel:ch,purpose:'marketing',granted:true,wording:w,source:'setup'})))}}catch(_){}};
+/* email + phone go to your account's contact details (shown in DIALED HQ) */
+const acSaveContact=async()=>{const a=ob.acct||{};if(a.email)S.set('acctContact',a.email);if(a.phone)S.set('acctPhone',a.phone);if(!window.DialedSB)return;
+ try{const sb=await window.DialedSB();await sb.rpc('set_my_contact',{p_email:a.email||null,p_phone:a.phone||null});
+  if(a.mk){const{data}=await sb.auth.getUser();const id=data&&data.user&&data.user.id;const w='Send me training tips and offers by email and text. You can stop anytime.';
+   if(id)await sb.from('consents').insert(['email','sms'].filter(c=>c==='email'?a.email:a.phone).map(ch=>({user_id:id,channel:ch,purpose:'marketing',granted:true,wording:w,source:'setup'})))}}catch(_){}};
 const acNext=async()=>{const em=$('acem').value.trim().toLowerCase(),phr=$('acph').value.trim(),mk=$('acmk').checked;
- if(!acValidEmail(em)){toast('Enter a valid email');buzz([30,40,30]);$('acem').focus();return}
+ if(em&&!acValidEmail(em)){toast('Check your email');buzz([30,40,30]);$('acem').focus();return}
+ if(!em&&!acSignedIn()){toast('Add your email, or tap Not now');buzz([30,40,30]);$('acem').focus();return}
  const ph=acE164(phr);if(ph===null){toast('Check your phone number');buzz([30,40,30]);$('acph').focus();return}
- ob.acct={email:em,phone:ph,mk,sent:0};(window.dtrack||function(){})('account_creation_started',{method:'email'});
- if(!window.DialedSB){S.set('acctEmail',em);if(ph)S.set('acctPhone',ph);acAdvance();return}
- acBusy(true);try{const sb=await window.DialedSB();const{error}=await sb.auth.updateUser({email:em});if(error)throw error;ob.acct.sent=1;renderOb();setTimeout(()=>$('accode')&&$('accode').focus(),200)}
- catch(er){const m=String(er&&er.message||'');if(/already|registered|exists|taken/i.test(m))openFin('You already have an account',`<p class="lead" style="margin-top:0">${esc(em)} is already used by a DIALED account. Sign in to get your plan, progress and membership back.</p><button class="btn p" data-signin data-em="${esc(em)}" style="width:100%">Sign in instead</button>`);else toast('Couldn’t send the code. Check your connection and try again.')}
- finally{acBusy(false)}};
-const acVerify=async()=>{const c=($('accode').value||'').replace(/\D/g,'');if(c.length<6){toast('Enter the 6-digit code');$('accode').focus();return}
- acBusy(true);try{const sb=await window.DialedSB();const{error}=await sb.auth.verifyOtp({email:ob.acct.email,token:c,type:'email_change'});if(error)throw error;
- S.set('acctEmail',ob.acct.email);(window.dtrack||function(){})('account_creation_completed',{method:'email'},{once:true});await acSaveExtras(sb);play('win');buzz(20);cloudBackup(true);acAdvance()}
- catch(_){toast('That code didn’t work. Check it and try again.');buzz([30,40,30])}finally{acBusy(false)}};
-/* sign in: email → 6-digit code → restore the saved copy of your data */
-const renderSignin=()=>{const si=ob.si||(ob.si={stage:'email',email:''});$('obbar').style.width='0%';
- $('obbody').innerHTML=`<div class="obx" data-tone="p" style="--t1:#22C55E;--t2:#86EFAC"><div class="obx-step">Sign in</div><h2>Welcome back</h2>${si.stage==='email'
- ?`<p class="lead">Enter the email on your DIALED account. We’ll send you a 6-digit code. No password needed.</p><label class="obf"><span>Email</span><input type="email" id="siem" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(si.email)}"></label>`
- :`<p class="lead">Enter the code we sent to <b>${esc(si.email)}</b>.</p><label class="obf"><span>Code</span><input id="sicode" class="obcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" aria-label="6-digit code"></label><div class="obx-links"><button data-siresend>Resend code</button><span aria-hidden="true">·</span><button data-sichange>Use another email</button></div>`}
- <p class="note" style="margin-top:18px">Your membership comes back with your account. Paid with a different Apple ID? Use Restore purchases on the plans screen.</p>
- <div class="ob-nav obx-nav"><button class="btn" data-si="back">Back</button><button class="btn p" data-si="next" id="sinext">${si.stage==='email'?'Send code':'Sign in'}</button></div></div>`;$('onb').scrollTop=0};
-const openSignin=em=>{ob.si={stage:'email',email:em||''};closeFinSafe();$('onb').hidden=false;renderSignin();setTimeout(()=>$('siem')&&$('siem').focus(),250)};
+ ob.acct={email:em,phone:ph,mk};(window.dtrack||function(){})('account_creation_started',{method:'email'});acBusy(true);try{await acSaveContact();(window.dtrack||function(){})('account_creation_completed',{method:'email'},{once:true})}finally{acBusy(false)}acAdvance()};
+/* Apple sign-in → Supabase. Returns {user,row,sb} or null. */
+const rndNonce=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')};
+const appleSignIn=async()=>{const A=appleP();if(!A||!window.DialedSB){toast('Sign in with Apple works in the DIALED iPhone app');return null}
+ const nonce=rndNonce();let r;try{r=await A.signIn({nonce})}catch(e){if(!/cancel/i.test(String(e&&(e.code||e.message)||'')))toast('Apple sign-in didn’t work. Try again.');return null}
+ try{const sb=await window.DialedSB();const{data,error}=await sb.auth.signInWithIdToken({provider:'apple',token:r.identityToken,nonce});if(error)throw error;
+  const u=data.user;let row=null;try{const q=await sb.from('backups').select('data').eq('user_id',u.id).maybeSingle();row=q.data}catch(_){}
+  const em=(r.email||u.email||'');S.set('acctEmail',em||'Apple ID');if(em&&!/privaterelay\.appleid\.com$/i.test(em)&&ob.acct&&!ob.acct.email)ob.acct.email=em;
+  try{const P=await iapInit();if(P&&P.logIn)await P.logIn({appUserID:u.id})}catch(_){}
+  (window.dtrack||function(){})('account_creation_completed',{method:'apple'},{once:true});return{user:u,row,sb}}catch(_){toast('Couldn’t sign in. Check your connection and try again.');return null}};
+const acRestore=(data,email)=>{try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cut_'))ks.push(k)}ks.forEach(k=>localStorage.removeItem(k));
+ if(data&&typeof data==='object')Object.entries(data).forEach(([k,v])=>{if(k.startsWith('cut_')&&typeof v==='string')localStorage.setItem(k,v)})}catch(_){}S.set('acctEmail',email||'Apple ID')};
+const appleFlow=async where=>{const btn=document.querySelector('[data-apple]');if(btn){btn.disabled=true;btn.style.opacity=.6}
+ const res=await appleSignIn();if(btn&&btn.isConnected){btn.disabled=false;btn.style.opacity=''}if(!res)return;
+ if(res.row&&res.row.data&&Object.keys(res.row.data).length){acRestore(res.row.data,S.get('acctEmail',''));play('win');toast('Welcome back. Restoring your data…');setTimeout(()=>location.reload(),700);return}
+ /* a new account: keep what they've set up so far on it */
+ try{const nm=S.get('lbName','');if(nm){S.set('lbNameSynced',0);await res.sb.rpc('set_display_name',{p_name:nm})}}catch(_){}
+ cloudBackup(true);play('win');buzz(20);
+ if(where==='welcome'){toast('Signed in. Let’s set up your plan.');step=stepFrom(0,1);renderOb();return}
+ if(where==='settings'){closeFinSafe();toast('Signed in with Apple');return}
+ renderOb()};
 const closeFinSafe=()=>{try{$('finsheet').hidden=true}catch(_){}};
-const siBusy=on=>{const b=$('sinext');if(b){b.disabled=on;b.style.opacity=on?.6:''}};
-const acRestore=(data,email)=>{try{const keep=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('cut_'))keep.push(k)}keep.forEach(k=>localStorage.removeItem(k));
- if(data&&typeof data==='object')Object.entries(data).forEach(([k,v])=>{if(k.startsWith('cut_')&&typeof v==='string')localStorage.setItem(k,v)})}catch(_){}
- S.set('acctEmail',email);if(!data)S.set('restoredEmpty',1)};
-$('obbody').addEventListener('click',async e=>{const b=e.target.closest('[data-si],[data-siresend],[data-sichange],[data-acskip],[data-acresend],[data-acchange]');if(!b)return;const si=ob.si||{};
- if(b.hasAttribute('data-acskip')){S.set('acctSkipped',1);acAdvance();return}
- if(b.hasAttribute('data-acchange')){ob.acct.sent=0;renderOb();return}
- if(b.hasAttribute('data-acresend')){try{const sb=await window.DialedSB();await sb.auth.resend({type:'email_change',email:ob.acct.email});toast('New code sent')}catch(_){toast('Couldn’t send. Try again in a minute.')}return}
- if(b.hasAttribute('data-sichange')){si.stage='email';renderSignin();return}
- if(b.hasAttribute('data-siresend')){try{const sb=await window.DialedSB();await sb.auth.signInWithOtp({email:si.email,options:{shouldCreateUser:false}});toast('New code sent')}catch(_){toast('Couldn’t send. Try again in a minute.')}return}
- if(b.dataset.si==='back'){if(si.stage==='code'){si.stage='email';renderSignin();return}ob.si=null;if(S.get('plan',null)){$('onb').hidden=true}else{step=0;renderOb()}return}
- if(b.dataset.si!=='next')return;
- if(!window.DialedSB){toast('Sign in works in the DIALED iPhone app');return}
- if(si.stage==='email'){const em=$('siem').value.trim().toLowerCase();if(!acValidEmail(em)){toast('Enter a valid email');$('siem').focus();return}
-  siBusy(true);try{const sb=await window.DialedSB();const{error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:false}});
-   if(error){if(/signups? not allowed|not found|no user|otp_disabled/i.test(error.message||''))toast('No DIALED account uses that email');else throw error;return}
-   si.email=em;si.stage='code';renderSignin();setTimeout(()=>$('sicode')&&$('sicode').focus(),200)}
-  catch(_){toast('Couldn’t send the code. Check your connection and try again.')}finally{siBusy(false)}return}
- const c=($('sicode').value||'').replace(/\D/g,'');if(c.length<6){toast('Enter the 6-digit code');return}
- siBusy(true);try{const sb=await window.DialedSB();const{error}=await sb.auth.verifyOtp({email:si.email,token:c,type:'email'});if(error)throw error;
-  const{data:u}=await sb.auth.getUser();let row=null;try{const r=await sb.from('backups').select('data').eq('user_id',u.user.id).maybeSingle();row=r.data}catch(_){}
-  acRestore(row&&row.data,si.email);play('win');toast(row?'Welcome back. Restoring your data…':'Signed in');setTimeout(()=>location.reload(),700)}
- catch(_){toast('That code didn’t work. Check it and try again.');buzz([30,40,30])}finally{siBusy(false)}});
-document.addEventListener('click',e=>{const s=e.target.closest('[data-signin]');if(s){e.preventDefault();openSignin(s.dataset.em||'')}});
+$('obbody').addEventListener('click',e=>{const b=e.target.closest('[data-acskip],[data-apple]');if(!b)return;
+ if(b.hasAttribute('data-acskip')){S.set('acctSkipped',1);const em=$('acem')?$('acem').value.trim().toLowerCase():'';if(em&&acValidEmail(em)){ob.acct={email:em,phone:acE164($('acph').value)||'',mk:$('acmk').checked};acSaveContact()}acAdvance();return}
+ appleFlow('setup')});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-signin]');if(s){e.preventDefault();appleFlow(s.dataset.where||(S.get('plan',null)?'settings':'welcome'))}});
 /* cloud copy of your data, only once you have an email on the account */
 const BK_SKIP=/^cut_(owner|pushToken|metaReg|myFriendCode)$/;let bkLast='';
 const cloudBackup=async force=>{try{if(!window.DialedSB||!S.get('acctEmail',''))return;const d={};let tot=0;
@@ -6691,14 +6688,15 @@ const cloudBackup=async force=>{try{if(!window.DialedSB||!S.get('acctEmail',''))
  const j=JSON.stringify(d);if(!force&&j===bkLast)return;const sb=await window.DialedSB();const{data}=await sb.auth.getUser();const u=data&&data.user;if(!u||u.is_anonymous)return;
  const{error}=await sb.from('backups').upsert({user_id:u.id,data:d,updated_at:new Date().toISOString()});if(!error)bkLast=j}catch(_){}};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudBackup()});setInterval(()=>cloudBackup(),180000);setTimeout(()=>cloudBackup(),9000);
-/* Settings › Email & sign-in, and Sign out */
+/* Settings › Account (Apple sign-in, email & phone) and Sign out */
 const acStepIndex=()=>{let i=-1;STEPS.forEach((f,j)=>{if(/Save your progress/.test(f.toString()))i=j});return i};
-const openAcctForm=()=>{const i=acStepIndex();if(i<0)return;closeFinSafe();ob.acct={email:'',phone:S.get('acctPhone',''),mk:false,sent:0};ob.acctOnly=1;step=i;$('onb').hidden=false;renderOb()};
-const openAcctSheet=()=>{const em=S.get('acctEmail','');openFin('Email & sign-in',em
- ?`<p class="lead" style="margin-top:0">Signed in as <b>${esc(em)}</b>.${S.get('acctPhone','')?` Phone: ${esc(S.get('acctPhone',''))}.`:''}</p><p class="note">Your plan, logs and settings are saved to your account, so you can sign back in on any iPhone.</p><button class="btn" data-go2="signout" style="width:100%;margin-top:14px">Sign out</button>`
- :`<p class="lead" style="margin-top:0">Add your email so you can sign back in on a new phone or after reinstalling.</p><button class="btn p" data-go2="addemail" style="width:100%">Add email</button><button class="btn" data-signin style="width:100%;margin-top:10px">Sign in to another account</button>`)};
-const openSignOut=()=>{const em=S.get('acctEmail','');if(!em){openFin('Add your email first',`<p class="lead" style="margin-top:0">Without an email on your account you can’t sign back in, and your data would be lost. Add one first.</p><button class="btn p" data-go2="addemail" style="width:100%">Add email</button>`);return}
- openFin('Sign out?',`<p class="lead" style="margin-top:0">Your data is saved to <b>${esc(em)}</b>. Sign in with that email to get everything back.</p><button class="btn p" data-go2="signoutgo" style="width:100%">Sign out</button>`)};
+const openAcctForm=()=>{const i=acStepIndex();if(i<0)return;closeFinSafe();ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone',''),mk:false};ob.acctOnly=1;step=i;$('onb').hidden=false;renderOb()};
+const openAcctSheet=()=>{const em=S.get('acctEmail',''),ce=S.get('acctContact',''),ph=S.get('acctPhone','');
+ openFin('Account',(em?`<p class="lead" style="margin-top:0"><b>Signed in with Apple</b>. Your plan, logs and settings are saved to your account, so you can sign back in on any iPhone.</p>`
+  :`<p class="lead" style="margin-top:0">Sign in with Apple so you can get everything back on a new iPhone or after reinstalling.</p><button class="btn p" data-signin data-where="settings" style="width:100%">Sign in with Apple</button>`)
+ +`<p class="note" style="margin-top:16px">Email: ${ce?esc(ce):'not added'}<br>Phone: ${ph?esc(ph):'not added'}</p><button class="btn" data-go2="addemail" style="width:100%;margin-top:10px">Edit email &amp; phone</button>${em?'<button class="btn" data-go2="signout" style="width:100%;margin-top:10px">Sign out</button>':''}`)};
+const openSignOut=()=>{const em=S.get('acctEmail','');if(!em){openFin('Sign in first',`<p class="lead" style="margin-top:0">You’re not signed in, so signing out would erase your data from this iPhone with no way to get it back. Sign in with Apple first.</p><button class="btn p" data-signin data-where="settings" style="width:100%">Sign in with Apple</button>`);return}
+ openFin('Sign out?',`<p class="lead" style="margin-top:0">Your data is saved to your Apple sign-in. Sign in with Apple again to get everything back.</p><button class="btn p" data-go2="signoutgo" style="width:100%">Sign out</button>`)};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-go2]');if(!b)return;const k=b.dataset.go2;
  if(k==='addemail'){openAcctForm();return}if(k==='signout'){openSignOut();return}
  if(k==='signoutgo'){b.disabled=true;b.textContent='Signing out…';await cloudBackup(true);try{if(window.DialedSB){const sb=await window.DialedSB();await sb.auth.signOut()}}catch(_){}
@@ -6721,12 +6719,12 @@ const STEPS=[
 const NEEDP=new Set(),NEEDB=new Set(),NEEDF=new Set(),NEEDS=new Set();STEPS.forEach((f,i)=>{const s=f.toString();if(/Save your progress/.test(s))NEEDA.add(i);if(/What should we call you/.test(s))NEEDP.add(i);if(/dietary needs/.test(s))NEEDF.add(i);if(/AI food scanner/.test(s))NEEDS.add(i);if(/physical limits/.test(s)){NEEDW.add(i);NEEDB.add(i)}if(/training for\?|lifted\?|Days per week|Where do you train|have a workout plan/.test(s))NEEDW.add(i);if(/training for\?|lifted\?|Days per week|Where do you train/.test(s))NEEDB.add(i)});
 const renderOb=()=>{try{obSeen()}catch(_){}const vis=STEPS.map((_,i)=>i).filter(i=>i===0||okStep(i)),vi=Math.max(0,vis.indexOf(step));$('obbar').style.width=((vi+1)/(vis.length+1)*100)+'%';
 const tone=obTone(STEPS[step]),R=obRC();const tot=vis.length;
-$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${vi} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDA.has(step)&&ob.acct&&ob.acct.sent)?'Confirm':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
+$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${vi} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
 let obSkipName=false;const openOb=()=>{step=0;obMax=0;obSkipName=!!S.get('lbName','');profPending=null;$('onb').hidden=false;renderOb();(window.dtrack||function(){})('onboarding_started',{again:!!S.get('plan',null)},{session:true})};
 /* analytics: which setup screen someone is on, by its question (never their answers) */
 let obMax=0;const obKey=i=>{try{const m=String(STEPS[i]).match(/<h2[^>]*>([^<$]+)/);return (m?m[1]:'step'+i).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}catch(_){return 'step'+i}};
 const obSeen=()=>{if(step>obMax){for(let i=obMax;i<step;i++)if(i===0||okStep(i))(window.dtrack||function(){})('onboarding_step_completed',{index:i,step:obKey(i)});obMax=step}};
-document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&!$('onb').hidden&&!S.get('plan',null))(window.dtrack||function(){})('onboarding_abandoned',{index:step,step:obKey(step)},{session:true})}catch(_){}});if(/^(localhost|127\.0\.0\.1)/.test(location.host))window.__ob=i=>{openOb();step=i;renderOb()};window.__acIdx=()=>acStepIndex();window.__si=st=>{ob.si=st;$('onb').hidden=false;renderSignin()};window.__ac=a=>{ob.acct=a;renderOb()};
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&!$('onb').hidden&&!S.get('plan',null))(window.dtrack||function(){})('onboarding_abandoned',{index:step,step:obKey(step)},{session:true})}catch(_){}});if(/^(localhost|127\.0\.0\.1)/.test(location.host))window.__ob=i=>{openOb();step=i;renderOb()};window.__acIdx=()=>acStepIndex();window.__si=st=>{ob.si=st;$('onb').hidden=false;renderSignin()};window.__ac=a=>{ob.acct=a;renderOb()};if(/^(localhost|127\.0\.0\.1)/.test(location.host))window.__ob=i=>{openOb();step=i;renderOb()};window.__acIdx=()=>acStepIndex();window.__ac=a=>{ob.acct=a;renderOb()};
 $('obbody').addEventListener('click',e=>{const ms=e.target.closest('[data-ms]');if(ms){const k=ms.dataset.ms,v=ms.dataset.v,a=new Set(ob[k]||[]);a.has(v)?a.delete(v):a.add(v);ob[k]=[...a];ms.setAttribute('aria-pressed',a.has(v));play('up');buzz(10);if(k==='lim'&&(v==='heart'||v==='preg')&&a.has(v))toast('Check with your doctor first');return}});
 $('obbody').addEventListener('click',e=>{const nd=e.target.closest('[data-nodiet]'),dm=e.target.closest('[data-ms="diet"]');if(nd){ob.diet=[];$('obbody').querySelectorAll('[data-ms="diet"]').forEach(b=>b.setAttribute('aria-pressed','false'));nd.setAttribute('aria-pressed','true');play('up');buzz(10);return}if(dm){const n=$('obbody').querySelector('[data-nodiet]');if(n)n.setAttribute('aria-pressed',String(!(ob.diet||[]).length))}});
 $('obbody').addEventListener('click',e=>{const fb=e.target.closest('[data-feat]');if(fb){const k=fb.dataset.feat;if(FEAT[k]&&Object.values(FEAT).filter(Boolean).length===1){toast('Pick at least one');return}FEAT[k]=!FEAT[k];S.set('feat',FEAT);fb.setAttribute('aria-pressed',FEAT[k]);applyFeat();play('up');buzz(12);if(FEAT[k])burst(fb,10);return}});
@@ -6739,7 +6737,7 @@ if($('lbn')&&n.dataset.nav==='next'){const[v,err]=profCheck($('lbn').value);if(!
 if($('obcw')&&n.dataset.nav==='next'){const hf0=+$('obhf').value||0,ag0=+$('obage').value||0;const miss=[!(ob.sex==='m'||ob.sex==='f')&&'male or female',!(hf0>=4&&hf0<=7)&&'your height',!(ag0>=13&&ag0<=90)&&'your age'].filter(Boolean);if(miss.length){toast('Add '+miss.join(', ').replace(/, ([^,]*)$/,' and $1'));buzz([30,40,30]);return}}
 if($('obcw')){ob.cw=+$('obcw').value||ob.cw;ob.gw=+$('obgw').value||ob.gw;const hf=+$('obhf').value||0,hi=+$('obhi').value||0,ag=+$('obage').value||0;ob.ht=hf>=4&&hf<=7?hf*12+Math.min(11,Math.max(0,hi)):(ob.ht||0);ob.age=ag>=13&&ag<=90?ag:(ob.age||0)}
 if($('injtxt'))ob.injury=$('injtxt').value.trim().slice(0,400);if($('dietx'))ob.dietOther=$('dietx').value.trim().slice(0,120);
-if(n.dataset.nav==='next'&&$('acem')){acNext();return}if(n.dataset.nav==='next'&&$('accode')){acVerify();return}
+if(n.dataset.nav==='next'&&$('acem')){acNext();return}
 if(n.dataset.nav==='next'&&$('agree')){if(!$('agree').checked){toast('Tick the box to continue');$('agree').closest('.agree').classList.add('shake');setTimeout(()=>$('agree')?.closest('.agree')?.classList.remove('shake'),500);return}S.set('agree',{at:today,v:1})}
 if(n.dataset.nav==='back'){step=Math.max(0,stepFrom(step,-1));return renderOb()}
 if(stepFrom(step,1)<STEPS.length){step=stepFrom(step,1);return renderOb()}

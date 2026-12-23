@@ -87,7 +87,7 @@ if (platform === 'ios') {
   write(plistPath, plist);
 
   // 4. Apple Health plugin + entitlement
-  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedMetaPlugin.swift', 'DialedScanPlugin.swift', 'DialedActivityAttributes.swift', 'DialedActivityIntents.swift', 'MainViewController.swift', 'App.entitlements'])
+  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedMetaPlugin.swift', 'DialedScanPlugin.swift', 'DialedApplePlugin.swift', 'DialedActivityAttributes.swift', 'DialedActivityIntents.swift', 'MainViewController.swift', 'App.entitlements'])
     fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
   // Live Activity widget extension (target is added by ios-project.rb)
   fs.mkdirSync(path.join(root, 'ios/App/DialedLive'), { recursive: true });

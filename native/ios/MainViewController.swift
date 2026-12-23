@@ -13,5 +13,6 @@ class MainViewController: CAPBridgeViewController {
         if b.plugin(withName: "DialedWatchPlugin") == nil { b.registerPluginInstance(DialedWatchPlugin()) }
         if b.plugin(withName: "DialedMetaPlugin") == nil { b.registerPluginInstance(DialedMetaPlugin()) }
         if b.plugin(withName: "DialedScanPlugin") == nil { b.registerPluginInstance(DialedScanPlugin()) }
+        if b.plugin(withName: "DialedApplePlugin") == nil { b.registerPluginInstance(DialedApplePlugin()) }
     }
 }
