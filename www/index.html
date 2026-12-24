@@ -3235,6 +3235,8 @@ html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm
 html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone{background:rgba(0,0,0,.95)!important;gap:12px!important}
 html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone .dd-k{margin:0;font:600 12px -apple-system,'SF Pro Text',system-ui,sans-serif!important;letter-spacing:.22em;text-transform:uppercase;color:#fff!important;opacity:0;animation:ddUp .45s .1s ease-out forwards}
 html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone .dd-t{font:700 clamp(28px,8.5vw,38px)/1.1 -apple-system,'SF Pro Display',system-ui,sans-serif!important;letter-spacing:-.025em!important;text-transform:none!important;font-style:normal!important;color:#fff!important;-webkit-text-fill-color:#fff!important;max-width:320px;animation-delay:.2s!important}
+
+html:not(#_):not(#pa1):not(#pa2):not(#pa3):not(#pa4):not(#pa5):not(#pa6):not(#pa7):not(#pa8):not(#pa9) body #onb .pv-alt{display:block;margin:12px auto 0;padding:8px 12px;border:0;background:none;color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:.7;font:500 15px -apple-system,'SF Pro Text',system-ui,sans-serif!important;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -6073,6 +6075,8 @@ const pvTimeline=()=>{const now=new Date(),rem=trialRemindAt(now),end=new Date(n
  </ol><p class="pv-cancel">Cancel anytime in your iPhone Settings › your name › Subscriptions. You won’t be charged if you cancel before the trial ends.</p>`};
 const pvDyn=()=>{const k=paySel,trial=k==='yearly'&&!friendOn();return`${trial?pvTimeline():''}`};
 const pvFoot=()=>{const k=paySel,trial=k==='yearly'&&!friendOn();
+ if(isPro())return`<button class="pv-cta" id="paycont">Continue to DIALED</button><div class="pv-reas"><span>Your membership is active</span></div>`;
+ if(payPending)return`<button class="pv-cta" id="paycheck">I’ve redeemed my code</button><div class="pv-reas"><span>Checking with the App Store. This can take a few seconds.</span></div><button class="pv-alt" id="paygo2">Choose a plan instead</button>`;
  return`<button class="pv-cta" id="paygo">${pvCta(k)}</button>
  <div class="pv-reas">${trial?`<span class="pv-g"><b>${pvDue('yearly')}</b> due today</span><span>·</span>`:friendOn()?`<span>${pvDue(k)} today</span><span>·</span>`:''}<span>Cancel anytime</span><span class="pv-lock">Secure App Store billing</span></div>`};
 const pvPlan=(k,p)=>{const sel=k===paySel,fr=friendOn()&&off20(priceOf(k));const yr=k==='yearly';
@@ -6147,7 +6151,18 @@ try{const off=await P.getOfferings();const pk=plan==='yearly'?off.current.annual
 if(!opt){toast('The friend discount isn’t set up in the store yet');return 'error'}
 const r=await P.purchaseSubscriptionOption({subscriptionOption:opt});if(iapActive(r&&r.customerInfo)){S.set('membership',{plan,at:today,store:true});return 'ok'}return 'cancel'}
 catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message))))return 'cancel';toast('Purchase didn’t go through. Try again');return 'error'}};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');iapFreshAt=Date.now();(async()=>{const P=await iapInit();if(P){try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}}await iapSync()})().then(()=>{if(!isPro())return;const onb=!$('onb').hidden;if(onb)$('onb').hidden=true;if(ofc)(/1Y$/.test(ofc)?party('Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.'):party('Free month unlocked','DIALED Premium is yours for a month. Time to get after it.'));else if(onb)party('Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.')})}});
+/* back from Apple's redeem sheet (friend discount or a free month/year code): Apple can take a few seconds
+   to report the new subscription, so check a few times, then carry on exactly like a purchase would */
+let payPending='';
+const payDone=msg=>{payPending='';renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);
+ if(payAfter){const f=payAfter;payAfter=null;f();return}
+ $('onb').hidden=true;welcomeOnce(()=>party(msg[0],msg[1]))};
+const offerMsg=ofc=>ofc?(/1Y$/.test(ofc)?['Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.']:['Free month unlocked','DIALED Premium is yours for a month. Time to get after it.']):['Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.'];
+const syncStore=async()=>{iapFreshAt=Date.now();const P=await iapInit();if(P){try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}}await iapSync();return isPro()};
+const checkRedeem=async(ofc,tries)=>{for(let n=0;n<tries;n++){if(await syncStore())return true;await new Promise(r=>setTimeout(r,2500))}return false};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');
+ const onb=!$('onb').hidden;if(onb){payPending=ofc||'friend';renderPay()}
+ checkRedeem(ofc,6).then(ok=>{if(ok){payDone(offerMsg(ofc));return}if(!$('onb').hidden)renderPay()})}});
 /* Apple offer codes typed in the app: open Apple's own redeem sheet with the code filled in */
 const isAppleOffer=v=>((window.DIALED_CONFIG||{}).appleOfferCodes||[]).includes(v);
 const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/redeem?ctx=offercodes&id=${C.appStoreId}&code=${encodeURIComponent(v)}`;
@@ -6224,6 +6239,9 @@ const openPay=after=>{payAfter=after||null;$('onb').hidden=false;renderPay();try
 $('obbody').addEventListener('click',e=>{const pl=e.target.closest('[data-plan]');
 if(pl){const k=pl.dataset.plan;if(k!==paySel){play('up');buzz(10)}paySelect(k);return}
 if(e.target.id==='paygo'){try{window.DialedWelcome&&DialedWelcome.prime()}catch(_){}if(isNativeApp()&&storeOff()){S.set('membership',{plan:paySel,at:today,test:true});renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast('Test build: unlocked free (store not connected yet)')}return}if(friendOn()&&IAP()){const b=e.target;b.disabled=true;buyWithFriend(paySel).then(r=>{b.disabled=false;if(r==='ok'){renderMember();try{refreshPro()}catch(_){}$('onb').hidden=true;welcomeOnce(()=>party('Welcome to DIALED','Your 20% friend discount is applied.'))}else if(r==='redeem'){toast('Finish in the App Store, then come back')}else renderPay()});return}if(IAP()){const b=e.target;b.disabled=true;b.textContent='Opening the store…';iapBuy(paySel).then(r=>{if(r==='ok'){renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;welcomeOnce(()=>party('Welcome to DIALED','You picked '+PLANS[paySel].name+'. Time to get after it.'))}}else renderPay()});return}renderCard();play('up');buzz(12);return}
+if(e.target.id==='paycont'){payDone(offerMsg(''));return}
+if(e.target.id==='paygo2'){payPending='';renderPay();return}
+if(e.target.id==='paycheck'){const b=e.target;b.disabled=true;b.textContent='Checking…';const ofc=payPending==='friend'?'':payPending;checkRedeem(ofc,3).then(ok=>{if(ok)payDone(offerMsg(ofc));else{b.disabled=false;b.textContent='I’ve redeemed my code';toast('Not showing yet. Give it a moment, or tap Restore purchases')}});return}
 if(e.target.id==='payrestore'){iapRestore().then(()=>{if(isPro()){if(payAfter){const f=payAfter;payAfter=null;f()}else $('onb').hidden=true}});return}
 const lg=e.target.closest('[data-legal]');if(lg){openLegal(lg.dataset.legal);return}
 if(e.target.id==='payfree'){S.set('membership',{plan:'free',at:today,ends:addDays(today,FREE_DAYS)});renderMember();play('up');buzz(12);try{refreshPro()}catch(_){}if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast(`Free for ${FREE_DAYS} days. Upgrade anytime in Settings`)}return}
