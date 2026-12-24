@@ -6156,7 +6156,7 @@ catch(e){if(e&&(e.userCancelled||/cancel/i.test(String(e.code||e.message))))retu
 let payPending='';
 const payDone=msg=>{payPending='';renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);
  if(payAfter){const f=payAfter;payAfter=null;f();return}
- $('onb').hidden=true;welcomeOnce(()=>party(msg[0],msg[1]))};
+ $('onb').hidden=true;if(!welcomeOnce(()=>{try{renderTodayWO()}catch(_){}}))party(msg[0],msg[1])};
 const offerMsg=ofc=>ofc?(/1Y$/.test(ofc)?['Free year unlocked','DIALED Premium is yours for 12 months. Time to get after it.']:['Free month unlocked','DIALED Premium is yours for a month. Time to get after it.']):['Welcome to DIALED','Your 20% friend discount is applied. Time to get after it.'];
 const syncStore=async()=>{iapFreshAt=Date.now();const P=await iapInit();if(P){try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}}await iapSync();return isPro()};
 const checkRedeem=async(ofc,tries)=>{for(let n=0;n<tries;n++){if(await syncStore())return true;await new Promise(r=>setTimeout(r,2500))}return false};
@@ -6850,9 +6850,19 @@ if(!url){toast('You\'ll manage your subscription in the App Store or Google Play
 let iapFreshAt=0;
 const iapFresh=async(force)=>{if(isPro()&&!force)return;if(!force&&Date.now()-iapFreshAt<45000)return;iapFreshAt=Date.now();const P=await iapInit();if(!P)return;
  const was=isPro();try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}
- await iapSync();if(!was&&isPro()){const onb=$('onb')&&!$('onb').hidden&&$('paygo');if(onb)$('onb').hidden=true;try{refreshPro()}catch(_){}party('DIALED Premium unlocked','Your code is applied. Time to get after it.')}};
+ await iapSync();if(!was&&isPro())resumePaid(true)};
+/* someone's membership turned out to be active (a code redeemed in the App Store, maybe while an older build
+   left them on the plans screen or in the limited version): take them straight in, with the welcome once */
+const resumePaid=flip=>{if(!isPro())return;const m=S.get('membership',null)||{};
+ const onPay=$('onb')&&!$('onb').hidden&&($('paygo')||$('paycont')||$('paycheck'));
+ if(onPay){payDone(['DIALED Premium unlocked','Your code is applied. Time to get after it.']);return}
+ if($('onb')&&!$('onb').hidden)return;
+ try{refreshPro()}catch(_){}
+ const fresh=m.store&&!S.get('welcomeV1',0)&&S.get('plan',null);
+ if(fresh&&welcomeOnce(()=>{try{renderTodayWO()}catch(_){}}))return;
+ if(flip)party('DIALED Premium unlocked','Your code is applied. Time to get after it.')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>iapFresh(),1200)});
-iapSync().then(()=>setTimeout(()=>iapFresh(),2500));
+iapSync().then(()=>{const rp=()=>{try{resumePaid(false)}catch(_){}};if(document.readyState==='complete')setTimeout(rp,400);else addEventListener('load',()=>setTimeout(rp,400),{once:true});setTimeout(()=>iapFresh(),2500)});
 
 /* ===== Simple sheet for legal pages, dietary needs, account deletion ===== */
 
