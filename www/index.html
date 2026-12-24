@@ -3226,6 +3226,15 @@ html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not
 
 /* true-black surfaces: cards are a hair off black and separated by fine lines, not grey fills */
 html[data-theme=dark]:not(#_):not(#tb1):not(#tb2):not(#tb3):not(#tb4):not(#tb5):not(#tb6):not(#tb7):not(#tb8):not(#tb9):not(#tb10){--card:#0A0A0B!important;--card2:#111112!important;--line:rgba(255,255,255,.085)!important;--rx-s1:#0A0A0B!important;--rx-s2:#111112!important}
+
+/* finish moments: words only, no pop-up checkmarks or confetti */
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #party .medal{display:none!important}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #party{background:rgba(0,0,0,.95)!important}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #party h2{font:700 clamp(34px,10vw,46px)/1.05 -apple-system,'SF Pro Display',system-ui,sans-serif!important;letter-spacing:-.03em!important;text-transform:none!important;font-style:normal!important;color:#fff!important;-webkit-text-fill-color:#fff!important;background:none!important}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #party p{font:400 17px/1.4 -apple-system,'SF Pro Text',system-ui,sans-serif!important;color:#fff!important;-webkit-text-fill-color:#fff!important;margin:12px auto 28px!important;max-width:300px}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone{background:rgba(0,0,0,.95)!important;gap:12px!important}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone .dd-k{margin:0;font:600 12px -apple-system,'SF Pro Text',system-ui,sans-serif!important;letter-spacing:.22em;text-transform:uppercase;color:#fff!important;opacity:0;animation:ddUp .45s .1s ease-out forwards}
+html:not(#_):not(#cm1):not(#cm2):not(#cm3):not(#cm4):not(#cm5):not(#cm6):not(#cm7):not(#cm8) body #daydone .dd-t{font:700 clamp(28px,8.5vw,38px)/1.1 -apple-system,'SF Pro Display',system-ui,sans-serif!important;letter-spacing:-.025em!important;text-transform:none!important;font-style:normal!important;color:#fff!important;-webkit-text-fill-color:#fff!important;max-width:320px;animation-delay:.2s!important}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
@@ -3510,10 +3519,10 @@ try{const R=Capacitor.Plugins.InAppReview;if(R&&R.requestReview){S.set('reviewAt
 window.__askReview=askReview;
 const openRateDialed=()=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/app/id${C.appStoreId||'6840281993'}?action=write-review`;S.set('reviewAt',Date.now());if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')window.open(url,'_system');else window.open(url,'_blank')};
 if(!S.get('firstOpen',null))S.set('firstOpen',today);
-const PQ=[];const flushPQ=()=>{if(PQ.length&&$('party').hidden){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),300)}};const party=(t,p)=>{if(document.getElementById('daydone')||!$('party').hidden||(typeof GW!=='undefined'&&GW)||(typeof CD!=='undefined'&&CD)){PQ.push([t,p]);return}if(typeof pushEvent==="function"&&!/^(Plan ready|Welcome|New PR!|PR challenge hit)/.test(t))pushEvent(t==="All 5 done"?"finished all 5 daily goals":t==="Workout complete"?"finished "+day:`unlocked the ${t} badge`);$("toast").classList.remove("on");$('ptitle').textContent=t;$('ptext').textContent=p;$('party').hidden=false;play('win');buzz([30,60,30,60,80]);setTimeout(()=>burst($('party').querySelector('.medal'),36),80)};
+const PQ=[];const flushPQ=()=>{if(PQ.length&&$('party').hidden){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),300)}};const party=(t,p)=>{if(document.getElementById('daydone')||!$('party').hidden||(typeof GW!=='undefined'&&GW)||(typeof CD!=='undefined'&&CD)){PQ.push([t,p]);return}if(typeof pushEvent==="function"&&!/^(Plan ready|Welcome|New PR!|PR challenge hit)/.test(t))pushEvent(t==="All 5 done"?"finished all 5 daily goals":t==="Workout complete"?"finished "+day:`unlocked the ${t} badge`);$("toast").classList.remove("on");$('ptitle').textContent=t;$('ptext').textContent=p;$('party').hidden=false;play('win');buzz([30,60,30,60,80]);};
 $('pclose').addEventListener('click',()=>{$('party').hidden=true;if(PQ.length){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),250)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'&&t.checked&&typeof checkMS==='function')setTimeout(()=>checkMS(false),900);if(typeof syncSoon==='function'&&t.type==='checkbox')setTimeout(()=>{try{syncSoon()}catch(_){}},0);if(t.type!=='checkbox')return;
-if(t.checked){play('up');buzz(18);burst(t)}else play('down')},true);
+if(t.checked){play('up');buzz(18)}else play('down')},true);
 
 
 /* header flow: thousands of 1–2px particles riding slow, wavy ribbons on pure black */
@@ -3629,7 +3638,7 @@ tr?['Finish today’s workout',`${tr}. A run also counts.`,'Workout']:['Active r
 /* all daily goals done: big check in the app's color pops up with a motivating line */
 const DONE_LINES=['Day dialed. That’s how it’s done.','Every goal checked. Discipline wins again.','Locked in. Tomorrow, we go again.','That’s a champion’s day.','Consistency like this changes everything.','You showed up for yourself today.','Another brick in the wall. Keep stacking.','Promises kept. Results coming.'];
 const dayDone=()=>{try{if(dayStreak()>=7)askReview()}catch(_){}document.getElementById('daydone')?.remove();const o=document.createElement('div');o.id='daydone';o.setAttribute('role','status');
-o.innerHTML=`<div class="dd-ck"><svg viewBox="0 0 24 24"><path d="M6 12.5l4 4 8-9"/></svg></div><p class="dd-t">${DONE_LINES[Math.floor(Math.random()*DONE_LINES.length)]}</p>`;
+o.innerHTML=`<p class="dd-k">Day complete</p><p class="dd-t">${DONE_LINES[Math.floor(Math.random()*DONE_LINES.length)]}</p>`;
 document.body.appendChild(o);play('win');buzz([30,50,90]);const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{o.remove();flushPQ()},350)};o.addEventListener('click',end);setTimeout(end,2600)};
 /* auto-tick daily goals when the app can tell they're done */
 const autoDaily=(i,on=true,quiet)=>{const st=S.get('d_'+today,[]),au=S.get('da_'+today,{});if(!!st[i]===on)return;if(!on&&!au[i])return;st[i]=on;S.set('d_'+today,st);au[i]=on;S.set('da_'+today,au);try{renderDaily()}catch(_){}

@@ -1397,7 +1397,7 @@ function showSummary(r, isNew, justSaved) {
   const el = shell(`<div class="sv rx-sum${justSaved ? ' rx-new' : ''}">
     <div class="sv-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><span class="sp"></span>${isNew ? '' : `<button class="tk-x" data-stk aria-label="Share">${SHAREIC}</button>`}</div>
     <div class="sv-scroll">
-      ${justSaved ? `<div class="rx-done"><span class="rx-check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15.5 27.5l7 7 14-15.5"/></svg></span><b>${esc(T.n)} complete</b></div>` : ''}
+      ${justSaved ? `<div class="rx-done"><b>${esc(T.n)} complete</b></div>` : ''}
       <div class="sv-head"><small>${esc(when)}${r.indoor ? ' · Indoor' : ''}</small><input class="sv-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name"></div>
       <div class="rx-shero"><b id="rxCount">${r.dist > 0 ? fmtD(r.dist) : fmtT(r.moving)}</b><span>${r.dist > 0 ? unitWord : 'Time'}</span></div>
       ${hasRoute ? `<div class="sv-mapc rx-mapc">${routeSVG(preview(r.pts), 340, 200)}<div class="tk-map sv-map" id="tkmap"></div></div>` : ''}
