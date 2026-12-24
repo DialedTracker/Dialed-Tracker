@@ -60,7 +60,8 @@ const ICON = {
   bike: '<svg viewBox="0 0 24 24"><circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="M6 16l4-8h5l3 8M10 8l3 8h-7M14 5h3"/></svg>',
   walk: '<svg viewBox="0 0 24 24"><circle cx="13" cy="4.5" r="2"/><path d="M10 21l2-6 2 2 1 4M8 13l2-5h3l2 4 3 1M12 8l-1 7"/></svg>'
 };
-let settings = { unit: 'mi', autoPause: true, type: 'run', voice: false, mode: 'quick', goal: null, dash: null };
+let settings = { unit: 'mi', autoPause: true, type: 'run', voice: false, mode: 'quick', goal: null, dash: null, env: 'out' };
+const indoorSel = () => settings.env === 'in';
 /* ---------- voice cues (spoken split and status updates, like a running coach) ---------- */
 const spokenT = ms => { let s = Math.max(0, Math.round(ms / 1000)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60); s %= 60; const P = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`; return [h ? P(h, 'hour') : '', m ? P(m, 'minute') : '', s || (!h && !m) ? P(s, 'second') : ''].filter(Boolean).join(' '); };
 function say(t) {
@@ -91,7 +92,7 @@ const rateStr = (type, ms, m) => (TYPES[type].pace ? paceStr(ms, m) : speedStr(m
 const rateUnit = type => (TYPES[type].pace ? `/${UL()}` : (settings.unit === 'mi' ? 'mph' : 'km/h'));
 const rateLbl = type => (TYPES[type].pace ? 'pace' : 'speed');
 const elevStr = m => (settings.unit === 'mi' ? `${Math.round(m * 3.281)} ft` : `${Math.round(m)} m`);
-const nameFor = (type, ts) => { const h = new Date(ts).getHours(); const t = h < 5 ? 'Night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 21 ? 'Evening' : 'Night'; return `${t} ${TYPES[type].verb}`; };
+const nameFor = (type, ts, indoor) => { const h = new Date(ts).getHours(); const t = h < 5 ? 'Night' : h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : h < 21 ? 'Evening' : 'Night'; return `${indoor ? 'Indoor' : t} ${TYPES[type].verb}`; };
 
 /* ---------- geo maths ---------- */
 const hav = (a, b) => { const R = 6371008.8, r = Math.PI / 180, dLa = (b[0] - a[0]) * r, dLo = (b[1] - a[1]) * r; const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLo / 2) ** 2; return 2 * R * Math.asin(Math.min(1, Math.sqrt(x))); };
@@ -142,7 +143,7 @@ function onFix(f) {
   gpsFix = f;
   try { window.DialedLiveSync && setTimeout(window.DialedLiveSync, 0); } catch (_) {}
   updateSignal();
-  if (!A || A.state === 'pause') { if (ui === 'setup') centerOn([f.lat, f.lon]); return; }
+  if (!A || A.state === 'pause' || A.indoor) { if (ui === 'setup' && map) centerOn([f.lat, f.lon]); return; }
   /* GPS warm-up: the first point of a recording must be a good fix (≤15 m) for the first 30 s, so the track doesn't start with a jump */
   if (f.acc > (A.pts.length === 0 && f.t - A.startedAt < 30000 ? 15 : 25)) return;
   const last = A.lastRaw;
@@ -211,7 +212,7 @@ function splitsCheck() {
 
 /* ---------- auto-pause ---------- */
 function autoPauseCheck() {
-  if (!A || A.state !== 'rec' || !settings.autoPause) return;
+  if (!A || A.indoor || A.state !== 'rec' || !settings.autoPause) return;
   if (A.lastMove && nowMs() - A.lastMove > 10000) {
     A.movingMs += A.lastMove - A.segStart; A.segStart = null; A.state = 'auto';
     haptic('light'); render();
@@ -428,7 +429,7 @@ function rasterBase(m, el) {
   if (!NATIVE) tl.on('tileerror', () => { if (!tilesOK) return; tilesOK = false; el.classList.add('tk-world'); if (m.getZoom() > 6) m.setZoom(4); });
 }
 function mapInit(el, center, forceDark) {
-  if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = '<span>Map unavailable</span>'; return null; }
+  if (!window.L) { el.classList.add('tk-nomap'); el.innerHTML = ''; return null; }   // the route outline underneath still shows
   const dark = !!forceDark || isDark(), P = MAP_PAL(dark);
   el.classList.add(dark ? 'tk-dark' : 'tk-light'); el.style.background = P.bg;
   const m = L.map(el, { zoomControl: false, attributionControl: true, zoomSnap: 0.5, tap: false }).setView(center || [43.65, -79.38], center ? 17 : 4);
@@ -463,7 +464,7 @@ function mapInit(el, center, forceDark) {
 /* route: a dark casing for contrast, then the route coloured by your speed (relative to your own average) */
 let pieces = [], casings = [], builtN = 0, builtAt = 0, lastBin = null, routeCol = null;
 function routeLayers() {
-  if (document.documentElement.classList.contains('mono')) routeCol = { s: '#7A7A80', m: '#BDBDC2', f: '#FFFFFF' }; else routeCol = { s: accentColor('--g2b') || '#4F46E5', m: accentColor('--g1b') || accentColor('--red'), f: accentColor('--g1a') || '#93C5FD' };
+  routeCol = { s: '#16A34A', m: '#22C55E', f: '#4ADE80' };   // DIALED green: slower, steady and faster stretches of your route
   pieces = []; casings = []; builtN = 0; builtAt = 0; lastBin = null;
   routeGlow = routeLine = null;
   meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<s></s><i></i><b></b>', iconSize: [26, 26] }), interactive: false, keyboard: false });
@@ -618,7 +619,7 @@ const METRICS = {
   split: { n: () => `This ${UL() === 'mi' ? 'mile' : 'km'}`, v: () => { const prev = A.splits.reduce((a, s) => a + s.ms, 0), d = A.dist - A.splits.length * UM(), ms = movingMs() - prev; return [d > 30 ? rateStr(A.type, ms, d) : '–', rateUnit(A.type)]; } },
   last: { n: 'Last split', v: () => { const s = A.splits[A.splits.length - 1]; return [s ? (TYPES[A.type].pace ? fmtT(s.ms) : speedStr(s.ms, UM())) : '–', s && !TYPES[A.type].pace ? rateUnit(A.type) : '']; } },
   elev: { n: 'Elev. gain', v: () => { const e = elevStr(A.gain).split(' '); return [e[0], e[1]]; } },
-  cal: { n: 'Calories', v: () => { const c = caloriesFor(A.type, A.dist, movingMs()); return [c == null ? '–' : String(Math.round(c)), 'kcal']; }, ok: () => weightKg() > 0 },
+  cal: { n: 'Calories', v: () => { const c = A.indoor && !(A.dist > 0) ? null : caloriesFor(A.type, A.dist, movingMs()); return [c == null ? '–' : String(Math.round(c)), c == null ? '' : 'kcal']; }, ok: () => weightKg() > 0 },
   max: { n: 'Max speed', v: () => [speedStr(1000, maxMps()), settings.unit === 'mi' ? 'mph' : 'km/h'], only: ['bike'] },
   back: { n: 'Back to start', v: () => { const b = backToStart(); return [b == null ? '–' : fmtD(b), UL()]; } }
 };
@@ -697,7 +698,8 @@ function renderSetup() {
   <div class="ps" id="psPanel"></div>`);
   el.classList.remove('tk-rec', 'pm-on');
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : null;
-  destroyMap(); map = mapInit($('#tkmap'), here);
+  destroyMap(); map = indoorSel() ? null : mapInit($('#tkmap'), here);
+  if (indoorSel()) { const m = $('#tkmap'); m.classList.add('rx-inmap'); m.innerHTML = '<span>Indoor · no GPS needed</span>'; const sg = $('#tksig'); if (sg) sg.hidden = true; }
   if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = el.querySelector('[data-recenter]'); if (b) b.hidden = false; }); if (here) centerOn(here); }
   const q = s => el.querySelector(s);
   q('[data-close]').onclick = closeAll;
@@ -760,16 +762,25 @@ function openOptions() {
   draw(); document.body.appendChild(d);
 }
 
-/* 3-2-1, then Performance Mode */
+/* 3-2-1, then the live screen. A thin green ring closes once per second; tap anywhere to skip. */
 function countdown() {
   const el = $('#trk'); if (!el || el.querySelector('.pm-cd')) return;
   haptic('heavy');
-  const cd = document.createElement('div'); cd.className = 'pm-cd'; cd.setAttribute('role', 'timer'); cd.setAttribute('aria-live', 'assertive');
+  const cd = document.createElement('div'); cd.className = 'pm-cd rx-cd'; cd.setAttribute('role', 'timer'); cd.setAttribute('aria-live', 'assertive');
+  const C = 2 * Math.PI * 92;
+  cd.innerHTML = `<div class="rx-cdw"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="t" cx="100" cy="100" r="92"/><circle class="r" cx="100" cy="100" r="92" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)}"/></svg><b></b></div>
+    <span class="rx-cdl">${indoorSel() ? 'Indoor ' + TYPES[settings.type].n.toLowerCase() : TYPES[settings.type].n} starts</span><small>Tap to skip</small>`;
   el.appendChild(cd); let n = 3, done = false;
-  const go = () => { if (done) return; done = true; clearInterval(iv); cd.classList.add('out'); setTimeout(() => cd.remove(), 450); startActivity(); };
-  const show = () => { cd.innerHTML = `<b class="pop">${n}</b><small>${TYPES[settings.type].n} starts · tap to skip</small>`; haptic(n === 1 ? 'medium' : 'light'); };
+  const ring = cd.querySelector('.r'), num = cd.querySelector('b');
+  const go = () => { if (done) return; done = true; clearInterval(iv); cd.classList.add('out'); setTimeout(() => cd.remove(), 420); startActivity(); };
+  const show = () => {
+    num.textContent = n; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
+    ring.style.transition = 'none'; ring.style.strokeDashoffset = C.toFixed(1); void ring.getBoundingClientRect();
+    ring.style.transition = RM() ? 'none' : 'stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)'; ring.style.strokeDashoffset = '0';
+    haptic(n === 1 ? 'medium' : 'light');
+  };
   cd.onclick = go; show();
-  const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 850);
+  const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 1000);
 }
 
 /* ---------- DIALED Live: the Dial, two views, hold-to-finish ---------- */
@@ -792,19 +803,33 @@ function dialSVG() {
   }
   return `<svg class="dl-dial" viewBox="0 0 300 300" aria-hidden="true">${t}</svg>`;
 }
+/* the four smaller live numbers: honest about what's available (no heart rate shown without a sensor) */
+function rxSecKeys() {
+  if (A.indoor) return ['cal', 'hr'].filter(k => metricOK(k, A.type));
+  const out = ['cur', 'cal', 'elev', 'hr'].filter(k => metricOK(k, A.type));
+  for (const k of ['elapsed', 'last', 'max']) { if (out.length >= 4) break; if (metricOK(k, A.type) && !out.includes(k)) out.push(k); }
+  return out.slice(0, 4);
+}
 function renderPerf() {
   const cfg = liveCfg(A.type);
   const el = shell(`<div class="pm dl v-${lview}">
     <div class="dl-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
       <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
     <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="dl-hr" id="dlHr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><b></b></span><span class="sp"></span>${sigHTML()}</div>
-    <div class="dl-seg" role="tablist" aria-label="View"><button role="tab" data-seg="data" aria-selected="${lview === 'data'}">Stats</button><button role="tab" data-seg="map" aria-selected="${lview === 'map'}">Map</button><i aria-hidden="true"></i></div>
-    <div class="dl-data">
-      <div class="dl-dialw" style="--k:0">${dialSVG()}
-        <button class="dl-c" data-mpick="c" aria-label="Change main number"><b id="dlCv">–</b><span id="dlCl"></span></button>
-        <div class="dl-dlbl" id="dlDl"></div>
+    ${A.indoor ? '' : `<div class="dl-seg" role="tablist" aria-label="View"><button role="tab" data-seg="data" aria-selected="${lview === 'data'}">Stats</button><button role="tab" data-seg="map" aria-selected="${lview === 'map'}">Map</button><i aria-hidden="true"></i></div>`}
+    <div class="dl-data rx-data">
+      <div class="rx-hero" id="rxHero">
+        <span class="rx-lbl" id="dlCl">${A.indoor ? 'Time' : 'Distance'}</span>
+        <b class="rx-num" id="dlCv">${A.indoor ? '0:00' : '0.00'}</b>
+        <span class="rx-unit" id="rxU">${A.indoor ? 'Indoor ' + TYPES[A.type].n.toLowerCase() : settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span>
+        <div class="rx-prog" aria-hidden="true"><i id="rxPb"></i></div>
+        <span class="rx-plbl" id="dlDl"></span>
       </div>
-      <div class="dl-row" id="pmGrid">${cfg.r.map((k, i) => `<button class="pm-m" data-mk="${k}" data-mpick="${i}" aria-label="Change this number"><b><span class="v">–</span><small class="u"></small></b><span class="l">${metricName(k, A.type)}</span></button>`).join('')}</div>
+      <div class="rx-pri">
+        <div><span class="rx-k">${A.indoor ? 'Distance' : 'Time'}</span><b id="rxP1">${A.indoor ? '–' : '0:00'}</b><small id="rxP1u">${A.indoor ? 'add at the end' : ''}</small></div>
+        <div><span class="rx-k">${A.indoor ? 'Elapsed' : TYPES[A.type].pace ? 'Avg pace' : 'Avg speed'}</span><b id="rxP2">–</b><small id="rxP2u"></small></div>
+      </div>
+      <div class="rx-sec" id="pmGrid">${rxSecKeys().map(k => `<div class="pm-m" data-mk="${k}"><span class="l">${metricName(k, A.type)}</span><b><span class="v">–</span><small class="u"></small></b></div>`).join('')}</div>
       <div class="dl-ins" id="dlIns" aria-live="polite"></div>
     </div>
     <div class="dl-sheet">
@@ -819,17 +844,17 @@ function renderPerf() {
   const q = s => el.querySelector(s);
   q('.pm').style.setProperty('--p', lview === 'map' ? '1' : '0');
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1].slice(0, 2) : null;
-  destroyMap(); splitMkN = 0; splitMks = []; map = mapInit($('#tkmap'), here, true);
+  destroyMap(); splitMkN = 0; splitMks = []; map = A.indoor ? null : mapInit($('#tkmap'), here, true);
   if (map) { routeLayers(); map.on('dragstart', () => { follow = false; const b = q('[data-recenter]'); if (b) b.hidden = false; }); if (A.pts.length) drawRoute(false, true); else if (here) centerOn(here); }
   q('[data-close]').onclick = closeAll;
   q('[data-recenter]').onclick = e => { follow = true; e.currentTarget.hidden = true; const h = gpsFix ? [gpsFix.lat, gpsFix.lon] : A.pts.length ? A.pts[A.pts.length - 1] : null; if (h && map) map.setView([h[0], h[1]], Math.max(map.getZoom(), followZoom()), { animate: true }); };
   q('.dl-map').addEventListener('click', e => { if (lview === 'data' && !e.target.closest('button') && !swiped()) setView('map'); });
-  el.querySelectorAll('[data-mpick]').forEach(b => b.onclick = () => { if (!swiped()) pickMetric(b.dataset.mpick); });
+  if (A.indoor) { lview = 'data'; q('.pm').classList.add('rx-indoor'); const sg = q('#tksig'); if (sg) sg.hidden = true; }
   const gb = q('.dl-grab'); if (gb) gb.onclick = () => { if (!swiped()) setView(lview === 'map' ? 'data' : 'map'); };
   el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => setView(b.dataset.seg));
   /* on the map, tapping the stats strip at the bottom also takes you back to the full stats */
   const bar = q('.dl-bar'); if (bar) { bar.style.cursor = 'pointer'; bar.onclick = () => { if (lview === 'map' && !swiped() && !locked) setView('data'); }; }
-  bindSwipe(q('.pm'));
+  if (!A.indoor) bindSwipe(q('.pm'));
   ctlState = ''; updatePerf(); updateSignal();
   setTimeout(() => { try { map && map.invalidateSize(); } catch (_) {} }, 80);
 }
@@ -909,7 +934,7 @@ function ctlHTML() {
   const vb = `<button class="dl-ic big" data-view aria-label="${lview === 'data' ? 'Show map' : 'Show stats'}">${lview === 'data' ? '<svg viewBox="0 0 24 24"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6 9 4Zm0 0v14m6-12v14"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4.6 16.5a8.5 8.5 0 1 1 14.8 0"/><path d="M12 13l4-4"/></svg>'}</button>`;
   const lk = `<button class="dl-ic big" data-lock aria-label="Lock screen">${IC.lock}</button>`;
   if (A.state === 'pause') return `<button class="dl-b go" data-resume>${CTL.play}<span>Resume</span></button><button class="dl-b fin" data-finish aria-label="Press and hold to finish"><i class="fill" aria-hidden="true"></i>${CTL.flag}<span>Hold to finish</span></button>`;
-  return `${vb}<button class="dl-b pause" data-pause>${CTL.pause}<span>Pause</span></button>${lk}`;
+  return `${A.indoor ? '<span class="dl-ic big rx-gap" aria-hidden="true"></span>' : vb}<button class="dl-b pause" data-pause>${CTL.pause}<span>Pause</span></button>${lk}`;
 }
 /* finish needs a deliberate 0.8 s hold, so a bump in a pocket never ends a run */
 function holdToFinish(btn) {
@@ -928,7 +953,7 @@ function updatePerf() {
   if (!A || ui !== 'rec') return;
   drawRt();
   const el = $('#trk'); if (!el || !el.querySelector('.pm.dl')) { renderPerf(); return; }
-  const s = $('#pmState'); if (s) { s.innerHTML = '<i></i>' + (A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : (A.type === 'bike' ? 'Ride' : TYPES[A.type].n)); s.className = 'dl-st ' + (A.state === 'rec' ? 'rec' : A.state === 'auto' ? 'warn' : 'off'); }
+  const s = $('#pmState'); if (s) { s.innerHTML = '<i></i>' + (A.state === 'auto' ? 'Auto-paused' : A.state === 'pause' ? 'Paused' : (A.indoor ? 'Indoor' : A.type === 'bike' ? 'Ride' : TYPES[A.type].n)); s.className = 'dl-st ' + (A.state === 'rec' ? 'rec' : A.state === 'auto' ? 'warn' : 'off'); }
   el.classList.toggle('pm-paused', A.state !== 'rec');
   const key = A.state + lview;
   if (key !== ctlState) {
@@ -1023,18 +1048,24 @@ function tick() {
   try { drawRt(); } catch (_) {}
   const set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
   const mv = k => { try { return METRICS[k].v(); } catch (_) { return ['–', '']; } };
-  const cfg = liveCfg(A.type), cv = mv(cfg.c);
-  set('dlCv', cv[0]); set('dlCl', cfg.c === 'dist' ? (settings.unit === 'mi' ? 'Miles' : 'Kilometres') : (cv[1] ? `${metricName(cfg.c, A.type)} ${cv[1]}` : metricName(cfg.c, A.type)));
-  const cvEl = $('#dlCv'); if (cvEl) cvEl.classList.toggle('long', cv[0].length >= 6);
+  const hero = A.indoor ? [fmtT(movingMs()), ''] : mv('dist');
+  const hv = $('#dlCv'); if (hv && hv.textContent !== hero[0]) { hv.textContent = hero[0]; if (!A.indoor && !RM()) { hv.classList.remove('bump'); void hv.offsetWidth; hv.classList.add('bump'); } }
+  if (hv) hv.classList.toggle('long', hero[0].length >= 6);
+  if (A.indoor) { set('rxP1', A.dist > 0 ? fmtD(A.dist) : '–'); set('rxP2', fmtT(elapsedMs())); }
+  else { set('rxP1', fmtT(movingMs())); const av = mv('avg'); set('rxP2', av[0]); set('rxP2u', av[1]); }
   document.querySelectorAll('#pmGrid .pm-m').forEach(m => { const v = mv(m.dataset.mk); const a = m.querySelector('.v'), u = m.querySelector('.u'); if (a.textContent !== v[0]) a.textContent = v[0]; if (u.textContent !== v[1]) u.textContent = v[1]; });
   set('tkDist', fmtD(A.dist)); set('dlBt', fmtT(movingMs())); set('dlBp', mv('cur')[0]);
-  const ds = dialState(), w = $('#trk .dl-dialw');
-  if (w) { const k = Math.round(ds.p * DIAL_N); if (w._k !== k) { w._k = k; w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('on', i < k)); w.querySelectorAll('line').forEach((l, i) => l.classList.toggle('lead', i === k - 1)); } w.classList.toggle('done', !!ds.done); set('dlDl', ds.lbl); }
+  const ds = A.indoor ? indoorProg() : dialState(), pb = $('#rxPb');
+  if (pb) { pb.style.transform = `scaleX(${Math.max(0, Math.min(1, ds.p)).toFixed(4)})`; pb.parentNode.classList.toggle('done', !!ds.done); pb.parentNode.hidden = ds.p == null; }
+  set('dlDl', ds.lbl || '');
   const ie = $('#dlIns'); if (ie) { const n = insight(); const h = n ? `<span class="i ${n.cls}">${INS_IC[n.ic]}</span><span class="t"><b>${esc(n.t)}</b>${n.s ? `<small>${esc(n.s)}</small>` : ''}</span>` : ''; if (ie._h !== h) { ie._h = h; ie.innerHTML = h; ie.classList.toggle('on', !!n); } }
   const he = $('#dlHr'); if (he) { const on = !!(A.hrAt && nowMs() - A.hrAt < 15000); he.hidden = !on; if (on) { const t = String(Math.round(A.hr)); const b = he.querySelector('b'); if (b.textContent !== t) b.textContent = t; } }
   if (map && A.splits.length !== splitMkN) drawSplitMarks();
 }
 /* a quiet tap on the wrist for moments that matter */
+const RM = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+/* indoor: only a time goal can be followed live */
+function indoorProg() { const g = A.goal; if (g && g.kind === 'time') { const m = movingMs(); return { p: Math.min(1, m / g.ms), done: m >= g.ms, lbl: m >= g.ms ? 'Goal reached' : `${fmtT(g.ms - m)} to go` }; } return { p: null, lbl: 'Treadmill or track · no GPS used' }; }
 function milestoneCheck() {
   A.gmarks = A.gmarks || {};
   if (CMP && CMP.longest && A.dist > CMP.longest && A.dist > 800 && !A.gmarks.longest) { A.gmarks.longest = 1; haptic('success'); flashMsg(`Longest ${noun(A.type)} yet`, `${fmtD(A.dist)} ${UL()}`); }
@@ -1051,26 +1082,26 @@ function drawSplitMarks() {
 /* ---------- lifecycle ---------- */
 async function openRecorder() {
   const p = $('#tk-pill'); if (p && (!A || A.state === 'done')) p.remove();
-  if (!A) { const ok = await ensurePermissions(); if (!ok) return; }
+  if (!A && !indoorSel()) { const ok = await ensurePermissions(); if (!ok) return; }
   ui = A ? 'rec' : 'setup'; follow = true; ctlState = '';
   if (A && !CMP) loadCompare(A.type);
   if (A && A.watchOn) watchListen();
   try { AWAKE() && (await AWAKE().keepAwake()); } catch (_) {}
   renderRecorder();
-  if (!A) startPreview(); else startTracking();
+  if (!A) { if (!indoorSel()) startPreview(); } else if (!A.indoor) startTracking();
   clearInterval(tickIv); tickIv = setInterval(tick, 1000);
 }
 
 async function startActivity() {
   const t = nowMs();
   const mode = settings.mode || 'quick';
-  A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, mode, goal: mode === 'goal' ? goalAbs({ ...goalDefaults(), ...(settings.goal || {}) }, settings.type) : null, gmarks: {}, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
+  A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, mode, indoor: indoorSel(), goal: mode === 'goal' ? goalAbs({ ...goalDefaults(), ...(settings.goal || {}) }, settings.type) : null, gmarks: {}, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
   page = mode === 'explore' ? 1 : 0; ctlState = ''; lastGoalP = -1; loadCompare(A.type);
   rawBuf = []; ui = 'rec';
   haptic('heavy'); sound('up'); say(A.goal ? `Starting ${noun(A.type)}. Goal: ${goalLabel(settings.goal, A.type).join(' ').replace('/mi', 'per mile').replace('/km', 'per kilometre')}.` : `Starting ${noun(A.type)}.`);
-  await startTracking();
+  if (A.indoor) await stopPreview(); else await startTracking();
   watchStart();
-  if (gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
+  if (!A.indoor && gpsFix && gpsFix.acc <= 25) onFix({ ...gpsFix, t: Date.now() });
   persist(); clearInterval(saveIv); saveIv = setInterval(persist, 5000);
   renderRecorder();
 }
@@ -1090,7 +1121,23 @@ async function finishActivity() {
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();
   haptic('success');
+  if (A.indoor && !(A.dist > 0)) { const m = await indoorDistance(); if (m > 0) { A.dist = m; persist(); } }
   await autoSave(buildRecord(A));
+}
+/* indoor runs have no GPS, so the distance comes from the treadmill: the app never guesses it */
+function indoorDistance() {
+  return new Promise(res => {
+    const d = document.createElement('div'); d.className = 'tk-confirm pm-sheetwrap';
+    d.innerHTML = `<div class="pm-sheet rx-indist" role="dialog" aria-modal="true" aria-label="Indoor distance"><i class="grab" aria-hidden="true"></i>
+      <h3>How far did you go?</h3><p class="rx-note">Enter the distance from your treadmill so your pace and splits are right. Skip to save the time only.</p>
+      <label class="rx-inrow"><input id="rxInD" type="number" inputmode="decimal" step="0.01" min="0" max="100" placeholder="0.00" aria-label="Distance in ${settings.unit === 'mi' ? 'miles' : 'kilometres'}"><span>${settings.unit === 'mi' ? 'mi' : 'km'}</span></label>
+      <button class="tk-btn p" data-ok>Save distance</button><button class="tk-link" data-skip>Skip</button></div>`;
+    document.body.appendChild(d);
+    const inp = d.querySelector('#rxInD'); setTimeout(() => { try { inp.focus(); } catch (_) {} }, 250);
+    const done = v => { d.remove(); res(v); };
+    d.querySelector('[data-ok]').onclick = () => { const v = parseFloat(String(inp.value).replace(',', '.')); if (!(v > 0 && v < 200)) { inp.focus(); haptic('heavy'); return; } done(v * UM()); };
+    d.querySelector('[data-skip]').onclick = () => done(0);
+  });
 }
 /* Every finished activity saves itself: no Save button, nothing to lose */
 async function autoSave(r) {
@@ -1103,7 +1150,7 @@ async function autoSave(r) {
 async function recordActivity(r) {
   await files.write(r.id, r);
   const idx = (await index()).filter(x => x.id !== r.id);
-  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
+  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts), ...(r.indoor ? { indoor: true } : {}) });
   await store.set(K.index, idx.slice(0, 1000));
   xpSync();
   await clearActive();
@@ -1113,7 +1160,7 @@ async function recordActivity(r) {
   try { D().hkWorkout && D().hkWorkout({ type: r.type === 'bike' ? 'bike' : r.type === 'walk' ? 'walk' : 'run', name: r.name, start: new Date(r.start).toISOString(), end: new Date(r.end).toISOString(), meters: Math.round(r.dist), route: r.pts.map(p => [p[0], p[1]]) }); } catch (_) {}
   renderCard();
 }
-const buildRecord = a => ({ id: a.id, type: a.type, name: nameFor(a.type, a.startedAt), start: a.startedAt, end: a.endedAt || nowMs(), moving: a.movingMs, elapsed: (a.endedAt || nowMs()) - a.startedAt, dist: a.dist, gain: a.gain, pts: a.pts, brk: a.brk, splits: a.splits, unit: a.unit, ...(a.hrN ? { avgHr: Math.round(a.hrSum / a.hrN), maxHr: Math.round(a.hrMax) } : {}) });
+const buildRecord = a => ({ id: a.id, type: a.type, ...(a.indoor ? { indoor: true } : {}), name: nameFor(a.type, a.startedAt, a.indoor), start: a.startedAt, end: a.endedAt || nowMs(), moving: a.movingMs, elapsed: (a.endedAt || nowMs()) - a.startedAt, dist: a.dist, gain: a.gain, pts: a.pts, brk: a.brk, splits: a.splits, unit: a.unit, ...(a.hrN ? { avgHr: Math.round(a.hrSum / a.hrN), maxHr: Math.round(a.hrMax) } : {}) });
 
 /* crash-safe: the in-progress activity is written every 5 s and whenever the app goes to the background */
 async function persist() { if (A) await store.set(K.active, A); }
@@ -1182,12 +1229,12 @@ function stkRoute(ctx, r, box) {
   const sc = Math.min(box.w / Math.max(1e-9, x1 - x0), box.h / Math.max(1e-9, y1 - y0));
   const ox = box.x + (box.w - (x1 - x0) * sc) / 2, oy = box.y + (box.h - (y1 - y0) * sc) / 2;
   const P = p => [ox + (p[1] * k - x0) * sc, oy + (-p[0] - y0) * sc];
-  const c1 = accentColor('--red'), c2 = accentColor('--org');
+  const c1 = '#22C55E', c2 = '#4ADE80';
   const g = ctx.createLinearGradient(box.x, box.y + box.h, box.x + box.w, box.y); g.addColorStop(0, c1); g.addColorStop(1, c2);
   const br = new Set(r.brk || []);
   const path = () => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = P(p); if (i === 0 || br.has(i)) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 26; path(); ctx.stroke(); ctx.restore();
+  ctx.save(); if (box.dark) { ctx.strokeStyle = 'rgba(34,197,94,.16)'; ctx.lineWidth = 34; } else { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 26; } path(); ctx.stroke(); ctx.restore();
   ctx.strokeStyle = g; ctx.lineWidth = 15; path(); ctx.stroke();
   const [sx, sy] = P(pts[0]), [ex, ey] = P(pts[pts.length - 1]);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 17, 0, 7); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 7); ctx.fill();
@@ -1222,11 +1269,36 @@ async function makeSticker(r, style) {
   // DIALED mark
   shadow(true); ctx.font = `64px ${F}`; ctx.fillStyle = '#fff';
   ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore();
-  const c1 = accentColor('--red'), c2 = accentColor('--org'); const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  const c1 = '#22C55E', c2 = '#4ADE80'; const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
   shadow(false); ctx.fillStyle = g; ctx.fillRect(STK_W / 2 - 90, y3 + 214, 180, 8);
   // trim empty space at the bottom
   const used = Math.min(STK_H, y3 + 260); const out = document.createElement('canvas'); out.width = STK_W; out.height = used; out.getContext('2d').drawImage(cv, 0, 0);
   return out;
+}
+/* Story card: a full 9:16 image for Instagram Stories, black with chrome type and the route in DIALED green */
+async function makeStory(r) {
+  const F = await stickerFont(), SF = '-apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif';
+  const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 760); glow.addColorStop(0, 'rgba(34,197,94,.10)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  const chrome = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.45, '#E6E8EC'); g.addColorStop(.55, '#A9AFB8'); g.addColorStop(1, '#FFFFFF'); return g; };
+  const T = TYPES[r.type], sp = (px, t, x, y, a) => { ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = px + 'px'; ctx.globalAlpha = a == null ? 1 : a; ctx.fillText(t, x, y); ctx.restore(); };
+  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.font = `64px ${F}`; ctx.fillStyle = chrome(110, 175); sp(10, 'DIALED', W / 2, 172);
+  ctx.font = `600 30px ${SF}`; ctx.fillStyle = '#8E8E96'; sp(6, `${(r.indoor ? 'INDOOR ' : '') + T.verb.toUpperCase()} · ${new Date(r.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }).toUpperCase()}`, W / 2, 236);
+  let y = 330;
+  if (r.pts && r.pts.length > 1 && stkRoute(ctx, r, { x: 170, y, w: 740, h: 700, dark: true })) y += 760; else y += 120;
+  const big = r.dist > 0 ? fmtD(r.dist) : fmtT(r.moving);
+  ctx.font = `800 260px ${SF}`; ctx.fillStyle = chrome(y, y + 250); sp(-6, big, W / 2, y + 230);
+  ctx.font = `700 34px ${SF}`; ctx.fillStyle = '#A1A1AA'; sp(9, r.dist > 0 ? (settings.unit === 'mi' ? 'MILES' : 'KILOMETRES') : 'TIME', W / 2, y + 300);
+  const cols = [[fmtT(r.moving), 'TIME'], [r.dist > 0 ? rateStr(r.type, r.moving, r.dist) : '–', T.pace ? `PACE /${UL().toUpperCase()}` : (settings.unit === 'mi' ? 'MPH' : 'KM/H')]];
+  if (!r.indoor && r.gain >= 1) cols.push([elevStr(r.gain).replace(' ', ''), 'CLIMB']);
+  const cw = 300, x0 = W / 2 - cw * (cols.length - 1) / 2, yy = y + 470;
+  cols.forEach(([v, l], i) => { const cx = x0 + i * cw; ctx.font = `700 92px ${SF}`; ctx.fillStyle = '#F5F5F7'; sp(-2, v, cx, yy); ctx.font = `600 26px ${SF}`; ctx.fillStyle = '#8E8E96'; sp(5, l, cx, yy + 52);
+    if (i) { ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(cx - cw / 2 - 1, yy - 80, 2, 140); } });
+  ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.arc(W / 2, H - 150, 7, 0, 7); ctx.fill();
+  ctx.font = `600 28px ${SF}`; ctx.fillStyle = '#6E6E76'; sp(2, r.name || '', W / 2, H - 96);
+  return cv;
 }
 async function shareSticker(cv, r) {
   const name = `dialed-${r.type}-${new Date(r.start).toISOString().slice(0, 10)}.png`;
@@ -1245,14 +1317,14 @@ async function shareSticker(cv, r) {
 }
 async function openSticker(r) {
   const d = document.createElement('div'); d.className = 'tk-confirm tk-stk';
-  let style = r.pts && r.pts.length > 1 ? 'route' : 'stats';
-  d.innerHTML = `<div class="tk-cbox" role="dialog" aria-modal="true" aria-label="Share image"><h3>Share image</h3><p>A see-through sticker for your story or photo.</p>
-    <div class="tk-stkseg" role="tablist"><button data-s="route" ${r.pts && r.pts.length > 1 ? '' : 'disabled'}>Route + stats</button><button data-s="stats">Stats only</button></div>
+  let style = 'story';
+  d.innerHTML = `<div class="tk-cbox rx-share" role="dialog" aria-modal="true" aria-label="Share"><h3>Share your ${esc(noun(r.type))}</h3><p id="rxShP">A full card for your Instagram story.</p>
+    <div class="tk-stkseg" role="tablist"><button data-s="story">Story</button><button data-s="route" ${r.pts && r.pts.length > 1 ? '' : 'disabled'}>Sticker</button><button data-s="stats">Stats only</button></div>
     <div class="tk-stkprev"><img alt="Preview of your share image"></div>
     <div class="tk-crow"><button class="tk-btn" data-n>Close</button><button class="tk-btn p" data-y>Share</button></div></div>`;
   document.body.appendChild(d);
   let cv = null;
-  const draw = async () => { d.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style))); cv = await makeSticker(r, style); d.querySelector('img').src = cv.toDataURL('image/png'); };
+  const draw = async () => { d.querySelectorAll('[data-s]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s === style))); const P = d.querySelector('#rxShP'); if (P) P.textContent = style === 'story' ? 'A full card for your Instagram story.' : 'A see-through sticker to drop on your own photo.'; cv = style === 'story' ? await makeStory(r) : await makeSticker(r, style); d.querySelector('img').src = cv.toDataURL('image/png'); d.querySelector('.tk-stkprev').classList.toggle('story', style === 'story'); };
   d.addEventListener('click', async e => {
     const b = e.target.closest('button'); if (!b && e.target === d) { d.remove(); return; } if (!b) return;
     if (b.dataset.s) { style = b.dataset.s; haptic('light'); await draw(); return; }
@@ -1279,29 +1351,64 @@ const AF = {
   wo: '<svg viewBox="0 0 24 24"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>'
 };
 const SHAREIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg>';
+/* hero number counts up once when the run is saved */
+function countUp(el, to, dp, ms) {
+  if (!el) return; const t0 = performance.now(), fmt = v => v.toFixed(dp);
+  const step = t => { const k = Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(to * e); if (k < 1 && el.isConnected) requestAnimationFrame(step); else el.textContent = fmt(to); };
+  el.textContent = fmt(0); requestAnimationFrame(step);
+}
+/* personal records and "you vs your similar runs", from runs saved before this one */
+async function rxInsights(r) {
+  const T = TYPES[r.type], nn = noun(r.type), pace = a => a.moving / a.dist;
+  const prev = (await index()).filter(a => a.id !== r.id && (a.type || 'run') === r.type && a.start < r.start && a.moving > 0);
+  if (!prev.length) return `<div class="rx-cmp"><span class="i">${INS_IC.pr}</span><div><b>Your first ${nn} in DIALED</b><small>Future ${nn}s compare against this one.</small></div></div>`;
+  const prs = [], wd = prev.filter(a => a.dist > 0);
+  if (r.dist >= 400 && r.dist > Math.max(0, ...wd.map(a => a.dist))) prs.push([`Longest ${nn}`, `${fmtD(r.dist)} ${UL()}`]);
+  const ok = wd.filter(a => a.dist >= UM());
+  if (r.dist >= UM() && ok.length && pace(r) < Math.min(...ok.map(pace))) prs.push([T.pace ? 'Fastest pace' : 'Fastest average speed', `${rateStr(r.type, r.moving, r.dist)} ${rateUnit(r.type)}`]);
+  if (!r.indoor && r.gain >= 10 && r.gain > Math.max(0, ...prev.map(a => a.gain || 0))) prs.push(['Most climbing', elevStr(r.gain)]);
+  if (r.moving >= 600000 && r.moving > Math.max(0, ...prev.map(a => a.moving || 0))) prs.push([`Longest ${nn} by time`, fmtT(r.moving)]);
+  let h = prs.map(([t, v]) => `<div class="rx-pr"><span class="i">${INS_IC.pr}</span><div><b>New record · ${esc(t)}</b><small>${esc(v)}</small></div></div>`).join('');
+  if (r.dist >= 400) {
+    const sim = wd.filter(a => Math.abs(a.dist - r.dist) <= r.dist * 0.2 && !a.indoor === !r.indoor).slice(0, 12);
+    if (sim.length) {
+      const avg = sim.reduce((t, a) => t + a.moving, 0) / sim.reduce((t, a) => t + a.dist, 0), mine = pace(r);
+      const lbl = `than your average on ${sim.length} similar ${nn}${sim.length === 1 ? '' : 's'}`;
+      if (T.pace) { const ds = Math.round((avg - mine) * UM() / 1000); h += Math.abs(ds) < 2 ? `<div class="rx-cmp"><span class="i">${INS_IC.split}</span><div><b>Right on your usual pace</b><small>${esc(lbl.replace('than ', 'compared with '))}</small></div></div>` : `<div class="rx-cmp ${ds > 0 ? 'up' : 'down'}"><span class="i">${INS_IC.split}</span><div><b>${Math.abs(ds)}s ${rateUnit(r.type)} ${ds > 0 ? 'faster' : 'slower'}</b><small>${esc(lbl)}</small></div></div>`; }
+      else { const dv = 3600000 / UM() * (1 / mine - 1 / avg); h += `<div class="rx-cmp ${dv >= 0 ? 'up' : 'down'}"><span class="i">${INS_IC.split}</span><div><b>${Math.abs(dv).toFixed(1)} ${rateUnit(r.type)} ${dv >= 0 ? 'faster' : 'slower'}</b><small>${esc(lbl)}</small></div></div>`; }
+    }
+  }
+  return h;
+}
 function showSummary(r, isNew, justSaved) {
   ui = isNew ? 'summary' : 'detail';
   const T = TYPES[r.type], hasRoute = r.pts && r.pts.length > 1;
   const when = new Date(r.start).toLocaleString(undefined, { weekday: 'long', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const cal = caloriesFor(r.type, r.dist, r.moving);
-  const cells = [[rateStr(r.type, r.moving, r.dist), `Avg ${rateLbl(r.type)} ${rateUnit(r.type)}`], [fmtT(r.moving), 'Time'], [elevStr(r.gain || 0), 'Elev. gain'],
+  const cells = [[fmtT(r.moving), 'Time'], [r.dist > 0 ? rateStr(r.type, r.moving, r.dist) : '–', `Avg ${rateLbl(r.type)} ${rateUnit(r.type)}`], [r.indoor ? '–' : elevStr(r.gain || 0), 'Elev. gain'],
     [maxRate(r), T.pace ? 'Best pace' : 'Max speed'], r.avgHr ? [`${r.avgHr} bpm`, `Avg HR · max ${r.maxHr}`] : [fmtT(r.elapsed), 'Elapsed'], cal == null ? [new Date(r.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Start time'] : [String(Math.round(cal)), 'Calories']];
-  const el = shell(`<div class="sv">
-    <div class="sv-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><span class="sp"></span>${isNew ? '' : `<button class="tk-x" data-stk aria-label="Share image">${SHAREIC}</button>`}</div>
+  const unitWord = settings.unit === 'mi' ? 'Miles' : 'Kilometres';
+  if (r.indoor) { cells.length = 0; cells.push([fmtT(r.moving), 'Time'], [r.dist > 0 ? rateStr(r.type, r.moving, r.dist) : '–', `Avg ${rateLbl(r.type)} ${rateUnit(r.type)}`], cal == null ? [fmtT(r.elapsed), 'Elapsed'] : [String(Math.round(cal)), 'Calories'], r.avgHr ? [`${r.avgHr} bpm`, 'Avg heart rate'] : [new Date(r.start).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Start time']); }
+  const el = shell(`<div class="sv rx-sum${justSaved ? ' rx-new' : ''}">
+    <div class="sv-top"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><span class="sp"></span>${isNew ? '' : `<button class="tk-x" data-stk aria-label="Share">${SHAREIC}</button>`}</div>
     <div class="sv-scroll">
-      <div class="sv-head"><small>${justSaved ? '<i class="ok" aria-hidden="true"></i>Saved · ' : ''}${esc(when)}</small><input class="sv-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name"></div>
-      ${hasRoute ? `<div class="sv-mapc">${routeSVG(preview(r.pts), 340, 200)}<div class="tk-map sv-map" id="tkmap"></div></div>` : ''}
-      <div class="sv-hero"><b>${fmtD(r.dist)}</b><span>${settings.unit === 'mi' ? 'Miles' : 'Kilometres'}</span></div>
-      <div class="sv-grid">${cells.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+      ${justSaved ? `<div class="rx-done"><span class="rx-check" aria-hidden="true"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/><path d="M15.5 27.5l7 7 14-15.5"/></svg></span><b>${esc(T.n)} complete</b></div>` : ''}
+      <div class="sv-head"><small>${esc(when)}${r.indoor ? ' · Indoor' : ''}</small><input class="sv-name" id="tkName" value="${esc(r.name)}" maxlength="50" aria-label="Activity name"></div>
+      <div class="rx-shero"><b id="rxCount">${r.dist > 0 ? fmtD(r.dist) : fmtT(r.moving)}</b><span>${r.dist > 0 ? unitWord : 'Time'}</span></div>
+      ${hasRoute ? `<div class="sv-mapc rx-mapc">${routeSVG(preview(r.pts), 340, 200)}<div class="tk-map sv-map" id="tkmap"></div></div>` : ''}
+      <div class="rx-sgrid${cells.length === 4 ? ' g2' : ''}">${cells.map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>
+      <div id="rxIns" class="rx-ins" aria-live="polite"></div>
       ${splitsHTML(r)}${chartHTML(r)}${afterHTML(r, cal)}
       <div class="sv-btns">${isNew ? `<button class="tk-btn p" data-save>Save ${T.n.toLowerCase()}</button><button class="tk-link danger" data-discard>Discard</button>`
-        : `<button class="tk-btn p" data-done>Done</button><button class="tk-btn sv-sh" data-stk2>${SHAREIC}Share image</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
+        : `<button class="tk-btn p rx-save" data-done>${justSaved ? `Save ${T.n.toLowerCase()}` : 'Done'}</button>${justSaved ? '<small class="rx-saved">Already saved to your history, so nothing’s lost.</small>' : ''}<button class="tk-btn sv-sh" data-stk2>${SHAREIC}Share to your story</button><button class="tk-link danger" data-del>Delete activity</button>`}</div>
     </div></div>`);
+  rxInsights(r).then(h => { const b = el.querySelector('#rxIns'); if (b && b.isConnected) { b.innerHTML = h; b.classList.toggle('on', !!h); } }).catch(() => {});
+  if (justSaved && r.dist > 0 && !RM()) countUp(el.querySelector('#rxCount'), r.dist / UM(), 2, 900);
   destroyMap();
   if (hasRoute) {
     map = mapInit($('#tkmap'));
     if (map) {
-      const c1 = accentColor('--g1b'), c2 = accentColor('--g2b'), segs = segments(r);
+      const c1 = '#22C55E', c2 = '#22C55E', segs = segments(r);
       L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const a = r.pts[0], z = r.pts[r.pts.length - 1];
@@ -1343,7 +1450,7 @@ function routeSVG(pts, w, h) {
 async function saveActivity(r) {
   await files.write(r.id, r);
   const idx = await index();
-  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts) });
+  idx.unshift({ id: r.id, type: r.type, name: r.name, start: r.start, dist: r.dist, moving: r.moving, elapsed: r.elapsed, gain: r.gain, preview: preview(r.pts), ...(r.indoor ? { indoor: true } : {}) });
   await store.set(K.index, idx.slice(0, 1000));
   xpSync();
   await clearActive();
@@ -1361,11 +1468,56 @@ async function deleteActivity(id) { await files.del(id); await store.set(K.index
 
 async function openHistory() {
   ui = 'history'; destroyMap();
-  const idx = await index();
-  const el = shell(`<div class="tk-hist"><div class="tk-hhead"><button class="tk-x" data-close aria-label="Close">×</button><h2>Activities</h2></div>
-    ${idx.length ? idx.map(a => `<button class="tk-hi" data-id="${esc(a.id)}">${routeSVG(a.preview, 96, 72)}<div><b>${esc(a.name)}</b><small>${TYPES[a.type] ? TYPES[a.type].n : ''} · ${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</small>
-      <span>${fmtD(a.dist)} ${UL()} · ${rateStr(a.type, a.moving, a.dist)} ${rateUnit(a.type)} · ${fmtT(a.moving)}</span></div></button>`).join('') : '<p class="tk-empty">No activities yet. Record your first run, ride or walk.</p>'}</div>`);
+  const type = settings.type || 'run', T = TYPES[type], nn = noun(type), DAY = 864e5;
+  const idx = (await index()).filter(a => (a.type || 'run') === type);
+  const now = new Date(), m0 = new Date(now); m0.setHours(0, 0, 0, 0); m0.setDate(now.getDate() - ((now.getDay() + 6) % 7)); const mon = m0.getTime();
+  const mStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+  const sum = (L, k) => L.reduce((t, a) => t + (+a[k] || 0), 0), rate = L => { const d = sum(L, 'dist'), m = sum(L.filter(a => a.dist > 0), 'moving'); return d > 0 ? rateStr(type, m, d) : '–'; };
+  const wk = idx.filter(a => a.start >= mon), mo = idx.filter(a => a.start >= mStart);
+  const weeks = []; for (let w = 7; w >= 0; w--) { const a0 = mon - w * 7 * DAY, L = idx.filter(a => a.start >= a0 && a.start < a0 + 7 * DAY); weeks.push({ a0, d: sum(L, 'dist'), L }); }
+  const hi = Math.max(1, ...weeks.map(w => w.d));
+  const bars = weeks.map((w, k) => `<div class="rx-wb${k === 7 ? ' on' : ''}"><i style="height:${w.d ? Math.max(6, Math.round(w.d / hi * 100)) : 0}%"></i><span>${k === 7 ? 'Now' : new Date(w.a0).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }).replace(/ /, '\u00a0')}</span></div>`).join('');
+  /* pace trend: weekly average, faster plotted higher */
+  const pw = weeks.map((w, k) => { const D = sum(w.L, 'dist'), M = sum(w.L.filter(a => a.dist > 0), 'moving'); return D >= 400 ? { k, v: T.pace ? M / D : D / M } : null; }).filter(Boolean);
+  let trend = '';
+  if (pw.length >= 2) {
+    const vs = pw.map(p => p.v), mn = Math.min(...vs), mx = Math.max(...vs), rg = mx - mn || 1, W = 320, H = 70;
+    const y = v => T.pace ? 10 + (v - mn) / rg * (H - 20) : H - 10 - (v - mn) / rg * (H - 20);
+    const pts = pw.map(p => [(p.k / 7 * (W - 12) + 6).toFixed(1), y(p.v).toFixed(1)]);
+    const first = pw[0], last = pw[pw.length - 1];
+    const fmtR = v => T.pace ? paceStr(v * UM(), UM()) : (v * 3600000 / UM()).toFixed(1);
+    const better = T.pace ? last.v < first.v : last.v > first.v, ds = T.pace ? Math.round(Math.abs(first.v - last.v) * UM() / 1000) : Math.abs((last.v - first.v) * 3600000 / UM()).toFixed(1);
+    trend = `<div class="rx-card"><div class="rx-ch"><span>Average ${T.pace ? 'pace' : 'speed'}</span><b>${fmtR(last.v)} <small>${rateUnit(type)}</small></b></div>
+      <svg class="rx-trend" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts.map(p => p.join(',')).join(' ')}"/>${pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i === pts.length - 1 ? 4 : 2.5}"/>`).join('')}</svg>
+      <p class="rx-sub">${(T.pace ? ds < 2 : +ds < 0.1) ? 'Steady over the last few weeks' : `${T.pace ? ds + 's' : ds + ' ' + rateUnit(type)} ${better ? 'faster' : 'slower'} than ${Math.round((7 - first.k) || 1)} week${7 - first.k === 1 ? '' : 's'} ago`}</p></div>`;
+  }
+  /* records */
+  const wd = idx.filter(a => a.dist > 0 && a.moving > 0), ok = wd.filter(a => a.dist >= UM());
+  const best = (L, f) => L.length ? L.reduce((b, a) => (f(a) > f(b) ? a : b)) : null;
+  const recs = [
+    [`Longest ${nn}`, best(wd, a => a.dist), a => `${fmtD(a.dist)} ${UL()}`],
+    [T.pace ? 'Fastest pace' : 'Fastest speed', best(ok, a => -a.moving / a.dist), a => `${rateStr(type, a.moving, a.dist)} ${rateUnit(type)}`],
+    ['Most climbing', best(idx.filter(a => (a.gain || 0) >= 1 && !a.indoor), a => a.gain || 0), a => elevStr(a.gain)],
+    ['Longest time', best(idx.filter(a => a.moving > 0), a => a.moving), a => fmtT(a.moving)]
+  ].filter(x => x[1]);
+  /* list, grouped by month */
+  let lastM = '', list = '';
+  idx.forEach(a => { const d = new Date(a.start), mk = d.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+    if (mk !== lastM) { lastM = mk; const L = idx.filter(x => new Date(x.start).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }) === mk); list += `<h4 class="rx-mh"><span>${esc(mk)}</span><small>${fmtD(sum(L, 'dist'))} ${UL()} · ${L.length} ${nn}${L.length === 1 ? '' : 's'}</small></h4>`; }
+    list += `<button class="rx-row" data-id="${esc(a.id)}"><span class="rx-th">${a.preview && a.preview.length > 1 ? routeSVG(a.preview, 44, 44) : ICON[type]}</span><span class="rx-rt"><b>${esc(a.name)}</b><small>${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${fmtT(a.moving)}${a.dist > 0 ? ` · ${rateStr(type, a.moving, a.dist)} ${rateUnit(type)}` : ''}</small></span><span class="rx-rd"><b>${a.dist > 0 ? fmtD(a.dist) : '–'}</b><small>${UL()}</small></span></button>`; });
+  const el = shell(`<div class="tk-hist rx-hist">
+    <div class="rx-hh"><button class="tk-x" data-close aria-label="Close">${IC.x}</button><h2>${T.n === 'Bike' ? 'Rides' : T.n + 's'}</h2><span class="sp"></span></div>
+    <div class="rx-tseg" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-ht="${k}" aria-pressed="${k === type}">${k === 'bike' ? 'Ride' : TYPES[k].n}</button>`).join('')}</div>
+    ${idx.length ? `<div class="rx-card rx-tot">
+      <div class="rx-t2"><div><span>This week</span><b>${fmtD(sum(wk, 'dist'))}<small> ${UL()}</small></b></div><div><span>This month</span><b>${fmtD(sum(mo, 'dist'))}<small> ${UL()}</small></b></div></div>
+      <div class="rx-t3"><div><b>${mo.length}</b><span>${nn}s this month</span></div><div><b>${fmtT(sum(mo, 'moving'))}</b><span>time this month</span></div><div><b>${rate(mo)}</b><span>avg ${T.pace ? 'pace' : rateUnit(type)}</span></div></div>
+      <div class="rx-wbars" aria-label="Distance per week, last 8 weeks">${bars}</div></div>
+    ${trend}
+    ${recs.length ? `<div class="rx-card"><div class="rx-ch"><span>Personal records</span></div>${recs.map(([n, a, f]) => `<button class="rx-rec" data-id="${esc(a.id)}"><span class="i">${INS_IC.pr}</span><span class="t"><b>${esc(n)}</b><small>${esc(a.name)} · ${new Date(a.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</small></span><span class="v">${esc(f(a))}</span></button>`).join('')}</div>` : ''}
+    <div class="rx-list">${list}</div>` : `<p class="tk-empty">No ${nn}s yet. Your first one shows up here when you finish.</p>`}
+  </div>`);
   el.querySelector('[data-close]').onclick = closeAll;
+  el.querySelectorAll('[data-ht]').forEach(b => b.onclick = () => { if (settings.type === b.dataset.ht) return; settings.type = b.dataset.ht; saveSettings(); haptic('light'); openHistory(); renderCard(); });
   el.querySelectorAll('[data-id]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.id); delete document.body.dataset.tkFrom; if (r) showSummary(r, false); else toast('Could not open that activity'); });
 }
 
@@ -1373,45 +1525,57 @@ async function openHistory() {
 async function renderCard() {
   const el = document.getElementById('runcard'); if (!el) return;
   const idx = await index(), now = new Date(), dw = (now.getDay() + 6) % 7, mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dw);
-  const type = settings.type || 'run', live = A && A.state !== 'done';
+  const type = settings.type || 'run', T = TYPES[type], live = A && A.state !== 'done', indoor = indoorSel();
   const mine = idx.filter(a => (a.type || 'run') === type);
-  const wk = mine.filter(a => a.start >= mon.getTime()), dist = wk.reduce((s, a) => s + a.dist, 0), mov = wk.reduce((s, a) => s + (a.moving || 0), 0);
-  const isPace = TYPES[type].pace !== false;
-  const rate = a => TYPES[a.type] && TYPES[a.type].pace === false ? `${((a.dist / UM()) / Math.max(1e-6, a.moving / 3600000)).toFixed(1)} ${settings.unit === 'mi' ? 'mph' : 'km/h'}` : `${paceStr(a.moving, a.dist)} /${UL()}`;
-  const per = [0, 0, 0, 0, 0, 0, 0]; wk.forEach(a => { const d = (new Date(a.start).getDay() + 6) % 7; per[d] += a.dist; });
+  const wk = mine.filter(a => a.start >= mon.getTime()), lw = mine.filter(a => a.start >= mon.getTime() - 7 * 864e5 && a.start < mon.getTime());
+  const dist = wk.reduce((s, a) => s + a.dist, 0), mov = wk.reduce((s, a) => s + (a.moving || 0), 0), ldist = lw.reduce((s, a) => s + a.dist, 0);
+  const per = [0, 0, 0, 0, 0, 0, 0]; wk.forEach(a => { per[(new Date(a.start).getDay() + 6) % 7] += a.dist; });
   const hi = Math.max(...per, 1), DL = 'MTWTFSS';
-  const bars = per.map((v, i) => `<div class="rc-b${i === dw ? ' on' : ''}"><div class="rc-bt"><i style="height:${v ? Math.max(8, Math.round(v / hi * 100)) : 0}%"></i></div><span>${DL[i]}</span></div>`).join('');
-  const noun = type === 'bike' ? 'rides' : type === 'walk' ? 'walks' : 'runs';
-  const avg = wk.length ? (isPace ? paceStr(mov, dist) : ((dist / UM()) / Math.max(1e-6, mov / 3600000)).toFixed(1)) : '–';
-  const startLbl = live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${TYPES[type].verb.toLowerCase()}`;
-  const g = { ...goalDefaults(), ...(settings.goal || {}) }, hasGoal = settings.mode === 'goal' && (g.kind === 'dist' || g.kind === 'time');
+  const bars = per.map((v, i) => `<div class="rx-db${i === dw ? ' on' : ''}${v ? ' has' : ''}"><s><i style="height:${v ? Math.max(10, Math.round(v / hi * 100)) : 0}%"></i></s><span>${DL[i]}</span></div>`).join('');
+  const nn = type === 'bike' ? 'rides' : type === 'walk' ? 'walks' : 'runs';
+  const g = { ...goalDefaults(), ...(settings.goal || {}) }, hasGoal = settings.mode === 'goal' && (g.kind === 'time' || (g.kind === 'dist' && !indoor));
   const goalTxt = hasGoal ? goalLabel(g, type).join(' ') : 'Just go';
+  const last = mine.find(a => a.preview && a.preview.length > 1);
   const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  el.innerHTML = `<div class="rc-card rc-go">
-      <div class="rc-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" ${live ? 'disabled' : ''}>${ICON[k]}<span>${k === 'bike' ? 'Ride' : TYPES[k].n}</span></button>`).join('')}</div>
-      <button class="rc-start rc-hero${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'}<b>${startLbl}</b></button>
-      <div class="rc-foot">${live ? '' : `<button class="rc-goal" id="tkGoal">Goal <b>${esc(goalTxt)}</b>${CHEV}</button>`}<button class="rc-meta" id="tkOpt">${IC.gear}${settings.unit === 'mi' ? 'Miles' : 'Km'} · Auto-pause ${settings.autoPause ? 'on' : 'off'}</button></div>
-    </div>
-    <div class="rc-sh"><span>This week</span></div>
-    <div class="rc-card rc-wk">
-      <div class="rc-big"><b>${fmtD(dist)}</b><span>${UL()}</span></div>
-      <div class="rc-row"><div><b>${wk.length}</b><span>${noun}</span></div><div><b>${fmtT(mov)}</b><span>time</span></div><div><b>${avg}</b><span>${isPace ? 'avg /' + UL() : 'avg ' + (settings.unit === 'mi' ? 'mph' : 'km/h')}</span></div></div>
-      <div class="rc-bars" aria-hidden="true">${bars}</div>
-    </div>
-    <div class="rc-sh"><span>Recent ${noun}</span>${idx.length ? '<button id="tkAll">See all</button>' : ''}</div>
-    ${mine.length ? `<div class="rc-card rc-list">${mine.slice(0, 4).map(a => `<button class="rc-it" data-tkid="${esc(a.id)}"><span class="rc-th">${a.preview && a.preview.length > 1 ? routeSVG(a.preview, 48, 48) : ICON[a.type] || ICON.run}</span><span class="rc-tx"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${rate(a)}</small></span><span class="rc-d"><b>${fmtD(a.dist)}</b><small>${UL()}</small></span></button>`).join('')}</div>`
-      : `<div class="rc-card rc-empty">Your ${noun} show up here after you finish one.</div>`}`;
+  const vsLast = ldist > 0 ? Math.min(1, dist / ldist) : (dist > 0 ? 1 : 0);
+  const prev = indoor
+    ? `<div class="rx-prev in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h13l3-9M7 17l-2 3M17 17l2 3M14 8h6"/></svg><b>Indoor ${T.n.toLowerCase()}</b><small>No GPS. Time is tracked live and you add your treadmill distance at the end.</small></div>`
+    : `<div class="rx-prev">${last ? `${routeSVG(last.preview, 320, 120)}<span class="rx-pl">Last route · ${esc(last.name)}</span>` : '<span class="rx-pin" aria-hidden="true"></span><span class="rx-pl">Your route draws here as you go</span>'}</div>`;
+  el.innerHTML = `<div class="rx-home">
+      <div class="rx-hd"><div class="rx-env" role="radiogroup" aria-label="Where" style="--i:${indoor ? 1 : 0}"><i class="ind" aria-hidden="true"></i><button role="radio" data-env="out" aria-pressed="${!indoor}" ${live ? 'disabled' : ''}>Outdoor</button><button role="radio" data-env="in" aria-pressed="${indoor}" ${live ? 'disabled' : ''}>Indoor</button></div>
+        <span class="rx-gps" id="rxGps"${indoor ? ' hidden' : ''}><i></i><span>Checking GPS</span></span></div>
+      ${prev}
+      <div class="rx-opts">
+        <div class="rx-types" role="radiogroup" aria-label="Activity type">${Object.keys(TYPES).map(k => `<button role="radio" data-frt="${k}" aria-pressed="${type === k}" aria-label="${k === 'bike' ? 'Ride' : TYPES[k].n}" ${live ? 'disabled' : ''}>${ICON[k]}</button>`).join('')}</div>
+        ${live ? '' : `<button class="rx-goal" id="tkGoal"><span>Goal</span><b>${esc(goalTxt)}</b>${CHEV}</button>`}
+        <button class="rx-gear" id="tkOpt" aria-label="Run settings">${IC.gear}</button>
+      </div>
+      <button class="rx-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'}<b>${live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${indoor ? 'indoor ' : ''}${T.verb.toLowerCase()}`}</b></button>
+      <div class="rx-wk">
+        <div class="rx-wh"><span>This week</span>${mine.length ? '<button id="tkAll">History</button>' : ''}</div>
+        <div class="rx-wrow"><div class="rx-wbig"><b>${fmtD(dist)}</b><small>${UL()}</small></div><div class="rx-wmeta"><span><b>${wk.length}</b> ${wk.length === 1 ? nn.slice(0, -1) : nn}</span><span><b>${fmtT(mov)}</b> time</span></div></div>
+        ${ldist > 0 ? `<div class="rx-vs"><div class="rx-vsb"><i style="transform:scaleX(${vsLast.toFixed(3)})"></i></div><small>${dist >= ldist ? `Past last week’s ${fmtD(ldist)} ${UL()}` : `${fmtD(ldist - dist)} ${UL()} to match last week`}</small></div>` : ''}
+        <div class="rx-days" aria-hidden="true">${bars}</div>
+      </div>
+      ${mine.length ? `<div class="rx-recent"><div class="rx-wh"><span>Recent ${nn}</span></div>${mine.slice(0, 3).map(a => `<button class="rx-row" data-tkid="${esc(a.id)}"><span class="rx-th">${a.preview && a.preview.length > 1 ? routeSVG(a.preview, 44, 44) : ICON[a.type] || ICON.run}</span><span class="rx-rt"><b>${esc(a.name)}</b><small>${new Date(a.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}${a.dist > 0 ? ` · ${rateStr(a.type || 'run', a.moving, a.dist)} ${rateUnit(a.type || 'run')}` : ''}</small></span><span class="rx-rd"><b>${a.dist > 0 ? fmtD(a.dist) : fmtT(a.moving)}</b><small>${a.dist > 0 ? UL() : ''}</small></span></button>`).join('')}</div>`
+        : `<p class="rx-empty">Your ${nn} show up here after you finish one.</p>`}
+    </div>`;
   const gb = el.querySelector('#tkGoal'); if (gb) gb.onclick = openGoal;
   el.querySelector('#tkOpt').onclick = () => openOptions();
   el.querySelector('#tkGo').onclick = async () => {
     if (live) return openRecorder();
-    if (settings.mode !== 'goal' || !settings.goal || !['dist', 'time'].includes(settings.goal.kind)) settings.mode = 'quick';
+    if (settings.mode !== 'goal' || !settings.goal || !['dist', 'time'].includes(settings.goal.kind) || (indoor && settings.goal.kind === 'dist')) settings.mode = 'quick';
     await openRecorder();
     if (ui === 'setup' && !A) setTimeout(() => { if (ui === 'setup' && !A) countdown(); }, 250);
   };
   const all = el.querySelector('#tkAll'); if (all) all.onclick = () => openHistory();
   el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live || settings.type === b.dataset.frt) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
+  el.querySelectorAll('[data-env]').forEach(b => b.onclick = () => { if (live || settings.env === b.dataset.env) return; settings.env = b.dataset.env; saveSettings(); haptic('light'); renderCard(); });
   el.querySelectorAll('[data-tkid]').forEach(b => b.onclick = async () => { const r = await files.read(b.dataset.tkid); if (r) { document.body.dataset.tkFrom = 'card'; showSummary(r, false); } });
+  /* GPS status: the real signal while the tracker is open, otherwise whether location is allowed */
+  if (!indoor) locationState().then(st => { const c = el.querySelector('#rxGps'); if (!c) return; const lv = gpsFix && nowMs() - (gpsFix.t || 0) < 30000 ? sigLevel(gpsFix.acc) : -1;
+    const okS = lv >= 2 || (lv < 0 && st === 'granted'); c.className = 'rx-gps ' + (okS ? 'ok' : st === 'denied' ? 'off' : 'wait');
+    c.querySelector('span').textContent = lv >= 0 ? sigText(lv) : st === 'granted' ? 'GPS ready' : st === 'denied' ? 'Location off' : 'Location needed'; }).catch(() => {});
 }
 
 function openGoal() {
@@ -1424,7 +1588,7 @@ function openGoal() {
     const G = settings.goal, [v, u] = pick === 'none' ? ['', ''] : goalLabel({ ...G, kind: pick }, type);
     d.innerHTML = `<div class="pm-sheet" role="dialog" aria-modal="true" aria-label="Goal"><i class="grab" aria-hidden="true"></i>
       <h3>Goal</h3>
-      <div class="rg-opts" role="radiogroup">${[['none', 'Just go'], ['dist', 'Distance'], ['time', 'Time']].map(([k, n]) => `<button role="radio" data-gp="${k}" aria-pressed="${pick === k}">${n}</button>`).join('')}</div>
+      <div class="rg-opts" role="radiogroup">${[['none', 'Just go'], ['dist', 'Distance'], ['time', 'Time']].filter(x => !(indoorSel() && x[0] === 'dist')).map(([k, n]) => `<button role="radio" data-gp="${k}" aria-pressed="${pick === k}">${n}</button>`).join('')}</div>
       ${pick === 'none' ? '<p class="rg-note">No target. Press start and go.</p>' : `<div class="rg-step"><button data-gs="-1" aria-label="Less">−</button><div aria-live="polite"><b>${v}</b><span>${u}</span></div><button data-gs="1" aria-label="More">+</button></div>`}
       <button class="tk-btn p" data-done>Done</button></div>`;
     d.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => { pick = b.dataset.gp; haptic('light'); draw(); });
