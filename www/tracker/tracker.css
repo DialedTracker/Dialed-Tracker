@@ -1047,3 +1047,6 @@ html:not(#_):not(#rx1):not(#rx2) body .rx-indist .tk-link{display:block!importan
 html:not(#_):not(#rx1):not(#rx2) body .rx-inrow input::-webkit-outer-spin-button,html:not(#_):not(#rx1):not(#rx2) body .rx-inrow input::-webkit-inner-spin-button{-webkit-appearance:none!important;margin:0!important}
 html:not(#_):not(#rx1):not(#rx2) body .rx-inrow input{-moz-appearance:textfield!important;box-shadow:none!important;padding:0!important;height:auto!important}
 html:not(#_):not(#rx1):not(#rx2) body #trk .rx-sec:has(.pm-m:only-child){--n:1}
+html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start{height:66px!important;gap:6px!important;padding:0 20px!important}
+html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start b{font:700 22px/1 var(--rx-sf)!important;letter-spacing:-.015em!important;margin:0!important}
+html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start svg{width:19px!important;height:19px!important;margin:0 0 0 -4px!important;flex:none!important}
