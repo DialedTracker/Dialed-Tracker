@@ -5029,7 +5029,8 @@ function skinReveal3D(k,opts){
  const hdr=document.querySelector('header .wm2 svg');
  const anims=[],timers=[];let done=false,applied=false,raf=0,G=null,started=false,t0=0,tNow=0,slow=0,frames=0;
  const ms=s=>Math.round(s*1000);
- const A=(el,kf,start,dur,ease,extra)=>{if(!el)return null;const a=el.animate(kf,Object.assign({delay:ms(start),duration:ms(dur),easing:ease||'cubic-bezier(.4,0,.2,1)',fill:'both'},extra||{}));anims.push(a);if(opts.manual)a.pause();return a};
+ /* delays are on the reveal's own clock: an animation made mid-way (the trip home) starts at its time, not that long after it was made */
+ const A=(el,kf,start,dur,ease,extra)=>{if(!el)return null;const late=(started&&!opts.manual&&t0)?(performance.now()-t0)/1000:0;const a=el.animate(kf,Object.assign({delay:ms(start-late),duration:ms(dur),easing:ease||'cubic-bezier(.4,0,.2,1)',fill:'both'},extra||{}));anims.push(a);if(opts.manual)a.pause();return a};
  const at=(s,fn)=>timers.push({s,fn,done:false});
  const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''));paintHdr()};
  const hideHdr=h=>{if(hdr)hdr.style.opacity=h?'0':''};
@@ -5110,7 +5111,9 @@ function skinReveal3D(k,opts){
   if(!G){/* no GPU path after all: hand over to the 2D reveal */o.remove();anims.forEach(a=>{try{a.cancel()}catch(_){}});suBusy=false;skinRevealV2(k,opts);return}
   started=true;if(!opts.silent)su3Sound(k,{hit:TL.hit,forge,land:TL.fly1,style});
   if(opts.manual){window.__suRender=t=>{anims.forEach(a=>{a.currentTime=ms(t)});step(t)};step(0);return}
-  t0=performance.now();raf=requestAnimationFrame(loop)};
+  t0=performance.now();/* the words and dimming were set up while the 3D model loaded: line them up with the clock that starts now */
+  try{const tl=document.timeline.currentTime;anims.forEach(x=>{x.startTime=tl})}catch(_){}
+  raf=requestAnimationFrame(loop)};
  su3BuildSDF().then(go).catch(()=>{o.remove();suBusy=false;skinRevealV2(k,opts)});
  return true}
 
