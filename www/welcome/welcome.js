@@ -4,7 +4,7 @@
    Anything going wrong ends it and hands straight over to the app: it never blocks access. */
 (function(){
 'use strict';
-const SRC='welcome/welcome.m4a', VO=1.5, END=45.0;
+const SRC='welcome/welcome.mp3', VO=1.5, END=45.0;
 let A=null, live=false;
 const aud=()=>{if(!A){A=new Audio();A.preload='auto';A.setAttribute('playsinline','');A.src=SRC}return A};
 const store={get:(k,d)=>{try{const v=localStorage.getItem('dw_'+k);return v==null?d:v==='1'}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem('dw_'+k,v?'1':'0')}catch(_){}}};
