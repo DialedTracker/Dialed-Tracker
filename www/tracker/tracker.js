@@ -99,6 +99,16 @@ const hav = (a, b) => { const R = 6371008.8, r = Math.PI / 180, dLa = (b[0] - a[
 /* black & white look: the run screens are always dark, so accents are white */
 const accentColor = v => { if (document.documentElement.classList.contains('mono')) return '#ffffff'; const t = document.createElement('i'); t.style.color = `var(${v})`; document.body.appendChild(t); const c = getComputedStyle(t).color; t.remove(); return c && c !== 'rgba(0, 0, 0, 0)' ? c : '#7c3aed'; };
 
+/* ---------- accent: DIALED green by default, or the app colour / skin the person picked ---------- */
+let ACC = { kind: 'default', a: '#22C55E', hi: '#4ADE80', lo: '#16A34A', ink: '#04150A' };
+function applyAccent() {
+  try { const x = D().accent ? D().accent() : null; if (x && x.a) ACC = x; } catch (_) {}
+  const r = document.documentElement.style;
+  const btn = ACC.stops && ACC.stops.length > 2 ? `linear-gradient(180deg,${ACC.stops.map((c, i) => `${c} ${Math.round(i / (ACC.stops.length - 1) * 100)}%`).join(',')})` : `linear-gradient(180deg,${ACC.hi} 0%,${ACC.a} 50%,${ACC.lo} 100%)`;
+  const put = (k, v) => { if (r.getPropertyValue(k) !== v) r.setProperty(k, v); };
+  put('--rx-g', ACC.a); put('--rx-g2', ACC.hi); put('--rx-gd', ACC.lo); put('--rx-gink', ACC.ink); put('--rx-gbtn', btn);
+  routeCol = { s: ACC.lo, m: ACC.a, f: ACC.hi };
+}
 /* ---------- state ---------- */
 let A = null;           // active activity (persisted every few seconds)
 let ui = null;          // current screen: 'perm' | 'setup' | 'rec' | 'summary' | 'history' | 'detail'
@@ -464,7 +474,7 @@ function mapInit(el, center, forceDark) {
 /* route: a dark casing for contrast, then the route coloured by your speed (relative to your own average) */
 let pieces = [], casings = [], builtN = 0, builtAt = 0, lastBin = null, routeCol = null;
 function routeLayers() {
-  routeCol = { s: '#16A34A', m: '#22C55E', f: '#4ADE80' };   // DIALED green: slower, steady and faster stretches of your route
+  routeCol = { s: ACC.lo, m: ACC.a, f: ACC.hi };   // accent colour: slower, steady and faster stretches of your route
   pieces = []; casings = []; builtN = 0; builtAt = 0; lastBin = null;
   routeGlow = routeLine = null;
   meMarker = L.marker([0, 0], { icon: L.divIcon({ className: 'tk-me', html: '<s></s><i></i><b></b>', iconSize: [26, 26] }), interactive: false, keyboard: false });
@@ -495,7 +505,7 @@ function drawRoute(live, full) {
   if (!map || !A) return;
   if (full || builtN > A.pts.length || nowMs() - builtAt > 60000) rebuildRoute(); else appendRoute();
   const last = A.pts[A.pts.length - 1], first = A.pts[0];
-  if (first && !startMarker) startMarker = L.circleMarker([first[0], first[1]], { radius: 7, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+  if (first && !startMarker) startMarker = L.circleMarker([first[0], first[1]], { radius: 7, color: '#fff', weight: 3, fillColor: ACC.a, fillOpacity: 1 }).addTo(map);
   const here = gpsFix ? [gpsFix.lat, gpsFix.lon] : last ? [last[0], last[1]] : null;
   if (!here) return;
   meMarker.setLatLng(here); if (!map.hasLayer(meMarker)) meMarker.addTo(map);
@@ -514,6 +524,7 @@ function centerOn(ll) {
 
 /* ---------- UI shell ---------- */
 function shell(html) {
+  applyAccent();
   let el = $('#trk');
   if (!el) { el = document.createElement('div'); el.id = 'trk'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.appendChild(el); }
   el.hidden = false; el.classList.remove('tk-rec'); el.innerHTML = html;
@@ -1214,12 +1225,12 @@ function stkRoute(ctx, r, box) {
   const sc = Math.min(box.w / Math.max(1e-9, x1 - x0), box.h / Math.max(1e-9, y1 - y0));
   const ox = box.x + (box.w - (x1 - x0) * sc) / 2, oy = box.y + (box.h - (y1 - y0) * sc) / 2;
   const P = p => [ox + (p[1] * k - x0) * sc, oy + (-p[0] - y0) * sc];
-  const c1 = '#22C55E', c2 = '#4ADE80';
+  const c1 = ACC.a, c2 = ACC.hi;
   const g = ctx.createLinearGradient(box.x, box.y + box.h, box.x + box.w, box.y); g.addColorStop(0, c1); g.addColorStop(1, c2);
   const br = new Set(r.brk || []);
   const path = () => { ctx.beginPath(); pts.forEach((p, i) => { const [x, y] = P(p); if (i === 0 || br.has(i)) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  ctx.save(); if (box.dark) { ctx.strokeStyle = 'rgba(34,197,94,.16)'; ctx.lineWidth = 34; } else { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 26; } path(); ctx.stroke(); ctx.restore();
+  ctx.save(); if (box.dark) { ctx.save(); ctx.globalAlpha = .16; ctx.strokeStyle = ACC.a; ctx.lineWidth = 34; path(); ctx.stroke(); ctx.restore(); ctx.strokeStyle = 'rgba(0,0,0,0)'; ctx.lineWidth = 1; } else { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 18; ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 26; } path(); ctx.stroke(); ctx.restore();
   ctx.strokeStyle = g; ctx.lineWidth = 15; path(); ctx.stroke();
   const [sx, sy] = P(pts[0]), [ex, ey] = P(pts[pts.length - 1]);
   ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 17, 0, 7); ctx.fill(); ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(sx, sy, 9, 0, 7); ctx.fill();
@@ -1253,7 +1264,7 @@ async function makeSticker(r, style) {
   });
   // DIALED mark
   shadow(true); if (!(await drawLogo(ctx, STK_W / 2, y3 + 128, 300))) { ctx.font = `64px ${F}`; ctx.fillStyle = '#fff'; ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore(); }
-  const c1 = '#22C55E', c2 = '#4ADE80'; const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  const c1 = ACC.a, c2 = ACC.hi; const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
   shadow(false); ctx.fillStyle = g; ctx.fillRect(STK_W / 2 - 90, y3 + 214, 180, 8);
   // trim empty space at the bottom
   const used = Math.min(STK_H, y3 + 260); const out = document.createElement('canvas'); out.width = STK_W; out.height = used; out.getContext('2d').drawImage(cv, 0, 0);
@@ -1274,7 +1285,7 @@ async function makeStory(r) {
   const F = await stickerFont(), SF = '-apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif';
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 760); glow.addColorStop(0, 'rgba(34,197,94,.10)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
+  ctx.save(); ctx.globalAlpha = .10; const glow = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 760); glow.addColorStop(0, ACC.a); glow.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H); ctx.restore();
   const chrome = () => '#FFFFFF';
   const T = TYPES[r.type], sp = (px, t, x, y, a) => { ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = px + 'px'; ctx.globalAlpha = a == null ? 1 : a; ctx.fillText(t, x, y); ctx.restore(); };
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
@@ -1290,7 +1301,7 @@ async function makeStory(r) {
   const cw = 300, x0 = W / 2 - cw * (cols.length - 1) / 2, yy = y + 470;
   cols.forEach(([v, l], i) => { const cx = x0 + i * cw; ctx.font = `700 92px ${SF}`; ctx.fillStyle = '#F5F5F7'; sp(-2, v, cx, yy); ctx.font = `600 26px ${SF}`; ctx.fillStyle = '#8E8E96'; sp(5, l, cx, yy + 52);
     if (i) { ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(cx - cw / 2 - 1, yy - 80, 2, 140); } });
-  ctx.fillStyle = '#22C55E'; ctx.beginPath(); ctx.arc(W / 2, H - 150, 7, 0, 7); ctx.fill();
+  ctx.fillStyle = ACC.a; ctx.beginPath(); ctx.arc(W / 2, H - 150, 7, 0, 7); ctx.fill();
   ctx.font = `600 28px ${SF}`; ctx.fillStyle = '#6E6E76'; sp(2, r.name || '', W / 2, H - 96);
   return cv;
 }
@@ -1402,11 +1413,11 @@ function showSummary(r, isNew, justSaved) {
   if (hasRoute) {
     map = mapInit($('#tkmap'));
     if (map) {
-      const c1 = '#22C55E', c2 = '#22C55E', segs = segments(r);
+      const c1 = ACC.a, c2 = ACC.a, segs = segments(r);
       L.polyline(segs, { color: c2, weight: 12, opacity: 0.35, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const ln = L.polyline(segs, { color: c1, weight: 6, lineCap: 'round', lineJoin: 'round', smoothFactor: 1.5 }).addTo(map);
       const a = r.pts[0], z = r.pts[r.pts.length - 1];
-      L.circleMarker([a[0], a[1]], { radius: 7, color: '#fff', weight: 3, fillColor: '#22c55e', fillOpacity: 1 }).addTo(map);
+      L.circleMarker([a[0], a[1]], { radius: 7, color: '#fff', weight: 3, fillColor: ACC.a, fillOpacity: 1 }).addTo(map);
       L.marker([z[0], z[1]], { icon: L.divIcon({ className: 'tk-finish', html: '<i></i>', iconSize: [22, 22] }) }).addTo(map);
       (r.splits || []).forEach((s, i) => { if (s.ll) L.marker(s.ll, { icon: L.divIcon({ className: 'dl-sm', html: `<b>${i + 1}</b>`, iconSize: [22, 22] }), interactive: false, keyboard: false }).addTo(map); });
       setTimeout(() => { try { map.invalidateSize(); map.fitBounds(ln.getBounds(), { padding: [28, 28] }); } catch (_) {} }, 60);
@@ -1517,7 +1528,7 @@ async function openHistory() {
 
 /* ---------- Train tab card ---------- */
 async function renderCard() {
-  const el = document.getElementById('runcard'); if (!el) return;
+  const el = document.getElementById('runcard'); if (!el) return; applyAccent();
   const idx = await index(), now = new Date(), dw = (now.getDay() + 6) % 7, mon = new Date(now); mon.setHours(0, 0, 0, 0); mon.setDate(now.getDate() - dw);
   const type = settings.type || 'run', T = TYPES[type], live = A && A.state !== 'done', indoor = indoorSel();
   const mine = idx.filter(a => (a.type || 'run') === type);
@@ -1603,7 +1614,9 @@ async function saveSettings() { await store.set(K.settings, settings); }
 
 /* ---------- startup: restore an activity that was in progress ---------- */
 async function boot() {
-  settings = { ...settings, ...((await store.get(K.settings)) || {}) }; settings.voice = false;
+  settings = { ...settings, ...((await store.get(K.settings)) || {}) }; settings.voice = false; applyAccent();
+  /* follow colour and skin changes live */
+  try { new MutationObserver(() => { const k = JSON.stringify(ACC); applyAccent(); if (JSON.stringify(ACC) !== k) { renderCard(); if (map && A && ui === 'rec') rebuildRoute(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style', 'data-skin'] }); } catch (_) {}
   const saved = await store.get(K.active);
   if (saved && saved.v === 1 && saved.state !== 'done') {
     A = saved; rawBuf = [];
