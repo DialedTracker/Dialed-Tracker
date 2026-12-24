@@ -781,7 +781,7 @@ html:not(#_) body #trk .dl .dl-grab{background:none!important;border:0!important
    ===================================================================== */
 :root{--rx-bg:#000;--rx-s1:#0E0E10;--rx-s2:#151518;--rx-ln:rgba(255,255,255,.08);--rx-ln2:rgba(255,255,255,.14);--rx-ink:#F5F5F7;--rx-2:#A1A1AA;--rx-3:#8E8E96;--rx-g:#22C55E;--rx-g2:#4ADE80;
   --rx-sf:-apple-system,'SF Pro Display',BlinkMacSystemFont,'Inter',system-ui,sans-serif;--rx-st:-apple-system,'SF Pro Text',BlinkMacSystemFont,'Inter',system-ui,sans-serif;
-  --rx-chrome:linear-gradient(180deg,#FFFFFF 0%,#F1F2F5 34%,#C3C7CF 50%,#8E939C 54%,#D5D8DE 70%,#FFFFFF 100%);--rx-ease:cubic-bezier(.32,.72,0,1)}
+  --rx-chrome:linear-gradient(#FFFFFF,#FFFFFF);--rx-ease:cubic-bezier(.32,.72,0,1)}
 html:not(#_):not(#rx1):not(#rx2) body .rx-chrome{background:var(--rx-chrome)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent!important}
 
 /* ---------- pre-run (Train › Run) ---------- */

@@ -762,25 +762,10 @@ function openOptions() {
   draw(); document.body.appendChild(d);
 }
 
-/* 3-2-1, then the live screen. A thin green ring closes once per second; tap anywhere to skip. */
+/* no countdown: Start begins recording straight away */
 function countdown() {
-  const el = $('#trk'); if (!el || el.querySelector('.pm-cd')) return;
-  haptic('heavy');
-  const cd = document.createElement('div'); cd.className = 'pm-cd rx-cd'; cd.setAttribute('role', 'timer'); cd.setAttribute('aria-live', 'assertive');
-  const C = 2 * Math.PI * 92;
-  cd.innerHTML = `<div class="rx-cdw"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="t" cx="100" cy="100" r="92"/><circle class="r" cx="100" cy="100" r="92" style="stroke-dasharray:${C.toFixed(1)};stroke-dashoffset:${C.toFixed(1)}"/></svg><b></b></div>
-    <span class="rx-cdl">${indoorSel() ? 'Indoor ' + TYPES[settings.type].n.toLowerCase() : TYPES[settings.type].n} starts</span><small>Tap to skip</small>`;
-  el.appendChild(cd); let n = 3, done = false;
-  const ring = cd.querySelector('.r'), num = cd.querySelector('b');
-  const go = () => { if (done) return; done = true; clearInterval(iv); cd.classList.add('out'); setTimeout(() => cd.remove(), 420); startActivity(); };
-  const show = () => {
-    num.textContent = n; num.classList.remove('pop'); void num.offsetWidth; num.classList.add('pop');
-    ring.style.transition = 'none'; ring.style.strokeDashoffset = C.toFixed(1); void ring.getBoundingClientRect();
-    ring.style.transition = RM() ? 'none' : 'stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)'; ring.style.strokeDashoffset = '0';
-    haptic(n === 1 ? 'medium' : 'light');
-  };
-  cd.onclick = go; show();
-  const iv = setInterval(() => { n--; if (n <= 0) go(); else show(); }, 1000);
+  const el = $('#trk'); if (!el || A) return;
+  startActivity();
 }
 
 /* ---------- DIALED Live: the Dial, two views, hold-to-finish ---------- */
@@ -1267,8 +1252,7 @@ async function makeSticker(r, style) {
     if (i) { shadow(false); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(cx - cw / 2 - 1.5, y3 - 92, 3, 140); }
   });
   // DIALED mark
-  shadow(true); ctx.font = `64px ${F}`; ctx.fillStyle = '#fff';
-  ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore();
+  shadow(true); if (!(await drawLogo(ctx, STK_W / 2, y3 + 128, 300))) { ctx.font = `64px ${F}`; ctx.fillStyle = '#fff'; ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = '8px'; ctx.fillText('DIALED', STK_W / 2, y3 + 190); ctx.restore(); }
   const c1 = '#22C55E', c2 = '#4ADE80'; const g = ctx.createLinearGradient(STK_W / 2 - 90, 0, STK_W / 2 + 90, 0); g.addColorStop(0, c1); g.addColorStop(1, c2);
   shadow(false); ctx.fillStyle = g; ctx.fillRect(STK_W / 2 - 90, y3 + 214, 180, 8);
   // trim empty space at the bottom
@@ -1276,15 +1260,25 @@ async function makeSticker(r, style) {
   return out;
 }
 /* Story card: a full 9:16 image for Instagram Stories, black with chrome type and the route in DIALED green */
+/* the app's own DIALED wordmark (white), drawn centred at x with its top at y */
+async function drawLogo(ctx, x, y, w) {
+  try {
+    let svg = D().brandSvg ? D().brandSvg('wmono') : ''; if (!svg) return false;
+    if (!/xmlns=/.test(svg)) svg = svg.replace('<svg', '<svg xmlns="http://www.w3.org/2000/svg"');
+    const img = new Image(); const url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const h = w * (img.naturalHeight || 1) / (img.naturalWidth || 1); ctx.drawImage(img, x - w / 2, y, w, h); return true;
+  } catch (_) { return false; }
+}
 async function makeStory(r) {
   const F = await stickerFont(), SF = '-apple-system, "SF Pro Display", Inter, "Helvetica Neue", Arial, sans-serif';
   const W = 1080, H = 1920, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
   ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
   const glow = ctx.createRadialGradient(W / 2, 560, 40, W / 2, 560, 760); glow.addColorStop(0, 'rgba(34,197,94,.10)'); glow.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-  const chrome = (y0, y1) => { const g = ctx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, '#FFFFFF'); g.addColorStop(.45, '#E6E8EC'); g.addColorStop(.55, '#A9AFB8'); g.addColorStop(1, '#FFFFFF'); return g; };
+  const chrome = () => '#FFFFFF';
   const T = TYPES[r.type], sp = (px, t, x, y, a) => { ctx.save(); if (ctx.letterSpacing !== undefined) ctx.letterSpacing = px + 'px'; ctx.globalAlpha = a == null ? 1 : a; ctx.fillText(t, x, y); ctx.restore(); };
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.font = `64px ${F}`; ctx.fillStyle = chrome(110, 175); sp(10, 'DIALED', W / 2, 172);
+  if (!(await drawLogo(ctx, W / 2, 112, 300))) { ctx.font = `64px ${F}`; ctx.fillStyle = '#FFFFFF'; sp(10, 'DIALED', W / 2, 172); }
   ctx.font = `600 30px ${SF}`; ctx.fillStyle = '#8E8E96'; sp(6, `${(r.indoor ? 'INDOOR ' : '') + T.verb.toUpperCase()} · ${new Date(r.start).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }).toUpperCase()}`, W / 2, 236);
   let y = 330;
   if (r.pts && r.pts.length > 1 && stkRoute(ctx, r, { x: 170, y, w: 740, h: 700, dark: true })) y += 760; else y += 120;
@@ -1566,7 +1560,7 @@ async function renderCard() {
     if (live) return openRecorder();
     if (settings.mode !== 'goal' || !settings.goal || !['dist', 'time'].includes(settings.goal.kind) || (indoor && settings.goal.kind === 'dist')) settings.mode = 'quick';
     await openRecorder();
-    if (ui === 'setup' && !A) setTimeout(() => { if (ui === 'setup' && !A) countdown(); }, 250);
+    if (ui === 'setup' && !A) countdown();
   };
   const all = el.querySelector('#tkAll'); if (all) all.onclick = () => openHistory();
   el.querySelectorAll('[data-frt]').forEach(b => b.onclick = () => { if (live || settings.type === b.dataset.frt) return; settings.type = b.dataset.frt; saveSettings(); haptic('light'); renderCard(); });
