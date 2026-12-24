@@ -3226,7 +3226,7 @@ html:not(#_):not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
-<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css">
+<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script>
 <link rel="stylesheet" href="native.css">
 </head>
 <body>
@@ -6205,15 +6205,15 @@ if(e.target.id==='ccapply'){const v=(($('ccin')||{}).value||'').trim().toUpperCa
 if(e.target.id==='ccrm'){if(friendOn()){S.set('friendCode','');ccOpen=true;renderPay();toast('Code removed');return}S.set('creatorCode','');ccOpen=true;w.innerHTML=codeBox();toast('Code removed');return}});
 $('obbody').addEventListener('keydown',e=>{if(e.target.id==='ccin'&&e.key==='Enter'){e.preventDefault();const b=$('ccapply');if(b)b.click()}});
 $('obbody').addEventListener('input',e=>{if(e.target.id==='ccin'){const c=e.target.selectionStart;e.target.value=e.target.value.toUpperCase().replace(/\s/g,'');try{e.target.setSelectionRange(c,c)}catch(_){}}});
-const openPay=after=>{payAfter=after||null;$('onb').hidden=false;renderPay()};
+const openPay=after=>{payAfter=after||null;$('onb').hidden=false;renderPay();try{window.DialedWelcome&&DialedWelcome.preload()}catch(_){}};
 $('obbody').addEventListener('click',e=>{const pl=e.target.closest('[data-plan]');
 if(pl){const k=pl.dataset.plan;if(k!==paySel){play('up');buzz(10)}paySelect(k);return}
-if(e.target.id==='paygo'){if(isNativeApp()&&storeOff()){S.set('membership',{plan:paySel,at:today,test:true});renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast('Test build: unlocked free (store not connected yet)')}return}if(friendOn()&&IAP()){const b=e.target;b.disabled=true;buyWithFriend(paySel).then(r=>{b.disabled=false;if(r==='ok'){renderMember();try{refreshPro()}catch(_){}$('onb').hidden=true;party('Welcome to DIALED','Your 20% friend discount is applied.')}else if(r==='redeem'){toast('Finish in the App Store, then come back')}else renderPay()});return}if(IAP()){const b=e.target;b.disabled=true;b.textContent='Opening the store…';iapBuy(paySel).then(r=>{if(r==='ok'){renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;party('Welcome to DIALED','You picked '+PLANS[paySel].name+'. Time to get after it.')}}else renderPay()});return}renderCard();play('up');buzz(12);return}
+if(e.target.id==='paygo'){try{window.DialedWelcome&&DialedWelcome.prime()}catch(_){}if(isNativeApp()&&storeOff()){S.set('membership',{plan:paySel,at:today,test:true});renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast('Test build: unlocked free (store not connected yet)')}return}if(friendOn()&&IAP()){const b=e.target;b.disabled=true;buyWithFriend(paySel).then(r=>{b.disabled=false;if(r==='ok'){renderMember();try{refreshPro()}catch(_){}$('onb').hidden=true;welcomeOnce(()=>party('Welcome to DIALED','Your 20% friend discount is applied.'))}else if(r==='redeem'){toast('Finish in the App Store, then come back')}else renderPay()});return}if(IAP()){const b=e.target;b.disabled=true;b.textContent='Opening the store…';iapBuy(paySel).then(r=>{if(r==='ok'){renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;welcomeOnce(()=>party('Welcome to DIALED','You picked '+PLANS[paySel].name+'. Time to get after it.'))}}else renderPay()});return}renderCard();play('up');buzz(12);return}
 if(e.target.id==='payrestore'){iapRestore().then(()=>{if(isPro()){if(payAfter){const f=payAfter;payAfter=null;f()}else $('onb').hidden=true}});return}
 const lg=e.target.closest('[data-legal]');if(lg){openLegal(lg.dataset.legal);return}
 if(e.target.id==='payfree'){S.set('membership',{plan:'free',at:today,ends:addDays(today,FREE_DAYS)});renderMember();play('up');buzz(12);try{refreshPro()}catch(_){}if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;toast(`Free for ${FREE_DAYS} days. Upgrade anytime in Settings`)}return}
 if(e.target.id==='cardskip'||e.target.id==='cardgo'){S.set('membership',{plan:paySel,at:today,card:false});renderMember();try{refreshPro()}catch(_){}play('win');buzz([20,40,20]);
-if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;party('Welcome to DIALED','You picked '+PLANS[paySel].name+'. Time to get after it.')}}});
+if(payAfter){const f=payAfter;payAfter=null;f()}else{$('onb').hidden=true;welcomeOnce(()=>party('Welcome to DIALED','You picked '+PLANS[paySel].name+'. Time to get after it.'))}}});
 const renderMember=()=>{const m=S.get('membership',null),el=$('membership');if(!el)return;
 el.innerHTML=m?`<h3>Your membership</h3><p class="note" style="margin:6px 0 12px"><b style="color:var(--ink)">${PLANS[m.plan].name}</b> · ${m.plan==='free'?(trialOver()?'ended':freeLeft()+(freeLeft()===1?' day':' days')+' left'):PLANS[m.plan].price+' '+PLANS[m.plan].per}</p><button class="btn${m.plan==='free'?' p':''}" id="chplan">${m.plan==='free'?'Unlock the full plan':'Change plan'}</button>`:`<h3>Your membership</h3><p class="note" style="margin:6px 0 12px">No plan chosen yet.</p><button class="btn p" id="chplan">See plans</button>`};
 document.addEventListener('click',e=>{if(e.target.id==='chplan')openPay()});
@@ -6744,10 +6744,16 @@ const openGuide=()=>{const it=(ic,b,s)=>`<div class="gd-it"><i class="gd-ic" ari
  </div>`);
  const b=$('gdreplay');if(b)b.onclick=()=>{closeFin();setTimeout(()=>startTour(true),350)}};
 window.__startTour=startTour;
+/* the cinematic welcome: once, only after a paid plan is active; any failure goes straight to the app */
+const welcomeOnce=next=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&!S.get('welcomeV1',0)&&!!window.DialedWelcome}catch(_){}
+ if(!ok){next();return false}S.set('welcomeV1',today);
+ try{const p=S.get('plan',null)||{},t=calc();let fin=false;const go=()=>{if(fin)return;fin=true;try{next()}catch(_){}};
+  DialedWelcome.play({name:S.get('name','')||p.name||'',goal:goalLabel(p)||'',kcal:t.c,protein:t.p,steps:stepGoal(),plan:p,haptics:vib,onDone:go});setTimeout(go,120000)}catch(_){next()}
+ return true};
 const getDialed=()=>{try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
  /* the intro mounts over the plans screen first, then setup closes underneath it, so there is no flash of the app */
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('onb').hidden=true}));
- DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}})};
+ if(welcomeOnce(()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}))return;DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}})};
 const showPlan=p=>{const G=GOALS[p.goal],t=calc();
 $('obbody').innerHTML=`<h2>Your plan is ready</h2>${p.injNote?`<div class="injnote"><b>Built around your injuries.</b> ${esc(p.injNote)}</div>`:''}<p class="lead">${(p.sport&&p.sport!=='gym')?(p.sportName||SPORTS[p.sport].t)+' · ':''}${goalLabel(p)} · ${p.days} days a week · ${({gym:'Full gym',db:'Dumbbells',bw:'Bodyweight',cali:'Calisthenics'})[p.eq]}</p>
 <div class="grid" style="margin-bottom:16px"><div class="stat r"><div class="v">${t.c.toLocaleString()}</div><div class="l">calories / day</div></div><div class="stat"><div class="v">${t.p} g</div><div class="l">protein / day</div></div><div class="stat lbs"><div class="v">${p.cw}<i>→</i>${p.gw}</div><div class="l">pounds</div></div></div>
