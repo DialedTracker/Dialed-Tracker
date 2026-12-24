@@ -25,7 +25,7 @@ const HAP=[[1.61,'l'],[2.46,'m'],[3.53,'l'],[6.49,'l'],[9.41,'l'],[16.26,'t'],[1
 
 /* the scenes were authored on a reference read; this maps the narrator's actual timing onto them
    (pairs: [this recording's phrase time, scene time]), so every cut still lands on its word */
-const TW_P=[[0,0],[0.13,0.11],[1.12,0.96],[2.02,1.73],[2.49,2.03],[5.16,4.57],[5.7,4.99],[8.4,7.69],[8.65,7.91],[10.75,9.82],[11.07,10.03],[15.36,14.45],[15.94,14.76],[16.86,15.9],[18.07,16.8],[19.21,18.05],[20.7,19.42],[20.99,19.6],[22.73,21.33],[23.0,21.58],[24.91,23.37],[25.25,23.77],[26.7,24.95],[27.33,25.31],[28.55,26.81],[28.76,26.98],[30.39,29.15],[30.67,29.25],[32.95,31.25],[35.74,33.77],[36.4,34.23],[38.09,35.78],[38.53,36.21],[40.54,38.02],[41.15,38.32],[43.62,40.97],[44.19,41.45],[45.89,42.97]];
+const TW_P=[[0,0]];
 const TW=t=>{if(t<=VO)return t;const v=t-VO;for(let i=1;i<TW_P.length;i++){const p=TW_P[i-1],q=TW_P[i];if(v<=q[0])return VO+p[1]+(v-p[0])*(q[1]-p[1])/(q[0]-p[0])}const l=TW_P[TW_P.length-1];return VO+v-(l[0]-l[1])};
 const cl=x=>x<0?0:x>1?1:x, eio=x=>(x=cl(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2), eo=x=>1-Math.pow(1-cl(x),3);
 const win=(t,a,b,fi,fo)=>Math.min(eio((t-a)/fi),eio((b-t)/fo));
@@ -40,6 +40,25 @@ function wordmark(id){let s='';try{s=(window.DialedApp&&window.DialedApp.brandSv
 function sheenMask(){let s='';try{s=(window.DialedApp&&window.DialedApp.brandSvg&&window.DialedApp.brandSvg('wmono'))||''}catch(_){}
  if(!s)return '';if(!/xmlns=/.test(s))s=s.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"');s=s.replace(/aria-hidden="true"/,'');
  const u='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s).replace(/'/g,'%27')+'")';return `-webkit-mask:${u} center/100% 100% no-repeat;mask:${u} center/100% 100% no-repeat;`}
+
+/* a live copy of one of the app's own screens (header + tab + tab bar), exactly as this user's app looks right now */
+function appView(tab,title){try{
+ const sec=document.getElementById(tab);if(!sec||sec.closest('#dw'))return null;
+ const hd=document.querySelector('body > header'),nav=document.querySelector('body > nav'),bs=getComputedStyle(document.body);
+ const v=document.createElement('div');v.className='dw-app';v.setAttribute('aria-hidden','true');try{v.inert=true}catch(_){}
+ v.style.cssText=`position:absolute;left:0;top:0;width:${innerWidth}px;height:${innerHeight}px;overflow:hidden;background:${bs.backgroundColor||'#000'};font-family:${bs.fontFamily};color:${bs.color};font-size:${bs.fontSize};line-height:${bs.lineHeight};transform-origin:0 0;pointer-events:none;text-align:left`;
+ if(hd){const h=hd.cloneNode(true);const tt=h.querySelector('#fltitle');if(tt)tt.textContent=title;v.appendChild(h)}
+ const m=document.createElement('main');m.className='wrap';const c=sec.cloneNode(true);c.classList.add('on');c.style.animation='none';c.style.display='block';m.appendChild(c);v.appendChild(m);
+ const a=sec.querySelectorAll('canvas'),b=c.querySelectorAll('canvas');b.forEach((k,i)=>{try{k.width=a[i].width;k.height=a[i].height;k.getContext('2d').drawImage(a[i],0,0)}catch(_){}});
+ if(nav){const n=nav.cloneNode(true);n.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-selected',x.dataset.t===tab?'true':'false'));
+  const ob=[...nav.querySelectorAll('[data-t]')],i=ob.findIndex(x=>x.dataset.t===tab),lens=n.querySelector('.glens');
+  /* the app styles its tab bar as body>nav, which the copy is not, so carry the look over inline */
+  const on=nav.querySelector('[aria-selected=true]'),off=nav.querySelector('[data-t]:not([aria-selected=true])');
+  const look=e=>{if(!e)return '';const c=getComputedStyle(e);return `background:${c.background};color:${c.color};border-radius:${c.borderRadius};box-shadow:${c.boxShadow};`};
+  let L1=look(on);const L0=look(off);if(!on||/rgba\(0, 0, 0, 0\)|transparent/.test(getComputedStyle(on).backgroundColor))L1='background:#fff;color:#000;border-radius:18px;';n.querySelectorAll('[data-t]').forEach(x=>{(x.dataset.t===tab?L1:L0).split(';').forEach(d=>{const k=d.indexOf(':');if(k>0)x.style.setProperty(d.slice(0,k).trim(),d.slice(k+1).trim(),'important')})});
+  const nc=getComputedStyle(nav);n.style.cssText+=`position:absolute;left:${nc.left};right:${nc.right};bottom:${nc.bottom};z-index:5`;
+  v.appendChild(n)}
+ return v}catch(_){return null}}
 function play(o){o=o||{};
  const done=typeof o.onDone==='function'?o.onDone:()=>{};
  let ended=false;const end=()=>{if(ended)return;ended=true;live=false;try{cleanup()}catch(_){}try{done()}catch(_){}};
@@ -100,8 +119,23 @@ function run(o,end){
 <div class="dw-ui"><button data-a="cc" aria-label="Captions" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"/></svg></button><button data-a="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path data-w d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button data-a="skip">Skip</button></div>
 <button class="dw-go" type="button">Begin your journey</button>`;
  document.body.appendChild(el);
+ /* swap the illustrated previews for the user's real screens when the app is underneath */
+ const SCR=[['train','Train','Training'],['meals','Food','Nutrition'],['log','Stats','Recovery'],['today','Today','Everyday habits']];
+ const views=SCR.map(([id,ti])=>appView(id,ti));const REAL=views.every(Boolean)&&!o.mock;
+ const phone=(cls,attr,inner)=>`<div class="dw-phone ${cls}" ${attr}><div class="dw-scr dw-scr0">${inner||''}</div></div>`;
+ if(REAL){
+  el.querySelector('[data-k="F"]').innerHTML=`<div class="dw-lbls">${SCR.map((x,i)=>`<div class="dw-lbl" data-fl="${i}">${x[2]}</div>`).join('')}</div>${phone('dw-ph','data-k="FP"',SCR.map((x,i)=>`<div class="dw-layer" data-c="${i}"></div>`).join(''))}`;
+  el.querySelector('[data-k="G"]').innerHTML=`<div class="dw-mid dw-gt" data-k="G2">${name?`Built for you, ${esc(name)}.`:'Built around you.'}</div><div class="dw-trio">${phone('dw-ph dw-side','data-p="0"')}${phone('dw-ph dw-side','data-p="2"')}${phone('dw-ph','data-p="1"')}</div>`;
+  const fl=[...el.querySelectorAll('[data-c]')];views.forEach((v,i)=>fl[i].appendChild(v));
+  const gp={0:appView('meals','Food'),1:appView('today','Today'),2:appView('train','Train')};
+  el.querySelectorAll('[data-p]').forEach(p=>{const v=gp[p.dataset.p];if(v)p.firstElementChild.appendChild(v)});
+  const size=()=>{const pw=Math.min(innerWidth*.58,240),sw=pw-20,sc=sw/innerWidth,sh=innerHeight*sc;const tr=el.querySelector('.dw-trio');if(tr){tr.style.width=pw+'px';tr.style.height=(sh+20)+'px'}
+   el.querySelectorAll('.dw-ph').forEach(ph=>{ph.style.width=pw+'px';ph.style.height=(sh+20)+'px';ph.style.aspectRatio='auto'});
+   el.querySelectorAll('.dw-app').forEach(v=>{v.style.transform=`scale(${sc.toFixed(5)})`})};
+  size();window.addEventListener('resize',size)}
  const q=s=>el.querySelector(s), S={};el.querySelectorAll('[data-k]').forEach(n=>S[n.dataset.k]=n);
  const cards=[...el.querySelectorAll('[data-c]')], tiles=[...el.querySelectorAll('[data-t]')], rings=[...el.querySelectorAll('[data-r]')], gr=[...el.querySelectorAll('[data-g]')], ms=[...el.querySelectorAll('[data-m]')], sts=[...el.querySelectorAll('[data-st]')], sv=[...el.querySelectorAll('[data-v]')];
+ const fls=[...el.querySelectorAll('[data-fl]')],gps=[...el.querySelectorAll('[data-p]')];
  const cap=q('.dw-cap'),tap=q('.dw-tap'),go=q('.dw-go'),ui=q('.dw-ui');
  const rt=S.rt,rtL=rt.getTotalLength?rt.getTotalLength():1600;rt.style.strokeDasharray=rtL;rt.style.strokeDashoffset=rtL;
  gr.slice(0,2).forEach(p=>{const L=p.getTotalLength?p.getTotalLength():500;p.dataset.l=L;if(p.dataset.g==='1'){p.style.strokeDasharray=L;p.style.strokeDashoffset=L}});
@@ -143,15 +177,30 @@ function run(o,end){
   gDash.style.opacity=(.3+.7*eio((t-11.6)/.4)).toFixed(3);gDash.style.clipPath=`inset(0 ${(100*(1-eio((t-11.6)/2.3))).toFixed(1)}% 0 0)`;
   { const p=gr[1],L=+p.dataset.l;p.style.strokeDashoffset=(L*(1-eio((t-14.5)/1.35))).toFixed(1);set(gr[2],eio((t-15.6)/.3));set(S.E2,eio((t-15.2)/.6)) }
   // F: training, nutrition, recovery, habits, one per word
+  if(REAL){ set(S.F,win(t,16.1,21.25,.3,.4),`scale(${(1-.04*M*(1-eo((t-16.1)/1.2))).toFixed(4)})`);
+    const T=[16.26,17.4,18.3,19.55];
+    cards.forEach((c,i)=>{const a=T[i],e=i===0?1:eio((t-a)/.55),nx=T[i+1],out=nx!==undefined?eio((t-nx)/.55):0;
+     if(i>0&&t<a-.02){c.style.opacity=0;return}
+     const x=(1-e)*100-out*28;c.style.transform=M?`translateX(${x.toFixed(2)}%)`:'';c.style.opacity=(M?(1-out*.65):e*(1-out)).toFixed(3);c.style.zIndex=10+i});
+    fls.forEach((n,i)=>{const a=T[i],b=T[i+1]!==undefined?T[i+1]:21.3;set(n,win(t,a-.08,b+.05,.3,.22),`translateY(${(6*M*(1-eo((t-a)/.5))).toFixed(1)}px)`)});
+  } else {
   set(S.F,win(t,16.1,21.25,.25,.4));
   { const T=[16.26,17.4,18.3,19.55];let top=-1;T.forEach((a,i)=>{if(t>=a-.05)top=i});
     cards.forEach((c,i)=>{const a=T[i],e=eo((t-a)/.6),ef=eo((t-a)/.28),d=Math.max(0,top-i);if(t<a-.05){c.style.opacity=0;return}
      const back=d? eio((t-T[i+d])/.5)+ (d-1):0, y=(40*(1-e))*M-18*back*M, s=1-.06*back*M, op=ef*Math.max(.12,1-.6*Math.min(1,back)-.15*Math.max(0,back-1));
      c.style.opacity=cl(op).toFixed(3);c.style.transform=`translateY(${y.toFixed(1)}px) scale(${s.toFixed(4)})`;c.style.zIndex=10+i}) }
+  }
   // G: everything pours into one place; then it's yours
+  if(REAL){ set(S.G,win(t,21.0,26.75,.5,.5));
+    const sp=eo((t-21.2)/.9),bk=eio((t-23.08)/.9);
+    gps.forEach(p=>{const k=+p.dataset.p;if(k===1){p.style.transform=`scale(${(.92+.08*eo((t-21)/1.1)).toFixed(4)})`;p.style.zIndex=3;return}
+     const d=k===0?-1:1,f=sp*(1-bk);p.style.transform=M?`translateX(${(d*64*f).toFixed(2)}%) scale(${(.84+.04*f).toFixed(4)}) rotate(${(d*3*f).toFixed(2)}deg)`:'';p.style.opacity=(M?Math.min(sp,1-bk)*.9:f*.9).toFixed(3);p.style.zIndex=1});
+    set(S.G2,eio((t-25.2)/.5),`translateY(${(8*M*(1-eo((t-25.2)/.6))).toFixed(1)}px)`);
+  } else {
   set(S.G,win(t,21.0,26.75,.6,.5),`scale(${(1-.06*M*(1-eo((t-21)/1.4))+.03*M*eio((t-23.1)/3)).toFixed(4)})`);
   tiles.forEach((n,i)=>{const e=eo((t-(21.3+i*.32))/.6);set(n,e,`translateY(${(18*M*(1-e)).toFixed(1)}px)`)});
   set(S.G1,1-eio((t-25.1)/.4));set(S.G2,eio((t-25.25)/.5));
+  }
   // H: every step / milestone / promise: the route draws and the numbers climb
   set(S.H,win(t,26.7,35.45,.6,.3));
   { const f=cl((t-26.81)/7.9)*.82+eio((t-26.81)/7.9)*.18;rt.style.strokeDashoffset=(rtL*(1-f)).toFixed(1);
