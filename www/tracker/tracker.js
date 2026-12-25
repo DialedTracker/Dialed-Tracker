@@ -398,11 +398,16 @@ const MAP_PAL = dark => {
   const I = (lum(ink) < 0.5) !== dark ? ink : (dark ? [244, 243, 240] : [17, 17, 17]);
   const m = t => mixC(B, I, t);
   const cool = dark ? [24, 26, 32] : [214, 219, 226], leaf = dark ? [19, 22, 20] : [222, 230, 220];
-  return {
+  /* with a colour mode or skin, water, parks and main roads pick up a little of that colour */
+  let AC = null; try { if (ACC && ACC.kind !== 'default' && dark) { const h = String(ACC.a).replace('#', ''); if (h.length === 6) AC = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); } } catch (_) {}
+  const tint = (hex, t) => { if (!AC) return hex; const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return mixC(c, AC, t); };
+  const P0 = {
     bg: hexOf(B), land: m(dark ? 0.03 : 0.02), park: mixC(B, leaf, 0.85), water: mixC(B, cool, 0.9), waterLine: m(dark ? 0.12 : 0.14), waterText: m(0.45),
     build: m(dark ? 0.06 : 0.06), buildLine: m(dark ? 0.09 : 0.1), road: dark ? m(0.14) : '#ffffff', minor: dark ? m(0.09) : m(0.01), major: m(dark ? 0.2 : 0.1), motorway: m(dark ? 0.27 : 0.16),
     casing: hexOf(B), rail: m(dark ? 0.12 : 0.14), border: m(dark ? 0.22 : 0.25), label: m(0.5), labelMajor: m(0.9), halo: hexOf(B)
   };
+  if (AC) { P0.water = tint(P0.water, 0.22); P0.waterLine = tint(P0.waterLine, 0.3); P0.park = tint(P0.park, 0.08); P0.major = tint(P0.major, 0.28); P0.motorway = tint(P0.motorway, 0.38); P0.border = tint(P0.border, 0.3); }
+  return P0;
 };
 function recolorStyle(st, P) {
   for (const l of st.layers || []) {
