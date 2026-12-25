@@ -4795,14 +4795,20 @@ function paintHdr(){try{
  const id=window.__skinId,k=id&&SKIN_BY(id);
  const parts=hs.querySelectorAll(':scope>g path,:scope>g rect');
  let d=hs.querySelector('#hdrSkinDefs');
- if(!k){parts.forEach(e=>e.style.removeProperty('fill'));if(d)d.remove();return}
+ if(!k){parts.forEach(e=>e.style.removeProperty('fill'));if(d)d.remove();if(hs.dataset.skin){hs.querySelectorAll(':scope>g').forEach(g=>g.replaceWith(g.cloneNode(true)));delete hs.dataset.skin}return}
  const light=document.documentElement.dataset.theme==='light';
  const src=document.getElementById((light?'skmetalL_':'skmetal_')+k.id);if(!src)return;
  if(!d){d=document.createElementNS('http://www.w3.org/2000/svg','defs');d.id='hdrSkinDefs';hs.insertBefore(d,hs.firstChild)}
  const gid='hdrm'+(++hdrN);
  d.innerHTML=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84">${src.innerHTML}</linearGradient>`;
  parts.forEach(e=>e.style.setProperty('fill',`url(#${gid})`,'important'));
+ /* iPhone WebKit can keep drawing the old fill even after the gradient changes. Swapping the logo's shapes for
+    fresh copies forces a real repaint, while the <svg> itself (which the unlock animation holds on to) stays. */
+ hs.querySelectorAll(':scope>g').forEach(g=>{const c=g.cloneNode(true);g.replaceWith(c)});
+ hs.dataset.skin=k.id;
 }catch(_){}}
+/* after an unlock, paint again once the reveal has fully cleared (WebKit sometimes misses the first one) */
+const paintHdrSoon=()=>{[0,120,400,1200].forEach(t=>setTimeout(paintHdr,t))};
 try{new MutationObserver(()=>paintHdr()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintHdr()});
 const equipSkin=(id,opts)=>{S.set('skin',id||'');applySkin(id||'');skinCloudSave();if(!(opts&&opts.silent)){try{buzz(12)}catch(_){}}};
@@ -5109,7 +5115,7 @@ function skinReveal3D(k,opts){
   const vb=hdr.viewBox&&hdr.viewBox.baseVal;if(!vb||!vb.width)return null;const sh=Math.min(H.width/vb.width,H.height/vb.height),ox=H.left+(H.width-vb.width*sh)/2,oy=H.top+(H.height-vb.height*sh)/2;
   const tx=ox+(SD.ux-vb.x)*sh,ty=oy+(SD.uy-vb.y)*sh,tw=SD.uw*sh;
   const camEnd=6.2,logoW=CW*2/(2*camEnd*Math.tan(.26));const sc=tw/logoW;return{S:sc,x:tx-innerWidth/2,y:ty-cyPx,cam:camEnd}};
- const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);applyNow();try{W&&W.done()}catch(_){}hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);
+ const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);applyNow();try{W&&W.done()}catch(_){}hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);paintHdrSoon();
   anims.forEach(a=>{try{a.cancel()}catch(_){}});try{if(G&&G.gl){G.gl.clearColor(0,0,0,0);G.gl.clear(G.gl.COLOR_BUFFER_BIT)}cv.remove()}catch(_){}
   document.documentElement.classList.remove('vt-skin');
   if(skipped){o.classList.add('s3-gone');setTimeout(()=>{o.remove();suBusy=false},420)}else{o.remove();suBusy=false;if(!opts.silent&&!opts.noEquip)try{window.__askReview&&window.__askReview()}catch(_){}}};
@@ -5247,7 +5253,7 @@ function skinRevealV2(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''))};
  const hideHdr=h=>{if(!hdr)return;hdrHidden=h;hdr.style.opacity=h?'0':''};
  let tick=0;
- const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(tick);applyNow();hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);
+ const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(tick);applyNow();hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);paintHdrSoon();
   anims.forEach(a=>{try{a.cancel()}catch(_){}});
   if(skipped||rm){o.classList.add('su-gone');setTimeout(()=>{o.remove();suBusy=false},460)}else{o.remove();suBusy=false;if(!opts.silent&&!opts.noEquip)try{window.__askReview&&window.__askReview()}catch(_){}}};
  q('.su-skip').onclick=e=>{e.stopPropagation();finish(true)};
