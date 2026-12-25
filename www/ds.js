@@ -62,7 +62,7 @@ function sheen(el){if(!el||(RM&&RM.matches)||!el.offsetParent)return;var cs=getC
 window.DSSheen=sheen;
 function sweepPremium(){var sel=['section.on #todaywo .playbtn','section.on .fdlogbtn','section.on .btn.p'];for(var i=0;i<sel.length;i++){var e=document.querySelector(sel[i]);if(e&&e.offsetParent){sheen(e);break}}
   var c=document.querySelector('section.on #todaywo, section.on .flpair');if(c)setTimeout(function(){sheen(c)},160)}
-setTimeout(sweepPremium,1100);
+window.DSSweep=sweepPremium;setTimeout(sweepPremium,1100);
 /* after a finished workout or a milestone screen closes */
 ['party','daydone'].forEach(function(id){var n=document.getElementById(id);if(!n)return;var was=!n.hidden;new MutationObserver(function(){var now=!n.hidden;if(was&&!now)setTimeout(sweepPremium,250);was=now}).observe(n,{attributes:true,attributeFilter:['hidden','class','style']})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();

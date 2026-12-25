@@ -3555,7 +3555,10 @@ try{const R=Capacitor.Plugins.InAppReview;if(R&&R.requestReview){S.set('reviewAt
 window.__askReview=askReview;
 const openRateDialed=()=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/app/id${C.appStoreId||'6840281993'}?action=write-review`;S.set('reviewAt',Date.now());if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')window.open(url,'_system');else window.open(url,'_blank')};
 if(!S.get('firstOpen',null))S.set('firstOpen',today);
-const PQ=[];const flushPQ=()=>{if(PQ.length&&$('party').hidden){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),300)}};const party=(t,p)=>{if(document.getElementById('daydone')||!$('party').hidden||(typeof GW!=='undefined'&&GW)||(typeof CD!=='undefined'&&CD)){PQ.push([t,p]);return}if(typeof pushEvent==="function"&&!/^(Plan ready|Welcome|New PR!|PR challenge hit)/.test(t))pushEvent(t==="All 5 done"?"finished all 5 daily goals":t==="Workout complete"?"finished "+day:`unlocked the ${t} badge`);$("toast").classList.remove("on");$('ptitle').textContent=t;$('ptext').textContent=p;$('party').hidden=false;play('win');buzz([30,60,30,60,80]);};
+const PQ=[];const flushPQ=()=>{if(PQ.length&&$('party').hidden){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),300)}};const party=(t,p)=>{if(document.getElementById('daydone')||!$('party').hidden||(typeof GW!=='undefined'&&GW)||(typeof CD!=='undefined'&&CD)){PQ.push([t,p]);return}if(typeof pushEvent==="function"&&!/^(Plan ready|Welcome|New PR!|PR challenge hit)/.test(t))pushEvent(t==="All 5 done"?"finished all 5 daily goals":t==="Workout complete"?"finished "+day:`unlocked the ${t} badge`);/* no celebration pop-ups: account confirmations become a quiet toast, achievements just get a light sweep and a tap */
+ if(/^(Welcome|Plan ready|Owner access on|Full plan unlocked|Free month added|DIALED Premium unlocked)/.test(t)){try{toast(t)}catch(_){}buzz(14)}
+ else{buzz([18,40,18]);try{window.DSSweep&&window.DSSweep()}catch(_){}}
+ flushPQ()};
 $('pclose').addEventListener('click',()=>{$('party').hidden=true;if(PQ.length){const n=PQ.shift();setTimeout(()=>party(n[0],n[1]),250)}});
 document.addEventListener('change',e=>{const t=e.target;if(t.type==='checkbox'&&t.checked&&typeof checkMS==='function')setTimeout(()=>checkMS(false),900);if(typeof syncSoon==='function'&&t.type==='checkbox')setTimeout(()=>{try{syncSoon()}catch(_){}},0);if(t.type!=='checkbox')return;
 if(t.checked){play('up');buzz(18)}else play('down')},true);
@@ -3673,9 +3676,9 @@ tr?['Finish today’s workout',`${tr}. A run also counts.`,'Workout']:['Active r
 
 /* all daily goals done: big check in the app's color pops up with a motivating line */
 const DONE_LINES=['Day dialed. That’s how it’s done.','Every goal checked. Discipline wins again.','Locked in. Tomorrow, we go again.','That’s a champion’s day.','Consistency like this changes everything.','You showed up for yourself today.','Another brick in the wall. Keep stacking.','Promises kept. Results coming.'];
-const dayDone=()=>{try{if(dayStreak()>=7)askReview()}catch(_){}document.getElementById('daydone')?.remove();const o=document.createElement('div');o.id='daydone';o.setAttribute('role','status');
-o.innerHTML=`<p class="dd-k">Day complete</p><p class="dd-t">${DONE_LINES[Math.floor(Math.random()*DONE_LINES.length)]}</p>`;
-document.body.appendChild(o);play('win');buzz([30,50,90]);const end=()=>{if(o.classList.contains('out'))return;o.classList.add('out');setTimeout(()=>{o.remove();flushPQ()},350)};o.addEventListener('click',end);setTimeout(end,2600)};
+const dayDone=()=>{try{if(dayStreak()>=7)askReview()}catch(_){}document.getElementById('daydone')?.remove();
+/* the day is done: no pop-up, just a tap and a light sweep across the main controls */
+buzz([20,40,60]);try{window.DSSweep&&window.DSSweep()}catch(_){}flushPQ()};
 /* auto-tick daily goals when the app can tell they're done */
 const autoDaily=(i,on=true,quiet)=>{const st=S.get('d_'+today,[]),au=S.get('da_'+today,{});if(!!st[i]===on)return;if(!on&&!au[i])return;st[i]=on;S.set('d_'+today,st);au[i]=on;S.set('da_'+today,au);try{renderDaily()}catch(_){}
 if(on&&st.slice(0,NG).filter(Boolean).length===NG){setTimeout(dayDone,quiet?900:500);return}};
