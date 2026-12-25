@@ -3413,7 +3413,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 <div class="card cnote" id="cjoin" hidden></div>
 <div class="card cx-lbc"><div class="sx-h"><h3>Leaderboard</h3><span class="note" id="cstatus"></span></div><div class="lbscope" role="tablist" aria-label="Leaderboard"><button data-sc="world" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>World</button><button data-sc="friends" role="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.7.2 4.6 2 5 5.4"/></svg>Friends</button></div><div id="cpod"></div><div class="seg2 seg3"><button data-bm="pts" aria-pressed="true">Points</button><button data-bm="steps">Steps</button><button data-bm="vol">Lifted</button></div><div id="cstep"></div><div id="cboard"></div></div>
 
-<div class="card sx" id="cfeedc"><div class="sx-h"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">Post</label></div>
+<div class="card sx" id="cfeedc" hidden style="display:none"><div class="sx-h"><h3>Feed</h3><label class="btn sm p" for="postfile" id="postbtn">Post</label></div>
 <input type="file" id="postfile" accept="image/*,video/*" class="hid">
 <div id="composer" hidden></div><div id="feed"></div></div>
 <div class="card sx" id="cactc"><div class="sx-h"><h3>Activity</h3></div><div id="cfeed" class="feed"></div></div>
@@ -5407,7 +5407,7 @@ let cassets=null,postDocs=[],likeDocs=[],pending=null;
 const myPosts=()=>((postDocs.find(p=>p.id===myId)||{}).d||{}).items||[];
 const myLikes=()=>((likeDocs.find(p=>p.id===myId)||{}).d||{}).on||[];
 const likeCount=key=>likeDocs.reduce((a,l)=>a+((l.d.on||[]).includes(key)?1:0),0);
-const renderFeed=async()=>{const F=$('feed');if(!F)return;
+const renderFeed=async()=>{const F=$('feed');if(!F||$('cfeedc').hidden)return;
 if(!cdb||!myId){$('postbtn').style.display='none';F.innerHTML='<p class="note" style="margin:0">'+(window.DIALED_NATIVE_BACKEND?'Connecting to the feed… Check your internet connection.':'Photos and videos from your friends show up here when DIALED is opened on claude.ai.')+'</p>';return}
 $('postbtn').style.display=cassets&&canW!==false?'':'none';
 const HP=new Set(hidPosts());const all=[];postDocs.forEach(p=>{if(isBlk(p.id))return;(p.d.items||[]).forEach(it=>{if(HP.has(p.id+':'+it.k)||(p.id!==myId&&isBad(it.cap)))return;all.push({uid:p.id,...it})})});all.sort((a,b)=>b.t-a.t);
@@ -5450,7 +5450,7 @@ const myRank=cur.findIndex(p=>p.id===myId);
 {const rk=$('chrk'),rl=$('chrkl');if(rk){rk.textContent=cjoined&&myRank>=0?'#'+(myRank+1):'–';rl.textContent=cjoined&&myRank>=0?`of ${cur.length} ${sc==='friends'?'with friends':'players'}`:'your rank'}}
 $('chrank').textContent=[`${st.workouts} workout${st.workouts===1?'':'s'}`,st.streak?`${st.streak}-day streak`:'',myId?`${cheersFor(myId)} cheer${cheersFor(myId)===1?'':'s'}`:''].filter(Boolean).join(' · ');
 /* join / status card */
-const J=$('cjoin');{const off=!cdb;['cfeedc','cactc'].forEach(id=>{const e=$(id);if(e)e.hidden=off})}
+const J=$('cjoin');{const off=!cdb;['cfeedc','cactc'].forEach(id=>{const e=$(id);if(e)e.hidden=off||id==='cfeedc'})}
 if(!cdb){J.hidden=true;J.innerHTML=`<p class="note" style="margin:0">${window.DIALED_NATIVE_BACKEND?'Connecting… Leaderboards need an internet connection.':'Friends show up here when DIALED is opened on claude.ai.'} Your points are counting already.</p>`}
 else if(canW===false){J.hidden=false;J.innerHTML=`<p class="note" style="margin:0">You can watch, but your access is view-only. Ask whoever shared DIALED for edit access to compete.</p>`}
 else{J.hidden=true;J.innerHTML=''}
