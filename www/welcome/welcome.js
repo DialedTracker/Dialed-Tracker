@@ -42,7 +42,7 @@ function run(o,end){
  const v=vid();if(!rm)q('.dw-film').appendChild(v);
  if(rm){q('.dw-still').classList.add('on');}
  let a=aud(voice);
- let cc=store.get('cc','1')!=='0',snd=store.get('snd','1')!=='0';
+ let cc=store.get('cc','0')==='1',snd=store.get('snd','1')!=='0';
  const syncUI=()=>{q('[data-a=cc]').setAttribute('aria-pressed',cc);q('[data-a=snd]').setAttribute('aria-pressed',snd);q('[data-a=snd] [data-w]').style.display=snd?'':'none';q('[data-a=voice]').textContent=voice==='m'?'Male voice':'Female voice'};syncUI();
  a.muted=!snd;try{a.currentTime=0;v.currentTime=0}catch(_){}
 
