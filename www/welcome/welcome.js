@@ -4,7 +4,7 @@
    Anything going wrong ends it and hands straight over to the app: it never blocks access. */
 (function(){
 'use strict';
-const SRC='welcome/welcome.mp3', VO=1.5, END=45.0;
+const SRC='welcome/welcome.mp3', VO=1.5, END=45.0, LEN=48.0;
 let A=null, live=false;
 const aud=()=>{if(!A){A=new Audio();A.preload='auto';A.setAttribute('playsinline','');A.src=SRC}return A};
 const store={get:(k,d)=>{try{const v=localStorage.getItem('dw_'+k);return v==null?d:v==='1'}catch(_){return d}},set:(k,v)=>{try{localStorage.setItem('dw_'+k,v?'1':'0')}catch(_){}}};
@@ -23,6 +23,10 @@ const CAP=[[0.11,1.73,'Welcome… to Dialed.',1],[2.03,4.57,'A new chapter in yo
 /* haptics on the beats that matter */
 const HAP=[[1.61,'l'],[2.46,'m'],[3.53,'l'],[6.49,'l'],[9.41,'l'],[16.26,'t'],[17.4,'t'],[18.3,'t'],[19.55,'t'],[21.1,'m'],[25.27,'l'],[26.81,'t'],[28.48,'t'],[30.75,'t'],[37.71,'h'],[39.82,'l'],[42.95,'s']];
 
+/* the scenes were authored on a reference read; this maps the narrator's actual timing onto them
+   (pairs: [this recording's phrase time, scene time]), so every cut still lands on its word */
+const TW_P=[[0,0],[0.13,0.11],[1.12,0.96],[2.02,1.73],[2.49,2.03],[5.16,4.57],[5.7,4.99],[8.4,7.69],[8.65,7.91],[10.75,9.82],[11.07,10.03],[15.36,14.45],[15.94,14.76],[16.86,15.9],[18.07,16.8],[19.21,18.05],[20.7,19.42],[20.99,19.6],[22.73,21.33],[23.0,21.58],[24.91,23.37],[25.25,23.77],[26.7,24.95],[27.33,25.31],[28.55,26.81],[28.76,26.98],[30.39,29.15],[30.67,29.25],[32.95,31.25],[35.74,33.77],[36.4,34.23],[38.09,35.78],[38.53,36.21],[40.54,38.02],[41.15,38.32],[43.62,40.97],[44.19,41.45],[45.89,42.97]];
+const TW=t=>{if(t<=VO)return t;const v=t-VO;for(let i=1;i<TW_P.length;i++){const p=TW_P[i-1],q=TW_P[i];if(v<=q[0])return VO+p[1]+(v-p[0])*(q[1]-p[1])/(q[0]-p[0])}const l=TW_P[TW_P.length-1];return VO+v-(l[0]-l[1])};
 const cl=x=>x<0?0:x>1?1:x, eio=x=>(x=cl(x),x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2), eo=x=>1-Math.pow(1-cl(x),3);
 const win=(t,a,b,fi,fo)=>Math.min(eio((t-a)/fi),eio((b-t)/fo));
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -121,6 +125,7 @@ function run(o,end){
  const fired=new Set();
 
  function tick(t,dt){
+  t=TW(t);
   dust(t,dt);
   // A: horizon line, then the chrome wordmark resolves
   set(S.line,win(t,.3,3.1,.5,.7)*.8,`scaleX(${(.15+.85*eo((t-.3)/1.4)).toFixed(3)})`);
@@ -205,5 +210,5 @@ function run(o,end){
  setTimeout(()=>{if(!started)begin()},2500);
  const h={stop:()=>finish(true),seek:t=>{if(Math.abs(t-lastT)>.5)lastT=t;base=t;t0=now();if(audOK)try{a.currentTime=t}catch(_){}},frame:t=>{base=t;t0=now();const dt=Math.min(.05,Math.max(0,t-lastT));lastT=t;tick(t,dt)}};window.DialedWelcome.current=h;return h;
 }
-window.DialedWelcome={play,preload,prime,duration:END};
+window.DialedWelcome={play,preload,prime,duration:LEN};
 })();
