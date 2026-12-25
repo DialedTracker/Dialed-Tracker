@@ -5060,7 +5060,7 @@ function skinReveal3D(k,opts){
  const mA=su3Mat(from),mB=su3Mat(k),style=mB.style;window.__su3last={style,mA,mB};
  const o=document.createElement('div');o.className='s3';o.setAttribute('role','dialog');o.setAttribute('aria-label',`${k.name} unlocked`);
  o.innerHTML=`<div class="s3-blur"></div><div class="s3-dim"></div>
- <div class="s3-words"><small>Level ${lvlNow}</small><div class="s3-nm"><h2>${k.name.toUpperCase()}</h2></div><p>DIALED.</p></div><button class="su-skip" type="button">Skip</button>`;
+ <div class="s3-words" style="--s3g:${k.glow}"><small>Level ${lvlNow}</small><div class="s3-nm"><h2>${k.name.toUpperCase()}</h2></div><p>Unlocked</p></div><button class="su-skip" type="button">Skip</button>`;
  document.body.appendChild(o);
  const q=s=>o.querySelector(s),cv=(SU3.cv&&!SU3.cv.isConnected?SU3.cv:document.createElement('canvas')),words=q('.s3-words'),wl=[...words.children],h2=q('h2');
  h2.style.backgroundImage=lg('180deg',k.t||k.m,k.t?null:metalPos(k));
@@ -5080,42 +5080,40 @@ function skinReveal3D(k,opts){
  const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''));paintHdr()};
  const hideHdr=h=>{if(hdr)hdr.style.opacity=h?'0':''};
  /* timeline (s) */
- const TL={dim:0,enter:.2,form0:1.9,form1:4.45,hit:4.5,float1:6.5,fly0:6.55,fly1:7.45,end:7.5};
- const forge=[2.25,2.95,3.6,4.1];
+ const TL={dim:0,enter:0,form0:.75,form1:2.45,hit:2.5,wave:3.8,fly0:3.9,fly1:5.1,end:5.5};
+ const forge=[1.05,1.5,1.9,2.25];
  const EO='cubic-bezier(.16,1,.3,1)',EIO='cubic-bezier(.65,0,.35,1)',EI='cubic-bezier(.55,0,.75,.2)';
  /* where the header mark is, for the trip home */
  const planFly=()=>{const SD=SU3.sdf;if(!hdr||!SD)return null;const H=hdr.getBoundingClientRect();if(H.width<4||H.bottom<0||H.top>innerHeight)return null;
   const vb=hdr.viewBox&&hdr.viewBox.baseVal;if(!vb||!vb.width)return null;const sh=Math.min(H.width/vb.width,H.height/vb.height),ox=H.left+(H.width-vb.width*sh)/2,oy=H.top+(H.height-vb.height*sh)/2;
   const tx=ox+(SD.ux-vb.x)*sh,ty=oy+(SD.uy-vb.y)*sh,tw=SD.uw*sh;
   const camEnd=6.2,logoW=CW*2/(2*camEnd*Math.tan(.26));const sc=tw/logoW;return{S:sc,x:tx-innerWidth/2,y:ty-cyPx,cam:camEnd}};
- const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);applyNow();hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);
+ const finish=(skipped)=>{if(done)return;done=true;cancelAnimationFrame(raf);applyNow();try{W&&W.done()}catch(_){}hideHdr(false);paintHdr();requestAnimationFrame(paintHdr);
   anims.forEach(a=>{try{a.cancel()}catch(_){}});try{if(G&&G.gl){G.gl.clearColor(0,0,0,0);G.gl.clear(G.gl.COLOR_BUFFER_BIT)}cv.remove()}catch(_){}
   document.documentElement.classList.remove('vt-skin');
   if(skipped){o.classList.add('s3-gone');setTimeout(()=>{o.remove();suBusy=false},420)}else{o.remove();suBusy=false;if(!opts.silent&&!opts.noEquip)try{window.__askReview&&window.__askReview()}catch(_){}}};
  q('.su-skip').onclick=e=>{e.stopPropagation();finish(true)};
  /* DOM choreography */
- A(q('.s3-blur'),[{opacity:0},{opacity:1}],0,.9,EIO);
- A(q('.s3-dim'),[{opacity:0},{opacity:1}],.1,1.3,EIO);
- A(cv,[{opacity:0},{opacity:1}],.45,.9,'linear');
+ A(q('.s3-blur'),[{opacity:0},{opacity:1}],0,.7,EIO);
+ A(q('.s3-dim'),[{opacity:0},{opacity:1}],0,.7,EIO);
  /* staggered words: the level tracks in, the name opens from the centre, the line settles */
- A(wl[0],[{opacity:0,transform:'translate3d(0,6px,0) scaleX(1.25)'},{opacity:1,transform:'translate3d(0,0,0) scaleX(1)'}],4.62,.75,EO);
- A(wl[1],[{opacity:0,clipPath:'inset(0 50% 0 50%)',transform:'translate3d(0,10px,0) scale(.96)'},{opacity:1,clipPath:'inset(0 0% 0 0%)',transform:'translate3d(0,0,0) scale(1)'}],4.78,.8,EO);
- A(wl[2],[{opacity:0,transform:'translate3d(0,8px,0)'},{opacity:1,transform:'translate3d(0,0,0)'}],5.15,.6,EO);
- wl.forEach((e,i)=>A(e,[{opacity:1},{opacity:0}],6.25+i*.04,.3,EIO,{fill:'forwards',composite:'replace'}));
- A(q('.s3-dim'),[{opacity:1},{opacity:0}],6.95,.5,EIO,{fill:'forwards',composite:'replace'});
- A(q('.s3-blur'),[{opacity:1},{opacity:0}],6.9,.55,EIO,{fill:'forwards',composite:'replace'});
+ A(wl[0],[{opacity:0,transform:'translate3d(0,6px,0) scaleX(1.25)'},{opacity:1,transform:'translate3d(0,0,0) scaleX(1)'}],2.58,.6,EO);
+ A(wl[1],[{opacity:0,clipPath:'inset(0 50% 0 50%)',transform:'translate3d(0,10px,0) scale(.96)'},{opacity:1,clipPath:'inset(0 0% 0 0%)',transform:'translate3d(0,0,0) scale(1)'}],2.68,.7,EO);
+ A(wl[2],[{opacity:0,letterSpacing:'.9em'},{opacity:1,letterSpacing:'.52em'}],2.95,.6,EO);
+ wl.forEach((e,i)=>A(e,[{opacity:1},{opacity:0}],3.55+i*.04,.3,EIO,{fill:'forwards',composite:'replace'}));
  let fly=null;
  /* haptics + timed events */
- forge.forEach(s=>at(s,()=>suHaptic('tick')));at(4.15,()=>suHaptic('rise'));at(TL.hit,()=>suHaptic('strike'));
+ forge.forEach(s=>at(s,()=>suHaptic('tick')));at(2.3,()=>suHaptic('rise'));at(TL.hit,()=>suHaptic('strike'));at(2.72,()=>suHaptic('tick'));at(TL.wave,()=>suHaptic('rise'));
  at(TL.fly0-.05,()=>{fly=planFly();hideHdr(true);
   if(fly)A(cv,[{transform:'translate3d(0,0,0) scale(1)',opacity:1},{opacity:1,offset:.86},{transform:`translate3d(${fly.x.toFixed(1)}px,${fly.y.toFixed(1)}px,0) scale(${fly.S.toFixed(4)})`,opacity:.0}],TL.fly0,TL.fly1-TL.fly0,'cubic-bezier(.7,0,.2,1)',{fill:'forwards'});
   else A(cv,[{transform:'scale(1)',opacity:1},{transform:'scale(.8)',opacity:0}],TL.fly0,.8,EIO,{fill:'forwards'});
   if(opts.manual)anims.forEach(a=>{a.pause();a.currentTime=ms(tNow)})});
  /* the app turns over to the new skin while it is still dark behind the finished logo, so the old colour is never seen again */
  at(TL.form1-.05,()=>{applyNow();hideHdr(true)});
- at(TL.fly1-.02,()=>{wave()});
+ at(TL.wave,()=>{startWave()});at(TL.fly1,()=>{hideHdr(false);paintHdr()});at(TL.end,()=>{if(!opts.manual)finish(false)});
  /* the whole app turns over to the new material: a circle of it spreads out from the header mark */
  /* landing: the logo settles into the header with a soft ring of the new material */
+ let W=null,wT=0;const startWave=()=>{applyNow();try{W=window.DSWave&&window.DSWave.create({x:innerWidth/2,y:cyPx,glow:k.glow,duration:1.6,overlays:[q('.s3-dim'),q('.s3-blur')]});wT=TL.wave}catch(_){W=null}};
  const wave=()=>{hideHdr(false);paintHdr();const H=hdr&&hdr.getBoundingClientRect(),x=H&&H.width?H.left+H.width/2:innerWidth/2,y=H&&H.width?H.top+H.height/2:cyPx;
   const w=document.createElement('div');w.className='su-wave s3-wave';w.style.setProperty('--g',k.glow);w.style.left=x+'px';w.style.top=y+'px';document.body.appendChild(w);
   w.animate([{opacity:.55,transform:'translate(-50%,-50%) scale(.02)'},{opacity:.35,offset:.35},{opacity:0,transform:'translate(-50%,-50%) scale(2.4)'}],{duration:1000,easing:EIO,fill:'forwards'}).finished.finally(()=>w.remove());
@@ -5124,18 +5122,17 @@ function skinReveal3D(k,opts){
  const cl=x=>Math.max(0,Math.min(1,x)),sm=(a,b,x)=>{const t=cl((x-a)/(b-a));return t*t*(3-2*t)},eo=x=>1-Math.pow(1-cl(x),3),eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
  const glow=k.glow.split(',').map(v=>Math.pow(+v/255,2.2));
  const lin=m=>su3Lin(m.c);
- const state=t=>{const e=eo((t-TL.enter)/1.7);
-  let cam=12.5-6.3*e;/* emerge toward the camera */
-  const push=sm(TL.hit-.02,TL.hit+.28,t)-sm(TL.hit+.35,TL.hit+1.6,t)*.55;cam-=push*.9;
-  const fl=sm(TL.fly0-.6,TL.fly0,t);cam=cam*(1-fl)+6.2*fl;
-  /* slow turn that shows the thickness, easing to face-on before the trip home */
-  const settle=1-sm(5.4,TL.fly0-.05,t);
-  let yaw=(-.75+.75*e)+.42*Math.sin((t-1.2)*.85)*sm(1.,2.2,t);yaw*=settle;
-  let pitch=(.18*(1-e)+.09*Math.sin(t*.7))*settle;
-  const bob=Math.sin((t-TL.hit)*2.1)*.028*sm(TL.hit+.3,TL.hit+.9,t)*settle;
-  return{cam,yaw,pitch,pos:[0,bob,0],light:sm(.6,2.2,t),strip:1.7-.85*eo((t-.3)/2.2),envRot:-.25+.2*Math.sin(t*.4),
-   T:eio((t-TL.form0)/(TL.form1-TL.form0)),burst:t<TL.hit?0:(Math.exp(-(t-TL.hit)*2.6)+.12*sm(TL.hit,TL.hit+.4,t))*(1-sm(TL.fly0-.75,TL.fly0-.12,t)),
-   pulse:t<TL.hit-.08?0:Math.exp(-Math.max(0,t-TL.hit)*3.2)*sm(TL.hit-.08,TL.hit,t),halo:sm(.5,2.,t)*(1-sm(TL.fly0-.75,TL.fly0-.12,t)),exp:.3+.62*sm(.4,2.,t)}};
+ const state=t=>{
+  let cam=6.2-.3*sm(.55,1.6,t);/* pull a little closer once it reaches the centre */
+  const push=sm(TL.hit-.02,TL.hit+.28,t)-sm(TL.hit+.35,TL.hit+1.2,t)*.55;cam-=push*.9;
+  const fl=sm(TL.fly0-.55,TL.fly0,t);cam=cam*(1-fl)+6.2*fl;
+  const settle=1-sm(3.1,TL.fly0-.05,t);
+  let yaw=.4*Math.sin((t-.7)*1.25)*sm(.55,1.2,t)*settle;
+  let pitch=.07*Math.sin(t*.9)*sm(.55,1.2,t)*settle;
+  const bob=Math.sin((t-TL.hit)*2.1)*.022*sm(TL.hit+.3,TL.hit+.8,t)*settle;
+  return{cam,yaw,pitch,pos:[0,bob,0],light:.55+.45*sm(.1,1.,t),strip:1.7-.85*eo((t-.55)/1.9),envRot:-.25+.2*Math.sin(t*.5),
+   T:eio((t-TL.form0)/(TL.form1-TL.form0)),burst:t<TL.hit?0:(Math.exp(-(t-TL.hit)*2.6)+.12*sm(TL.hit,TL.hit+.4,t))*(1-sm(TL.fly0-.6,TL.fly0-.1,t)),
+   pulse:t<TL.hit-.08?0:Math.exp(-Math.max(0,t-TL.hit)*3.2)*sm(TL.hit-.08,TL.hit,t),halo:sm(.3,1.2,t)*(1-sm(TL.fly0-.6,TL.fly0-.1,t)),exp:.5+.42*sm(0,1.,t)}};
  const draw=t=>{if(!G)return;const{gl,U}=G,s=state(t);gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
   const cy=Math.cos(s.yaw),sy=Math.sin(s.yaw),cp=Math.cos(s.pitch),spp=Math.sin(s.pitch);
   /* R = Ry * Rx, column-major */
@@ -5147,14 +5144,18 @@ function skinReveal3D(k,opts){
   gl.uniform4f(U.uPA,mA.rough,mA.brush,mA.gem,mA.carbon);gl.uniform4f(U.uPB,mB.rough,mB.brush,mB.gem,mB.carbon);gl.uniform1i(U.uStyle,style);
   gl.drawArrays(gl.TRIANGLES,0,3)};
  let frozen=false;const step=(t)=>{tNow=t;timers.forEach(x=>{if(!x.done&&t>=x.s){x.done=true;try{x.fn()}catch(_){}}});
-  if(t<.4||frozen)return;draw(t);if(t>=TL.fly0-.08)frozen=true};
+  if(W)W.render(t-wT);
+  if(frozen)return;draw(t);if(t>=TL.fly0-.08)frozen=true};
  const loop=()=>{const now=performance.now(),t=(now-t0)/1000;
   /* keep 60 fps: if frames run long, render the logo at a lower internal resolution */
   if(frames++>4&&t>.45&&t<TL.fly0-.1){const dt=now-(loop.last||now);if(dt>19)slow++;else slow=Math.max(0,slow-.5);if(slow>5&&scale>.9){scale*=.8;sizeCv();slow=0}}loop.last=now;
-  step(t);if(t>=TL.end+1.6){finish(false);return}if(!done)raf=requestAnimationFrame(loop)};
+  step(t);if(t>=TL.end+.6){finish(false);return}if(!done)raf=requestAnimationFrame(loop)};
  const go=()=>{if(done)return;try{G=(SU3.cv===cv&&SU3.G)?SU3.G:su3GL(cv);if(G){SU3.cv=cv;SU3.G=G}}catch(e){console.warn('su3',e)}
   if(!G){/* no GPU path after all: hand over to the 2D reveal */o.remove();anims.forEach(a=>{try{a.cancel()}catch(_){}});suBusy=false;skinRevealV2(k,opts);return}
   started=true;if(!opts.silent)su3Sound(k,{hit:TL.hit,forge,land:TL.fly1,style});
+  {const f0=planFly();hideHdr(true);
+   if(f0)A(cv,[{transform:`translate3d(${f0.x.toFixed(1)}px,${f0.y.toFixed(1)}px,0) scale(${f0.S.toFixed(4)})`,opacity:0},{opacity:1,offset:.12},{transform:'translate3d(0,0,0) scale(1)',opacity:1}],0,.72,'cubic-bezier(.45,0,.2,1)');
+   else A(cv,[{opacity:0,transform:'scale(.85)'},{opacity:1,transform:'scale(1)'}],0,.6,EO)}
   if(opts.manual){window.__suRender=t=>{anims.forEach(a=>{a.currentTime=ms(t)});step(t)};step(0);return}
   t0=performance.now();/* the words and dimming were set up while the 3D model loaded: line them up with the clock that starts now */
   try{const tl=document.timeline.currentTime;anims.forEach(x=>{x.startTime=tl})}catch(_){}

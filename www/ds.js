@@ -33,5 +33,37 @@ document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('body>nav [data-t]');if(t&&t.getAttribute('aria-selected')!=='true'){hap('sel');setTimeout(soon,60);return}
   if(e.target.closest&&e.target.closest('.fdlogbtn,#todaywo .playbtn'))hap('m');
 },true);
+
+/* ---------- illuminated-line power-up wave (used by the skin unlock) ---------- */
+var WAVE_SEL=['header .flhd','header .gearb','header .flpill','section.on .card','section.on .flpair','section.on #todaywo','section.on .flq button','section.on .fdlogbtn','section.on .fdq3','section.on .fdlist','section.on #cadjnote','section.on .trseg','section.on #days button','section.on .btn','section.on .flring','section.on .fdhero','body>nav [data-t]'];
+var TEXT_SEL='header .flhd,section.on .flring,section.on .fdhero';
+function waveTargets(){var seen=new Set(),out=[];WAVE_SEL.forEach(function(s){document.querySelectorAll(s).forEach(function(el){if(seen.has(el))return;seen.add(el);var r=el.getBoundingClientRect();if(r.width<4||r.bottom<0||r.top>innerHeight)return;out.push({el:el,cx:r.left+r.width/2,cy:r.top+Math.min(r.height/2,60),lit:false})})});return out}
+function ignite(t){var el=t.el;if(el.matches(TEXT_SEL)){el.classList.remove('ds-powt');void el.offsetWidth;el.classList.add('ds-powt');setTimeout(function(){el.classList.remove('ds-powt')},900);return}
+  var cs=getComputedStyle(el),fix=cs.position==='static';if(fix)el.style.position='relative';
+  var sp=document.createElement('span');sp.className='ds-pl';sp.setAttribute('aria-hidden','true');el.appendChild(sp);
+  setTimeout(function(){sp.remove();if(fix)el.style.position=''},1100)}
+window.DSWave={create:function(o){
+  var x=o.x,y=o.y,g=o.glow||'255,255,255',D=o.duration||1.6,ov=o.overlays||[];
+  var Rmax=Math.max(Math.hypot(x,y),Math.hypot(innerWidth-x,y),Math.hypot(x,innerHeight-y),Math.hypot(innerWidth-x,innerHeight-y))+140;
+  var ring=document.createElement('div');ring.className='ds-ring';document.body.appendChild(ring);
+  var T=waveTargets(),fin=false;
+  function render(e){if(fin)return;var p=Math.max(0,Math.min(1,e/D)),R=Rmax*(1-Math.pow(1-p,2.1));
+    var m='radial-gradient(circle at '+x+'px '+y+'px, transparent '+Math.max(0,R-40).toFixed(0)+'px, #000 '+(R+70).toFixed(0)+'px)';
+    ov.forEach(function(el){if(!el)return;el.style.webkitMaskImage=m;el.style.maskImage=m});
+    var a=p<.72?1:1-(p-.72)/.28;
+    ring.style.background='radial-gradient(circle at '+x+'px '+y+'px, rgba('+g+',0) '+Math.max(0,R-30).toFixed(0)+'px, rgba('+g+','+(.10*a).toFixed(3)+') '+Math.max(0,R-10).toFixed(0)+'px, rgba('+g+','+(.9*a).toFixed(3)+') '+R.toFixed(0)+'px, rgba('+g+','+(.16*a).toFixed(3)+') '+(R+3).toFixed(0)+'px, rgba('+g+',0) '+(R+44).toFixed(0)+'px)';
+    T.forEach(function(t){if(!t.lit&&Math.hypot(t.cx-x,t.cy-y)<=R){t.lit=true;ignite(t)}});
+    if(p>=1)done()}
+  function done(){if(fin)return;fin=true;ring.remove();T.forEach(function(t){if(!t.lit){t.lit=true}})}
+  return {render:render,done:done,duration:D}}};
+/* ---------- occasional light sweeps ---------- */
+function sheen(el){if(!el||(RM&&RM.matches)||!el.offsetParent)return;var cs=getComputedStyle(el),fix=cs.position==='static';if(fix)el.style.position='relative';
+  var s=document.createElement('span');s.className='ds-sheen';s.setAttribute('aria-hidden','true');el.appendChild(s);setTimeout(function(){s.remove();if(fix)el.style.position=''},1400)}
+window.DSSheen=sheen;
+function sweepPremium(){var sel=['section.on #todaywo .playbtn','section.on .fdlogbtn','section.on .btn.p'];for(var i=0;i<sel.length;i++){var e=document.querySelector(sel[i]);if(e&&e.offsetParent){sheen(e);break}}
+  var c=document.querySelector('section.on #todaywo, section.on .flpair');if(c)setTimeout(function(){sheen(c)},160)}
+setTimeout(sweepPremium,1100);
+/* after a finished workout or a milestone screen closes */
+['party','daydone'].forEach(function(id){var n=document.getElementById(id);if(!n)return;var was=!n.hidden;new MutationObserver(function(){var now=!n.hidden;if(was&&!now)setTimeout(sweepPremium,250);was=now}).observe(n,{attributes:true,attributeFilter:['hidden','class','style']})});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',watch);else watch();
 })();
