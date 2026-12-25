@@ -7244,7 +7244,7 @@ function rdefs(id){if(isChrome()){GR=GRC;var o='<defs>';for(var k in GR)o+='<lin
   return '<defs><filter id="'+id+'g" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="4" result="b"></feGaussianBlur><feComponentTransfer in="b" result="s"><feFuncA type="linear" slope="0.18"></feFuncA></feComponentTransfer><feMerge><feMergeNode in="s"></feMergeNode><feMergeNode in="SourceGraphic"></feMergeNode></feMerge></filter></defs>'}
 function arc(id,cx,r,w,p,k){var C=2*Math.PI*r;p=Math.max(0,Math.min(1,p||0));
   if(isChrome())return '<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+GR[k][2]+'" stroke-opacity=".16" stroke-width="'+w+'"></circle>'+(p>0?'<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="url(#'+id+k+')" stroke-width="'+w+'" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'" transform="rotate(-90 '+cx+' '+cx+')" filter="url(#'+id+'g)"></circle>':'');
-  var dk=document.documentElement.getAttribute('data-theme')==='dark',cs=RING3[k]||RING3.c,trk=dk?'#1C1C20':'#E6E7EE';
+  var dk=document.documentElement.getAttribute('data-theme')==='dark',cs=ringCols(k),trk=dk?'#1C1C20':'#E6E7EE';
   var o='<circle cx="'+cx+'" cy="'+cx+'" r="'+r+'" fill="none" stroke="'+trk+'" stroke-width="'+w+'"></circle>';
   if(p<=0)return o+'<circle cx="'+cx+'" cy="'+(cx-r)+'" r="'+(w/2)+'" fill="'+cs[1]+'" fill-opacity=".5"></circle>';
   /* colour runs around the circle; shifted back by the cap so the rounded start is the first colour */
@@ -7263,7 +7263,10 @@ function rgMix(cs,u){var t=u*2,a=t<1?cs[0]:cs[1],b=t<1?cs[1]:cs[2];t=t<1?t:t-1;v
 var rgT=0;function rgKick(){if(rgT)return;rgT=requestAnimationFrame(function(){rgT=requestAnimationFrame(function(){rgT=0;var red=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;document.querySelectorAll('circle.rgm[data-rto]').forEach(function(c){c.style.transition=red?'none':'stroke-dashoffset .9s cubic-bezier(.22,.8,.24,1)';c.style.strokeDashoffset=c.getAttribute('data-rto');c.removeAttribute('data-rto')})})})}
 if(/^(localhost|127\.0\.0\.1)/.test(location.host))window.__ringTest=function(id,a,b,c){return '<svg width="164" height="164" viewBox="0 0 164 164">'+rdefs(id)+arc(id,82,68,15,a,'c')+arc(id,82,48,15,b,'p')+arc(id,82,28,15,c,'l')+'</svg>'};
 function fmt(n){return Math.round(n).toLocaleString()}
-function lbl(k,t){return '<span class="fllb"><i style="background:'+(isChrome()?GR[k][2]:(RING3[k]||RING3.c)[1])+'"></i>'+t+'</span>'}
+/* rings follow the chosen colour mode; health colours stay for plain DIALED, and skins bring their own */
+var hxC=null;function toHex(c){try{if(!hxC)hxC=document.createElement('canvas').getContext('2d');hxC.fillStyle='#000';hxC.fillStyle=c;var v=hxC.fillStyle;if(/^#/.test(v))return v;var m=v.match(/\d+/g);return '#'+m.slice(0,3).map(function(x){return ('0'+(+x).toString(16)).slice(-2)}).join('')}catch(_){return c}}
+function ringCols(k){var h=document.documentElement;if(!h.classList.contains('mono')&&!window.__skinId&&thv('--g1b')){var T=themeGR(),c=T[k]||T.c;return c.map(toHex)}return RING3[k]||RING3.c}
+function lbl(k,t){return '<span class="fllb"><i style="background:'+(isChrome()?GR[k][2]:ringCols(k)[1])+'"></i>'+t+'</span>'}
 function wkt(){var w=$q('#todaywo');if(!w)return {d:0,n:1,p:0,rest:false};var tx=w.textContent||'';if(/Rest day/.test(tx))return {d:0,n:0,p:0,rest:true};if(/exercises done/.test(tx))return {d:1,n:1,p:1};var b=$q('.tw-p b',w);var p=b?num(b.textContent)/100:0;return {d:0,n:1,p:p}}
 function ring(id){var cl=$q('#meals .ca-cal .cl'),m=String(cl?cl.textContent:'').replace(/,/g,'').match(/([\d.]+)\s*eaten.*?([\d.]+)\s*goal/),left=($q('#cleft')||{}).textContent||'0';
  var e=m?+m[1]:0,g=m?+m[2]:0,p=g?Math.min(1,e/g):0,mc=macros(),pr=mc[0]||{e:0,g:0};
