@@ -353,8 +353,8 @@ const focus=name=>{const t=T();if(!t||!W()[name])return;if(!t.isPro()&&name!==t.
   if(!fx){const nx=firstOpen(name,[]);if(!nx){complete(name,{review:true});return}fx={d:name,date:today(),t0:+store.get('wst_'+today()+name,0)||Date.now(),i:nx[0],k:nx[1],ph:'work',skip:[],undo:[],reps:{},min:false};sound('up');haptic('med')}
   fx.min=false;saveFx();open()};
 const open=()=>{hidePill();if(!fEl){fEl=document.createElement('div');fEl.className='txf';fEl.setAttribute('role','dialog');fEl.setAttribute('aria-modal','true');fEl.setAttribute('aria-label','Workout focus mode');document.body.appendChild(fEl);fEl.addEventListener('click',fClick);fEl.addEventListener('input',fInput)}
-  setTok(fEl);document.body.classList.add('txf-on');requestAnimationFrame(()=>fEl.classList.add('on'));draw();startTick()};
-const minimize=()=>{if(!fx)return;fx.min=true;saveFx();if(fEl){fEl.classList.remove('on');setTimeout(()=>{if(fx&&fx.min&&fEl)fEl.classList.add('gone')},RM()?0:300)}document.body.classList.remove('txf-on');showPill();haptic('sel')};
+  fEl.classList.remove('gone');setTok(fEl);document.body.classList.add('txf-on');requestAnimationFrame(()=>{if(fEl)fEl.classList.add('on')});draw();startTick()};
+const minimize=()=>{if(!fx)return;fx.min=true;saveFx();if(fEl){fEl.classList.remove('on');setTimeout(()=>{if(fx&&fx.min&&fEl)fEl.classList.add('gone')},RM()?0:300)}document.body.classList.remove('txf-on');showPill();haptic('sel');try{render()}catch(_){}};
 const shut=()=>{stopTick();if(fEl){fEl.classList.remove('on');const el=fEl;fEl=null;setTimeout(()=>el.remove(),RM()?0:320)}document.body.classList.remove('txf-on');hidePill();try{T().flush()}catch(_){}try{T().rerender()}catch(_){}render()};
 const startTick=()=>{stopTick();iv=setInterval(tick,250);tick()};const stopTick=()=>{clearInterval(iv);iv=0};
 const elapsed=()=>fx?Math.max(0,(Date.now()-fx.t0)/1000):0;
