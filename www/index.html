@@ -3274,7 +3274,7 @@ html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
-<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script>
+<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script>
 <link rel="stylesheet" href="native.css">
 </head>
 <body>
@@ -5557,7 +5557,7 @@ const VERI='<svg class="veri" viewBox="0 0 24 24" aria-label="Verified"><path d=
 const canReply=()=>true;
 const rName=id=>id===myId?'You':((chatNames[id]&&chatNames[id].name)||'Member');
 const loadNames=async()=>{const ids=[...new Set(replyDocs.map(d=>d.id))].filter(i=>!chatNames[i]);if(!ids.length||typeof names!=='function')return;try{Object.assign(chatNames,await names(ids));renderChat()}catch(_){}};
-const renderChatEntry=()=>{const L=newsMsgs(),last=L[L.length-1],u=chatUnread();
+const renderChatEntry=()=>{if(window.DLive){window.DLive.entry();return}const L=newsMsgs(),last=L[L.length-1],u=chatUnread();
   const sub=!cdb?'Updates from the DIALED team show up here':last?esc((last.x||'GIF').replace(/:([a-z]+):/g,(m,k)=>EMO[k]?'':m).replace(/\s+/g,' ').trim().slice(0,70)||'New update'):chatOwner?'Post your first update':'No updates yet. Check back soon';
   const c=$('cchat');if(c){c.querySelector('small').innerHTML=sub;const b=c.querySelector('.chu');b.textContent=u>9?'9+':u;b.hidden=!u}
   const t=$('tchat');if(t){t.hidden=!u;if(u)t.querySelector('small').innerHTML=sub}
@@ -5606,7 +5606,7 @@ const gifSearch=async q=>{const k=GIPHYKEY();const g=$('gifgrid');if(!k||!g)retu
   catch(_){if(seq===gifSeq)g.innerHTML='<p class="gifnote">Couldn\'t load GIFs. Check your connection.</p>'}};
 const openGifs=()=>{const p=$('emopick');p.classList.add('gifs');p.innerHTML='<div class="eph"><b>Add a GIF</b><button id="epx">Done</button></div><input id="gifq" type="search" placeholder="Search GIFs" autocomplete="off" enterkeyhint="search"><div id="gifgrid" class="gifg"></div><p class="giphy">Powered by GIPHY</p>';p.hidden=false;
   const q=$('gifq');q.addEventListener('input',()=>{clearTimeout(gifT);gifT=setTimeout(()=>gifSearch(q.value.trim()),350)});gifSearch('')};
-const openChat=()=>{try{window.__livePrompt&&window.__livePrompt()}catch(_){}try{if(cuser&&!chatOwner)cuser.isOwner().then(v=>{if(v&&!chatOwner){chatOwner=true;renderChat()}}).catch(()=>{})}catch(_){}let o=$('chatov');if(!o){o=document.createElement('div');o.id='chatov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','DIALED Live');
+const openChat=()=>{if(window.DLive){window.DLive.open();return}try{window.__livePrompt&&window.__livePrompt()}catch(_){}try{if(cuser&&!chatOwner)cuser.isOwner().then(v=>{if(v&&!chatOwner){chatOwner=true;renderChat()}}).catch(()=>{})}catch(_){}let o=$('chatov');if(!o){o=document.createElement('div');o.id='chatov';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','DIALED Live');
   o.innerHTML='<div class="chtop"><button id="chatx" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="chtt"><h2>DIALED Live</h2><small><i></i>Updates from the DIALED team</small></div></div>'
    +'<div id="chatlist" aria-live="polite"></div><div id="chatro"></div>'
    +'<form id="chatcomp" hidden><div id="chatrto" hidden><span></span><button type="button" id="chatrtox" aria-label="Cancel reply">×</button></div><div id="chatgifp" hidden></div><div class="chrow"><button type="button" id="chatemo" aria-label="Insert a DIALED emoji">'+EMO.dialed.s+'</button><button type="button" id="chatgif" aria-label="Add a GIF" hidden>GIF</button><textarea id="chatin" rows="1" maxlength="2000" placeholder="Write an update"></textarea><button id="chatsend" class="btn p sm" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button></div></form>'
@@ -5662,7 +5662,7 @@ const wireChat=o=>{o.addEventListener('click',e=>{const t=e.target;
   const ta=o.querySelector('#chatin');ta.addEventListener('input',()=>{ta.style.height='';ta.style.height=Math.min(ta.scrollHeight,140)+'px'});
   ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!('ontouchstart' in window)){e.preventDefault();sendChat()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden){if(!$('emopick').hidden)$('emopick').hidden=true;else if(chatReplyTo){chatReplyTo='';renderChat()}else closeChat()}})};
-const chatSub=async()=>{if(!cdb)return;try{if(cuser)chatOwner=!!(await cuser.isOwner().catch(()=>false))}catch(_){}
+const chatSub=async()=>{if(!cdb||window.DLive)return;try{if(cuser)chatOwner=!!(await cuser.isOwner().catch(()=>false))}catch(_){}
   let first=true;cdb.collection('news').onSnapshot(s=>{const before=new Set(newsMsgs().map(m=>m.key));newsDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));chatLoaded=true;
     const fresh=newsMsgs().filter(m=>!before.has(m.key)&&m.by!==myId);const open=$('chatov')&&!$('chatov').hidden;
     if(!first&&fresh.length&&!open){toast('New on DIALED Live');buzz([10,40,10])}first=false;renderChat();if(open)chatMarkSeen();else renderChatEntry()},()=>{chatLoaded=true;renderChat()});
@@ -7157,6 +7157,7 @@ $('stRemTest').addEventListener('click',remPreview);
   P.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.tab==='live')setTimeout(()=>{try{openChat()}catch(_){}},500)});
   P.addListener('pushNotificationReceived',()=>{const o=$('chatov');if(!o||o.hidden){toast('New on DIALED Live');buzz([10,40,10])}})}return P};
  const turnOn=async ask=>{const P=hook();if(!P)return false;try{let p=await P.checkPermissions();if(p.receive!=='granted'&&ask)p=await P.requestPermissions();if(p.receive!=='granted')return false;await P.register();return true}catch(_){return false}};
+ window.__liveMode=async mode=>{if(!PN())return true;if(mode!=='off'&&!await turnOn(true))return false;S.set('pushLive',mode!=='off');const tok=S.get('pushToken','');if(tok&&window.DialedSB){try{const sb=await window.DialedSB();await save(mode!=='off');await sb.rpc('set_live_mode',{p_token:tok,p_mode:mode})}catch(_){}}try{window.__renderLive()}catch(_){}return true};
  window.__renderLive=()=>{const r=$('liveRow');if(!r)return;r.hidden=!PN();const c=$('stLive');if(c)c.checked=S.get('pushLive',true)!==false&&!!S.get('pushToken','')};
  window.__livePrompt=()=>{if(!PN()||S.get('pushAsked',0))return;S.set('pushAsked',1);setTimeout(async()=>{if(await turnOn(true)){S.set('pushLive',true);toast('You’ll get a notification when we post')}},900)};
  const st=$('stLive');if(st)st.addEventListener('change',async e=>{if(e.target.checked){if(!await turnOn(true)){e.target.checked=false;toast('Allow notifications for DIALED in your phone’s Settings first');return}S.set('pushLive',true);await save(true);toast('DIALED Live updates on')}else{S.set('pushLive',false);await save(false);toast('DIALED Live updates off')}});
@@ -7187,7 +7188,18 @@ try{const ftFix=()=>{const L=[...document.querySelectorAll('#exlist .sug.ft, #gw
 const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');buzz(10)}};
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
-window.DialedApp={brandSvg:k=>(typeof BRAND!=='undefined'&&BRAND[k])||'',accent:()=>{try{const h=document.documentElement;if(h.classList.contains('skin')&&window.__skinId){const k=SKINS.find(x=>x.id===window.__skinId);if(k)return{kind:'skin',id:k.id,a:k.m[2],hi:k.m[1],lo:k.m[3],ink:k.ink||'#0B0B0C',stops:k.m.slice()}}const v=+S.get('hue',0)||0;if(v){const g=getComputedStyle(h),gv=n=>(g.getPropertyValue(n)||'').trim();if(gv('--g1b'))return{kind:'hue',a:gv('--g1b'),hi:gv('--g1a')||gv('--g1b'),lo:gv('--g2b')||gv('--g1b'),ink:'#FFFFFF'}}}catch(_){}return{kind:'default',a:'#22C55E',hi:'#4ADE80',lo:'#16A34A',ink:'#04150A'}},toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}},foodToday:()=>{try{const f=window.__fd&&window.__fd();if(!f)return null;const goal=f.calc().c,M=f.getMeals(f.today)||[];const eaten=M.reduce((t,m)=>t+(+m.cal||0),0),prot=M.reduce((t,m)=>t+(+m.p||0),0);return{goal,eaten,left:goal-eaten,prot,protGoal:(f.calc().p||0)}}catch(_){return null}},nextWO:()=>{try{return typeof todaysWO==='function'?todaysWO():null}catch(_){return null}},goTab:t=>{try{const b=document.querySelector('nav [data-t=+t+]');b&&b.click()}catch(_){}}};
+window.DialedApp={brandSvg:k=>(typeof BRAND!=='undefined'&&BRAND[k])||'',accent:()=>{try{const h=document.documentElement;if(h.classList.contains('skin')&&window.__skinId){const k=SKINS.find(x=>x.id===window.__skinId);if(k)return{kind:'skin',id:k.id,a:k.m[2],hi:k.m[1],lo:k.m[3],ink:k.ink||'#0B0B0C',stops:k.m.slice()}}const v=+S.get('hue',0)||0;if(v){const g=getComputedStyle(h),gv=n=>(g.getPropertyValue(n)||'').trim();if(gv('--g1b'))return{kind:'hue',a:gv('--g1b'),hi:gv('--g1a')||gv('--g1b'),lo:gv('--g2b')||gv('--g1b'),ink:'#FFFFFF'}}}catch(_){}return{kind:'default',a:'#22C55E',hi:'#4ADE80',lo:'#16A34A',ink:'#04150A'}},toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}},foodToday:()=>{try{const f=window.__fd&&window.__fd();if(!f)return null;const goal=f.calc().c,M=f.getMeals(f.today)||[];const eaten=M.reduce((t,m)=>t+(+m.cal||0),0),prot=M.reduce((t,m)=>t+(+m.p||0),0);return{goal,eaten,left:goal-eaten,prot,protGoal:(f.calc().p||0)}}catch(_){return null}},nextWO:()=>{try{return typeof todaysWO==='function'?todaysWO():null}catch(_){return null}},goTab:t=>{try{const b=document.querySelector('nav [data-t="'+t+'"]');if(b)b.click();else show(t)}catch(_){}},
+ level:()=>{try{const I=myLevel();return{lvl:I.lvl,title:I.title}}catch(_){return{lvl:1,title:''}}},
+ skins:()=>{try{return SKINS.map(k=>({id:k.id,name:k.name,lvl:k.lvl,glow:k.glow,m:k.m}))}catch(_){return[]}},
+ isBad:t=>{try{return typeof isBad==='function'&&isBad(t)}catch(_){return false}},
+ replyBad:t=>{try{return typeof replyBad==='function'&&replyBad(t)}catch(_){return false}},
+ liveProgress:(m,since,ends)=>{try{const loc=d=>{const x=new Date(d);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+   if(m==='streak')return dayStreak();const a=since?loc(since):today,b=ends?loc(ends):today,end=b<today?b:today;let n=0;const d=new Date(a+'T12:00');
+   for(let i=0;i<400;i++){const k=d.toISOString().slice(0,10);if(k>end)break;
+     if(m==='perfect'){if(dcountK(k)>=(isOld(k)?8:NG))n++}
+     else if(m==='meals'){n+=S.get('m_'+k,[]).filter(x=>x.status!=='analyzing'&&x.status!=='error').length}
+     else{for(let j=0;j<localStorage.length;j++){const key=localStorage.key(j);if(!key||!key.startsWith('cut_w_'+k))continue;const nm=key.slice(16),v=JSON.parse(localStorage.getItem(key)||'{}'),c=Object.values(v).filter(Boolean).length,tot=setTotal(nm);if(tot&&c>=tot)n++}}
+     d.setDate(d.getDate()+1)}return n}catch(_){return 0}}};
 }
 </script>
 <script>/* Liquid Glass: press light, finger highlight, sliding tab lens */
