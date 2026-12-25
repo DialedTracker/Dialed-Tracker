@@ -3863,9 +3863,13 @@ el.innerHTML=`<div class="rr"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r
 el.hidden=false;rt.tot=secs;rt.end=Date.now()+secs*1000;clearInterval(rt.iv);rt.iv=setInterval(restTick,250);restTick()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rest]');if(!b)return;if(b.dataset.rest==='skip'){clearInterval(rt.iv);rt.iv=0;$('rest').hidden=true}else{rt.end+=15000;rt.tot+=15;restTick()}buzz(8)});
 /* Live Activity: keeps the workout / run clock on the Lock Screen and in the Dynamic Island (iPhone app only) */
-let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null)||(C.nativePromise?{supported:o=>C.nativePromise('DialedLive','supported',o||{}),status:o=>C.nativePromise('DialedLive','status',o||{}),sync:o=>C.nativePromise('DialedLive','sync',o||{}),end:o=>C.nativePromise('DialedLive','end',o||{})}:null);return laP}catch(_){return null}};let laWarned=false;
+let laP=null;const LAP=()=>{if(laP)return laP;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;laP=(C.Plugins&&C.Plugins.DialedLive)||(C.registerPlugin?C.registerPlugin('DialedLive'):null)||(C.nativePromise?{supported:o=>C.nativePromise('DialedLive','supported',o||{}),status:o=>C.nativePromise('DialedLive','status',o||{}),sync:o=>C.nativePromise('DialedLive','sync',o||{}),finish:o=>C.nativePromise('DialedLive','finish',o||{}),pending:o=>C.nativePromise('DialedLive','pending',o||{}),end:o=>C.nativePromise('DialedLive','end',o||{})}:null);return laP}catch(_){return null}};let laWarned=false;
 let laKey='',laBusy=false,laAcc='';const laTO=(pr,ms)=>Promise.race([pr,new Promise((_,j)=>setTimeout(()=>j(new Error('no answer from the timer plugin')),ms||4000))]);
 const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
+/* the equipped skin lights the Live Activity: highlight + shadow colour. White in the default look */
+const laHex=c=>{try{const x=document.createElement('canvas').getContext('2d');x.fillStyle='#ffffff';x.fillStyle=c;return /^#[0-9a-f]{6}$/i.test(x.fillStyle)?x.fillStyle:'#ffffff'}catch(_){return'#ffffff'}};
+const laSkin=()=>{try{const D=window.DialedStats,id=D&&D.skinId();if(id){const k=D.skins().find(x=>x.id===id);if(k)return{a:laHex(k.m[1]),b:laHex(k.m[3]||k.m[2])}}const h=document.documentElement;if(!h.classList.contains('mono')){const cs=getComputedStyle(h),a=cs.getPropertyValue('--g1b').trim();if(a)return{a:laHex(a),b:laHex(cs.getPropertyValue('--g2b').trim()||a)}}}catch(_){}return{a:'#FFFFFF',b:'#8E929A'}};
+let laDone=0;
 const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
   try{const tr=window.DialedTracker&&window.DialedTracker.liveState&&window.DialedTracker.liveState();if(tr)return{...base,...tr}}catch(_){}
   try{const fx=window.TX2&&TX2.liveState&&TX2.liveState();if(fx)return{...base,...fx}}catch(_){}
@@ -3873,8 +3877,14 @@ const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownE
     if(GW.phase==='rest'){const nx=gwFirst();return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.end/1000,countdownLabel:'Rest',detail:nx?`Next: ${L[nx[0]][0]} · set ${nx[1]+1} of ${L[nx[0]][1]}`:'Last set done'}}
     return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.timing?GW.end/1000:null,countdownLabel:GW.timing?'Hold':`Set ${GW.k+1}/${+e[1]||1}`,detail:`${e[0]} · Set ${GW.k+1} of ${+e[1]||1}`}}
   if(rt.iv&&rt.end>Date.now())return{...base,mode:'workout',title:'Rest',countdownEnd:rt.end/1000,countdownLabel:'Rest',detail:(W&&W[day]?day:'Workout')};
+  const dn=window.__liveDone;if(dn&&Date.now()-dn.at<15000)return{...base,...dn,phase:'done'};
   return null};
-const laSync=async()=>{const P=LAP();if(!P||laBusy||laKey==='test')return;let st=null;try{st=laState()}catch(_){return}const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
+const laSync=async()=>{const P=LAP();if(!P||laBusy||laKey==='test')return;let st=null;try{st=laState()}catch(_){return}
+  if(st){const sk=laSkin();st={...st,accent:sk.a,accent2:sk.b}}
+  /* finished: leave a completion card on the Lock Screen for a few minutes instead of vanishing */
+  if(st&&st.phase==='done'){if(laDone===st.at)return;laBusy=true;try{if(P.finish)await laTO(P.finish({...st,keepSecs:240}));else await laTO(P.end())}catch(_){}finally{laBusy=false}laDone=st.at;laKey='done';return}
+  if(!st&&laDone&&Date.now()-laDone<6*60e3){laKey='';return}
+  const key=st?JSON.stringify(st):'';if(key===laKey)return;laBusy=true;
   try{if(!st)await laTO(P.end());else{if(!laAcc)laAcc=laAccent();const r=await laTO(P.sync({...st,accent:laAcc}));if(r&&r.ok===false&&!laWarned){laWarned=true;toast(r.error?('Lock Screen timer: '+String(r.error).slice(0,80)):'Turn on Live Activities: iPhone Settings → DIALED → Live Activities')}}laKey=key}catch(e){if(!laWarned){laWarned=true;toast('Lock Screen timer error: '+String((e&&e.message)||e).slice(0,80))}laKey=key}finally{laBusy=false}};
 window.__laState=laState;
 const laTest=async()=>{const P=LAP();const row=(k,v,ok)=>`<div class="rpi" style="cursor:default">${k}<b style="color:${ok?'var(--ok)':'var(--err)'}">${esc(String(v))}</b></div>`;let h='';
@@ -3888,7 +3898,14 @@ const laTest=async()=>{const P=LAP();const row=(k,v,ok)=>`<div class="rpi" style
   laKey='test';openFin('Lock Screen timer',`<p class="note" style="margin:0 0 10px">Swipe home now: a test timer should show at the top of the screen and on the Lock Screen. Screenshot this if anything is red.</p><div class="rpl">${h}</div><button class="btn" id="latestend" style="width:100%;margin-top:14px">End test</button>`);
   $('latestend').onclick=()=>{try{P.end()}catch(_){}laKey='';closeFin()}};
 {const r=document.getElementById('stLaTest');if(r&&laNative())r.hidden=false}window.DialedLiveSync=()=>{try{laSync()}catch(_){}};function laNative(){try{return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())}catch(_){return false}}
-if(laNative()){setTimeout(()=>{try{const P=LAP();P&&P.end&&P.end().catch(()=>{})}catch(_){}},1500);setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
+const laAct=(a,t)=>{try{if(a==='pause'||a==='resume'){const T=window.DialedTracker;if(T&&T[a])T[a]()}else if(window.TX2&&TX2.liveAction)TX2.liveAction(a,+t||Date.now())}catch(_){}laKey='';setTimeout(()=>{try{laSync()}catch(_){}},250)};
+const laDrain=async()=>{try{const P=LAP();const r=P&&P.pending&&await laTO(P.pending());((r&&r.items)||[]).sort((x,y)=>(+x.t||0)-(+y.t||0)).forEach(x=>laAct(x.a,x.t))}catch(_){}};
+if(laNative()){try{const P=LAP();P&&P.addListener&&P.addListener('action',d=>laAct(d&&d.a,d&&d.t))}catch(_){}
+  try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;AP&&AP.addListener&&AP.addListener('appUrlOpen',e=>{const u=String((e&&e.url)||'');if(!/^dialed:\/\/live/i.test(u))return;try{show('train')}catch(_){}
+    if(/\/run/i.test(u)){try{const tm=document.querySelector('#train [data-tm=run]');if(tm)tm.click();window.DialedTracker&&DialedTracker.open&&DialedTracker.open()}catch(_){}}
+    else{try{const tm=document.querySelector('#train [data-tm=lift]');if(tm)tm.click();const fx=window.TX2&&TX2._fx&&TX2._fx();if(fx)TX2.focus(fx.d)}catch(_){}}})}catch(_){}
+  setTimeout(laDrain,2500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)laDrain()})}
+if(laNative()){setTimeout(()=>{try{let live=null;try{live=laState()}catch(_){}const P=LAP();if(!live&&P&&P.end)P.end().catch(()=>{})}catch(_){}},1500);setInterval(laSync,1000);document.addEventListener('visibilitychange',()=>{laAcc='';laSync()})}
 
 /* today's workout: works out which session is scheduled today from the plan's weekly schedule */
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];

@@ -363,10 +363,10 @@ const tick=()=>{if(!fx)return stopTick();const el=fEl&&!fx.min?fEl:null;
   if(el){const c=$('.txf-clock',el);if(c)c.textContent=clock(elapsed())}
   if(fx.ph==='rest'){const left=restLeft();if(el){const b=$('.txf-rt b',el),r=$('.txf-rr',el);if(b)b.textContent=clock(Math.ceil(left));if(r)r.style.setProperty('--off',(1-left/Math.max(1,fx.rTot)).toFixed(4))}
     if(pill)updPill();if(!fx.paused&&left<=0){sound('up');haptic('warn');goNext()}}
-  else if(fx.timing){const left=Math.max(0,(fx.timing.end-Date.now())/1000);if(el){const b=$('.txf-big b',el);if(b)b.textContent=clock(Math.ceil(left))}if(left<=0){fx.timing=null;sound('up');haptic('ok');doSet()}}
+  else if(fx.timing){const left=Math.max(0,(fx.timing.end-Date.now())/1000);if(el){const b=$('.txf-big b',el);if(b)b.textContent=clock(Math.ceil(left))}if(left<=0){fx.timing=null;sound('up');haptic('ok');doSet(Date.now())}}
   else if(pill)updPill()};
 const goNext=()=>{if(!fx)return;const nx=firstOpen(fx.d,fx.skip);if(!nx){return finishFx()}fx.i=nx[0];fx.k=nx[1];fx.ph='work';fx.paused=false;fx.timing=null;saveFx();draw();try{T().laSync()}catch(_){}};
-const finishFx=()=>{if(!fx)return;const name=fx.d;fx.ph='end';saveFx();shut();fx=null;store.del('tx_fx');complete(name)};
+const finishFx=()=>{if(!fx)return;const name=fx.d;try{const S0=sessionOf(name,today()),wst=+store.get('wst_'+today()+name,0)||fx.t0,dur=Date.now()-wst,sum=`${fmtDur(dur)} · ${S0.sets} set${S0.sets===1?'':'s'}${S0.vol?` · ${fmtK(S0.vol)} lb`:''}`;window.__liveDone={mode:'workout',title:short(name),summary:sum,detail:sum,clockText:clock(dur/1000),setsDone:S0.sets,setsTotal:S0.tot,at:Date.now()}}catch(_){}fx.ph='end';saveFx();shut();fx=null;store.del('tx_fx');complete(name)};
 const repsDefault=(e,i,k)=>{const key=i+'-'+k;if(fx.reps[key]!=null)return fx.reps[key];const L=pastOf(e[0]);const s=L[0]&&L[0].sets.find(x=>x.k===k&&x.r!=null);if(s)return +s.r;const r=range(e[2]);return r.lo!=null?r.lo:10};
 const draw=()=>{if(!fEl||!fx)return;const t=T(),L=W()[fx.d]||[],e=L[fx.i];if(!e){goNext();return}const n=+e[1]||1,d=t.done(fx.d);
   const bar=`<div class="txf-bar" aria-hidden="true">${L.map((x,j)=>{const tt=+x[1]||1;let c=0;for(let q=0;q<tt;q++)if(d[j+'-'+q])c++;return`<i class="${j===fx.i?'cur':''}${fx.skip.includes(j)?' sk':''}"><s style="--p:${(c/tt*100).toFixed(0)}%"></s></i>`}).join('')}</div>`;
@@ -392,15 +392,15 @@ const draw=()=>{if(!fEl||!fx)return;const t=T(),L=W()[fx.d]||[],e=L[fx.i];if(!e)
    <div class="txf-foot"><button class="txf-cta" data-f="${timed&&tsec&&!fx.timing?'timer':'set'}">${timed&&tsec&&!fx.timing?'Start timer':fx.timing?'Done early':'Complete set'}</button>
     <div class="txf-row"><button data-f="undo" ${fx.undo.length?'':'disabled'}>${I.undo}Undo</button><button data-f="swap">${I.swap}Swap</button><button data-f="skip">${I.skip}Skip</button></div></div>`};
 function fInput(e){const inp=e.target;if(!fx)return;if(inp.classList.contains('txf-reps'))fx.reps[fx.i+'-'+fx.k]=Math.max(0,parseInt(inp.value)||0);if(inp.classList.contains('txf-wt')){const ex=W()[fx.d][fx.i];T().setWeight(ex[0],inp.value)}saveFx()}
-const doSet=()=>{if(!fx||fx.busy)return;const t=T(),L=W()[fx.d],e=L[fx.i];fx.busy=1;setTimeout(()=>{if(fx)fx.busy=0},450);const ri=fEl&&$('.txf-reps',fEl),wi=fEl&&$('.txf-wt',fEl);const reps=ri?Math.max(0,parseInt(ri.value)||0):null,w=wi?wi.value:t.lw()[e[0]];
+const doSet=(at)=>{if(!fx||fx.busy)return;const t=T(),L=W()[fx.d],e=L[fx.i];if(!e)return;fx.busy=1;setTimeout(()=>{if(fx)fx.busy=0},450);const vis=fEl&&!fx.min&&fEl.classList.contains('on');const ri=vis&&$('.txf-reps',fEl),wi=vis&&$('.txf-wt',fEl);const r0=rec(e);const reps=ri?Math.max(0,parseInt(ri.value)||0):(t.isTimed(e)?null:repsDefault(e,fx.i,fx.k));let w=wi?wi.value:t.lw()[e[0]];if((w==null||w==='')&&r0&&r0.w&&!t.isTimed(e))w=r0.w;
   if(wi)t.setWeight(e[0],w);const res=t.markSet(fx.d,fx.i,fx.k,true,{r:reps,w:w!==''&&w!=null?+w:null});fx.undo.push([fx.i,fx.k]);haptic('heavy');sound('up');
   if(fEl){const c=$('.txf-cta',fEl);if(c){c.classList.add('ok');c.innerHTML=I.check+'<span>Set logged</span>'}}
   if(res&&res.allDone){setTimeout(finishFx,520);return}const nx=firstOpen(fx.d,fx.skip);if(!nx){setTimeout(finishFx,520);return}
-  fx.ph='rest';fx.rTot=restFor(e);fx.rEnd=Date.now()+fx.rTot*1000;fx.paused=false;saveFx();setTimeout(()=>{draw();try{T().laSync()}catch(_){}},RM()?0:420)};
+  fx.ph='rest';fx.rTot=restFor(e);fx.rEnd=(+at||Date.now())+fx.rTot*1000;fx.paused=false;saveFx();setTimeout(()=>{draw();try{T().laSync()}catch(_){}},RM()?0:420)};
 function fClick(ev){const b=ev.target.closest('button');if(!b||!fx)return;const f=b.dataset.f,t=T(),L=W()[fx.d],e=L[fx.i];
   if(f==='min')return minimize();
   if(f==='end')return endAsk();
-  if(f==='set')return doSet();
+  if(f==='set')return doSet(Date.now());
   if(f==='timer'){const ts=t.secsOf(e[2]);fx.timing={end:Date.now()+ts*1000,tot:ts};saveFx();draw();haptic('med');return}
   if(f==='rp-'||f==='rp+'){const inp=$('.txf-reps',fEl);inp.value=Math.max(0,(parseInt(inp.value)||0)+(f==='rp+'?1:-1));fInput({target:inp});haptic('sel');return}
   if(f==='w-'||f==='w+'){const inp=$('.txf-wt',fEl),step=(t.prInc(e[0])>=10?5:2.5)*(f==='w+'?1:-1);inp.value=Math.max(0,Math.round(((parseFloat(inp.value)||0)+step)*10)/10);fInput({target:inp});haptic('sel');return}
@@ -424,10 +424,24 @@ const hidePill=()=>{document.body.classList.remove('txpill-on');if(!pill)return;
 const updPill=()=>{if(!pill||!fx)return;const L=W()[fx.d]||[],e=L[fx.i]||[''];const pg=progOf(fx.d);const rest=fx.ph==='rest';const left=rest?restLeft():0;
   const html=`<span class="txp-r" style="--p:${rest?(1-left/Math.max(1,fx.rTot)).toFixed(3):(pg.tot?pg.c/pg.tot:0).toFixed(3)}"><i></i></span><span class="txp-t"><b>${rest?(fx.paused?'Paused ':'Rest ')+clock(Math.ceil(left)):esc(e[0])}</b><small>${rest?'Up next in '+esc(short(fx.d)):`Set ${fx.k+1} of ${e[1]} · ${pg.c}/${pg.tot} sets`}</small></span><span class="txp-go">${I.chev}</span>`;
   if(pill._h!==html){pill._h=html;pill.innerHTML=html}};
-/* Lock Screen / Dynamic Island (Live Activity) state */
-const liveState=()=>{if(!fx||fx.ph==='end'||fx.date!==today())return null;const L=W()[fx.d]||[],e=L[fx.i]||[''];const t0=Math.round(fx.t0/1000);
-  if(fx.ph==='rest'){const nx=firstOpen(fx.d,fx.skip);return{mode:'workout',title:short(fx.d),clockStart:t0,countdownEnd:fx.paused?null:fx.rEnd/1000,countdownLabel:fx.paused?'Paused':'Rest',detail:nx?`Next: ${L[nx[0]][0]} · set ${nx[1]+1} of ${L[nx[0]][1]}`:'Last set done',paused:!!fx.paused}}
-  return{mode:'workout',title:short(fx.d),clockStart:t0,countdownEnd:fx.timing?fx.timing.end/1000:null,countdownLabel:fx.timing?'Hold':`Set ${fx.k+1}/${+e[1]||1}`,detail:`${e[0]} · Set ${fx.k+1} of ${+e[1]||1}`}};
+/* Lock Screen / Dynamic Island (Live Activity) state. Clocks and countdowns are sent as timestamps,
+   so the system keeps them live; the app only sends a new state when something actually changes. */
+const setInfo=(i,k)=>{const t=T(),e=(W()[fx.d]||[])[i];if(!e)return{};const lw=t.lw(),r=rec(e),w=lw[e[0]]??(r&&r.w?r.w:''),timed=t.isTimed(e);
+  return{exercise:e[0],setText:`Set ${k+1} of ${+e[1]||1}`,target:timed?String(e[2]):`${e[2]} reps${w!==''&&w!=null&&+w>0?` · ${fmt(+w)} lb`:''}`}};
+const nextAfter=()=>{const L=W()[fx.d]||[],d=T().done(fx.d);for(let i=fx.i;i<L.length;i++){if(i!==fx.i&&fx.skip.includes(i))continue;for(let k=0;k<(+L[i][1]||0);k++){if(i===fx.i&&k<=fx.k)continue;if(!d[i+'-'+k])return[i,k]}}for(let i=0;i<fx.i;i++){if(fx.skip.includes(i))continue;for(let k=0;k<(+L[i][1]||0);k++)if(!d[i+'-'+k])return[i,k]}return null};
+const liveState=()=>{if(!fx||fx.ph==='end'||fx.date!==today())return null;const L=W()[fx.d]||[],e=L[fx.i]||[''],pg=progOf(fx.d),t0=Math.round(fx.t0/1000);
+  const base={mode:'workout',title:short(fx.d),clockStart:t0,clockText:'',setsDone:pg.c,setsTotal:pg.tot};
+  if(fx.ph==='rest'){const nx=firstOpen(fx.d,fx.skip),si=nx?setInfo(nx[0],nx[1]):{};
+    if(fx.paused)return{...base,...si,phase:'rest',paused:true,clockStart:null,clockText:clock(restLeft()),countdownEnd:null,countdownLabel:'Paused',detail:nx?`Rest paused · next ${si.exercise}`:'Rest paused'};
+    return{...base,...si,phase:'rest',countdownStart:fx.rEnd/1000-fx.rTot,countdownEnd:fx.rEnd/1000,restSecs:fx.rTot,countdownLabel:'Rest',detail:nx?`Next: ${si.exercise} · ${si.setText}`:'Last set done'}}
+  const cur=setInfo(fx.i,fx.k);
+  if(fx.timing)return{...base,...cur,phase:'hold',countdownStart:fx.timing.end/1000-fx.timing.tot,countdownEnd:fx.timing.end/1000,restSecs:fx.timing.tot,countdownLabel:'Hold',detail:`${e[0]} · ${cur.setText}`};
+  const na=nextAfter(),nx=na?setInfo(na[0],na[1]):null;
+  return{...base,...cur,phase:'work',countdownEnd:null,countdownLabel:cur.setText,detail:`${e[0]} · ${cur.setText}`,restSecs:restFor(e),lastSet:!na,nextExercise:nx?nx.exercise:null,nextSetText:nx?nx.setText:null,nextTarget:nx?nx.target:null}};
+const liveAction=(a,at)=>{if(!fx||fx.date!==today())return;at=+at||Date.now();
+  if(a==='complete'&&fx.ph==='work'&&!fx.timing){const e=(W()[fx.d]||[])[fx.i];if(e&&T().isTimed(e)&&T().secsOf(e[2]))return;doSet(at)}
+  else if(a==='add'&&fx.ph==='rest'){if(fx.paused)fx.pLeft+=15;else fx.rEnd+=15000;fx.rTot+=15;saveFx();if(fEl&&!fx.min)draw();else updPill()}
+  else if(a==='skip'&&fx.ph==='rest'){goNext()}};
 
 /* ---------------------------------------------------------------- workout complete */
 const sessionOf=(name,date)=>{const L=W()[name]||[],d=store.get('w_'+date+name,{})||{},lg=store.get('wl_'+date+name,{})||{},lw=T().lw();let sets=0,reps=0,vol=0,est=false,exDone=0;
@@ -496,6 +510,6 @@ const boot=()=>{if(!T()||!document.getElementById('trlift')){setTimeout(boot,300
   const ex=document.getElementById('exlist');if(ex){let tm=0;new MutationObserver(()=>{clearTimeout(tm);tm=setTimeout(()=>{if(!sheetEl&&document.documentElement.classList.contains('tx2tab'))render()},60)}).observe(ex,{childList:true})}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(fx&&fx.date!==today()){fx=null;store.del('tx_fx');hidePill()}tick()}})};
 document.addEventListener('click',e=>{const p=e.target.closest('header .flpill');if(!p||!document.documentElement.classList.contains('tx2tab')||!document.querySelector('#train [data-tm=lift][aria-selected=true]'))return;e.preventDefault();e.stopImmediatePropagation();mgrSheet()},true);
-window.TX2={focus,liveState,complete,refresh:()=>render(),_fx:()=>fx};
+window.TX2={focus,liveState,liveAction,complete,refresh:()=>render(),_fx:()=>fx};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

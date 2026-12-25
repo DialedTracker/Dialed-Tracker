@@ -6,7 +6,7 @@ project = Xcodeproj::Project.open(proj_path)
 target  = project.targets.find { |t| t.name == 'App' } or abort('App target not found')
 group   = project.main_group['App']
 if group.respond_to?(:files)
-  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedScanPlugin.swift DialedActivityAttributes.swift].each do |f|
+  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedScanPlugin.swift DialedActivityAttributes.swift DialedActivityIntents.swift].each do |f|
     next if group.files.any? { |r| r.path == f }
     ref = group.new_reference(f)
     target.source_build_phase.add_file_reference(ref)
@@ -42,7 +42,12 @@ unless project.targets.any? { |t| t.name == EXT_NAME }
   attrs_ref ||= ext_group.new_reference('../App/DialedActivityAttributes.swift')
   ext.source_build_phase.add_file_reference(attrs_ref)
 
-  %w[WidgetKit SwiftUI ActivityKit].each { |fw| ext.add_system_framework(fw) }
+  # Lock Screen / Dynamic Island buttons (App Intents) are compiled into both too; iOS runs them in the app.
+  intents_ref = group.respond_to?(:files) ? group.files.find { |r| r.path == 'DialedActivityIntents.swift' } : nil
+  intents_ref ||= ext_group.new_reference('../App/DialedActivityIntents.swift')
+  ext.source_build_phase.add_file_reference(intents_ref)
+
+  %w[WidgetKit SwiftUI ActivityKit AppIntents].each { |fw| ext.add_system_framework(fw) }
 
   app_build = target.build_configurations.first.build_settings
   ext.build_configurations.each do |c|

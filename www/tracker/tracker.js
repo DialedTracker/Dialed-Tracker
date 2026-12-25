@@ -1125,6 +1125,7 @@ async function finishActivity() {
   await stopTracking(); clearInterval(saveIv); persist();
   haptic('success');
   if (A.indoor && !(A.dist > 0)) { const m = await indoorDistance(); if (m > 0) { A.dist = m; persist(); } }
+  try { const mv = movingMs(); window.__liveDone = { mode: A.type, title: nameFor(A.type, A.startedAt, A.indoor), distance: fmtD(A.dist), unit: UL(), clockText: fmtT(mv), summary: `${fmtD(A.dist)} ${UL()} · ${fmtT(mv)} · ${rateStr(A.type, mv, A.dist)} ${rateUnit(A.type)}`, at: Date.now() }; } catch (_) {}
   await autoSave(buildRecord(A));
 }
 /* indoor runs have no GPS, so the distance comes from the treadmill: the app never guesses it */
@@ -1650,7 +1651,9 @@ function liveState() {
     mode: A.type, title: nameFor(A.type, A.startedAt),
     detail: A.dist > 20 ? `${rateStr(A.type, mv, A.dist)} ${rateUnit(A.type)} avg ${rateLbl(A.type)}` : '',
     clockStart: on ? Math.round((A.segStart - A.movingMs) / 1000) : null, clockText: on ? '' : fmtT(mv),
-    distance: fmtD(A.dist), unit: UL(), paused: !on
+    distance: fmtD(A.dist), unit: UL(), paused: !on,
+    pace: A.dist > 20 ? rateStr(A.type, mv, A.dist) : (TYPES[A.type].pace ? '–:––' : '0.0'), paceUnit: rateUnit(A.type), paceLabel: TYPES[A.type].pace ? 'Avg pace' : 'Avg speed',
+    countdownLabel: A.state === 'auto' ? 'Auto-paused' : ''
   };
 }
 /* heart rate from a connected sensor or watch: call DialedTracker.heartRate(bpm) while recording */
@@ -1687,7 +1690,10 @@ function watchSend() {
   const W = WATCH(); if (!W || !A || !A.watchOn || A.state === 'done' || nowMs() - watchAt < 2000) return; watchAt = nowMs();
   try { W.update({ dist: fmtD(A.dist), unit: UL(), time: fmtT(movingMs()), pace: rateFromMps(A.type, curMps()), paceLbl: TYPES[A.type].pace ? 'Pace' : 'Speed', state: A.state, type: A.type }); } catch (_) {}
 }
-window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, heartRate, _debug: { get A() { return A; }, onFix, hav } };
+/* Lock Screen / Dynamic Island buttons */
+const livePause = () => { if (A && A.state === 'rec') pauseActivity(true); };
+const liveResume = () => { if (A && (A.state === 'pause' || A.state === 'auto')) resumeActivity(); };
+window.DialedTracker = { renderCard, open: openRecorder, history: openHistory, liveState, heartRate, pause: livePause, resume: liveResume, _debug: { get A() { return A; }, onFix, hav } };
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 setTimeout(xpSync, 1500);
 })();

@@ -47,6 +47,12 @@ if (platform === 'ios') {
     if (plist.includes(`<key>${key}</key>`)) continue;
     plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>${key}</key>\n\t${val.trim()}\n</dict>\n</plist>\n`);
   }
+  // 3a. dialed:// links: tapping the Live Activity opens the active workout or run
+  if (!plist.includes('<string>dialed</string>')) {
+    const urlType = `<dict>\n\t\t\t<key>CFBundleURLName</key>\n\t\t\t<string>com.dialedtracker.app.live</string>\n\t\t\t<key>CFBundleURLSchemes</key>\n\t\t\t<array><string>dialed</string></array>\n\t\t</dict>`;
+    if (plist.includes('<key>CFBundleURLTypes</key>')) plist = plist.replace(/<key>CFBundleURLTypes<\/key>\s*<array>/, m => `${m}\n\t\t${urlType}`);
+    else plist = plist.replace(/<\/dict>\s*<\/plist>\s*$/, `\t<key>CFBundleURLTypes</key>\n\t<array>\n\t\t${urlType}\n\t</array>\n</dict>\n</plist>\n`);
+  }
   // 3b. Meta ads measurement: only when the Meta app ID and client token are set in Codemagic.
   //     Without them nothing Meta-related goes into the app (no SDK, no tracking prompt).
   {
@@ -81,7 +87,7 @@ if (platform === 'ios') {
   write(plistPath, plist);
 
   // 4. Apple Health plugin + entitlement
-  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedMetaPlugin.swift', 'DialedScanPlugin.swift', 'DialedActivityAttributes.swift', 'MainViewController.swift', 'App.entitlements'])
+  for (const f of ['DialedHealthPlugin.swift', 'DialedLivePlugin.swift', 'DialedWatchPlugin.swift', 'DialedMetaPlugin.swift', 'DialedScanPlugin.swift', 'DialedActivityAttributes.swift', 'DialedActivityIntents.swift', 'MainViewController.swift', 'App.entitlements'])
     fs.copyFileSync(path.join(root, 'native/ios', f), path.join(root, 'ios/App/App', f));
   // Live Activity widget extension (target is added by ios-project.rb)
   fs.mkdirSync(path.join(root, 'ios/App/DialedLive'), { recursive: true });
