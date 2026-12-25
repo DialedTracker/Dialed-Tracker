@@ -348,7 +348,7 @@ const restFor=e=>{const p=pref('rest',0);return p||T().restSecs(e)};
 let fx=store.get('tx_fx',null),fEl=null,pill=null,iv=0;
 const saveFx=()=>store.set('tx_fx',fx);
 const firstOpen=(name,skip)=>{const L=W()[name]||[],d=T().done(name);for(let i=0;i<L.length;i++){if(skip&&skip.includes(i))continue;for(let k=0;k<(+L[i][1]||0);k++)if(!d[i+'-'+k])return[i,k]}return null};
-const focus=name=>{const t=T();if(!t||!W()[name])return;if(!t.isPro()&&name!==t.free()){toast('Unlock your full plan to train this workout');return}
+const focus=name=>{const t=T();if(!t||!W()[name])return;if(!t.isPro()&&name!==t.free()){toast('Unlock your full plan to train this workout');return}try{t.claimFree&&t.claimFree(name)}catch(_){}
   closeSheet(true);if(fx&&(fx.date!==today()||fx.d!==name||fx.ph==='end'))fx=null;
   if(!fx){const nx=firstOpen(name,[]);if(!nx){complete(name,{review:true});return}fx={d:name,date:today(),t0:+store.get('wst_'+today()+name,0)||Date.now(),i:nx[0],k:nx[1],ph:'work',skip:[],undo:[],reps:{},min:false};sound('up');haptic('med')}
   fx.min=false;saveFx();open()};

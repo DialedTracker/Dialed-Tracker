@@ -3597,7 +3597,7 @@ if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(3
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
 for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.PI*2*i/n+Math.random()*.5,dist=36+Math.random()*(n>20?220:34);d.className='burst';d.style.left=(x-4)+'px';d.style.top=(y-4)+'px';d.style.background=colors[i%colors.length];d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
-let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.toggle('bad',/couldn|can.t|n.t |not |invalid|incomplete|failed|error|try again|enter a|only |offline/i.test(String(t)));e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.toggle('bad',/couldn|can.t|n.t |not |invalid|incomplete|failed|error|try again|enter |only |offline|tick the|pick a|pick at|add your|needs a/i.test(String(t)));e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
 /* "Rate DIALED": Apple's own prompt, only after a win, at most every 4 months, never in the first 3 days */
 const askReview=()=>{if(!isNativeApp())return;const first=S.get('firstOpen',today);if((new Date(today)-new Date(first))/864e5<3)return;
 const last=S.get('reviewAt',0);if(Date.now()-last<120*864e5)return;
@@ -3749,12 +3749,15 @@ let W={
 'Upper B':[['Incline dumbbell press',4,'8–10',''],['Chin-ups',4,'6–8','Weighted if you can'],['Seated dumbbell shoulder press',3,'8–10',''],['Cable row',3,'10–12',''],['Curl + triceps pushdown superset',3,'12',''],['Plank',3,'45 s','Abs']],
 'Lower B':[['Deadlift',3,'4','Main strength lift'],['Leg press or front squat',3,'8–10',''],['Hip thrust',3,'10',''],['Leg extension',3,'12–15',''],['Ab wheel rollout',3,'8–12','Abs']]};
 let day=S.get('day','Upper A');const PLAN0=S.get('plan',null);if(PLAN0&&PLAN0.W)W=PLAN0.W;if(!W[day])day=Object.keys(W)[0];
+/* free version: the first workout you actually do is free (today's, whatever day you start), then it's locked in */
+const freeWO=()=>{const f=S.get('freeWO','');if(f&&W[f])return f;try{const t=(typeof todaysWO==='function')?todaysWO():null;if(t&&t.name&&!t.rest&&W[t.name])return t.name}catch(_){}return Object.keys(W)[0]};
+const claimFree=n=>{try{if(!isPro()&&!S.get('freeWO','')&&n&&n===freeWO())S.set('freeWO',n)}catch(_){}};
 const markDone=()=>{markDone0();try{const pb=document.querySelector('#exlist .wx-prog b'),bx=[...document.querySelectorAll('#exlist .ex .sets input')];if(pb){const c=bx.filter(x=>x.checked).length;pb.textContent=c;const ln=document.querySelector('#exlist .wx-line i');if(ln)ln.style.width=(bx.length?Math.round(c/bx.length*100):0)+'%';const st=document.querySelector('#exlist .wx-start span:last-child');if(st)st.textContent=c>=bx.length&&bx.length?'Workout done · go again':c?'Continue workout':'Start workout'}}catch(_){}try{renderTodayWO()}catch(_){}};
 const renderTrain=()=>{try{renderRunCard()}catch(_){}try{planBtns()}catch(_){}const tw0=(typeof todaysWO==='function')?todaysWO():{};if(tw0.name&&W[tw0.name])day=tw0.name;
 if(tw0.rest){$('splitname').textContent='Rest day';$('days').innerHTML='';$('exlist').innerHTML=`<h3>Rest &amp; recover</h3><p class="note" style="margin:8px 0 0">No workout today. Get your steps in with an easy 30–45 minute walk.${tw0.next?` Next up: <b>${esc(tw0.next)}</b> · ${tw0.nextDow}.`:''}</p>`;return}
 $('splitname').textContent="Today's workout";$('days').innerHTML=Object.keys(W).map(k=>`<button aria-pressed="${k===day}" data-k="${k}">${k}</button>`).join('');
 const done=S.get('w_'+today+day,{}),lw=S.get('lw',{});
-if(!isPro()&&day!==Object.keys(W)[0]){$('exlist').innerHTML=lockHTML(day);return}
+if(!isPro()&&day!==freeWO()){$('exlist').innerHTML=lockHTML(day);return}
 const wxSets=W[day].reduce((t,e)=>t+(+e[1]||0),0),wxDone=Object.keys(done).filter(k=>done[k]).length;
 $('exlist').innerHTML=`<div class="wx-head"><div class="wx-ht"><h3>${esc(day)}</h3><span class="wx-meta">${W[day].length} exercises · about ${Math.max(10,Math.round(wxSets*2.6/5)*5)} min</span></div><div class="wx-prog" aria-label="${wxDone} of ${wxSets} sets done"><b>${wxDone}</b><span>/${wxSets}</span></div></div><div class="wx-line" aria-hidden="true"><i style="width:${wxSets?Math.round(wxDone/wxSets*100):0}%"></i></div><button class="btn p gwgo playbtn wx-start" data-gw="${esc(day)}"><span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span><span>${wxDone?'Continue workout':'Start workout'}</span></button>`+W[day].map((e,i)=>`<div class="ex"><button class="thumb" data-demo="${i}" aria-label="How to do ${esc(e[0])}">${DEMO.svg(e[0],.55,'','34 -14 176 170')}<i></i></button><div><b>${e[0]}</b><div class="s">${e[1]} sets × ${e[2]}${(()=>{try{const ck=caliOf(e[0]);if(!ck)return'';const st=caliStep(ck);return` · <span class="clv">Level ${st.i+1}/${st.of}</span>`}catch(_){return''}})()}${(S.get('prs',{})[e[0]]||{}).w?` · <span class="prb">PR ${S.get('prs',{})[e[0]].w} lb</span>`:''}</div></div><input type="number" inputmode="decimal" aria-label="${e[0]} weight in lb" placeholder="${(()=>{try{return caliOf(e[0])?'+lb':'lb'}catch(_){return'lb'}})()}" data-w="${e[0]}" value="${lw[e[0]]??''}"><div class="sets">${Array.from({length:e[1]},(_,s)=>`<input type="checkbox" aria-label="${e[0]} set ${s+1}" data-n="${s+1}" data-k="${i}-${s}" ${done[i+'-'+s]?'checked':''}>`).join('')}</div>${sugHTML(e)}</div>`).join('')+coolHTML(day);markDone();try{renderCali()}catch(_){}};
 
@@ -3781,10 +3784,10 @@ return{w:last.w,t:`Match ${last.w} lb`,s:`Last ${last.w} lb · ${last.c}/${last.
 const sugHTML=e=>{if(isTimed(e))return'';try{if(caliOf(e[0]))return''}catch(_){}if(((S.get('plan',{})||{}).eq)==='cali'&&!suggest(e[0]))return'';if(/leg raise|plank|push-up|pushup|pull-up|chin-up|crunch|dead bug|bird dog|walk|jump|hop|bound|sprint|carry|hollow|burpee|mountain climber|interval/i.test(e[0])&&!suggest(e[0]))return'';const g=suggest(e[0]),cur=parseFloat(S.get('lw',{})[e[0]]);
 if(!g)return`<div class="sug ft"><div class="sv"><strong>First time</strong><small>Pick a weight you could lift for 2 more reps than the plan asks. DIALED sets the next target from there.</small></div></div>`;
 return`<div class="sug${g.up?' up':g.down?' down':''}"><div class="sv"><strong>${g.up&&g.w?'↑ ':''}${esc(g.t)}</strong><small>${esc(g.s)}</small></div>${g.w&&cur!==g.w?`<button data-use="${esc(e[0])}" data-v="${g.w}">Use</button>`:''}</div>`};
-const lockHTML=nm=>`<div class="lockc"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3 style="margin:0 0 4px">${esc(nm)}</h3><p class="note" style="margin:0 0 14px">Your full plan is part of DIALED membership. Your first workout stays free.</p><button class="btn p" data-unlock="1" style="width:100%">Unlock your full plan</button></div>`;
+const lockHTML=nm=>`<div class="lockc"><div class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div><h3 style="margin:0 0 4px">${esc(nm)}</h3><p class="note" style="margin:0 0 14px">${(()=>{try{return 'Your free workout is '+esc(freeWO())+'. The full plan unlocks every session.'}catch(_){return 'The full plan unlocks every session.'}})()}</p><button class="btn p" data-unlock="1" style="width:100%">Unlock your full plan</button></div>`;
 const checkTrial=()=>{const L=freeLeft(),tb=$('trialbar');if(tb){if(L===null||L===0)tb.hidden=true;else{tb.hidden=false;tb.innerHTML=`<span>Free plan: ${L} ${L===1?'day':'days'} left</span><button data-unlock="1">Upgrade</button>`}}
 if(L===0&&$('onb').hidden){openPay(()=>{$('onb').hidden=true;refreshPro();if(isPro())party('Welcome back','Your full plan is unlocked.')})}};
-const refreshPro=()=>{try{planBtns()}catch(_){}try{checkTrial()}catch(_){}document.body.classList.toggle('free',!isPro());try{$('cmplock').innerHTML=lockHTML('Compete with friends').replace('Your full plan is part of DIALED membership. Your first workout stays free.','Leaderboards, PR challenges, cheers and photo posts are part of the full plan.')}catch(_){}try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}try{renderPrep()}catch(_){}try{renderFuel()}catch(_){}};
+const refreshPro=()=>{try{planBtns()}catch(_){}try{checkTrial()}catch(_){}document.body.classList.toggle('free',!isPro());try{$('cmplock').innerHTML=lockHTML('Compete with friends').replace(/<p class="note"([^>]*)>[\s\S]*?<\/p>/,'<p class="note"$1>Leaderboards, PR challenges, cheers and photo posts are part of the full plan.</p>')}catch(_){}try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}try{renderPrep()}catch(_){}try{renderFuel()}catch(_){}};
 document.addEventListener('click',e=>{if(e.target.closest('[data-unlock]')){openPay(()=>{$('onb').hidden=true;refreshPro();if(isPro())party('Full plan unlocked','Every workout, meal prep and weekly check-ins are on.')});return}
 const u=e.target.closest('[data-use]');if(u){const lw=S.get('lw',{});lw[u.dataset.use]=u.dataset.v;S.set('lw',lw);const inp=[...document.querySelectorAll('#exlist [data-w]')].find(x=>x.dataset.w===u.dataset.use);if(inp)inp.value=u.dataset.v;play('up');buzz(10);u.remove();toast(u.dataset.v+' lb set')}});
 
@@ -3966,7 +3969,7 @@ if(hit)return{name:hit.name};const order=['Mon','Tue','Wed','Thu','Fri','Sat','S
 for(let k=1;k<=7;k++){const dn=order[(i+k)%7],n=s.find(x=>x.dow===dn);if(n)return{rest:true,next:n.name,nextDow:k===1?'Tomorrow':dn}}return{rest:true}};
 const renderTodayWO=()=>{const el=$('todaywo');if(!el)return;const t=todaysWO(),dow=new Date(today+'T12:00').toLocaleDateString(undefined,{weekday:'long'});
 if(t.rest){el.innerHTML=`<div class="tw-k">${dow}</div><h2 class="tw-h">Rest day</h2><div class="tw-meta"><span>Easy 30-min walk</span>${t.next?`<span>Next: ${esc(t.next)} · ${t.nextDow}</span>`:''}</div>`;return}
-if(!isPro()&&t.name!==Object.keys(W)[0]){el.innerHTML=`<div class="tw-k">${dow}</div>`+lockHTML(t.name);return}
+if(!isPro()&&t.name!==freeWO()){el.innerHTML=`<div class="tw-k">${dow}</div>`+lockHTML(t.name);return}
 const ex=W[t.name]||[],done=S.get('w_'+today+t.name,{});let tot=0,dn=0;
 const rows=ex.map((e,i)=>{const n=+e[1]||0;let c=0;for(let s=0;s<n;s++)if(done[i+'-'+s])c++;tot+=n;dn+=c;const ok=n&&c>=n;
 return`<li class="${ok?'ok':''}"><span class="tw-d">${ok?'✓':c?c+'/'+n:''}</span><span class="tw-n">${esc(e[0])}</span><span class="tw-s">${e[1]} × ${esc(e[2])}</span></li>`}).join('');
@@ -3981,7 +3984,7 @@ else mid=meta;
 el.innerHTML=`<div class="tw-k">${dow}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn?`<div class="tw-p"><b>${pct}%</b><span>${dn}/${tot} sets</span></div>`:''}</div>${mid}
 <button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':dn?'Continue workout':'Start workout'}</span></button>`;
 if(fin)autoDaily(3,true,true)};
-$('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===Object.keys(W)[0]))try{openGuided(day)}catch(_){}});
+$('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===freeWO()))try{claimFree(day);openGuided(day)}catch(_){}});
 $('editplan').addEventListener('click',()=>isCustom()?openEditor(false):openDays());
 $('days').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){day=k;S.set('day',k);renderTrain()}});
 $('exlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.w!==undefined){const lw=S.get('lw',{});lw[t.dataset.w]=t.value;S.set('lw',lw);const H=WH();if((H[t.dataset.w]||[]).some(x=>x.d===today)){H[t.dataset.w].forEach(x=>{if(x.d===today)x.w=parseFloat(t.value)||0});S.set('wh',H)}}else if(t.dataset.k){const d=S.get('w_'+today+day,{});d[t.dataset.k]=t.checked;S.set('w_'+today+day,d);if(t.checked&&!S.get('wst_'+today+day,0))S.set('wst_'+today+day,Date.now());{const [ii]=t.dataset.k.split('-').map(Number),ex=W[day][ii],row0=t.closest('.ex'),cnt=row0.querySelectorAll('.sets input:checked').length;recWH(ex[0],S.get('lw',{})[ex[0]],cnt,+ex[1]);if(t.checked){const rem=+ex[1]-cnt;let nxt=rem>0?`Next: set ${cnt+1} of ${ex[1]} · ${ex[0]}`:'';if(!nxt){const n2=W[day].slice(ii+1).find((x,k)=>true);nxt=n2?`Next: ${n2[0]}`:''}if(nxt)startRest(restSecs(ex),nxt)}}const row=t.closest('.ex'),was=row.classList.contains('done');markDone();if(t.checked&&!was&&row.classList.contains('done')){checkPR(row.querySelector('[data-w]').dataset.w);try{caliDone(row.querySelector('[data-w]').dataset.w)}catch(_){}const all=[...document.querySelectorAll('#exlist .ex')].every(r=>r.classList.contains('done'));if(all){autoDaily(3,true,true);if(!S.get('wen_'+today+day,0))S.set('wen_'+today+day,Date.now());{const st=S.get('wst_'+today+day,Date.now()-45*60000);hkWorkout({type:'strength',name:day,start:new Date(st).toISOString(),end:new Date().toISOString()})}if(!GW)setTimeout(()=>party('Workout complete',day+' is in the books. Daily goal ticked.'),300);askReview()}}}});
@@ -5784,7 +5787,7 @@ const wfill=light?'#0B0C0F':'#FFFFFF';
 const WMVB='-10 12 336 76';
 const wmSvg=(w,h)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${WMVB}"${w?` width="${w}" height="${h}"`:''}><defs><mask id="wmk" maskUnits="userSpaceOnUse" x="-30" y="-10" width="380" height="120"><rect x="-30" y="-10" width="380" height="120" fill="#fff"/><g fill="#000">${BB}</g></mask></defs><g transform="${SK}"><path d="${DP}" fill="${wfill}" fill-rule="evenodd" mask="url(#wmk)"/><g fill="${wfill}">${BAR}</g><path d="${IALED}" fill="${wfill}" fill-rule="evenodd"/></g></svg>`;
 const el=document.createElement('div');el.className='di'+(light?' di-l':'');el.setAttribute('role','button');el.setAttribute('aria-label','Tap to enter DIALED');el.tabIndex=0;
-el.innerHTML=`<div class="di-bg"></div><div class="di-grp"><div class="di-stage"><div class="di-sh"></div></div>${opts.welcome?'<div class="di-wl">Welcome to</div>':''}<div class="di-wm">${wmSvg()}</div></div><canvas class="di-gl"></canvas><div class="di-tap">Tap to enter</div>`;
+el.innerHTML=`<div class="di-bg"></div><div class="di-grp"><div class="di-stage"><div class="di-sh"></div></div>${opts.welcome?'<div class="di-wl">Welcome to</div>':''}<div class="di-wm">${wmSvg()}</div></div><canvas class="di-gl"></canvas><div class="di-tap"></div>`;
 root.appendChild(el);
 const q=s=>el.querySelector(s),wl=q('.di-wl'),stage=q('.di-stage'),sh=q('.di-sh'),wm=q('.di-wm'),tap=q('.di-tap'),bg=q('.di-bg'),cv=q('.di-gl');
 const dpr=opts.dpr||Math.min(2,window.devicePixelRatio||1);let sc=1,slowN=0,lastNow=0;/* sc: logo render scale, lowered automatically if frames run long */
@@ -6009,6 +6012,8 @@ const frame=(t)=>{if(!ready)return;
 const go=(tt)=>{if(tapT!=null||!ready)return;const now=tt!=null?tt:(performance.now()-t0)/1000;tapT=now;if(!building){building=true;buildDust().catch(()=>{})}try{opts.onTap&&opts.onTap()}catch(_){}
  const H=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Haptics;if(H){try{H.impact({style:'MEDIUM'})}catch(_){}}else if(navigator.vibrate){try{navigator.vibrate(10)}catch(_){}}};
 el.addEventListener('click',()=>go());el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')go()});
+/* enters by itself once the logo has landed; a tap still skips ahead */
+{const autoGo=()=>{if(tapT!=null)return;if(!ready){setTimeout(autoGo,250);return}go()};setTimeout(autoGo,opts.welcome?3000:2200)}
 const fail=()=>{/* no WebGL2: flat logo, tap fades */cv.remove();stage.insertAdjacentHTML('afterbegin',`<svg viewBox="${VB.join(' ')}" style="position:absolute;inset:0;width:100%;height:100%"><defs><mask id="fbm" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><rect x="-30" y="-10" width="130" height="120" fill="#fff"/><g fill="#000">${BB}</g></mask></defs><g transform="${SK}"><path d="${DP}" fill="${wfill}" fill-rule="evenodd" mask="url(#fbm)"/><g fill="${wfill}">${BAR}</g></g></svg>`);
  el.addEventListener('click',()=>{el.style.transition='opacity .5s';el.style.opacity='0';try{opts.onTap&&opts.onTap()}catch(_){};setTimeout(()=>{el.remove();opts.onDone&&opts.onDone()},520)},{once:true})};
 init().then(()=>{if(manual){window.__diDraw=t=>frame(t);window.__diTap=t=>go(t);window.__diReady=()=>ready;window.__diDust=()=>P_ready;return}
@@ -6217,9 +6222,9 @@ const prev=(()=>{if(!pl||!pl.cw)return '';const t=calc(),e=goalETA(pl);const dn=
  <div><b>${t.c.toLocaleString()}</b><span>calories a day</span></div><div><b>${t.p} g</b><span>protein a day</span></div>${pl.days?`<div><b>${pl.days}</b><span>workouts a week</span></div>`:''}${dn?`<div><b class="pv-dn">${esc(dn)}</b><span>your diet</span></div>`:`<div><b>${stepGoal().toLocaleString()}</b><span>steps a day</span></div>`}</div></div>`})();
 $('obbody').innerHTML=`<div class="pv">
 <div class="pv-mark">${brandPair('iconL','icon')}</div>
-<h2 class="pv-h">Your best self starts here.</h2>
-<p class="pv-sub">${over?'Your 3 free days are up. Pick a plan to keep your progress going.':'Your personalized fitness plan is ready.'}</p>
-${prev}
+<h2 class="pv-h">${over?'Keep your progress going.':'Unlock your full plan.'}</h2>
+<p class="pv-sub">${over?'Your 3 free days are up. Pick a plan to keep going.':'Every workout, food scan, run and meal plan.'}</p>
+${window.__pvFromPlan?'':prev}
 <ul class="pv-feat">${PV_FEAT.map(([k,a,b])=>`<li><span class="pv-ic" aria-hidden="true"><svg viewBox="0 0 24 24">${PV_IC[k]}</svg></span><span><b>${a}</b><small>${b}</small></span></li>`).join('')}</ul>
 <div class="pv-plans" role="radiogroup" aria-label="Choose a plan">${Object.entries(PLANS).filter(([k])=>k!=='free').map(([k,p])=>pvPlan(k,p)).join('')}</div>
 <div id="pvdyn">${pvDyn()}</div>
@@ -6529,7 +6534,7 @@ const opt=(k,v,t,s)=>`<button class="opt" data-k="${k}" data-v="${v}" aria-press
 let FEAT=Object.assign({w:true,f:true,m:true},S.get('feat',{}));
 const applyFeat=()=>{const b=document.body.classList;b.toggle('no-w',!FEAT.w);b.toggle('no-f',!FEAT.f);b.toggle('no-m',!FEAT.m);b.toggle('no-food',!FEAT.f&&!FEAT.m);
 const cur=(document.querySelector('nav button[aria-selected=true]')||{}).dataset;if(cur&&((cur.t==='train'&&!FEAT.w)||(cur.t==='meals'&&!FEAT.f&&!FEAT.m)))show('today')};
-const NEEDW=new Set();const NEEDA=new Set();const okStep=i=>!(NEEDA.has(i)&&!!S.get('acctEmail',''))&&!(typeof NEEDP!=='undefined'&&NEEDP.has(i)&&obSkipName)&&!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
+const NEEDW=new Set();const NEEDA=new Set();const okStep=i=>!(typeof STEPS!=='undefined'&&/What do you want help with\?/.test(String(STEPS[i]||'')))&&!(NEEDA.has(i)&&!!S.get('acctEmail',''))&&!(typeof NEEDP!=='undefined'&&NEEDP.has(i)&&obSkipName)&&!(typeof NEEDS!=='undefined'&&NEEDS.has(i)&&!FEAT.f)&&!(typeof NEEDF!=='undefined'&&NEEDF.has(i)&&!FEAT.f&&!FEAT.m)&&!(NEEDW.has(i)&&!FEAT.w)&&!(typeof NEEDB!=='undefined'&&NEEDB.has(i)&&ob.mode==='own');
 const stepFrom=(i,d)=>{i+=d;while(i>=0&&i<STEPS.length&&!okStep(i))i+=d;return i};
 const DISC=`<p><b>DIALED is not medical advice.</b> It gives general fitness and nutrition information and does not replace a doctor, registered dietitian or physical therapist.</p>
 <p><b>Talk to your doctor first</b> before starting any new exercise or diet program, especially if you have a health condition, injury or disability, are pregnant or postpartum, or take medication.</p>
@@ -6644,9 +6649,9 @@ const STEPS=[
 ()=>`<h2>Save your progress</h2>${acFields()}`,
 ()=>`<h2>Before you start</h2><div class="disc">${DISC}</div>${(needsDoc(ob)||/surgery|torn|tear|fracture|heart|pregnan|blood pressure/i.test(ob.injury||''))?'<div class="docwarn">Because of the condition you selected, get your doctor\'s OK before your first workout.</div>':''}<label class="agree"><input type="checkbox" id="agree" ${S.get('agree',null)?'checked':''}><span>I've read this and agree. I'll check with my doctor before starting.</span></label>`];
 const NEEDP=new Set(),NEEDB=new Set(),NEEDF=new Set(),NEEDS=new Set();STEPS.forEach((f,i)=>{const s=f.toString();if(/Save your progress/.test(s))NEEDA.add(i);if(/What should we call you/.test(s))NEEDP.add(i);if(/dietary needs/.test(s))NEEDF.add(i);if(/AI food scanner/.test(s))NEEDS.add(i);if(/physical limits/.test(s)){NEEDW.add(i);NEEDB.add(i)}if(/training for\?|lifted\?|Days per week|Where do you train|have a workout plan/.test(s))NEEDW.add(i);if(/training for\?|lifted\?|Days per week|Where do you train/.test(s))NEEDB.add(i)});
-const renderOb=()=>{$('obbar').style.width=((step+1)/(STEPS.length+1)*100)+'%';
-const tone=obTone(STEPS[step]),R=obRC();const tot=STEPS.length;
-$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${step} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDA.has(step)&&ob.acct&&ob.acct.sent)?'Confirm':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
+const renderOb=()=>{const vis=STEPS.map((_,i)=>i).filter(i=>i===0||okStep(i)),vi=Math.max(0,vis.indexOf(step));$('obbar').style.width=((vi+1)/(vis.length+1)*100)+'%';
+const tone=obTone(STEPS[step]),R=obRC();const tot=vis.length;
+$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${vi} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDA.has(step)&&ob.acct&&ob.acct.sent)?'Confirm':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
 let obSkipName=false;const openOb=()=>{step=0;obSkipName=!!S.get('lbName','');profPending=null;$('onb').hidden=false;renderOb()};if(/^(localhost|127\.0\.0\.1)/.test(location.host))window.__ob=i=>{openOb();step=i;renderOb()};window.__acIdx=()=>acStepIndex();window.__si=st=>{ob.si=st;$('onb').hidden=false;renderSignin()};window.__ac=a=>{ob.acct=a;renderOb()};
 $('obbody').addEventListener('click',e=>{const ms=e.target.closest('[data-ms]');if(ms){const k=ms.dataset.ms,v=ms.dataset.v,a=new Set(ob[k]||[]);a.has(v)?a.delete(v):a.add(v);ob[k]=[...a];ms.setAttribute('aria-pressed',a.has(v));play('up');buzz(10);if(k==='lim'&&(v==='heart'||v==='preg')&&a.has(v))toast('Check with your doctor first');return}});
 $('obbody').addEventListener('click',e=>{const nd=e.target.closest('[data-nodiet]'),dm=e.target.closest('[data-ms="diet"]');if(nd){ob.diet=[];$('obbody').querySelectorAll('[data-ms="diet"]').forEach(b=>b.setAttribute('aria-pressed','false'));nd.setAttribute('aria-pressed','true');play('up');buzz(10);return}if(dm){const n=$('obbody').querySelector('[data-nodiet]');if(n)n.setAttribute('aria-pressed',String(!(ob.diet||[]).length))}});
@@ -6745,10 +6750,10 @@ ${p.injNote?`<div class="pt-inj"><b>Built around your injuries</b><span>${esc(p.
 <div class="pv-card" aria-label="Your numbers"><div class="pv-card-h"><span>Your numbers</span><i>Ready</i></div><div class="pv-stats">
 <div><b>${t.c.toLocaleString()}</b><span>calories a day</span></div><div><b>${t.p} g</b><span>protein a day</span></div>
 <div><b>${p.days}</b><span>workouts a week</span></div><div><b>${stepGoal().toLocaleString()}</b><span>steps a day</span></div></div></div>
-${days.length?`<div class="pt-h">Your week</div><div class="pt-week">${days.map(([n,ex],i)=>`<div class="pt-day${i?' pt-lock':' pt-open'}"><div class="pt-row"><span class="pt-n"><b>${esc(n)}</b><small>${esc(dlabel(p,n,i))} · ${ex.length} exercises</small></span>${i?`<span class="pt-ic">${LK}</span>`:'<span class="pt-tag">Free today</span>'}</div>${i?'':`<ol>${ex.map(e=>`<li><span>${esc(e[0])}</span><em>${e[1]} × ${e[2]}</em></li>`).join('')}</ol>`}</div>`).join('')}</div>`:''}
+${days.length?`<div class="pt-h">Your week · sets × reps</div><div class="pt-week">${days.map(([n,ex],i)=>`<div class="pt-day${i?' pt-lock':' pt-open'}"><div class="pt-row"><span class="pt-n"><b>${esc(n)}</b><small>${esc(dlabel(p,n,i))} · ${ex.length} exercises</small></span>${i?`<span class="pt-ic">${LK}</span>`:'<span class="pt-tag">Free today</span>'}</div>${i?'':`<ol>${ex.map(e=>`<li><span>${esc(e[0])}</span><em>${e[1]} × ${e[2]}</em></li>`).join('')}</ol>`}</div>`).join('')}</div>`:''}
 <div class="pt-foot"><button class="pv-cta" id="unlock">Unlock my full plan</button></div></div>`;
 $('onb').scrollTop=0;play('win');buzz([20,40,20])};
-$('obbody').addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ptback')){try{play('tap')}catch(_){}renderOb();$('onb').scrollTop=0;return}if(e.target.id==='unlock'){const p=S.get('plan',null);const go=()=>openPay(getDialed);if(!metaP()){go();return}let done=false;const once=()=>{if(!done){done=true;go()}};metaAsk().then(once,once);setTimeout(once,20000)}});
+$('obbody').addEventListener('click',e=>{if(e.target.closest&&e.target.closest('#ptback')){try{play('tap')}catch(_){}renderOb();$('onb').scrollTop=0;return}if(e.target.id==='unlock'){window.__pvFromPlan=true;const p=S.get('plan',null);const go=()=>openPay(getDialed);if(!metaP()){go();return}let done=false;const once=()=>{if(!done){done=true;go()}};metaAsk().then(once,once);setTimeout(once,20000)}});
 
 
 /* intro music engine */
@@ -6903,7 +6908,7 @@ const openGuide=()=>{const it=(ic,b,s)=>`<div class="gd-it"><i class="gd-ic" ari
  const b=$('gdreplay');if(b)b.onclick=()=>{closeFin();setTimeout(()=>startTour(true),350)}};
 window.__startTour=startTour;
 /* the cinematic welcome: once, only after a paid plan is active; any failure goes straight to the app */
-const welcomeOnce=next=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&!S.get('welcomeV1',0)&&!!window.DialedWelcome}catch(_){}
+const welcomeOnce=(next,force)=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&(force||!S.get('welcomeV1',0))&&!!window.DialedWelcome}catch(_){}
  if(!ok){next();return false}S.set('welcomeV1',today);
  try{const p=S.get('plan',null)||{},t=calc();let fin=false;const go=()=>{if(fin)return;fin=true;try{next()}catch(_){}};
   DialedWelcome.play({name:S.get('name','')||p.name||'',goal:goalLabel(p)||'',kcal:t.c,protein:t.p,steps:stepGoal(),plan:p,haptics:vib,onDone:go});setTimeout(go,120000)}catch(_){next()}
@@ -6911,7 +6916,7 @@ const welcomeOnce=next=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&!S.get
 const getDialed=()=>{try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
  /* the intro mounts over the plans screen first, then setup closes underneath it, so there is no flash of the app */
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('onb').hidden=true}));
- if(welcomeOnce(()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}))return;DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}if(!S.get('tourDone',0))setTimeout(()=>{try{startTour(false)}catch(_){}},700)}})};
+ if(welcomeOnce(()=>{try{renderTodayWO()}catch(_){}/* no auto tour: screens explain themselves; the tour lives in Settings > Help */S.set('tourDone',1)},true))return;DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}/* no auto tour: screens explain themselves; the tour lives in Settings > Help */S.set('tourDone',1)}})};
 const showPlan=p=>{const G=GOALS[p.goal],t=calc();
 $('obbody').innerHTML=`<h2>Your plan is ready</h2>${p.injNote?`<div class="injnote"><b>Built around your injuries.</b> ${esc(p.injNote)}</div>`:''}<p class="lead">${(p.sport&&p.sport!=='gym')?(p.sportName||SPORTS[p.sport].t)+' · ':''}${goalLabel(p)} · ${p.days} days a week · ${({gym:'Full gym',db:'Dumbbells',bw:'Bodyweight',cali:'Calisthenics'})[p.eq]}</p>
 <div class="grid" style="margin-bottom:16px"><div class="stat r"><div class="v">${t.c.toLocaleString()}</div><div class="l">calories / day</div></div><div class="stat"><div class="v">${t.p} g</div><div class="l">protein / day</div></div><div class="stat lbs"><div class="v">${p.cw}<i>→</i>${p.gw}</div><div class="l">pounds</div></div></div>
@@ -7301,7 +7306,7 @@ setTM(S.get('trMode','lift'),true);
 window.DialedTrain=(()=>{
  const doneOf=d=>S.get('w_'+today+d,{});
  const logOf=(d,date)=>S.get('wl_'+(date||today)+d,{});
- const markSet=(d,i,k,on,o={})=>{const L=W[d];if(!L||!L[i])return null;const ex=L[i],n=+ex[1]||0,D0=doneOf(d),key=i+'-'+k,was=!!D0[key];D0[key]=!!on;S.set('w_'+today+d,D0);
+ const markSet=(d,i,k,on,o={})=>{const L=W[d];if(!L||!L[i])return null;if(on)claimFree(d);const ex=L[i],n=+ex[1]||0,D0=doneOf(d),key=i+'-'+k,was=!!D0[key];D0[key]=!!on;S.set('w_'+today+d,D0);
   if(on&&!S.get('wst_'+today+d,0))S.set('wst_'+today+d,Date.now());
   if(o.w!=null&&o.w!==''){const lw=S.get('lw',{});lw[ex[0]]=String(o.w);S.set('lw',lw)}
   const lg=logOf(d);if(on){lg[key]={n:ex[0],r:o.r!=null?+o.r:null,w:o.w!=null&&o.w!==''?+o.w:(parseFloat(S.get('lw',{})[ex[0]])||null),t:Date.now()}}else delete lg[key];S.set('wl_'+today+d,lg);
@@ -7318,7 +7323,7 @@ window.DialedTrain=(()=>{
  const remap=(d,map)=>{['w_','wl_'].forEach(pre=>{const o=S.get(pre+today+d,{}),n={};Object.entries(o).forEach(([k,v])=>{const[i,j]=k.split('-').map(Number);if(map[i]!=null&&map[i]>=0)n[map[i]+'-'+j]=v});S.set(pre+today+d,n)})};
  return{
   W:()=>W,today:()=>today,day:()=>day,setDay:d=>{if(W[d]){day=d;S.set('day',d)}},todays:()=>todaysWO(),schedule:()=>schedule(),
-  isPro:()=>isPro(),free:()=>Object.keys(W)[0],lockHTML:n=>lockHTML(n),
+  isPro:()=>isPro(),free:()=>freeWO(),claimFree:n=>claimFree(n),lockHTML:n=>lockHTML(n),
   isTimed:e=>isTimed(e),suggest:n=>suggest(n),restSecs:e=>restSecs(e),secsOf:r=>secsOf(r),prInc:n=>prInc(n),
   done:doneOf,log:logOf,markSet,setWeight,lw:()=>S.get('lw',{}),setPlanDay,remap,
   coolList:n=>{try{return S.get('coolOn',true)===false?null:coolList(n)}catch(_){return null}},coolDone:n=>S.get('cool_'+today+n,false),openCool:n=>openCool(n),
@@ -7487,7 +7492,7 @@ q.innerHTML='<button type="button" data-fq="scan">'+svg('cam')+'Snap a meal</but
 if(today&&wo){today.insertBefore(top,wo);wo.parentNode.insertBefore(q,wo.nextSibling)}
 q.addEventListener('click',function(e){var b=e.target.closest('[data-fq]');if(!b)return;var k=b.dataset.fq;
  if(k==='scan')go('meals',function(){var s=$q('#scanbtn');if(s)s.click()});
- if(k==='weight')go('log',function(){if(window.SX2&&SX2.weigh)return SX2.weigh();var w=$q('#lw');if(w){w.scrollIntoView({block:'center'});w.focus()}});
+ if(k==='weight'){if(window.SX2&&SX2.weigh){SX2.weigh();return}go('log',function(){var w=$q('#lw');if(w){w.scrollIntoView({block:'center'});w.focus()}})}
  if(k==='run')go('train',function(){var r=$q('[data-tm=run]');if(r)r.click()})});
 top.addEventListener('click',function(e){if(e.target.closest('[data-flgo]'))go('log',function(){var w=$q('#wcard');if(w&&!/\d/.test(($q('#wbig')||{}).textContent||'')){w.classList.add('flform');var i=$q('#lw');if(i)i.focus()}})});
 function refresh(){try{
@@ -7714,7 +7719,7 @@ var CK=SV('<path d="M5 12.5l4.5 4.5L19 7"/>'),PL=SV('<path d="M12 5v14M5 12h14"/
  CAM=SV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),SRCH=SV('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>'),PEN=SV('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),BAR=SV('<path d="M4 6v12M7 6v12M10 6v12M14 6v12M17 6v12M20 6v12"/>');
 var view='tracker',sub=null,pday=null,oday=null,openId=null,pick=null,hm=null,hday=null,logType=null;
 function todayIdx(){var d=new Date();return (d.getDay()+6)%7}
-function mode(){var m=rd('foodmode',null);if(m)return m;var f=F();if(f){var p=f.getMpS();if(p&&p.plan){wr('foodmode','dialed');return 'dialed'}}return null}
+function mode(){var m=rd('foodmode',null);if(m)return m;var f=F();if(f){var p=f.getMpS();if(p&&p.plan){wr('foodmode','dialed');return 'dialed'}}wr('foodmode','track');return 'track'}
 function setFeatM(on){var f=F();try{if(f&&f.FEAT){f.FEAT.m=on;wr('feat',f.FEAT)}}catch(_){}document.body.classList.toggle('no-m',!on);$a('[data-sf="m"]').forEach(function(x){x.checked=on});try{f&&f.renderTodayPlan&&f.renderTodayPlan()}catch(_){}}
 function setMode(m){var old=rd('foodmode',null);if(m==='track'&&old&&old!=='track')wr('foodmode_prev',old);wr('foodmode',m);view=m==='track'?'tracker':'plan';sub=null;setFeatM(m!=='track');apply();syncSet()}
 function hidePlans(){setMode('track');try{var f=F();f&&f.toast&&f.toast('Meal plans hidden. Add them back from the Food tab anytime.')}catch(_){}}

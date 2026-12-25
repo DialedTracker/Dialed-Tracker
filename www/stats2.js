@@ -363,7 +363,7 @@ const measAll=()=>(store.get('meas',[])||[]).filter(x=>x&&x.d&&x.k&&+x.v>0).sort
 const cutting=()=>{const X=data(),L=X.L,g=X.plan.gw,s=L.length?L[0].w:X.plan.start;return g&&s?g<s:/cut|lose/i.test(String(X.plan.mode)+String(X.plan.goal))};
 const slope=(pts)=>{if(pts.length<3)return null;const t0=ms(pts[0].d),xs=pts.map(p=>(ms(p.d)-t0)/(7*DAY)),ys=pts.map(p=>p.w),n=xs.length,mx=sum(xs)/n,my=sum(ys)/n;let a=0,b=0;xs.forEach((x,i)=>{a+=(x-mx)*(ys[i]-my);b+=(x-mx)*(x-mx)});if(!b||xs[n-1]-xs[0]<10/7)return null;return a/b};
 const vBody=()=>{const X=data(),L=X.L,t=X.today,goal=X.plan.gw||null,last=L[L.length-1];
-  if(!last)return`<div class="s2-hero s2-in s2-bempty"><span class="s2-ei">${I.scale}</span><b>Start your weight trend</b><p>Weigh in a few mornings a week, same time, before food. DIALED smooths the day-to-day noise into a 7-day average.</p><button class="s2-btn" data-a="weigh">${I.plus}Log first weigh-in</button></div>${measCard()}`;
+  if(!last)return`<div class="s2-hero s2-in s2-bempty"><span class="s2-ei">${I.scale}</span><b>Start your weight trend</b><p>Weigh in a few mornings a week, same time, before food. DIALED smooths the day-to-day noise into a 7-day average.</p><button class="s2-btn" data-a="weigh">${I.plus}Log your weight</button></div>${measCard()}`;
   const a7=avg7(L,t)??avg7(L,last.d),n7=L.filter(x=>x.d>=add(t,-6)).length,start=L[0].w,cut=cutting();
   const a7p=avg7(L,add(t,-7)),wk=a7!=null&&a7p!=null?a7-a7p:null,since=a7!=null?a7-start:null;
   const sl=slope(L.filter(x=>x.d>=add(t,-27)));const toward=goal&&sl!=null&&a7!=null&&((goal<a7&&sl<-.05)||(goal>a7&&sl>.05));
@@ -393,7 +393,7 @@ const drawWeight=v=>{const host=$('#s2wch',v);if(!host)return;const X=data(),L=X
   chart(host,{kind:'line',line,dots,goal:X.plan.gw?{v:X.plan.gw,l:'Goal '+fmt(X.plan.gw,1)}:null,x0:inR.length>1?x0:ms(a),x1:ms(t),h:210,label:'Weight, '+S.rng.body,yfmt:x=>fmt(x,Math.abs(x)%1?1:0),
     xfmt:t2=>{const k=key(t2);return S.rng.body==='W'?fd(k,{weekday:'short'}):S.rng.body==='Y'||S.rng.body==='ALL'?fd(k,{month:'short',year:'2-digit'}):fd(k)},
     tip:p=>{const a7=avg7(L,p.d);return`<b>${fmt(p.v,1)} lb</b><span>${fd(p.d,{weekday:'short',month:'short',day:'numeric'})}</span>${a7!=null?`<span class="av">7-day avg ${fmt(a7,1)}</span>`:''}`},vfmt:x=>fmt(x,1)+' lb',
-    empty:{t:inR.length===1?'One weigh-in in this range':'No weigh-ins in this range',b:'Two or more draw your trend line. Missing days are left out, never guessed.',cta:'Log weigh-in',act:'weigh',ic:I.scale}})};
+    empty:{t:inR.length===1?'One weigh-in in this range':'No weigh-ins in this range',b:'Two or more draw your trend line. Missing days are left out, never guessed.',cta:'Log weight',act:'weigh',ic:I.scale}})};
 const measCard=()=>{const A0=measAll(),cut=cutting();const cells=MEAS.map(([k,l,u,inv])=>{const L=A0.filter(x=>x.k===k),last=L[L.length-1],f=L[0];const df=last&&f&&L.length>1?last.v-f.v:null;
    const good=df==null?'':Math.abs(df)<.05?'':(inv?(df<0)===cut||(k==='bf'&&df<0):df>0)?'good':'bad';
    return`<button class="s2-mc" data-meas="${k}"><span>${l}</span>${last?`<b>${fmt(last.v,1)}<small>${u}</small></b><em class="${good}">${df==null?fd(last.d):(df>0?'+':df<0?'−':'')+fmt(Math.abs(df),1)+' '+u}</em>`:`<b class="add">${I.plus}</b><em>Add</em>`}</button>`}).join('');
@@ -495,9 +495,9 @@ const sheet=(title,body,{full=false,foot='',onClick=null,cls='',onClose=null}={}
 const field=(lbl,inp)=>`<label class="s2-f"><span>${lbl}</span>${inp}</label>`;
 
 const weighSheet=()=>{const L=weights(),last=L[L.length-1],t=T();
-  const s=sheet('Log weigh-in',`<p class="s2-sub">Same time each morning, before food, gives the cleanest trend.</p>
+  const s=sheet('Log weight',`<p class="s2-sub">Same time each morning, before food, gives the cleanest trend.</p>
    <div class="s2-big-in"><input id="s2w" type="number" inputmode="decimal" step="0.1" min="50" max="700" placeholder="${last?fmt(last.w,1):'0.0'}" aria-label="Weight in lb"><span>lb</span></div>
-   ${field('Date',`<input id="s2wd" type="date" value="${t}" max="${t}">`)}`,{foot:`<button class="s2-btn wide" data-a="savew">Save weigh-in</button>`,
+   ${field('Date',`<input id="s2wd" type="date" value="${t}" max="${t}">`)}`,{foot:`<button class="s2-btn wide" data-a="savew">Save</button>`,
    onClick:(e,s,close)=>{if(!e.target.closest('[data-a=savew]'))return;const w=parseFloat($('#s2w',s).value),d=$('#s2wd',s).value||t;if(!(w>=50&&w<=700)){toast('Enter your weight in lb');$('#s2w',s).focus();return}if(d>t){toast('That date is in the future');return}
      D().addWeigh(d,w);haptic('ok');play('up');toast('Weigh-in saved');close();refresh()}});setTimeout(()=>{try{$('#s2w',s).focus()}catch(_){}},350)};
 const goalSheet=()=>{const g=data().plan.gw;sheet('Goal weight',`<p class="s2-sub">Your goal line shows on the weight chart and sets the progress bar.</p><div class="s2-big-in"><input id="s2g" type="number" inputmode="decimal" step="0.5" min="60" max="600" value="${g||''}" placeholder="160" aria-label="Goal weight in lb"><span>lb</span></div>`,
