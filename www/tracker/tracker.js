@@ -103,6 +103,8 @@ const accentColor = v => { if (document.documentElement.classList.contains('mono
 let ACC = { kind: 'default', a: '#22C55E', hi: '#4ADE80', lo: '#16A34A', ink: '#04150A' };
 function applyAccent() {
   try { const x = D().accent ? D().accent() : null; if (x && x.a) ACC = x; } catch (_) {}
+  /* the default DIALED look is black and white: no skin and no colour picked means white metal, not green */
+  try { if ((!ACC.kind || ACC.kind === 'default') && document.documentElement.classList.contains('mono')) ACC = { kind: 'default', a: '#FFFFFF', hi: '#FFFFFF', lo: '#B9BDC6', ink: '#0B0C0E', stops: ['#FFFFFF', '#F1F2F4', '#D9DCE1', '#C3C7CE'] }; } catch (_) {}
   const r = document.documentElement.style;
   const btn = ACC.stops && ACC.stops.length > 2 ? `linear-gradient(180deg,${ACC.stops.map((c, i) => `${c} ${Math.round(i / (ACC.stops.length - 1) * 100)}%`).join(',')})` : `linear-gradient(180deg,${ACC.hi} 0%,${ACC.a} 50%,${ACC.lo} 100%)`;
   const put = (k, v) => { if (r.getPropertyValue(k) !== v) r.setProperty(k, v); };

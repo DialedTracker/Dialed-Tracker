@@ -95,7 +95,9 @@ let _cache=null,_sig='';
 const sigNow=()=>{let n=0,len=0;try{n=localStorage.length;const ks=['cut_log','cut_wh','cut_prs','cut_prlog','cut_prhist','cut_meas','cut_ms','dialed.activities','cut_m_'+T(),'cut_d_'+T(),'cut_skin','cut_goal'];ks.forEach(k=>{len+=(localStorage.getItem(k)||'').length})}catch(_){}return n+'|'+len+'|'+T()};
 const data=()=>{const s=sigNow();if(_cache&&s===_sig)return _cache;_sig=s;
   const d=D(),today=T(),wo=d?d.woDays():{},R=d?d.reps():{},WH=store.get('wh',{})||{};
-  const vol={};for(const[n,L]of Object.entries(WH))(L||[]).forEach(x=>{const v=(+x.w||0)*(+x.c||0)*(R[n]||8);if(v>0)vol[x.d]=(vol[x.d]||0)+v});
+  const vol={},logged=new Set();/* sets logged in Focus Mode carry real reps and weight; use those first */
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('cut_wl_'))continue;const d=k.slice(7,17);let o={};try{o=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(_){}Object.values(o).forEach(v=>{if(!v||!v.n)return;logged.add(v.n+'|'+d);const r=v.r!=null?+v.r:(R[v.n]||8),w=+v.w||0;if(r*w>0)vol[d]=(vol[d]||0)+r*w})}}catch(_){}
+  for(const[n,L]of Object.entries(WH))(L||[]).forEach(x=>{if(logged.has(n+'|'+x.d))return;const v=(+x.w||0)*(+x.c||0)*(R[n]||8);if(v>0)vol[x.d]=(vol[x.d]||0)+v});
   const acts=(d?d.acts():[]).filter(a=>a&&a.start).map(a=>({...a,day:key(a.start),km:(+a.dist||0)/1000,mov:+a.moving||+a.elapsed||0}));
   const run={};acts.forEach(a=>{(run[a.day]=run[a.day]||[]).push(a)});
   const unit=(()=>{const last=acts.slice().sort((a,b)=>b.start-a.start)[0];const fromAct=last&&(()=>{try{const r=JSON.parse(localStorage.getItem('dl_act_'+last.id)||'null');return r&&r.unit}catch(_){return null}})();

@@ -3274,7 +3274,7 @@ html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
-<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script><link rel="stylesheet" href="stats2.css"><script src="stats2.js" defer></script>
+<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script><link rel="stylesheet" href="stats2.css"><script src="stats2.js" defer></script><link rel="stylesheet" href="train2.css"><script src="train2.js" defer></script>
 <link rel="stylesheet" href="native.css">
 </head>
 <body>
@@ -3806,7 +3806,7 @@ el.querySelector('.gw-p').setAttribute('stroke-dashoffset',(326.7*(1-k/n)).toFix
 const gwMark=(i,k)=>{const c=document.querySelector(`#exlist [data-k="${i}-${k}"]`);if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}else if(!c){const d=gwDone();d[i+'-'+k]=true;S.set('w_'+today+GW.day,d)}};
 const gwGo=()=>{const nx=gwFirst();if(!nx){GW.phase='end';try{if(!S.get('wen_'+today+GW.day,0))S.set('wen_'+today+GW.day,Date.now())}catch(_){}play('win');buzz([20,40,20]);return gwRender()}GW.i=nx[0];GW.k=nx[1];GW.phase='work';gwRender()};
 const gwFinishSet=()=>{const e=W[GW.day][GW.i];gwMark(GW.i,GW.k);play('up');buzz(15);const nx=gwFirst();if(!nx){GW.phase='end';return gwRender()}GW.phase='rest';GW.tot=restSecs(e);GW.end=Date.now()+GW.tot*1000;gwRender()};
-const openGuided=d=>{if(!W[d])return;if(day!==d){day=d;renderTrain()}GW={day:d,i:0,k:0,phase:'work',t0:Date.now()};const nx=gwFirst();gwEl().hidden=false;document.body.classList.add('gwon');if(!nx){GW.phase='end';return gwRender()}gwGo();play('up');buzz(12)};
+const openGuided=d=>{if(!W[d])return;if(day!==d){day=d;renderTrain()}if(window.TX2&&TX2.focus){TX2.focus(d);return}GW={day:d,i:0,k:0,phase:'work',t0:Date.now()};const nx=gwFirst();gwEl().hidden=false;document.body.classList.add('gwon');if(!nx){GW.phase='end';return gwRender()}gwGo();play('up');buzz(12)};
 const closeGuided=()=>{document.body.classList.remove('gwon');if(!GW)return;clearInterval(GW.iv);GW=null;$('coolsheet').hidden=true;flushPQ();try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}};
 document.addEventListener('click',e=>{const g=e.target.closest('[data-gw]');if(g){openGuided(g.dataset.gw);return}
 if(!GW)return;const t=e.target.closest('button');if(!t)return;
@@ -3868,6 +3868,7 @@ let laKey='',laBusy=false,laAcc='';const laTO=(pr,ms)=>Promise.race([pr,new Prom
 const laAccent=()=>{try{const v=getComputedStyle(document.documentElement).getPropertyValue('--red').trim();const c=document.createElement('canvas').getContext('2d');c.fillStyle='#2563eb';if(v)c.fillStyle=v;return /^#[0-9a-f]{6}$/i.test(c.fillStyle)?c.fillStyle:'#2563eb'}catch(_){return'#2563eb'}};
 const laState=()=>{const base={detail:'',clockStart:null,clockText:'',countdownEnd:null,countdownLabel:'',distance:'',unit:'mi',paused:false};
   try{const tr=window.DialedTracker&&window.DialedTracker.liveState&&window.DialedTracker.liveState();if(tr)return{...base,...tr}}catch(_){}
+  try{const fx=window.TX2&&TX2.liveState&&TX2.liveState();if(fx)return{...base,...fx}}catch(_){}
   if(GW&&GW.phase!=='end'&&W[GW.day]){const L=W[GW.day],e=L[GW.i]||[''],t0=Math.round((GW.t0||Date.now())/1000);
     if(GW.phase==='rest'){const nx=gwFirst();return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.end/1000,countdownLabel:'Rest',detail:nx?`Next: ${L[nx[0]][0]} · set ${nx[1]+1} of ${L[nx[0]][1]}`:'Last set done'}}
     return{...base,mode:'workout',title:GW.day,clockStart:t0,countdownEnd:GW.timing?GW.end/1000:null,countdownLabel:GW.timing?'Hold':`Set ${GW.k+1}/${+e[1]||1}`,detail:`${e[0]} · Set ${GW.k+1} of ${+e[1]||1}`}}
@@ -7202,6 +7203,38 @@ const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.quer
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
 /* ---------- data for the Stats tab (stats2.js): the same rules the rest of the app uses ---------- */
+/* ---------- Train v2 (train2.js) uses these so set ticks, records, plans and streaks follow one set of rules ---------- */
+window.DialedTrain=(()=>{
+ const doneOf=d=>S.get('w_'+today+d,{});
+ const logOf=(d,date)=>S.get('wl_'+(date||today)+d,{});
+ const markSet=(d,i,k,on,o={})=>{const L=W[d];if(!L||!L[i])return null;const ex=L[i],n=+ex[1]||0,D0=doneOf(d),key=i+'-'+k,was=!!D0[key];D0[key]=!!on;S.set('w_'+today+d,D0);
+  if(on&&!S.get('wst_'+today+d,0))S.set('wst_'+today+d,Date.now());
+  if(o.w!=null&&o.w!==''){const lw=S.get('lw',{});lw[ex[0]]=String(o.w);S.set('lw',lw)}
+  const lg=logOf(d);if(on){lg[key]={n:ex[0],r:o.r!=null?+o.r:null,w:o.w!=null&&o.w!==''?+o.w:(parseFloat(S.get('lw',{})[ex[0]])||null),t:Date.now()}}else delete lg[key];S.set('wl_'+today+d,lg);
+  let cnt=0;for(let s2=0;s2<n;s2++)if(D0[i+'-'+s2])cnt++;recWH(ex[0],S.get('lw',{})[ex[0]],cnt,n);
+  const res={exDone:n>0&&cnt>=n,allDone:false,cnt,n};
+  if(on&&!was&&res.exDone){try{checkPR(ex[0])}catch(_){}try{caliDone(ex[0])}catch(_){}}
+  const all=L.every((e,j)=>{for(let s2=0;s2<(+e[1]||0);s2++)if(!D0[j+'-'+s2])return false;return true});
+  if(on&&!was&&all){res.allDone=true;autoDaily(3,true,true);if(!S.get('wen_'+today+d,0))S.set('wen_'+today+d,Date.now());try{const st=S.get('wst_'+today+d,Date.now()-45*60000);hkWorkout({type:'strength',name:d,start:new Date(st).toISOString(),end:new Date().toISOString()})}catch(_){}try{askReview()}catch(_){}}
+  try{pushEvent&&on&&res.allDone&&pushEvent(`finished ${d}`)}catch(_){}
+  try{markDone();renderTodayWO()}catch(_){}return res};
+ const setWeight=(name,v)=>{const lw=S.get('lw',{});lw[name]=String(v);S.set('lw',lw);const H=WH();if((H[name]||[]).some(x=>x.d===today)){H[name].forEach(x=>{if(x.d===today)x.w=parseFloat(v)||0});S.set('wh',H)}};
+ const setPlanDay=(d,L)=>{const p=S.get('plan',null)||{};p.W=Object.assign({},p.W||W);p.W[d]=L;S.set('plan',p);W=p.W};
+ /* moving or removing exercises keeps today's ticked sets on the right exercise */
+ const remap=(d,map)=>{['w_','wl_'].forEach(pre=>{const o=S.get(pre+today+d,{}),n={};Object.entries(o).forEach(([k,v])=>{const[i,j]=k.split('-').map(Number);if(map[i]!=null&&map[i]>=0)n[map[i]+'-'+j]=v});S.set(pre+today+d,n)})};
+ return{
+  W:()=>W,today:()=>today,day:()=>day,setDay:d=>{if(W[d]){day=d;S.set('day',d)}},todays:()=>todaysWO(),schedule:()=>schedule(),
+  isPro:()=>isPro(),free:()=>Object.keys(W)[0],lockHTML:n=>lockHTML(n),
+  isTimed:e=>isTimed(e),suggest:n=>suggest(n),restSecs:e=>restSecs(e),secsOf:r=>secsOf(r),prInc:n=>prInc(n),
+  done:doneOf,log:logOf,markSet,setWeight,lw:()=>S.get('lw',{}),setPlanDay,remap,
+  coolList:n=>{try{return S.get('coolOn',true)===false?null:coolList(n)}catch(_){return null}},coolDone:n=>S.get('cool_'+today+n,false),openCool:n=>openCool(n),
+  demoSvg:(n,sc,cls,vb)=>DEMO.svg(n,sc,cls,vb),demoDraw:(n,t)=>DEMO.draw(n,t),cues:n=>{try{return DEMO.cues(n)||[]}catch(_){return[]}},
+  openDays:()=>openDays(),editPlan:()=>isCustom()?openEditor(false):openDays(),isCustom:()=>isCustom(),
+  cali:n=>{try{const k=caliOf(n);if(!k)return null;const st=caliStep(k);return{i:st.i,of:st.of}}catch(_){return null}},
+  rerender:()=>{try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}},
+  play:k=>{try{play(k)}catch(_){}},buzz:p=>{try{buzz(p)}catch(_){}},flush:()=>{try{flushPQ()}catch(_){}},
+  laSync:()=>{try{laSync()}catch(_){}}
+ }})();
 window.DialedStats=(()=>{
  const locDay=ts=>{const x=new Date(ts);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
  const acts=()=>{try{return JSON.parse(localStorage.getItem('dialed.activities')||'[]')||[]}catch(_){return[]}};
