@@ -198,8 +198,17 @@ function run(o,end){
  document.addEventListener('visibilitychange',onVis);
  const onRs=()=>fit();window.addEventListener('resize',onRs);
 
+ /* a slow, even fade of the music. iPhones ignore an audio element's volume, so the sound is routed
+    through a gain stage (made inside the tap, which lets it start) and ramped down there */
+ function fadeOut(sec){const stop=()=>{try{a.pause()}catch(_){}};
+  try{const C=window.AudioContext||window.webkitAudioContext;
+   if(C&&!a.paused){let ctx=a._dwCtx,g=a._dwGain;
+    if(!g){ctx=a._dwCtx=new C();const src=ctx.createMediaElementSource(a);g=a._dwGain=ctx.createGain();src.connect(g);g.connect(ctx.destination)}
+    try{ctx.resume()}catch(_){}const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.setTargetAtTime(0,t,sec/4.5);
+    setTimeout(()=>{stop();try{g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setValueAtTime(1,ctx.currentTime)}catch(_){}},sec*1000+120);return}}catch(_){}
+  const v0=a.volume,n=Math.round(sec*25);let k=0;const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*Math.pow(1-k/n,2))}catch(_){}if(k>=n){clearInterval(iv);stop();try{a.volume=v0}catch(_){}}},40)}
  function finish(fast){if(finished)return;finished=true;live=false;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onVis);window.removeEventListener('resize',onRs);
-  const v0=a.volume;let k=0;const fade=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*(1-k/12))}catch(_){}if(k>=12){clearInterval(fade);try{a.pause();a.volume=v0}catch(_){}}},80);
+  fadeOut(fast?1.2:3.2);
   el.classList.add('dw-out');setTimeout(()=>{el.remove();end()},fast?650:1000)}
  el.addEventListener('click',e=>{const b=e.target.closest('button');
   if(!b){if(!audOK&&snd)tryAudio();return}
