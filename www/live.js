@@ -12,6 +12,7 @@ const D=()=>window.DialedApp||{};
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SHOW_ONLINE=false;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const buzz=p=>{try{(D().buzz||navigator.vibrate&&navigator.vibrate.bind(navigator))(p)}catch(_){}};
 const haptic=k=>{try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H){if(k==='sel')return H.selectionChanged&&H.selectionChanged();return H.impact({style:k==='heavy'?'HEAVY':k==='med'?'MEDIUM':'LIGHT'})}}catch(_){}buzz(k==='heavy'?[14,30,22]:k==='med'?14:8)};
@@ -209,7 +210,8 @@ const build=()=>{if(root)return root;document.body.insertAdjacentHTML('beforeend
 /* ---------------------------------------------------------------- header */
 const renderHead=()=>{if(!root)return;const s=$('#lvSub',root);if(!s)return;const on=S.online,mem=S.info&&S.info.members;
   if(!S.be){s.textContent='Official channel';return}
-  s.innerHTML=(on!=null?'<i class="on"></i><b>'+fmtN(on)+'</b> online':'Official channel')+(mem?' · '+fmtN(mem)+' members':'');
+  /* the online count is collected but not shown while DIALED is new (SHOW_ONLINE) */
+  s.innerHTML=(SHOW_ONLINE&&on!=null?'<i class="on"></i><b>'+fmtN(on)+'</b> online':'Official channel')+(mem?' · <b>'+fmtN(mem)+'</b> members':'');
   const b=$('#lvBell',root);if(b){const m=store.get('liveMode','all');b.innerHTML=m==='off'?IC.bellOff:IC.bell}};
 
 /* ---------------------------------------------------------------- posts */
@@ -410,7 +412,7 @@ const notifSheet=()=>{const cur=store.get('liveMode','all');const native=!!(wind
    async(e,close,sh)=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;$$('[data-m]',sh).forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});haptic('sel');
      store.set('liveMode',m);let ok=true;try{if(window.__liveMode)ok=await window.__liveMode(m)}catch(_){}renderHead();
      if(ok===false){toast('Allow notifications for DIALED in Settings first')}else toast(m==='off'?'DIALED Live notifications off':m==='important'?'Only pinned posts and big drops':'You’ll hear about every broadcast');setTimeout(close,250)})};
-const infoSheet=async()=>{const st=I=>'<div class="lv-stats"><div><b>'+(I.members!=null?fmtN(I.members):'–')+'</b><small>Members</small></div><div><b>'+(I.online!=null?fmtN(I.online):'–')+'</b><small>Online</small></div><div><b>'+(I.posts!=null?fmtN(I.posts):'–')+'</b><small>Updates</small></div></div>';
+const infoSheet=async()=>{const st=I=>'<div class="lv-stats"'+(SHOW_ONLINE?'':' style="grid-template-columns:1fr 1fr"')+'><div><b>'+(I.members!=null?fmtN(I.members):'–')+'</b><small>Members</small></div>'+(SHOW_ONLINE?'<div><b>'+(I.online!=null?fmtN(I.online):'–')+'</b><small>Online</small></div>':'')+'<div><b>'+(I.posts!=null?fmtN(I.posts):'–')+'</b><small>Updates</small></div></div>';
   const sh=sheet('<div class="lv-info"><span class="lv-emk" aria-hidden="true">'+logo()+'</span><h3>DIALED Live</h3><p>The official channel from the DIALED team: drops, challenges, polls and news. Every update has its own thread for the community.</p><div class="lv-st">'+st({...S.info,online:S.online})+'</div>'
    +'<div class="lv-rules"><h4>House rules</h4><ul><li><i></i><span><b>Keep it clean.</b> No swearing, slurs or threats.</span></li><li><i></i><span><b>Respect every rank.</b> Everyone started at Level 1.</span></li><li><i></i><span><b>No spam or selling.</b> Long-press any reply to report it.</span></li></ul></div>'
    +(S.admin?'<p class="lv-note">You’re a DIALED admin. You can publish, pin, schedule, and moderate threads.</p>':'')+'</div>');
