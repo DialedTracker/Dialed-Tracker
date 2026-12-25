@@ -6,7 +6,7 @@ project = Xcodeproj::Project.open(proj_path)
 target  = project.targets.find { |t| t.name == 'App' } or abort('App target not found')
 group   = project.main_group['App']
 if group.respond_to?(:files)
-  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedActivityAttributes.swift].each do |f|
+  %w[MainViewController.swift DialedHealthPlugin.swift DialedLivePlugin.swift DialedWatchPlugin.swift DialedMetaPlugin.swift DialedScanPlugin.swift DialedActivityAttributes.swift].each do |f|
     next if group.files.any? { |r| r.path == f }
     ref = group.new_reference(f)
     target.source_build_phase.add_file_reference(ref)

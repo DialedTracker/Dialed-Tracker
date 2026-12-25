@@ -3274,7 +3274,7 @@ html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
-<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script>
+<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script>
 <link rel="stylesheet" href="native.css">
 </head>
 <body>
@@ -4580,8 +4580,8 @@ const bests=Object.entries(S.get('prs',{})).sort((a,b)=>b[1].w-a[1].w).slice(0,3
 const pts=checks*15+perfect*25+sets*2+workouts*50+meals*5+prsW*40+chW*25;
 const plan=S.get('plan',{})||{},lg=S.get('log',[]);let prog=null;
 if(S.get('shareW',false)&&lg.length&&plan.cw&&plan.gw&&plan.cw!==plan.gw){prog=Math.max(0,Math.min(100,Math.round((lg[0].w-lg[lg.length-1].w)/(plan.cw-plan.gw)*100)))}
-let lvl=1;try{lvl=myLevel().lvl}catch(_){}
-return{week:WK,pts,checks,perfect,sets,workouts,meals,streak:dayStreak(),prog,prs:prsW,ch:chW,bests,steps:weekSteps(),vol:weekVol(),cc:myCC()||null,lvl}};
+let lvl=1,xp=0;try{const I=myLevel();lvl=I.lvl;xp=I.xp}catch(_){}
+return{week:WK,pts,checks,perfect,sets,workouts,meals,streak:dayStreak(),prog,prs:prsW,ch:chW,bests,steps:weekSteps(),vol:weekVol(),cc:myCC()||null,lvl,xp}};
 /* ---------- Levels: lifetime XP from everything you do in DIALED ---------- */
 const XPR=[['Welcome to DIALED',75],['Workout finished',120],['Set ticked',5],['Meal logged',10],['Daily goal hit',15],['Personal record',150],['Weigh-in',20],['Run, ride or walk',60],['Every km covered',15],['Active day',25]];
 const lifeXP=()=>{let sets=0,workouts=0,meals=0,goals=0;const days=new Set();
@@ -5436,7 +5436,7 @@ catch(err){t.disabled=false;t.textContent='Share';toast(err&&err.code==='quota_e
 if(t.dataset.like){const k=t.dataset.like,L=new Set(myLikes());L.has(k)?L.delete(k):(L.add(k),burst(t,12),play('up'),buzz(15));try{await cdb.doc('likes/'+myId).set({on:[...L].slice(-300)})}catch(_){}return}
 if(t.dataset.pdel){if(!t.dataset.armed){t.dataset.armed=1;t.textContent='Delete?';setTimeout(()=>{if(t.isConnected){delete t.dataset.armed;t.textContent='×'}},3000);return}
 const it=myPosts().find(x=>x.k===t.dataset.pdel);try{await cdb.doc('posts/'+myId).set({items:myPosts().filter(x=>x.k!==t.dataset.pdel)});if(it&&cassets)cassets.delete(it.id).catch(()=>{})}catch(_){toast("Couldn't delete")}}});
-const renderCompete=async()=>{if(window.DIALED_NATIVE_BACKEND&&cjoined&&!S.get('lbName','')&&!S.get('lbAsked',0)&&document.querySelector('[data-t=compete][aria-selected=true]')){S.set('lbAsked',1);setTimeout(()=>{try{openLbName()}catch(_){}},700)}renderPRch();renderFeed();try{renderLevel()}catch(_){}const st=myStats();$('chpts').textContent=st.pts.toLocaleString();
+const renderCompete=async()=>{try{window.dispatchEvent(new Event('dcompete'))}catch(_){}if(window.DIALED_NATIVE_BACKEND&&cjoined&&!S.get('lbName','')&&!S.get('lbAsked',0)&&document.querySelector('[data-t=compete][aria-selected=true]')){S.set('lbAsked',1);setTimeout(()=>{try{openLbName()}catch(_){}},700)}renderPRch();renderFeed();try{renderLevel()}catch(_){}const st=myStats();$('chpts').textContent=st.pts.toLocaleString();
 const end=new Date(WK+'T12:00');end.setDate(end.getDate()+6);const left=Math.round((end-new Date(today+'T12:00'))/864e5);
 $('chleft').textContent=left<=0?'Ends tonight':`${left} day${left===1?'':'s'} left`;
 let bm=S.get('boardMode','pts');if(!['pts','steps','vol'].includes(bm))bm='pts';document.querySelectorAll('[data-bm]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.bm===bm));
@@ -5500,6 +5500,18 @@ try{chatSub()}catch(_){}
 try{if(cuser&&await cuser.isOwner().catch(()=>false))cdb.collection('reports').onSnapshot(s=>{reportDocs=s.docs.filter(d=>d.exists).map(d=>({id:d.id,d:d.data()}));renderCompete()},()=>{})}catch(_){}
 if(cjoined)syncSoon();renderCompete()}catch(_){cdb=null;renderCompete()}})();
 setInterval(()=>{if(cjoined&&cdb)syncMe()},30000);
+/* Compete v2 (compete2.js) reads and acts through this; the data and rules stay here */
+window.DialedCompete={get players(){return players},get cheerDocs(){return cheerDocs},get myId(){return myId},get online(){return !!cdb},get joined(){return cjoined},get canWrite(){return canW!==false},
+ WK,PWK,today:()=>today,level:()=>myLevel(),get LV_T(){return LV_T},myStats:(...a)=>myStats(...a),lvInfo:(...a)=>lvInfo(...a),lvNeed:(...a)=>lvNeed(...a),isBlk:(...a)=>isBlk(...a),blocked:(...a)=>blocked(...a),friendIds:(...a)=>friendIds(...a),setFriends:(...a)=>setFriends(...a),addFriendId:(...a)=>addFriendId(...a),addFriendCode:(...a)=>addFriendCode(...a),myFriendCode:(...a)=>myFriendCode(...a),cheersFor:(...a)=>cheersFor(...a),names:(...a)=>names(...a),weekSteps:(...a)=>weekSteps(...a),weekVol:(...a)=>weekVol(...a),setSteps:(...a)=>setSteps(...a),flagOf:(...a)=>flagOf(...a),myCC:(...a)=>myCC(...a),fmtVol:(...a)=>fmtVol(...a),
+ hk:()=>{try{return !!(HKP()&&hkOn())}catch(_){return false}},stepsToday:()=>+S.get('st_'+today,0)||0,
+ openLevel:()=>{try{openLevel()}catch(_){}},openName:()=>{try{openLbName()}catch(_){}},openRefer:()=>{try{openRefer()}catch(_){}},openReport:(id,name)=>{try{openReport(id,'',name)}catch(_){}},
+ block:(id,name)=>{try{blockUser(id,name)}catch(_){}},myName:()=>S.get('lbName',''),myPhoto:()=>S.get('myPhoto',''),config:()=>window.DIALED_CONFIG||{},
+ cooling:id=>(S.get('cheerCool',{})[id]||0)>Date.now(),
+ cheer:async(to,r)=>{if(!cdb||!myId)throw new Error('offline');const cool=S.get('cheerCool',{});if((cool[to]||0)>Date.now())return false;
+   const mine=cheerDocs.find(c=>c.id===myId);const it={to,at:Date.now()};if(r)it.r=String(r).slice(0,12);const sent=[...((mine&&mine.d.sent)||[]),it].slice(-40);
+   cool[to]=Date.now()+60*60*1000;S.set('cheerCool',cool);await cdb.doc('cheers/'+myId).set({sent});if(mine)mine.d={...mine.d,sent};else cheerDocs.push({id:myId,d:{sent}});try{renderCompete()}catch(_){}return true},
+ refresh:()=>{try{renderCompete()}catch(_){}},sync:()=>{try{syncMe()}catch(_){}},
+ isOwner:async()=>{try{return !!(cuser&&await cuser.isOwner())}catch(_){return false}},removePlayer:async id=>{if(cdb)await cdb.doc('players/'+id).delete()}};
 const EMODEFS='<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>'
 +'<linearGradient id="dgB" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#a855f7"/></linearGradient>'
 +'<linearGradient id="dgF" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ef4444"/><stop offset=".55" stop-color="#f97316"/><stop offset="1" stop-color="#facc15"/></linearGradient>'

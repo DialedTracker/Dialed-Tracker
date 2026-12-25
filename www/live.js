@@ -343,7 +343,7 @@ let repT=0;
 const onReply=()=>{clearTimeout(repT);repT=setTimeout(()=>{if(S.thread)loadThread(S.thread,{quiet:true})},300)};
 
 /* unread + the entry points elsewhere in the app (Compete card, Today chip, header button) */
-const entry=()=>{const L=sorted().filter(p=>!isFuture(p));const seen=store.get('lvSeen',0);const last=L[L.length-1];
+const entry=()=>{try{window.dispatchEvent(new Event('dlive:entry'))}catch(_){}const L=sorted().filter(p=>!isFuture(p));const seen=store.get('lvSeen',0);const last=L[L.length-1];
   const u=L.filter(p=>new Date(p.publish_at).getTime()>seen).length;
   const sub=!S.be?'Official updates from the DIALED team':last?(last.title||last.body||(last.meta&&(last.meta.name||last.meta.label||last.meta.goal))||KINDS[last.kind].eye||'New update').replace(/\s+/g,' ').trim().slice(0,70):S.admin?'Publish your first broadcast':'You’re connected. Updates land here.';
   const c=document.getElementById('cchat');if(c){const sm=c.querySelector('small');if(sm)sm.textContent=sub;const b=c.querySelector('.chu');if(b){b.textContent=u>9?'9+':u;b.hidden=!u}}
@@ -630,7 +630,11 @@ const loadMore=async()=>{if(!S.be||S.loadingMore||!S.hasMore)return;S.loadingMor
   try{const F=await S.be.feed(first&&first.publish_at);await applyFeed(F,false);S.hasMore=F.posts.length>=30;renderList({quiet:true})}catch(_){}S.loadingMore=false};
 
 /* ---------------------------------------------------------------- start */
-window.DLive={open,close,entry,refresh:()=>S.open?load():null,get state(){return S},_rxSvg:rxSvg};
-const boot=()=>{S.be=pickBE();if(S.be){load().catch(()=>{});startPing()}else entry()};
+/* what the Compete tab shows in its DIALED Live strip */
+const summary=()=>{const L=sorted().filter(p=>!isFuture(p));const seen=store.get('lvSeen',0);const last=L[L.length-1];
+  return{ready:!!S.be,unread:L.filter(p=>new Date(p.publish_at).getTime()>seen).length,
+    preview:last?(last.title||last.body||(last.meta&&(last.meta.name||last.meta.label||last.meta.goal))||KINDS[last.kind].eye||'New update').replace(/\s+/g,' ').trim().slice(0,90):'',at:last?last.publish_at:null}};
+window.DLive={open,close,entry,summary,syncGlow,RX,STD,refresh:()=>S.open?load():null,get state(){return S},_rxSvg:rxSvg};
+const boot=()=>{syncGlow();S.be=pickBE();if(S.be){load().catch(()=>{});startPing()}else entry()};
 if(document.readyState==='complete')setTimeout(boot,400);else window.addEventListener('load',()=>setTimeout(boot,400));
 })();
