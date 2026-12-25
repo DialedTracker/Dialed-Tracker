@@ -3274,7 +3274,7 @@ html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
-<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script>
+<link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script><link rel="stylesheet" href="stats2.css"><script src="stats2.js" defer></script>
 <link rel="stylesheet" href="native.css">
 </head>
 <body>
@@ -3720,7 +3720,7 @@ el.innerHTML=`<div class="rhead" style="margin:0 0 4px"><h3>Skill levels</h3></d
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cl]');if(!b)return;const k=b.dataset.cl,d=+b.dataset.d,C=S.get('cali',{})||{},c=C[k]||{i:0,n:0},L=CALI[k];const ni=Math.max(0,Math.min(L.s.length-1,c.i+d));if(ni===c.i)return;const old=L.s[c.i][0];c.i=ni;c.n=0;C[k]=c;S.set('cali',C);caliRename(old,k);buzz(10);toast(`${L.s[ni][0]} · ${L.s[ni][1]}`);renderTrain()});
 /* progressive overload: remembers each exercise's last session and suggests today's weight */
 const WH=()=>S.get('wh',{});
-const recWH=(name,w,c,n)=>{const H=WH();const L=(H[name]||[]).filter(x=>x.d!==today);if(c>0||(H[name]||[]).some(x=>x.d===today))L.push({d:today,w:parseFloat(w)||0,c,n});H[name]=L.slice(-12);S.set('wh',H)};
+const recWH=(name,w,c,n)=>{const H=WH();const L=(H[name]||[]).filter(x=>x.d!==today);if(c>0||(H[name]||[]).some(x=>x.d===today))L.push({d:today,w:parseFloat(w)||0,c,n});H[name]=L.slice(-60);S.set('wh',H)};
 const isTimed=e=>/\bs\b|sec|min|each side|each way|\d+\s*s$/i.test(String(e[2]))||/Injury prep/.test(e[3]||'');
 const suggest=name=>{const L=(WH()[name]||[]).filter(x=>x.d<today);if(!L.length)return null;const last=L[L.length-1];
 if(!last.w)return last.c>=last.n?{t:'Add 1–2 reps per set',s:'Last time you finished every set',up:1}:{t:'Finish every set today',s:`Last time ${last.c}/${last.n} sets`};
@@ -3804,7 +3804,7 @@ ${!isTimed(e)?`<div class="gw-w"><button data-gww="-5" aria-label="Less weight">
 <div class="cd-nav"><button class="btn" data-gwskip>Skip exercise</button><button class="btn p" data-gwset>${tsec?'Start timer':'Done set'}</button></div>${(()=>{const nx=i+1<L.length?L[i+1]:null;return k+1>=n&&nx?`<p class="wx-next">Next up · ${esc(nx[0])}</p>`:''})()}`;
 el.querySelector('.gw-p').setAttribute('stroke-dashoffset',(326.7*(1-k/n)).toFixed(1))};
 const gwMark=(i,k)=>{const c=document.querySelector(`#exlist [data-k="${i}-${k}"]`);if(c&&!c.checked){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}else if(!c){const d=gwDone();d[i+'-'+k]=true;S.set('w_'+today+GW.day,d)}};
-const gwGo=()=>{const nx=gwFirst();if(!nx){GW.phase='end';play('win');buzz([20,40,20]);return gwRender()}GW.i=nx[0];GW.k=nx[1];GW.phase='work';gwRender()};
+const gwGo=()=>{const nx=gwFirst();if(!nx){GW.phase='end';try{if(!S.get('wen_'+today+GW.day,0))S.set('wen_'+today+GW.day,Date.now())}catch(_){}play('win');buzz([20,40,20]);return gwRender()}GW.i=nx[0];GW.k=nx[1];GW.phase='work';gwRender()};
 const gwFinishSet=()=>{const e=W[GW.day][GW.i];gwMark(GW.i,GW.k);play('up');buzz(15);const nx=gwFirst();if(!nx){GW.phase='end';return gwRender()}GW.phase='rest';GW.tot=restSecs(e);GW.end=Date.now()+GW.tot*1000;gwRender()};
 const openGuided=d=>{if(!W[d])return;if(day!==d){day=d;renderTrain()}GW={day:d,i:0,k:0,phase:'work',t0:Date.now()};const nx=gwFirst();gwEl().hidden=false;document.body.classList.add('gwon');if(!nx){GW.phase='end';return gwRender()}gwGo();play('up');buzz(12)};
 const closeGuided=()=>{document.body.classList.remove('gwon');if(!GW)return;clearInterval(GW.iv);GW=null;$('coolsheet').hidden=true;flushPQ();try{renderTrain()}catch(_){}try{renderTodayWO()}catch(_){}};
@@ -3916,7 +3916,7 @@ if(fin)autoDaily(3,true,true)};
 $('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===Object.keys(W)[0]))try{openGuided(day)}catch(_){}});
 $('editplan').addEventListener('click',()=>isCustom()?openEditor(false):openDays());
 $('days').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){day=k;S.set('day',k);renderTrain()}});
-$('exlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.w!==undefined){const lw=S.get('lw',{});lw[t.dataset.w]=t.value;S.set('lw',lw);const H=WH();if((H[t.dataset.w]||[]).some(x=>x.d===today)){H[t.dataset.w].forEach(x=>{if(x.d===today)x.w=parseFloat(t.value)||0});S.set('wh',H)}}else if(t.dataset.k){const d=S.get('w_'+today+day,{});d[t.dataset.k]=t.checked;S.set('w_'+today+day,d);if(t.checked&&!S.get('wst_'+today+day,0))S.set('wst_'+today+day,Date.now());{const [ii]=t.dataset.k.split('-').map(Number),ex=W[day][ii],row0=t.closest('.ex'),cnt=row0.querySelectorAll('.sets input:checked').length;recWH(ex[0],S.get('lw',{})[ex[0]],cnt,+ex[1]);if(t.checked){const rem=+ex[1]-cnt;let nxt=rem>0?`Next: set ${cnt+1} of ${ex[1]} · ${ex[0]}`:'';if(!nxt){const n2=W[day].slice(ii+1).find((x,k)=>true);nxt=n2?`Next: ${n2[0]}`:''}if(nxt)startRest(restSecs(ex),nxt)}}const row=t.closest('.ex'),was=row.classList.contains('done');markDone();if(t.checked&&!was&&row.classList.contains('done')){checkPR(row.querySelector('[data-w]').dataset.w);try{caliDone(row.querySelector('[data-w]').dataset.w)}catch(_){}const all=[...document.querySelectorAll('#exlist .ex')].every(r=>r.classList.contains('done'));if(all){autoDaily(3,true,true);{const st=S.get('wst_'+today+day,Date.now()-45*60000);hkWorkout({type:'strength',name:day,start:new Date(st).toISOString(),end:new Date().toISOString()})}if(!GW)setTimeout(()=>party('Workout complete',day+' is in the books. Daily goal ticked.'),300);askReview()}}}});
+$('exlist').addEventListener('change',e=>{const t=e.target;if(t.dataset.w!==undefined){const lw=S.get('lw',{});lw[t.dataset.w]=t.value;S.set('lw',lw);const H=WH();if((H[t.dataset.w]||[]).some(x=>x.d===today)){H[t.dataset.w].forEach(x=>{if(x.d===today)x.w=parseFloat(t.value)||0});S.set('wh',H)}}else if(t.dataset.k){const d=S.get('w_'+today+day,{});d[t.dataset.k]=t.checked;S.set('w_'+today+day,d);if(t.checked&&!S.get('wst_'+today+day,0))S.set('wst_'+today+day,Date.now());{const [ii]=t.dataset.k.split('-').map(Number),ex=W[day][ii],row0=t.closest('.ex'),cnt=row0.querySelectorAll('.sets input:checked').length;recWH(ex[0],S.get('lw',{})[ex[0]],cnt,+ex[1]);if(t.checked){const rem=+ex[1]-cnt;let nxt=rem>0?`Next: set ${cnt+1} of ${ex[1]} · ${ex[0]}`:'';if(!nxt){const n2=W[day].slice(ii+1).find((x,k)=>true);nxt=n2?`Next: ${n2[0]}`:''}if(nxt)startRest(restSecs(ex),nxt)}}const row=t.closest('.ex'),was=row.classList.contains('done');markDone();if(t.checked&&!was&&row.classList.contains('done')){checkPR(row.querySelector('[data-w]').dataset.w);try{caliDone(row.querySelector('[data-w]').dataset.w)}catch(_){}const all=[...document.querySelectorAll('#exlist .ex')].every(r=>r.classList.contains('done'));if(all){autoDaily(3,true,true);if(!S.get('wen_'+today+day,0))S.set('wen_'+today+day,Date.now());{const st=S.get('wst_'+today+day,Date.now()-45*60000);hkWorkout({type:'strength',name:day,start:new Date(st).toISOString(),end:new Date().toISOString()})}if(!GW)setTimeout(()=>party('Workout complete',day+' is in the books. Daily goal ticked.'),300);askReview()}}}});
 const markDone0=()=>document.querySelectorAll('#exlist .ex').forEach(r=>{const b=[...r.querySelectorAll('.sets input')];r.classList.toggle('done',b.length>0&&b.every(x=>x.checked))});
 
 /* log */
@@ -5976,7 +5976,7 @@ renderMS(H)};
 function prInc(n){return /squat|deadlift|leg press|hip thrust|lunge|rdl|romanian|split squat/i.test(n)?10:5}
 const checkPR=name=>{if(!name)return;const w=parseFloat(S.get('lw',{})[name]);if(!w||w<=0)return;const P=S.get('prs',{}),prev=P[name];
 const CH=S.get('prch',{});if(!prev){P[name]={w,d:today};S.set('prs',P);CH[name]=w+prInc(name);S.set('prch',CH);toast(`Baseline set. Challenge: ${CH[name]} lb`);}
-else if(w>prev.w){P[name]={w,d:today,from:prev.w};S.set('prs',P);S.set('prUps',S.get('prUps',0)+1);const L=S.get('prlog',[]);L.push({n:name,w,d:today});S.set('prlog',L.slice(-200));party('New PR!',`${name}: ${w} lb, up ${Math.round((w-prev.w)*10)/10} lb from ${prev.w}.`);if(typeof pushEvent==='function')pushEvent(`hit a ${name} PR: ${w} lb`);
+else if(w>prev.w){P[name]={w,d:today,from:prev.w};S.set('prs',P);S.set('prUps',S.get('prUps',0)+1);const L=S.get('prlog',[]);L.push({n:name,w,d:today});S.set('prlog',L.slice(-200));if(window.SX2&&SX2.pr)SX2.pr({n:name,w,prev:prev.w});else party('New PR!',`${name}: ${w} lb, up ${Math.round((w-prev.w)*10)/10} lb from ${prev.w}.`);if(typeof pushEvent==='function')pushEvent(`hit a ${name} PR: ${w} lb`);
 const tgt=CH[name]||prev.w+prInc(name);if(w>=tgt){const CL=S.get('prchlog',[]);CL.push({n:name,t:tgt,d:today});S.set('prchlog',CL.slice(-200));party('PR challenge hit',`You hit ${tgt} lb on ${name}. New challenge: ${w+prInc(name)} lb.`);if(typeof pushEvent==='function')pushEvent(`hit a ${name} PR challenge`)}CH[name]=w+prInc(name);S.set('prch',CH)}
 setTimeout(()=>checkMS(false),50)};
 /* rank: honest comparisons from public data */
@@ -7201,6 +7201,48 @@ try{const ftFix=()=>{const L=[...document.querySelectorAll('#exlist .sug.ft, #gw
 const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');buzz(10)}};
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
+/* ---------- data for the Stats tab (stats2.js): the same rules the rest of the app uses ---------- */
+window.DialedStats=(()=>{
+ const locDay=ts=>{const x=new Date(ts);return new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+ const acts=()=>{try{return JSON.parse(localStorage.getItem('dialed.activities')||'[]')||[]}catch(_){return[]}};
+ const woDays=()=>{const o={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith('cut_w_')||!/^\d{4}-\d\d-\d\d$/.test(k.slice(6,16)))continue;const d=k.slice(6,16),nm=k.slice(16);let v={};try{v=JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(_){}const n=Object.values(v).filter(Boolean).length;if(!n)continue;const tot=setTotal(nm),st=+S.get('wst_'+d+nm,0)||0,en=+S.get('wen_'+d+nm,0)||0,dur=st&&en&&en>st?en-st:0;(o[d]=o[d]||[]).push({name:nm,sets:n,total:tot,done:!!(tot&&n>=tot),start:st||null,ms:dur>=3*6e4&&dur<=4*36e5?dur:0})}}catch(_){}return o};
+ const xpFor=dates=>{const D=dates instanceof Set?dates:new Set(dates);let sets=0,workouts=0,meals=0,goals=0;const days=new Set();
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k)continue;
+   if(k.startsWith('cut_w_')&&D.has(k.slice(6,16))){let v={};try{v=JSON.parse(localStorage.getItem(k)||'{}')}catch(_){}const n=Object.values(v||{}).filter(Boolean).length;if(n){sets+=n;days.add(k.slice(6,16));const tot=setTotal(k.slice(16));if(tot&&n>=tot)workouts++}}
+   else if(/^cut_d_\d{4}-\d\d-\d\d$/.test(k)&&D.has(k.slice(6))){let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}const n=Math.min(5,(Array.isArray(a)?a:[]).filter(Boolean).length);if(n){goals+=n;days.add(k.slice(6))}}
+   else if(/^cut_m_\d{4}-\d\d-\d\d$/.test(k)&&D.has(k.slice(6))){let a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')}catch(_){}const n=(Array.isArray(a)?a:[]).filter(m=>m&&m.status!=='analyzing'&&m.status!=='error').length;if(n){meals+=n;days.add(k.slice(6))}}}}catch(_){}
+  const prs=S.get('prlog',[]).filter(x=>D.has(x.d)).length+S.get('prchlog',[]).filter(x=>D.has(x.d)).length,weighs=S.get('log',[]).filter(x=>D.has(x.d)).length;
+  let an=0,km=0;acts().forEach(a=>{if(a&&a.start&&D.has(locDay(a.start))){an++;km+=(+a.dist||0)/1000}});
+  return workouts*120+sets*5+meals*10+goals*15+prs*150+weighs*20+an*60+Math.round(km*15)+days.size*25};
+ const prHist=()=>S.get('prhist',[]);
+ const addPR=(n,w,d)=>{n=String(n||'').trim();w=Math.round((+w||0)*10)/10;d=d||today;if(!n||!(w>0))return null;if(d>today)d=today;
+  const P=S.get('prs',{}),prev=P[n]?+P[n].w:0;const H=prHist();H.push({n,w,d,man:1});S.set('prhist',H.slice(-500));let best=false;
+  if(!prev||w>prev){best=true;P[n]={w,d,from:prev||undefined};S.set('prs',P);const CH=S.get('prch',{});CH[n]=w+prInc(n);S.set('prch',CH);
+   if(prev){S.set('prUps',S.get('prUps',0)+1);const L=S.get('prlog',[]);L.push({n,w,d});L.sort((a,b)=>a.d<b.d?-1:1);S.set('prlog',L.slice(-200));if(d===today&&typeof pushEvent==='function')pushEvent(`hit a ${n} PR: ${w} lb`)}}
+  try{renderPRch()}catch(_){}try{checkMS(true)}catch(_){}try{syncMe()}catch(_){}return{best,prev:prev||null,first:!prev}};
+ /* a session where every planned set was finished at a heavier weight than the saved record is a record too */
+ const scanPRs=()=>{const out=[];try{const P=S.get('prs',{}),H=WH();for(const[n,L]of Object.entries(H||{})){if(!P[n])continue;let top=null;(L||[]).forEach(x=>{if((+x.w||0)>0&&+x.c>=+x.n&&+x.n>0&&(!top||+x.w>top.w))top={w:+x.w,d:x.d}});
+   if(top&&top.w>+P[n].w){const prev=+P[n].w;P[n]={w:top.w,d:top.d,from:prev};S.set('prs',P);S.set('prUps',S.get('prUps',0)+1);const Lg=S.get('prlog',[]);Lg.push({n,w:top.w,d:top.d});S.set('prlog',Lg.slice(-200));const CH=S.get('prch',{});CH[n]=top.w+prInc(n);S.set('prch',CH);out.push({n,w:top.w,prev,d:top.d})}}
+   if(out.length){try{renderPRch()}catch(_){}try{checkMS(true)}catch(_){}try{syncMe()}catch(_){}}}catch(_){}return out};
+ const addWeigh=(d,w)=>{w=Math.round((+w||0)*10)/10;if(!(w>0)||!d)return false;const L=S.get('log',[]).filter(x=>x.d!==d);L.push({d,w});L.sort((a,b)=>a.d<b.d?-1:1);S.set('log',L);try{renderLog()}catch(_){}try{weeklyCheck()}catch(_){}try{hkWeight(w,d)}catch(_){}try{checkMS(true)}catch(_){}return true};
+ const delWeigh=d=>{S.set('log',S.get('log',[]).filter(x=>x.d!==d));try{renderLog()}catch(_){}};
+ const setGoal=g=>{g=Math.round(+g*10)/10;if(!(g>0))return;S.set('goal',g);try{$('lg').value=g}catch(_){}try{renderLog()}catch(_){}};
+ const plan=()=>{const p=S.get('plan',{})||{};return{W:W||{},sched:(()=>{try{return schedule()}catch(_){return[]}})(),start:+p.cw||0,gw:+S.get('goal',0)||+p.gw||0,mode:p.mode||'',goal:p.goal||'',sport:p.sport||'',days:+p.days||0,created:p.created||''}};
+ return{
+  today:()=>today,locDay,acts,woDays,xpFor,plan,addPR,prHist,scanPRs,addWeigh,delWeigh,setGoal,
+  goals:()=>{try{const t=calc();return{cal:t.c,p:t.p,c:t.cb,f:t.f,deficit:t.d}}catch(_){return null}},
+  reps:()=>{try{return exReps()}catch(_){return{}}},setTotal:n=>{try{return setTotal(n)}catch(_){return 0}},
+  dcount:k=>dcountK(k),goalOK:k=>goalOK(k),cap:k=>isOld(k)?8:NG,dayStreak:()=>{try{return dayStreak()}catch(_){return 0}},
+  bestStreak:()=>{try{return Math.max(consBest(),dayStreak(),+S.get('bestStreak',0)||0)}catch(_){return 0}},
+  life:()=>{try{return lifeXP()}catch(_){return{xp:0}}},level:()=>{try{return myLevel()}catch(_){return{lvl:1,cur:0,span:100,toNext:100,title:''}}},
+  MS:()=>MS.map(m=>({...m})),hist:()=>{try{return history()}catch(_){return{}}},got:()=>S.get('ms',{}),checkMS:()=>{try{checkMS(true)}catch(_){}},
+  prInc:n=>prInc(n),exercises:()=>{try{return prOpts({})}catch(_){return PR_COMMON.slice()}},
+  skins:()=>{try{return SKINS.map(k=>({id:k.id,name:k.name,lvl:k.lvl,glow:k.glow,m:k.m.slice(),ink:k.ink}))}catch(_){return[]}},
+  skinId:()=>{try{return document.documentElement.classList.contains('skin')?(window.__skinId||S.get('skin','')||''):''}catch(_){return''}},
+  owner:()=>{try{return isOwnerNow()}catch(_){return false}},
+  party:(t,p)=>{try{party(t,p)}catch(_){}},
+  refresh:()=>{try{renderLog()}catch(_){}try{renderMS()}catch(_){}}
+ }})();
 window.DialedApp={brandSvg:k=>(typeof BRAND!=='undefined'&&BRAND[k])||'',accent:()=>{try{const h=document.documentElement;if(h.classList.contains('skin')&&window.__skinId){const k=SKINS.find(x=>x.id===window.__skinId);if(k)return{kind:'skin',id:k.id,a:k.m[2],hi:k.m[1],lo:k.m[3],ink:k.ink||'#0B0B0C',stops:k.m.slice()}}const v=+S.get('hue',0)||0;if(v){const g=getComputedStyle(h),gv=n=>(g.getPropertyValue(n)||'').trim();if(gv('--g1b'))return{kind:'hue',a:gv('--g1b'),hi:gv('--g1a')||gv('--g1b'),lo:gv('--g2b')||gv('--g1b'),ink:'#FFFFFF'}}}catch(_){}return{kind:'default',a:'#22C55E',hi:'#4ADE80',lo:'#16A34A',ink:'#04150A'}},toast,play,buzz,esc,autoDaily,hkWorkout,pushEvent:typeof pushEvent==='function'?pushEvent:null,weightLb:()=>{try{const L=S.get('log',[]);if(L.length&&+L[L.length-1].w)return +L[L.length-1].w;const p=S.get('plan',null);return p&&+p.cw||0}catch(_){return 0}},foodToday:()=>{try{const f=window.__fd&&window.__fd();if(!f)return null;const goal=f.calc().c,M=f.getMeals(f.today)||[];const eaten=M.reduce((t,m)=>t+(+m.cal||0),0),prot=M.reduce((t,m)=>t+(+m.p||0),0);return{goal,eaten,left:goal-eaten,prot,protGoal:(f.calc().p||0)}}catch(_){return null}},nextWO:()=>{try{return typeof todaysWO==='function'?todaysWO():null}catch(_){return null}},goTab:t=>{try{const b=document.querySelector('nav [data-t="'+t+'"]');if(b)b.click();else show(t)}catch(_){}},
  level:()=>{try{const I=myLevel();return{lvl:I.lvl,title:I.title}}catch(_){return{lvl:1,title:''}}},
  skins:()=>{try{return SKINS.map(k=>({id:k.id,name:k.name,lvl:k.lvl,glow:k.glow,m:k.m}))}catch(_){return[]}},
@@ -7315,7 +7357,7 @@ q.innerHTML='<button type="button" data-fq="scan">'+svg('cam')+'Scan food</butto
 if(today&&wo){today.insertBefore(top,wo);wo.parentNode.insertBefore(q,wo.nextSibling)}
 q.addEventListener('click',function(e){var b=e.target.closest('[data-fq]');if(!b)return;var k=b.dataset.fq;
  if(k==='scan')go('meals',function(){var s=$q('#scanbtn');if(s)s.click()});
- if(k==='weight')go('log',function(){var w=$q('#lw');if(w){w.scrollIntoView({block:'center'});w.focus()}});
+ if(k==='weight')go('log',function(){if(window.SX2&&SX2.weigh)return SX2.weigh();var w=$q('#lw');if(w){w.scrollIntoView({block:'center'});w.focus()}});
  if(k==='run')go('train',function(){var r=$q('[data-tm=run]');if(r)r.click()})});
 top.addEventListener('click',function(e){if(e.target.closest('[data-flgo]'))go('log',function(){var w=$q('#wcard');if(w&&!/\d/.test(($q('#wbig')||{}).textContent||'')){w.classList.add('flform');var i=$q('#lw');if(i)i.focus()}})});
 function refresh(){try{
@@ -7343,7 +7385,7 @@ var cur='';
 pill.addEventListener('click',function(){
  if(cur==='train'){var e=$q('#editplan');if(e)e.click()}
  else if(cur==='compete'){var l=$q('#compete .cx-links>*:nth-child(2)');if(l)l.click()}
- else if(cur==='log'){var w=$q('#wcard');if(w){w.classList.add('flform');var i=$q('#lw');if(i){i.scrollIntoView({block:'center'});setTimeout(function(){i.focus()},150)}}}
+ else if(cur==='log'){if(window.SX2&&SX2.weigh){SX2.weigh();return}var w=$q('#wcard');if(w){w.classList.add('flform');var i=$q('#lw');if(i){i.scrollIntoView({block:'center'});setTimeout(function(){i.focus()},150)}}}
 });
 function tabNow(){var b=$q('nav [data-t][aria-selected=true]');return b?b.dataset.t:'today'}
 function setPill(){var t=tabNow();if(t===cur)return;cur=t;
