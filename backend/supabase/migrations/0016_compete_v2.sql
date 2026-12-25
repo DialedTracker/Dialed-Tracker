@@ -25,6 +25,20 @@ alter table public.profiles add constraint profiles_username_check check (userna
 create unique index if not exists profiles_username_key on public.profiles (username) where username is not null;
 create index if not exists profiles_name_search on public.profiles (lower(display_name) text_pattern_ops);
 
+-- the view below needs these from 0011 (profile photos) and 0012 (verified check marks);
+-- create them here too in case those weren't run yet
+alter table public.profiles add column if not exists avatar_path text
+  check (avatar_path is null or avatar_path ~ '^[0-9a-f-]{36}/avatar-[0-9]{10,16}\.jpg$');
+create table if not exists public.verified_users (
+  user_id    uuid primary key references public.profiles(id) on delete cascade,
+  note       text,
+  created_at timestamptz not null default now()
+);
+alter table public.verified_users enable row level security;
+drop policy if exists verified_owner_all on public.verified_users;
+create policy verified_owner_all on public.verified_users for all
+  using (public.is_owner()) with check (public.is_owner());
+
 create or replace view public.public_profiles as
   select p.id, p.display_name, p.avatar_path,
          (exists (select 1 from public.admins a where a.user_id = p.id and a.role = 'owner')
