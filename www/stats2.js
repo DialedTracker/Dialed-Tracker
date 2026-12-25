@@ -378,7 +378,7 @@ const vBody=()=>{const X=data(),L=X.L,t=X.today,goal=X.plan.gw||null,last=L[L.le
    <div class="s2-wpair"><div class="cur"><span class="s2-eye">Latest weigh-in</span><div class="s2-wv">${cu(last.w,1)}<em>lb</em></div><span class="s2-sm">${last.d===t?'Today':fd(last.d,{weekday:'short',month:'short',day:'numeric'})}</span></div>
     <div class="avg"><span class="s2-eye"><i class="s2-lgl"></i>7-day average</span><div class="s2-wv">${a7!=null?cu(a7,1):'<b>–</b>'}<em>lb</em></div><span class="s2-sm">${n7} weigh-in${n7===1?'':'s'} this week</span></div></div>
    ${gp}
-   <div class="s2-acts"><button class="s2-btn" data-a="weigh">${I.plus}Log weigh-in</button><button class="s2-btn ghost" data-a="goal">${goal?'Edit goal':'Set goal'}</button></div>
+   <div class="s2-acts"><button class="s2-btn" data-a="weigh">${I.plus}Log weight</button><button class="s2-btn ghost" data-a="goal">${goal?'Edit goal':'Set goal'}</button></div>
   </div>
   <div class="s2-card s2-in"><div class="s2-ch"><span class="s2-eye">Weight trend</span>${seg('rb',[['W','W'],['M','M'],['3M','3M'],['Y','Y'],['ALL','All']],S.rng.body,'sm')}</div>
    <div class="s2-chart" id="s2wch"></div>
@@ -560,7 +560,7 @@ const achSheet=()=>{const L=msAll(),d=D(),lv=d.level(),sk=d.skins(),nextSkin=sk.
   const grid=()=>Object.keys(CAT).map(c=>{const ms0=L.filter(m=>m.k===c&&(f==='all'||(f==='got'?m.got:!m.got)));if(!ms0.length)return'';const g2=L.filter(m=>m.k===c),gc=g2.filter(m=>m.got).length;
     return`<div class="s2-acat"><div class="s2-row"><span class="s2-eye">${CAT[c].n}</span><span class="s2-tag">${gc}/${g2.length}</span></div><div class="s2-agrid">${ms0.map(m=>`<button class="s2-ab big" data-badge="${esc(m.id)}">${badge(m,{size:74})}<span>${esc(m.t)}</span><em>${m.got?m.tier.r:`${m.have}/${m.n}`}</em></button>`).join('')}</div></div>`}).join('')||'<p class="s2-sub">Nothing here yet.</p>';
   const s=sheet('Achievements',`<div class="s2-alv"><div class="s2-lvx"><svg viewBox="0 0 48 52" aria-hidden="true"><path d="M24 2.5 44.5 14v24L24 49.5 3.5 38V14z"/></svg><b>${lv.lvl}</b></div>
-     <div class="s2-lvi"><span class="s2-eye">Level ${lv.lvl} · ${esc(lv.title||'')}</span><div class="s2-bar"><i style="--p:${Math.min(100,(lv.cur/(lv.span||1))*100).toFixed(1)}%"></i></div><span class="s2-sm">${fmt(lv.toNext||0)} XP to level ${lv.lvl+1}${nextSkin?` · ${esc(nextSkin.name)} skin at level ${nextSkin.lvl}`:''}</span></div>
+     <div class="s2-lvi"><span class="s2-eye">Level ${lv.lvl} · ${esc(lv.title||'')}</span><div class="s2-bar"><i style="--p:${Math.min(100,(lv.cur/(lv.span||1))*100).toFixed(1)}%"></i></div><span class="s2-sm">${fmt(lv.toNext||0)} XP to Level ${lv.lvl+1}${nextSkin?` · ${esc(nextSkin.name)} skin at level ${nextSkin.lvl}`:''}</span></div>
      ${nextSkin?`<span class="s2-skw" style="--a:${nextSkin.m[1]};--b:${nextSkin.m[3]}" aria-hidden="true"></span>`:''}</div>
    <div class="s2-acount"><b>${got}</b><span>of ${L.length} earned</span></div>
    <div class="s2-seg sm" id="s2af">${[['all','All'],['got','Earned'],['lock','Locked']].map(([k,l])=>`<button data-af="${k}" aria-pressed="${k===f}">${l}</button>`).join('')}</div>
