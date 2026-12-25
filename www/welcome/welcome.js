@@ -15,7 +15,7 @@ let V=null,A={},live=false;
 const vid=()=>{if(!V){V=document.createElement('video');V.muted=true;V.playsInline=true;V.setAttribute('playsinline','');V.setAttribute('webkit-playsinline','');V.preload='auto';V.src=BASE+'film.mp4'}return V};
 const aud=k=>{if(!A[k]){const a=new Audio();a.preload='auto';a.setAttribute('playsinline','');a.src=BASE+'vo_'+k+'.mp3';A[k]=a}return A[k]};
 const pickVoice=sex=>{const s=store.get('voice','');if(s==='m'||s==='f')return s;return sex==='m'?'m':'f'};
-function preload(sex){try{vid().load();aud(pickVoice(sex)).load()}catch(_){}}
+function preload(sex){try{const v=vid();if(v.readyState<2)v.load();aud(pickVoice(sex)).load()}catch(_){}}
 /* inside the purchase tap: lets the browser start sound later without a second tap */
 function prime(sex){try{if(live)return;const a=aud(pickVoice(sex));a.muted=true;const p=a.play();if(p&&p.then)p.then(()=>{if(!live){a.pause();try{a.currentTime=0}catch(_){}}a.muted=false}).catch(()=>{a.muted=false});
   const v=vid();const q=v.play();if(q&&q.then)q.then(()=>{if(!live){v.pause();try{v.currentTime=0}catch(_){}}}).catch(()=>{})}catch(_){}}
@@ -38,23 +38,27 @@ function run(o,end){
 <div class="dw-ui"><button data-a="voice" aria-label="Narrator voice">${voice==='m'?'Male voice':'Female voice'}</button><button data-a="cc" aria-label="Captions" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"/></svg></button><button data-a="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path data-w d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button data-a="skip">Skip</button></div>
 <button class="dw-go" type="button">Enter Dialed</button>`;
  document.body.appendChild(el);live=true;
- const q=s=>el.querySelector(s),cap=q('.dw-cap'),tap=q('.dw-tap'),go=q('.dw-go'),ui=q('.dw-ui');
+ const q=s=>el.querySelector(s),film=q('.dw-film'),cap=q('.dw-cap'),tap=q('.dw-tap'),go=q('.dw-go'),ui=q('.dw-ui');
  const v=vid();if(!rm)q('.dw-film').appendChild(v);
- if(rm){q('.dw-still').classList.add('on');}
+ if(rm){q('.dw-still').classList.add('on');film.classList.add('on');}
  let a=aud(voice);
  let cc=store.get('cc','0')==='1',snd=store.get('snd','1')!=='0';
  const syncUI=()=>{q('[data-a=cc]').setAttribute('aria-pressed',cc);q('[data-a=snd]').setAttribute('aria-pressed',snd);q('[data-a=snd] [data-w]').style.display=snd?'':'none';q('[data-a=voice]').textContent=voice==='m'?'Male voice':'Female voice'};syncUI();
  a.muted=!snd;try{a.currentTime=0;v.currentTime=0}catch(_){}
 
  /* clock: the narration is the master; the picture is nudged to it. A frame clock covers late or blocked audio */
- let base=0,t0=0,started=false,audOK=false,raf=0,finished=false,paused=false,capTxt='';const fired=new Set();
+ let rate=1,shown=false,base=0,t0=0,started=false,audOK=false,raf=0,finished=false,paused=false,capTxt='';const fired=new Set();
  const now=()=>performance.now()/1000;
- const clock=()=>{let t=base+(now()-t0);if(audOK&&!a.paused&&!a.ended&&!a.seeking){const at=a.currentTime;if(Math.abs(at-t)>.08&&Math.abs(at-t)<1.5){base=at;t0=now();t=at}}return t};
+ let lastA=-1;const clock=()=>{let t=base+(now()-t0);if(audOK&&!a.paused&&!a.ended&&!a.seeking){const at=a.currentTime;if(at!==lastA){lastA=at;const e=at-t;if(Math.abs(e)>1.2){base=at;t0=now();t=at}else if(Math.abs(e)>.03){base+=e*.12;t+=e*.12}}}return t};
  const startAudio=()=>{try{const t=clock();if(Math.abs(a.currentTime-t)>.15)a.currentTime=t;const p=a.play();if(p&&p.then)p.then(()=>{audOK=true;tap.style.opacity=0}).catch(()=>{tap.style.opacity=snd?1:0});else audOK=true}catch(_){}};
  const startVideo=()=>{if(rm)return;try{const p=v.play();if(p&&p.catch)p.catch(()=>{})}catch(_){}};
  function tick(){if(finished)return;if(paused){raf=requestAnimationFrame(tick);return}
   const t=clock();
-  if(!rm&&v.readyState>=2){const d=v.currentTime-Math.min(t,LEN-.05);if(Math.abs(d)>.12&&!v.seeking){try{v.currentTime=Math.min(t,LEN-.05)}catch(_){}}if(v.paused&&t<LEN-.1)startVideo()}
+  if(!rm&&v.readyState>=2){const d=v.currentTime-Math.min(t,LEN-.05);
+   if(Math.abs(d)>.7&&!v.seeking){try{v.currentTime=Math.min(t,LEN-.05)}catch(_){}}
+   else{const r=Math.max(.94,Math.min(1.06,1-d*.6));if(Math.abs(r-rate)>.004){rate=r;try{v.playbackRate=r}catch(_){}}}
+   if(v.paused&&t<LEN-.1)startVideo();
+   if(!shown&&!v.paused&&v.currentTime>.04){shown=true;film.classList.add('on')}}
   if(rm){const s=q('.dw-still');s.dataset.k=t<29?'a':t<36.6?'b':'c'}
   ui.style.opacity=t>.6?1:0;
   let line='';if(cc)for(let i=0;i<CUES.length;i++){if(t>=CUES[i][0]&&t<CAPEND[i]){line=CUES[i][1];break}}
@@ -62,7 +66,7 @@ function run(o,end){
   for(const [ht,k] of HAP){if(t>=ht&&t<ht+.4&&!fired.has(ht)){fired.add(ht);hap(k)}}
   if(t>=BTN&&!go.classList.contains('on')){go.classList.add('on');q('[data-a=skip]').style.visibility='hidden'}
   raf=requestAnimationFrame(tick)}
- const begin=()=>{if(started)return;started=true;base=0;t0=now();startAudio();startVideo();raf=requestAnimationFrame(tick)};
+ const begin=()=>{if(started)return;started=true;base=0;t0=now();startVideo();startAudio();raf=requestAnimationFrame(tick)};
  const ready=()=>(rm||v.readyState>=3)&&a.readyState>=3;
  if(ready())begin();else{const chk=()=>{if(ready())begin()};v.addEventListener('canplaythrough',chk);a.addEventListener('canplaythrough',chk);try{v.load()}catch(_){}try{a.load()}catch(_){}
   setTimeout(()=>{if(!started){if(!rm&&v.readyState<2){finish(true);return}begin()}},2600)}
@@ -92,7 +96,7 @@ function run(o,end){
   else if(k==='cc'){cc=!cc;store.set('cc',cc?'1':'0');syncUI()}
   else if(k==='snd'){snd=!snd;store.set('snd',snd?'1':'0');a.muted=!snd;if(snd&&!audOK)startAudio();tap.style.opacity=0;syncUI()}
   else if(k==='voice'){const t=clock();try{a.pause()}catch(_){}voice=voice==='m'?'f':'m';store.set('voice',voice);a=aud(voice);a.muted=!snd;audOK=false;try{a.currentTime=t}catch(_){}startAudio();syncUI()}});
- setTimeout(()=>{if(!finished&&!started)finish(true)},9000);
+ setTimeout(()=>{if(!finished&&!started)finish(true)},9000);setTimeout(()=>{if(!shown){shown=true;film.classList.add('on')}},3500);
  const h={stop:()=>finish(true),seek:t=>{base=t;t0=now();try{a.currentTime=t;v.currentTime=t}catch(_){}}};window.DialedWelcome.current=h;return h}
 window.DialedWelcome={play,preload,prime,duration:LEN};
 })();
