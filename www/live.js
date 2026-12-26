@@ -189,7 +189,9 @@ const syncGlow=()=>{const h=document.documentElement,cs=getComputedStyle(h),ligh
   let c=g.split(',').map(x=>+x);if(c.length!==3||c.some(isNaN))c=light?[44,48,56]:[255,255,255];
   if(light){const L=(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;if(L>.42){const f=.42/L;c=c.map(x=>Math.round(x*f))}}
   const v=c.join(',');if(h.style.getPropertyValue('--lvg')!==v)h.style.setProperty('--lvg',v)};
-new MutationObserver(()=>syncGlow()).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-skin','data-theme']});
+/* tab switches add a per-tab class (sx2tab, tx2tab…); those can't change the light, so skip the style read */
+let glowSig='';const glowKey=()=>{const h=document.documentElement;return h.className.replace(/\b[a-z0-9]+tab\b/g,'').replace(/\s+/g,' ').trim()+'|'+(h.dataset.skin||'')+'|'+(h.dataset.theme||'')+'|'+(window.__skinId||'')};
+new MutationObserver(()=>{const k=glowKey();if(k===glowSig)return;glowSig=k;syncGlow()}).observe(document.documentElement,{attributes:true,attributeFilter:['class','data-skin','data-theme']});
 
 /* ---------------------------------------------------------------- shell */
 let root=null;

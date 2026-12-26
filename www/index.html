@@ -7427,7 +7427,7 @@ const place=(anim)=>{const b=wrap.querySelector('[data-t][aria-selected=true]');
   lens.style.width=b.offsetWidth+'px';lens.style.setProperty('--lensx',b.offsetLeft+'px');
   if(anim){lens.classList.remove('go');void lens.offsetWidth;lens.classList.add('go')}};
 lens.style.transition='none';place(false);requestAnimationFrame(()=>{lens.style.transition=''});
-new MutationObserver(()=>place(true)).observe(wrap,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
+new MutationObserver(()=>requestAnimationFrame(()=>place(true))).observe(wrap,{subtree:true,attributes:true,attributeFilter:['aria-selected']});
 addEventListener('resize',()=>place(false));
 })();
 

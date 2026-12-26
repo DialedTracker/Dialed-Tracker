@@ -29,8 +29,9 @@ const add=(k,n)=>{const x=new Date(k+'T12:00:00');x.setDate(x.getDate()+n);retur
 const monday=k=>{const x=new Date(k+'T12:00:00');return add(k,-((x.getDay()+6)%7))};
 const DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WK=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 const dowOf=k=>DOWS[new Date(k+'T12:00:00').getDay()];
-const fd=(k,o)=>new Date(k+'T12:00:00').toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
-const fmt=(n,dp=0)=>(+n).toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const _dfC=new Map(),_nfC=new Map();
+const fd=(k,o)=>{o=o||{month:'short',day:'numeric'};const key=JSON.stringify(o);let f=_dfC.get(key);if(!f){f=new Intl.DateTimeFormat(undefined,o);_dfC.set(key,f)}return f.format(new Date(k+'T12:00:00'))};
+const fmt=(n,dp=0)=>{let f=_nfC.get(dp);if(!f){f=new Intl.NumberFormat(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp});_nfC.set(dp,f)}return f.format(+n)};
 const fmtK=n=>{n=+n||0;return n>=1e5?Math.round(n/1e3)+'k':n>=1e4?(n/1e3).toFixed(1).replace(/\.0$/,'')+'k':Math.round(n).toLocaleString()};
 const clock=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0'):m+':'+String(x).padStart(2,'0')};
 const fmtDur=ms=>{const m=Math.round((+ms||0)/6e4);if(m<60)return m+' min';return Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};

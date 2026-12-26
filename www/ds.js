@@ -13,7 +13,7 @@ function key(el,i){return SEL.find(function(s){return el.matches(s)})+'#'+i}
 function animate(el,from,to,d,first){
   var node=null;for(var c=el.firstChild;c;c=c.nextSibling){if(c.nodeType===3&&/\d/.test(c.textContent)){node=c;break}}
   if(!node)return;var tmpl=node.textContent,pre=tmpl.match(/^[^\d-]*/)[0],suf=tmpl.replace(/^[^\d-]*-?[\d,]*(\.\d+)?/,'');
-  var fmt=function(v){var s=v.toFixed(d);if(Math.abs(to)>=1000||/,/.test(tmpl))s=Number(s).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});return pre+s+suf};
+  var nf=(window.__dsNF=window.__dsNF||{})[d]||(window.__dsNF[d]=new Intl.NumberFormat(undefined,{minimumFractionDigits:d,maximumFractionDigits:d}));var big=Math.abs(to)>=1000||/,/.test(tmpl);var fmt=function(v){var s=v.toFixed(d);if(big)s=nf.format(Number(s));return pre+s+suf};
   var t0=performance.now(),dur=first?700:520;
   node.textContent=fmt(from);
   function step(now){var k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);node.textContent=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step);else node.textContent=tmpl}

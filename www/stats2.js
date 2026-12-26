@@ -32,11 +32,12 @@ const span=(a,b)=>{const o=[];for(let k=a;k<=b;k=add(k,1))o.push(k);return o};
 const monday=k=>{const x=new Date(k+'T12:00:00');return add(k,-((x.getDay()+6)%7))};
 const DOWS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const dowOf=k=>DOWS[new Date(k+'T12:00:00').getDay()];
-const fd=(k,o)=>new Date(k+'T12:00:00').toLocaleDateString(undefined,o||{month:'short',day:'numeric'});
+const _dfC=new Map(),_nfC=new Map();
+const fd=(k,o)=>{o=o||{month:'short',day:'numeric'};const key=JSON.stringify(o);let f=_dfC.get(key);if(!f){f=new Intl.DateTimeFormat(undefined,o);_dfC.set(key,f)}return f.format(new Date(k+'T12:00:00'))};
 const isoWeek=k=>{const d=new Date(k+'T12:00:00');d.setDate(d.getDate()+3-((d.getDay()+6)%7));const w1=new Date(d.getFullYear(),0,4);return 1+Math.round(((d-w1)/DAY-3+((w1.getDay()+6)%7))/7)};
 
 /* ---------------------------------------------------------------- format */
-const fmt=(n,dp=0)=>(+n).toLocaleString(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp});
+const fmt=(n,dp=0)=>{let f=_nfC.get(dp);if(!f){f=new Intl.NumberFormat(undefined,{minimumFractionDigits:dp,maximumFractionDigits:dp});_nfC.set(dp,f)}return f.format(+n)};
 const fmtK=n=>{n=+n||0;return n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?(n/1e3).toFixed(n>=1e5?0:1).replace(/\.0$/,'')+'k':Math.round(n).toLocaleString()};
 const fmtDur=m=>{const mins=Math.round((+m||0)/6e4);if(mins<60)return mins+'m';const h=Math.floor(mins/60),r=mins%60;return h+'h'+(r?' '+String(r).padStart(2,'0')+'m':'')};
 const fmtPace=(msPer)=>{if(!isFinite(msPer)||msPer<=0)return'–';const s=Math.round(msPer/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -72,7 +73,10 @@ const I={
    The equipped skin's metal drives lines, glows, indicators, borders and badges.
    --g (r,g,b) is the light; --s1..--s5 run from highlight to shadow.        */
 const MONO_D=['#FFFFFF','#E9EBEF','#B9BDC6','#7E838D','#4A4E57'],MONO_L=['#4A4D55','#2A2C33','#0B0C0E','#2A2C33','#6B6E76'];
-const skinTok=()=>{const h=document.documentElement,light=h.dataset.theme==='light';let st=null,name='DIALED';
+/* computed-style reads force a full style pass, so the result is kept until the theme, skin or colour mode changes */
+let tokCache=null;try{const inv=()=>{tokCache=null};new MutationObserver(inv).observe(document.documentElement,{attributes:true,attributeFilter:['class','style','data-theme','data-skin']});new MutationObserver(inv).observe(document.head,{childList:true,subtree:true,characterData:true})}catch(_){}
+const skinTok=()=>{if(tokCache&&tokCache.id===((D()&&D().skinId&&D().skinId())||''))return tokCache.t;const t=skinTok0();tokCache={t,id:(D()&&D().skinId&&D().skinId())||''};return t};
+const skinTok0=()=>{const h=document.documentElement,light=h.dataset.theme==='light';let st=null,name='DIALED';
   try{const id=D()&&D().skinId();if(id){const k=D().skins().find(x=>x.id===id);if(k){name=k.name;const m=k.m;st=[m[0],m[1],m[2],m[3],m[4]||m[3]]}}}catch(_){}
   if(!st){const cs=getComputedStyle(h),g1a=cs.getPropertyValue('--g1a').trim(),g1b=cs.getPropertyValue('--g1b').trim(),g2b=cs.getPropertyValue('--g2b').trim();
     if(!h.classList.contains('mono')&&g1b){st=[g1a||g1b,g1b,g1b,g2b||g1b,g2b||g1b];name='Color'}}
@@ -258,7 +262,8 @@ const mount=()=>{const sec=document.getElementById('log');if(!sec||root)return!!
 const navInd=()=>{const nav=$('.s2-nav',root),b=$(`[data-tab="${S.tab}"]`,nav),ind=$('.s2-ind',nav);if(!b||!ind)return;ind.style.setProperty('--x',b.offsetLeft+'px');ind.style.setProperty('--w',b.offsetWidth+'px');
   $$('[data-tab]',nav).forEach(x=>x.setAttribute('aria-selected',x===b))};
 let lastDir=0;
-const render=(first)=>{if(!root)return;applySkin();const v=$('.s2-view',root);const html=S.tab==='ov'?vOverview():S.tab==='body'?vBody():S.tab==='train'?vTrain():vNut();
+let lastHtml='';
+const render=(first)=>{if(!root)return;applySkin();bid=0;const v=$('.s2-view',root);const html=S.tab==='ov'?vOverview():S.tab==='body'?vBody():S.tab==='train'?vTrain():vNut();lastHtml=html;
   v.className='s2-view s2-v-'+S.tab+(first||RM()?'':lastDir>0?' s2-fromR':lastDir<0?' s2-fromL':' s2-fade');v.innerHTML=html;
   $$('.s2-in',v).forEach((el,i)=>el.style.setProperty('--i',Math.min(i,10)));
   requestAnimationFrame(()=>{navInd();after(v);countUp(v)});lastDir=0};
@@ -660,7 +665,9 @@ function onClick(e){lastTouch=Date.now();const t=e.target;const b=t.closest('but
 const pressed=b=>{const g=b.parentElement;$$('button',g).forEach(x=>x.setAttribute('aria-pressed',x===b))};
 /* re-render the open section in place: charts keep their last drawing so they morph */
 const soft=()=>{if(!root)return;const v=$('.s2-view',root),keep={};$$('.s2-chart[id]',v).forEach(h=>{if(h._prev)keep[h.id]=h._prev});
-  applySkin();const html=S.tab==='ov'?vOverview():S.tab==='body'?vBody():S.tab==='train'?vTrain():vNut();v.className='s2-view s2-v-'+S.tab;v.innerHTML=html;
+  applySkin();bid=0;const html=S.tab==='ov'?vOverview():S.tab==='body'?vBody():S.tab==='train'?vTrain():vNut();
+  /* nothing changed since the last draw: keep what's on screen (no relayout, no redraw) */
+  if(html===lastHtml&&v.childElementCount){requestAnimationFrame(()=>navInd());return}lastHtml=html;v.className='s2-view s2-v-'+S.tab;v.innerHTML=html;
   $$('.s2-in',v).forEach(el=>el.classList.add('s2-now'));Object.entries(keep).forEach(([id,p])=>{const h=$('#'+id,v);if(h)h._prev=p});
   requestAnimationFrame(()=>{navInd();after(v);countUp(v)})};
 const refresh=()=>{_sig='';_cache=null;soft()};
