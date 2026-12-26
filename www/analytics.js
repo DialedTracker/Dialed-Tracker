@@ -39,6 +39,7 @@ function track(name,props,opts){try{if(off())return;opts=opts||{};
   if(opts.once){var ok='dl_once_'+name;if(get(ok,''))return;set(ok,'1')}
   if(opts.session){var sk='__dlS_'+name;if(window[sk])return;window[sk]=1}
   if(opts.key){window.__dlK=window.__dlK||{};if(window.__dlK[opts.key])return;window.__dlK[opts.key]=1}
+  try{if(window.__metaFwd)window.__metaFwd(name,clean(props))}catch(_){}
   var a=read();a.push({id:uuid(),anon_id:aid,name:name,props:clean(props),env:env(),platform:platform(),app_version:ver||null,occurred_at:new Date().toISOString()});write(a);
   schedule(name==='app_first_open'||/^purchase_|^subscription_|^checkout_/.test(name)?1500:8000)}catch(_){}}
 var timer=0,busy=false;

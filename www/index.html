@@ -7031,6 +7031,14 @@ metaLink(P);return P})().catch(()=>null);return iapReady};
    then RevenueCat gets the device IDs so it can send trials and subscriptions to Meta. Purchases are never logged from the app. */
 const metaP=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.DialedMeta)||null}catch(_){return null}};
 const metaLink=async P=>{const M=metaP();if(!M||!P)return;try{const s=await M.status();if(!s||!s.enabled)return;if(P.collectDeviceIdentifiers)await P.collectDeviceIdentifiers();if(s.anonId&&P.setFBAnonymousID)await P.setFBAnonymousID({fbAnonymousID:s.anonId})}catch(_){}};
+/* Meta funnel events (only in builds with the Meta SDK, only event names and plan, never health, food, weight or photos).
+   Called from analytics.js, so the "Share usage analytics" switch turns these off too.
+   Installs and opens come from the SDK, setup completion from metaAsk, trials and purchases from RevenueCat (not here, so nothing counts twice). */
+const META_MAP={paywall_viewed:['fb_mobile_content_view',p=>({fb_content_type:'paywall'})],
+  checkout_started:['fb_mobile_initiated_checkout',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})],
+  first_workout_logged:['fb_mobile_achievement_unlocked',()=>({fb_description:'first_workout'})],
+  first_meal_logged:['fb_mobile_achievement_unlocked',()=>({fb_description:'first_meal'})]};
+window.__metaFwd=(name,props)=>{const m=META_MAP[name];if(!m)return;const M=metaP();if(!M)return;M.logEvent({name:m[0],params:m[1](props||{})}).catch(()=>{})};
 const metaAsk=async()=>{const M=metaP();if(!M)return;try{const s=await M.requestTracking();if(!s||!s.enabled)return;if(!S.get('metaReg',0)){S.set('metaReg',1);M.logEvent({name:'fb_mobile_complete_registration',params:{fb_registration_method:'setup'}}).catch(()=>{})}await metaLink(await iapInit())}catch(_){}};
 const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};
 const rcErr=(e,d)=>{if(!e)return d;const u=e.underlyingErrorMessage||(e.userInfo&&(e.userInfo.underlyingErrorMessage||e.userInfo.NSUnderlyingError))||'';const c=e.readableErrorCode||e.code||'';return [e.message||d,u&&String(u)!==e.message?String(u):'',c?'('+c+')':''].filter(Boolean).join(' — ').slice(0,220)};
