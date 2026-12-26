@@ -57,11 +57,12 @@ function run(o,end){
   const t=clock();
   if(!rm&&v.readyState>=2){const d=v.currentTime-Math.min(t,LEN-.05);
    if(Math.abs(d)>.7&&!v.seeking){try{v.currentTime=Math.min(t,LEN-.05)}catch(_){}}
-   else{const r=Math.max(.94,Math.min(1.06,1-d*.6));if(Math.abs(r-rate)>.004){rate=r;try{v.playbackRate=r}catch(_){}}}
+   else{/* stay at normal speed unless clearly out of step: constant rate changes make iPhone video stutter */
+    const r=Math.abs(d)<.08?1:(d>0?.97:1.03);if(r!==rate&&(r===1||Math.abs(d)>.12)){rate=r;try{v.playbackRate=r}catch(_){}}}
    if(v.paused&&t<LEN-.1)startVideo();
    if(!shown&&!v.paused&&v.currentTime>.04){shown=true;film.classList.add('on')}}
   if(rm){const s=q('.dw-still');s.dataset.k=t<29?'a':t<36.6?'b':'c'}
-  ui.style.opacity=t>.6?1:0;
+  {const o=t>.6?'1':'0';if(ui.style.opacity!==o)ui.style.opacity=o}
   let line='';if(cc)for(let i=0;i<CUES.length;i++){if(t>=CUES[i][0]&&t<CAPEND[i]){line=CUES[i][1];break}}
   if(line!==capTxt){capTxt=line;if(line){cap.textContent=line;cap.style.opacity=1}else cap.style.opacity=0}
   for(const [ht,k] of HAP){if(t>=ht&&t<ht+.4&&!fired.has(ht)){fired.add(ht);hap(k)}}

@@ -6909,6 +6909,11 @@ const openGuide=()=>{const it=(ic,b,s)=>`<div class="gd-it"><i class="gd-ic" ari
  const b=$('gdreplay');if(b)b.onclick=()=>{closeFin();setTimeout(()=>startTour(true),350)}};
 window.__startTour=startTour;
 /* the cinematic welcome: once, only after a paid plan is active; any failure goes straight to the app */
+/* the welcome film is the very first thing a new install shows; setup is already open underneath, so it appears as the film fades */
+const firstFilm=()=>{if(S.get('welcomeV1',0))return;let done=false;
+ const run=()=>{if(done)return;done=true;if(!window.DialedWelcome)return;S.set('welcomeV1',today);
+  try{DialedWelcome.play({sex:'f',haptics:S.get('haptic',true)!==false,onDone:()=>{try{renderOb()}catch(_){}}})}catch(_){}};
+ if(window.DialedWelcome)run();else{document.addEventListener('DOMContentLoaded',run,{once:true});setTimeout(run,2500)}};
 const welcomeOnce=(next,force)=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&(force||!S.get('welcomeV1',0))&&!!window.DialedWelcome}catch(_){}
  if(!ok){next();return false}S.set('welcomeV1',today);
  try{const p=S.get('plan',null)||{},t=calc();let fin=false;const go=()=>{if(fin)return;fin=true;try{next()}catch(_){}};
@@ -6917,7 +6922,7 @@ const welcomeOnce=(next,force)=>{next=next||(()=>{});let ok=false;try{ok=isPro()
 const getDialed=()=>{try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
  /* the intro mounts over the plans screen first, then setup closes underneath it, so there is no flash of the app */
  requestAnimationFrame(()=>requestAnimationFrame(()=>{$('onb').hidden=true}));
- if(welcomeOnce(()=>{try{renderTodayWO()}catch(_){}/* no auto tour: screens explain themselves; the tour lives in Settings > Help */S.set('tourDone',1)},true))return;DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}/* no auto tour: screens explain themselves; the tour lives in Settings > Help */S.set('tourDone',1)}})};
+ {const inApp=()=>{try{renderTodayWO()}catch(_){}S.set('tourDone',1)};if(welcomeOnce(inApp))return;let paid=false;try{paid=isPro()}catch(_){}if(paid){inApp();return}}DialedIntro(document.body,{light:introLight(),welcome:true,onTap:()=>{if(musSel!=='off'&&TRK[musSel])playMus(musSel,S.get('snd',true)!==false);else playIntro().then(ok=>{if(!ok)play('win')})},onDone:()=>{try{renderTodayWO()}catch(_){}/* no auto tour: screens explain themselves; the tour lives in Settings > Help */S.set('tourDone',1)}})};
 const showPlan=p=>{const G=GOALS[p.goal],t=calc();
 $('obbody').innerHTML=`<h2>Your plan is ready</h2>${p.injNote?`<div class="injnote"><b>Built around your injuries.</b> ${esc(p.injNote)}</div>`:''}<p class="lead">${(p.sport&&p.sport!=='gym')?(p.sportName||SPORTS[p.sport].t)+' · ':''}${goalLabel(p)} · ${p.days} days a week · ${({gym:'Full gym',db:'Dumbbells',bw:'Bodyweight',cali:'Calisthenics'})[p.eq]}</p>
 <div class="grid" style="margin-bottom:16px"><div class="stat r"><div class="v">${t.c.toLocaleString()}</div><div class="l">calories / day</div></div><div class="stat"><div class="v">${t.p} g</div><div class="l">protein / day</div></div><div class="stat lbs"><div class="v">${p.cw}<i>→</i>${p.gw}</div><div class="l">pounds</div></div></div>
@@ -6939,7 +6944,7 @@ $('redo').addEventListener('click',openOb);
 {const tw=todaysWO();if(tw.name&&W[tw.name]){day=tw.name;S.set('day',day)}}
 applyFeat();
 renderFuel();renderTrain();renderLog();renderSetup();renderMeals();renderPrep();renderMember();checkMS(true);renderTodayWO();
-if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))setTimeout(()=>{if(!S.get('membership',null))openPay()},0)}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb()}
+if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))setTimeout(()=>{if(!S.get('membership',null))openPay()},0)}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb();firstFilm()}
 
 /* ===== Store payments (RevenueCat) — real purchases in the iPhone/Android app; the claude.ai preview keeps the demo checkout ===== */
 const RC={ios:(window.DIALED_CONFIG||{}).revenuecatIos||'appl_YOUR_REVENUECAT_IOS_KEY',android:(window.DIALED_CONFIG||{}).revenuecatAndroid||'goog_YOUR_REVENUECAT_ANDROID_KEY',entitlement:'pro'};
