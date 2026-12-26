@@ -3977,13 +3977,17 @@ return`<li class="${ok?'ok':''}"><span class="tw-d">${ok?'✓':c?c+'/'+n:''}</sp
 const pct=tot?Math.round(dn/tot*100):0,fin=tot&&dn>=tot,mins=Math.round((tot*2.2+ex.length*1.5)/5)*5;
 let nx=-1;ex.some((e,i)=>{const n=+e[1]||0;let c=0;for(let s=0;s<n;s++)if(done[i+'-'+s])c++;if(c<n){nx=i;return true}return false});
 const meta=`<div class="tw-meta"><span>${ex.length} exercises</span><span>${tot} sets</span><span>~${mins} min</span></div>`;
+/* four clear states: complete, saved early, in progress (open or minimized), started */
+const saved=!fin&&!!+S.get('wen_'+today+t.name,0);let live=false;try{const f=JSON.parse(localStorage.getItem('cut_tx_fx')||'null');live=!fin&&!!(f&&f.d===t.name&&f.date===today)}catch(_){}
+const state=fin?'done':live?'live':saved?'saved':dn?'started':'new';
 let mid;
 if(fin)mid=`<div class="tw-next">All ${ex.length} exercises done. Great work.</div>`;
+else if(saved&&!live)mid=`<div class="tw-next">Saved after ${dn} of ${tot} sets. Pick it back up anytime today.</div>`;
 else if(dn)mid=`<div class="bar" style="margin:6px 0 12px"><i style="width:${pct}%"></i></div><div class="tw-next">Up next: <b>${esc(ex[nx][0])}</b> · ${ex[nx][1]} × ${esc(ex[nx][2])}</div>`;
 else mid=meta;
 {const i0=nx<0?0:nx,g=ex[i0]&&!isTimed(ex[i0])?suggest(ex[i0][0]):null;if(g&&g.w&&!fin&&false)mid+=`<div class="tw-next" style="margin-top:8px">${g.up?'↑ ':''}${esc(ex[i0][0])}: <b>${esc(g.t.replace(' today',''))}</b></div>`}
-el.innerHTML=`<div class="tw-k">${dow}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn?`<div class="tw-p"><b>${pct}%</b><span>${dn}/${tot} sets</span></div>`:''}</div>${mid}
-<button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':dn?'Continue workout':'Start workout'}</span></button>`;
+el.dataset.state=state;el.innerHTML=`<div class="tw-k">${dow}${state==='done'?' · complete':state==='live'?' · in progress':state==='saved'?' · saved':''}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn&&!fin?`<div class="tw-p"><b>${dn}<small>/${tot}</small></b><span>sets</span></div>`:''}</div>${mid}
+<button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':live?'Back to workout':saved?'Resume workout':dn?'Continue workout':'Start workout'}</span></button>`;
 if(fin)autoDaily(3,true,true)};
 $('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===freeWO()))try{claimFree(day);openGuided(day)}catch(_){}});
 $('editplan').addEventListener('click',()=>isCustom()?openEditor(false):openDays());
