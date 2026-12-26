@@ -7069,6 +7069,8 @@ const resumePaid=flip=>{if(!isPro())return;const m=S.get('membership',null)||{};
  if(fresh&&welcomeOnce(()=>{try{renderTodayWO()}catch(_){}}))return;
  if(flip)party('DIALED Premium unlocked','Your code is applied. Time to get after it.')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>iapFresh(),1200)});
+/* iPhone: the web page's visibility event can miss a return from the App Store redeem sheet, so also listen for the app's own resume. iapFresh throttles itself, so both firing is harmless. */
+try{const AP=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(AP&&AP.addListener)AP.addListener('resume',()=>{setTimeout(()=>iapFresh(),1200);if(Date.now()-S.get('friendRedeem',0)<30*60000)document.dispatchEvent(new Event('visibilitychange'))})}catch(_){}
 iapSync().then(()=>{const rp=()=>{try{resumePaid(false)}catch(_){}};if(document.readyState==='complete')setTimeout(rp,400);else addEventListener('load',()=>setTimeout(rp,400),{once:true});setTimeout(()=>iapFresh(),2500)});
 
 /* ===== Simple sheet for legal pages, dietary needs, account deletion ===== */
