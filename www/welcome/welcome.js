@@ -36,7 +36,7 @@ function run(o,end){
  el.innerHTML=`<div class="dw-film"></div>
 <div class="dw-still" aria-hidden="true"></div>
 <div class="dw-cap" aria-live="polite"></div><div class="dw-tap">Tap for sound</div>
-<div class="dw-ui"><button data-a="voice" aria-label="Narrator voice">${voice==='m'?'Male voice':'Female voice'}</button><button data-a="cc" aria-label="Captions" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"/></svg></button><button data-a="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path data-w d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button data-a="skip">Skip</button></div>
+<div class="dw-ui"><button data-a="cc" aria-label="Captions" aria-pressed="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 10.5a2 2 0 1 0 0 3M16.5 10.5a2 2 0 1 0 0 3"/></svg></button><button data-a="snd" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path data-w d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button><button data-a="skip">Skip</button></div>
 <button class="dw-go" type="button">ENTER DIALED</button>`;
  document.body.appendChild(el);live=true;
  const q=s=>el.querySelector(s),film=q('.dw-film'),cap=q('.dw-cap'),tap=q('.dw-tap'),go=q('.dw-go'),ui=q('.dw-ui');
@@ -44,7 +44,7 @@ function run(o,end){
  if(rm){q('.dw-still').classList.add('on');film.classList.add('on');}
  let a=aud(voice);
  let cc=store.get('cc','0')==='1',snd=store.get('snd','1')!=='0';
- const syncUI=()=>{q('[data-a=cc]').setAttribute('aria-pressed',cc);q('[data-a=snd]').setAttribute('aria-pressed',snd);q('[data-a=snd] [data-w]').style.display=snd?'':'none';q('[data-a=voice]').textContent=voice==='m'?'Male voice':'Female voice'};syncUI();
+ const syncUI=()=>{q('[data-a=cc]').setAttribute('aria-pressed',cc);q('[data-a=snd]').setAttribute('aria-pressed',snd);q('[data-a=snd] [data-w]').style.display=snd?'':'none'};syncUI();
  a.muted=!snd;try{a.currentTime=0;v.currentTime=0}catch(_){}
 
  /* clock: the narration is the master; the picture is nudged to it. A frame clock covers late or blocked audio */
