@@ -1050,3 +1050,12 @@ html:not(#_):not(#rx1):not(#rx2) body #trk .rx-sec:has(.pm-m:only-child){--n:1}
 html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start{height:66px!important;gap:6px!important;padding:0 20px!important}
 html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start b{font:700 22px/1 var(--rx-sf)!important;letter-spacing:-.015em!important;margin:0!important}
 html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start svg{width:19px!important;height:19px!important;margin:0 0 0 -4px!important;flex:none!important}
+
+/* The map must stay underneath the run controls in every view. The full-map view removes the fade mask,
+   and that mask was the only thing containing Leaflet's layers (z-index 400+). Without it the map covered
+   the Stats/Map switch, Minimize and the bottom bar, so there was no way out. isolation keeps every map layer
+   inside the map's own stack, below .dl-top (6) and .dl-sheet (5). */
+#trk .dl .dl-map,#trk .dl.v-map .dl-map{isolation:isolate!important;z-index:0!important}
+#trk .dl .dl-top{z-index:20!important}
+#trk .dl .dl-seg{z-index:20}
+#trk .dl .dl-sheet{z-index:20!important}
