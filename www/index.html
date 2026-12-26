@@ -3514,8 +3514,8 @@ window.DIALED_CONFIG=Object.assign({
   revenuecatIos:'',          /* RevenueCat > API keys > Apple (starts appl_) */
   revenuecatAndroid:'',      /* RevenueCat > API keys > Google (starts goog_) */
   supportEmail:'dialedtracker@gmail.com', /* e.g. support@getdialed.app */
-  privacyUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#privacy',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
-  termsUrl:'https://claude.ai/artifact/W4qTEVPuqAQ69kzDgjCp3n#terms',               /* hosted terms of use */
+  privacyUrl:'https://dialedtracker.github.io/dialed-site/privacy.html',             /* hosted privacy policy, e.g. https://getdialed.app/privacy */
+  termsUrl:'https://dialedtracker.github.io/dialed-site/terms.html',               /* hosted terms of use */
   instacartApi:'',           /* optional: the cart worker URL once Instacart approves your key */
   appStoreId:'6840281993',
   appleOfferCodes:['DIALEDFRIENDS1Y'],   /* Apple custom offer codes people can type in the app's code boxes */             /* App Store Connect > App Information > Apple ID (numbers only) */
@@ -7173,11 +7173,13 @@ $('finclose').addEventListener('click',closeFin);$('finsheet').addEventListener(
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('finsheet').hidden)closeFin()});
 
 /* Replace these with your lawyer-reviewed versions before launch */
-const SUPPORT_EMAIL=(window.DIALED_CONFIG||{}).supportEmail||'support@yourdomain.com',LEGAL_UPDATED='December 6, 2026',COMPANY='DIALED';
+const SUPPORT_EMAIL=(window.DIALED_CONFIG||{}).supportEmail||'support@yourdomain.com',LEGAL_UPDATED='December 26, 2026',COMPANY='DIALED';
 const LEGAL={
 privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy explains what ${COMPANY} collects, why, and the choices you have. ${COMPANY} is made by Ayden and Greyson Cook in Canada.</p>
 <h3>What we collect</h3><ul>
-<li><b>Device account:</b> the app creates an anonymous account ID on your phone, so you don't need an email or password. We don't ask for your name, email or phone number.</li>
+<li><b>Account:</b> the app creates an anonymous account ID on your phone, so you never need a password. You can also sign in with Apple, which gives us an Apple account ID and, if you choose to share it, your email (Apple may give us a private relay address instead).</li>
+<li><b>Contact details:</b> during setup we ask for your email and, optionally, your phone number, so we can help you get back into your account and reach you about your membership. If you tick “Send me training tips and offers”, we may also send you tips and offers by email or text. You can stop these anytime.</li>
+<li><b>Cloud backup:</b> once you've added an email or signed in with Apple, a copy of your ${COMPANY} data (plan, workouts, meals, weigh-ins and settings) is saved to your account, so you can get it back on a new phone or after reinstalling. Run routes stay on your phone and aren't backed up.</li>
 <li><b>Your profile:</b> your goal, sex, age, height, weight, activity level, training days, equipment and food preferences, used to set your calories and build your plan.</li>
 <li><b>Fitness and food data:</b> workouts, sets, personal records, meals, weigh-ins, streaks and progress.</li>
 <li><b>Food photos:</b> only photos you choose to scan, used to estimate nutrition.</li>
@@ -7187,7 +7189,8 @@ privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy exp
 <li><b>Purchases:</b> your plan and its status. Apple or Google handles payment; we never see your card.</li>
 <li><b>Codes:</b> any creator or friend code you enter, so the right person gets credit.</li>
 <li><b>Compete and friends:</b> if you use leaderboards, your leaderboard name, points, workouts, streaks, cheers and any photos you post are shown to other ${COMPANY} users, and we keep a list of the friends you add. Reports and blocks you make are kept to keep the community safe.</li>
-<li><b>Basic app logs:</b> when an AI request succeeds or fails and how long it took, so we can fix problems. These logs don't include your photos or messages.</li></ul>
+<li><b>Basic app logs:</b> when an AI request succeeds or fails and how long it took, so we can fix problems. These logs don't include your photos or messages.</li>
+<li><b>Usage analytics:</b> which screens and features get used (for example, that a workout was started or the setup was finished), your app version and phone type, with a random ID made on your phone and your account ID if you're signed in. This never includes your food, weight, body measurements, photos, health data, messages or payment details. We use it only to improve ${COMPANY}, it's stored with our own database provider, and it's never sold or used for advertising. You can turn it off in Settings → Share usage analytics.</li></ul>
 <h3>How we use it</h3><ul>
 <li>To build your plan, track your progress and run the app's features.</li>
 <li><b>AI food scanning:</b> with your permission, the photo or meal description you scan is sent to our AI provider, Anthropic, which returns the estimate.</li>
@@ -7200,6 +7203,9 @@ privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy exp
 <h3>How long we keep it</h3><p>We keep your data while you use ${COMPANY}. When you delete your account, your account and the data stored with it are deleted. Purchase records are kept as tax law requires, without your contact details.</p>
 <h3>Your choices</h3><ul>
 <li>Delete your account and data anytime in Settings → Delete account &amp; data.</li>
+<li>Download a copy of your data anytime in Settings → Download my data.</li>
+<li>Turn off usage analytics in Settings → Share usage analytics.</li>
+<li>Stop tips and offers by using the unsubscribe link in any email, replying STOP to a text, or emailing us.</li>
 <li>Turn off location, camera, notifications or Apple Health access in your phone's settings.</li>
 <li>Ask us for a copy of your data, or to correct it, by emailing us.</li></ul>
 <h3>Children</h3><p>${COMPANY} isn't meant for anyone under 16, and we don't knowingly collect data from them.</p>
@@ -7209,7 +7215,7 @@ privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy exp
 terms:{t:'Terms of Use',h:`<p>Last updated ${LEGAL_UPDATED}. By using ${COMPANY} you agree to these terms.</p>
 <h3>Not medical advice</h3><p>${COMPANY} gives general fitness and nutrition information. It isn't medical advice. Talk to a doctor before starting a new program, especially with an injury or health condition. Stop any exercise that causes pain.</p>
 <h3>Who can use ${COMPANY}</h3><p>You must be at least 16 to use ${COMPANY}.</p><h3>Estimates and AI</h3><p>Calories, macros, distances and other numbers are estimates and may be wrong. Food scans and answers from the in-app coach are made by AI and can be mistaken. Check anything important yourself.</p>
-<h3>Subscriptions</h3><ul><li>The free plan lasts 3 days. The full plan is $14.99 CAD a month or $119.99 CAD a year, charged through the App Store or Google Play. Both plans start with a 3-day free trial; cancel before it ends and you aren't charged.</li><li><b>Refer a friend:</b> friends who use your code get 20% off their first year or month (instead of the free trial), charged through the App Store or Google Play. When a friend you referred makes their first payment, you get one free month, up to 12 a year. Codes are for new members, can't be sold, and we may cancel rewards from fake accounts or self-referrals.</li><li>Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in your account settings.</li><li>Refunds are handled by Apple or Google under their policies.</li></ul>
+<h3>Subscriptions</h3><ul><li>The free plan lasts 3 days. The full plan is $14.99 CAD a month or $119.99 CAD a year, charged through the App Store or Google Play. Both plans start with a 3-day free trial; cancel before it ends and you aren't charged.</li><li><b>Refer a friend:</b> friends who use your code get 20% off their first year or month (instead of the free trial), charged through the App Store or Google Play. When a friend you referred makes their first payment, you get one free month, up to 12 a year. Codes are for new members, can't be sold, and we may cancel rewards from fake accounts or self-referrals.</li><li>Offer codes: a code redeemed in the App Store gives the free or discounted period it shows. When that period ends, the plan renews at the normal price unless you cancel at least 24 hours before.</li><li>Subscriptions renew automatically unless cancelled at least 24 hours before the period ends. Manage or cancel in your account settings.</li><li>Refunds are handled by Apple or Google under their policies.</li></ul>
 <h3>Your content</h3><p>You own what you post. You let us show it in the app to other DIALED users. Don't post anything illegal, hateful, sexual, bullying, or that belongs to someone else. Anyone can report a post or person, and anyone can block another user. We review reports within 24 hours and may remove content or accounts that break these rules.</p>
 <h3>Fair use</h3><p>Don't misuse the app, try to break it, or use it to harm others. The full plan includes up to 25 AI food scans a day.</p>
 <h3>Liability</h3><p>${COMPANY} is provided as is. To the extent the law allows, we aren't liable for indirect losses, and our total liability is limited to what you paid us in the last 12 months.</p>
