@@ -6193,8 +6193,10 @@ const PV_IC={w:'<path d="M6.5 9v6M17.5 9v6M3.5 10.5v3M20.5 10.5v3M6.5 12h11"/>',
  r:'<path d="M5 19c3-1 3-5 6-6s5 1 8-4"/><circle cx="5" cy="19" r="1.6"/><circle cx="19" cy="9" r="1.6"/>',m:'<path d="M4 7h16l-1.6 10.2a2 2 0 0 1-2 1.8H7.6a2 2 0 0 1-2-1.8z"/><path d="M9 7a3 3 0 0 1 6 0"/>',
  c:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 3.5V16h.5A2.5 2.5 0 0 1 4 13.5z"/>',s:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.4 2-4.3 0 1.8.9 2.8 2 2.8 0-3-1.1-5.7 1-8.5z"/>'};
 const PV_FEAT=[['w','Workouts built for you','Weights and rest timers'],['f','AI food scan','Calories and macros from a photo'],['r','GPS run tracker','Live map, pace and splits'],
- ['m','Meal prep','A grocery list on your budget'],['c','Your own AI coach','Answers any question'],['s','Streaks and challenges','Weekly, with friends']];
+ ['m','Meal prep','A grocery list on your budget'],['c','Your own AI coach','Ask about training and food'],['s','Streaks and challenges','Weekly, with friends']];
 const pvNum=str=>{const m=String(str).match(/(\d[\d,.]*)/);if(!m)return null;const n=parseFloat(m[1].replace(/,(\d{2})$/,'.$1').replace(/,/g,''));return isFinite(n)?{n,raw:m[1]}:null};
+/* exact saving vs paying monthly for a year, rounded down so it is never overstated */
+const pvSave=()=>{const y=pvNum(priceOf('yearly')),m=pvNum(priceOf('monthly'));if(!y||!m||!m.n)return 0;const p=Math.floor((1-y.n/(m.n*12))*100);return p>0?p:0};
 const pvFmt=(str,v)=>{const x=pvNum(str);return x?String(str).replace(x.raw,v.toFixed(2)):''};
 const pvDate=d=>d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
 /* the trial reminder goes out at least 24 hours before the trial ends, so there is always time to cancel */
@@ -6213,12 +6215,12 @@ const pvFoot=()=>{const k=paySel,trial=k==='yearly'&&!friendOn();
  if(isPro())return`<button class="pv-cta" id="paycont">Continue to DIALED</button><div class="pv-reas"><span>Your membership is active</span></div>`;
  if(payPending)return`<button class="pv-cta" id="paycheck">I’ve redeemed my code</button><div class="pv-reas"><span>Checking with the App Store. This can take a few seconds.</span></div><button class="pv-alt" id="paygo2">Choose a plan instead</button>`;
  return`<button class="pv-cta" id="paygo">${pvCta(k)}</button>
- <div class="pv-reas">${trial?`<span class="pv-g"><b>${pvDue('yearly')}</b> due today</span><span>·</span>`:friendOn()?`<span>${pvDue(k)} today</span><span>·</span>`:''}<span>Cancel anytime</span><span class="pv-lock">Secure App Store billing</span></div>`};
+ <div class="pv-reas">${trial?`<span class="pv-g"><b>${pvDue('yearly')}</b> due today</span><span>·</span>`:friendOn()?`<span>${pvDue(k)} today</span><span>·</span>`:''}<span>Cancel anytime</span><span class="pv-lock">${(()=>{try{return window.Capacitor&&Capacitor.getPlatform()==='android'?'Secure Google Play billing':'Secure App Store billing'}catch(_){return 'Secure App Store billing'}})()}</span></div>`};
 const pvPlan=(k,p)=>{const sel=k===paySel,fr=friendOn()&&off20(priceOf(k));const yr=k==='yearly';
  const price=fr?off20(priceOf(k)):priceOf(k);const mo=yr?pvFmt(price,(pvNum(price)||{n:0}).n/12):price;
  return`<button class="pv-plan${yr?' y':''}" role="radio" data-plan="${k}" aria-checked="${sel}">
  <span class="pv-rd" aria-hidden="true"></span>
- <span class="pv-pl"><b>${p.name}</b>${yr?`<span class="pv-tag">Best value</span>`:''}<small>${yr?`${fr?`<s>${priceOf(k)}</s> `:''}${price} CAD billed yearly`:`CAD · billed monthly`}</small>${yr&&!fr?`<small class="pv-g pv-save">Save $60 a year</small>`:''}${fr?`<small class="pv-g pv-save">20% off your first ${yr?'year':'month'}</small>`:''}</span>
+ <span class="pv-pl"><b>${p.name}</b>${yr?`<span class="pv-tag">Best value</span>`:''}<small>${yr?`${fr?`<s>${priceOf(k)}</s> `:''}${price} CAD billed yearly`:`CAD · billed monthly`}</small>${yr&&!fr&&pvSave()?`<small class="pv-g pv-save">Save ${pvSave()}%</small>`:''}${fr?`<small class="pv-g pv-save">20% off your first ${yr?'year':'month'}</small>`:''}</span>
  <span class="pv-pp"><b>${mo}</b><small>/month</small></span></button>`};
 const renderPay=()=>{$('obbar').style.width='100%';
 const over=trialOver();(window.dtrack||function(){})('paywall_viewed',{source:over?'trial_over':payAfter?'setup':'app'},{session:true});const pl=S.get('plan',null);
