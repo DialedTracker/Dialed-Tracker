@@ -6545,7 +6545,8 @@ const DISC=`<p><b>DIALED is not medical advice.</b> It gives general fitness and
 <p>You confirm you are 18 or older, or have a parent or guardian's permission.</p>`;
 const dietList=()=>{try{return Object.entries(DIETS)}catch(_){return[]}};
 /* setup steps: the Today ring colours (calories, protein, workout) carry through setup */
-const obRC=()=>{const d={c:['#FF2E6E','#FF3278','#FF6496'],p:['#5ED63A','#79E94F','#A8F580'],l:['#8E8E96','#EDEAE4','#FFFFFF']};try{const r=window.__RING3live;if(r&&r.c&&r.p&&r.l)return {c:d.c,p:d.p,l:r.l}}catch(_){}return d};
+/* setup keeps its own colours: pink, green and blue on the circle and around the questions (coloured = tappable) */
+const obRC=()=>({c:['#FF329A','#FF3565','#FF527E'],p:['#00C853','#65E84A','#B5FF80'],l:['#087FF5','#00B8F5','#22E6F2']});
 const obTone=f=>{const t=String(f);return /training for|workout plan|physical limits|Days per week|Experience/.test(t)?'l':/dietary|food scan|AI food scanner/.test(t)?'c':'p'};
 const obRings=()=>{const R=obRC(),rs=[['c',62,.82],['p',47,.68],['l',32,.54]],C=r=>2*Math.PI*r;
  return`<div class="obx-hero" aria-hidden="true"><svg viewBox="0 0 150 150">${rs.map(([k,r])=>`<defs><linearGradient id="obg${k}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${R[k][0]}"/><stop offset="1" stop-color="${R[k][2]}"/></linearGradient></defs>`).join('')}
