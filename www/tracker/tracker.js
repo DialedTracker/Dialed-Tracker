@@ -1097,6 +1097,7 @@ async function openRecorder() {
 
 async function startActivity() {
   const t = nowMs();
+  try { (window.dtrack || function () {})('run_started', { type: settings.type, indoor: !!indoorSel() }); } catch (_) {}
   const mode = settings.mode || 'quick';
   A = { v: 1, id: String(t), type: settings.type, unit: settings.unit, mode, indoor: indoorSel(), goal: mode === 'goal' ? goalAbs({ ...goalDefaults(), ...(settings.goal || {}) }, settings.type) : null, gmarks: {}, state: 'rec', startedAt: t, segStart: t, movingMs: 0, dist: 0, gain: 0, altBuf: [], altRef: null, pts: [], brk: [], splits: [], lastMove: t, lastRaw: null, newSeg: false };
   page = mode === 'explore' ? 1 : 0; ctlState = ''; lastGoalP = -1; loadCompare(A.type);
@@ -1120,6 +1121,7 @@ function resumeActivity() {
 }
 async function finishActivity() {
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
+  try { (window.dtrack || function () {})('run_completed', { type: A.type, indoor: !!A.indoor }); } catch (_) {}
   watchSay('end');
   A.segStart = null; A.endedAt = nowMs(); A.state = 'done';
   await stopTracking(); clearInterval(saveIv); persist();

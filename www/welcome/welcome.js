@@ -28,6 +28,7 @@ function play(o){o=o||{};const done=typeof o.onDone==='function'?o.onDone:()=>{}
 
 function run(o,end){
  const rm=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+ const ev=(n,p)=>{try{window.dtrack&&window.dtrack(n,p||{})}catch(_){}};
  const sex=(o.plan&&o.plan.sex)||o.sex||'';
  let voice=pickVoice(sex);
  const hap=k=>{if(o.haptics===false)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;
@@ -68,15 +69,15 @@ function run(o,end){
   for(const [ht,k] of HAP){if(t>=ht&&t<ht+.4&&!fired.has(ht)){fired.add(ht);hap(k)}}
   if(t>=BTN&&!go.classList.contains('on')){go.classList.add('on');q('[data-a=skip]').style.visibility='hidden'}
   raf=requestAnimationFrame(tick)}
- const begin=()=>{if(started)return;started=true;base=0;t0=now();startVideo();startAudio();raf=requestAnimationFrame(tick)};
+ const begin=()=>{if(started)return;started=true;ev('welcome_video_started',{voice});base=0;t0=now();startVideo();startAudio();raf=requestAnimationFrame(tick)};
  const ready=()=>(rm||v.readyState>=3)&&a.readyState>=3;
  if(ready())begin();else{const chk=()=>{if(ready())begin()};v.addEventListener('canplaythrough',chk);a.addEventListener('canplaythrough',chk);try{v.load()}catch(_){}try{a.load()}catch(_){}
-  setTimeout(()=>{if(!started){if(!rm&&v.readyState<2){finish(true);return}begin()}},2600)}
+  setTimeout(()=>{if(!started){if(!rm&&v.readyState<2){finish('fail');return}begin()}},2600)}
  a.addEventListener('canplay',()=>{if(started&&!audOK)startAudio()});
  /* if one narration file is missing, use the other rather than play the film silent */
  const onAErr=()=>{const other=voice==='m'?'f':'m';if(a._dwFailed)return;a._dwFailed=1;voice=other;a=aud(other);a.muted=!snd;a.addEventListener('canplay',()=>{if(started&&!audOK)startAudio()});syncUI();try{a.load()}catch(_){}if(started)startAudio()};
  a.addEventListener('error',onAErr);
- v.addEventListener('error',()=>{if(!started)finish(true)});
+ v.addEventListener('error',()=>{if(!started)finish('fail')});
  const onVis=()=>{if(document.hidden){paused=true;base=clock();try{a.pause();v.pause()}catch(_){}}else if(paused){paused=false;t0=now();startAudio();startVideo()}};
  document.addEventListener('visibilitychange',onVis);
 
@@ -87,18 +88,18 @@ function run(o,end){
     try{ctx.resume()}catch(_){}const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(1,t);g.gain.setTargetAtTime(0,t,sec/4.5);
     setTimeout(()=>{stop();try{g.gain.cancelScheduledValues(ctx.currentTime);g.gain.setValueAtTime(1,ctx.currentTime)}catch(_){}},sec*1000+120);return}}catch(_){}
   const v0=a.volume,n=Math.round(sec*25);let k=0;const iv=setInterval(()=>{k++;try{a.volume=Math.max(0,v0*Math.pow(1-k/n,2))}catch(_){}if(k>=n){clearInterval(iv);stop();try{a.volume=v0}catch(_){}}},40)}
- function finish(fast){if(finished)return;finished=true;live=false;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onVis);
+ function finish(fast){if(finished)return;finished=true;if(fast==='fail')ev('welcome_video_failed',{});else if(fast)ev('welcome_video_skipped',{at:Math.round(clock())});else ev('welcome_video_completed',{});live=false;cancelAnimationFrame(raf);document.removeEventListener('visibilitychange',onVis);
   fadeOut(fast?1.2:3.2);try{v.pause()}catch(_){}
   el.classList.add('dw-out');setTimeout(()=>{try{v.remove()}catch(_){}el.remove();end()},fast?650:1000)}
  el.addEventListener('click',e=>{const b=e.target.closest('button');
   if(!b){if(!audOK&&snd)startAudio();return}
-  if(b===go){hap('m');finish(false);return}
+  if(b===go){hap('m');ev('enter_dialed_pressed',{});finish(false);return}
   const k=b.dataset.a;
   if(k==='skip'){hap('l');finish(true)}
   else if(k==='cc'){cc=!cc;store.set('cc',cc?'1':'0');syncUI()}
   else if(k==='snd'){snd=!snd;store.set('snd',snd?'1':'0');a.muted=!snd;if(snd&&!audOK)startAudio();tap.style.opacity=0;syncUI()}
   else if(k==='voice'){const t=clock();try{a.pause()}catch(_){}voice=voice==='m'?'f':'m';a=aud(voice);a.muted=!snd;audOK=false;try{a.currentTime=t}catch(_){}startAudio();syncUI()}});
- setTimeout(()=>{if(!finished&&!started)finish(true)},9000);setTimeout(()=>{if(!shown){shown=true;film.classList.add('on')}},3500);
+ setTimeout(()=>{if(!finished&&!started)finish('fail')},9000);setTimeout(()=>{if(!shown){shown=true;film.classList.add('on')}},3500);
  const h={stop:()=>finish(true),seek:t=>{base=t;t0=now();try{a.currentTime=t;v.currentTime=t}catch(_){}}};window.DialedWelcome.current=h;return h}
 window.DialedWelcome={play,preload,prime,duration:LEN};
 })();
