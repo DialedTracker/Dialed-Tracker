@@ -3352,6 +3352,7 @@ try{var v=JSON.parse(localStorage.getItem('cut_hue')||'0')||0;window.__dlAcc(v)}
 <section id="today" class="on">
 <div class="trialbar" id="trialbar" hidden></div>
 <button class="card rbanner chent" id="tchat" hidden><span class="chav" aria-hidden="true"><svg class="emo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="url(#dgB)"/><path d="M16 16l6.2-6.2" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/></svg></span><span><b>New update from DIALED</b><small></small></span><span class="go">›</span></button>
+<div class="card brief" id="brief"></div>
 <div class="card two" id="todaywo"></div>
 <div class="card fin" id="finish" hidden></div>
 <div class="card hero">
@@ -3740,7 +3741,7 @@ $('daily').innerHTML=items.map((x,i)=>`<li data-k="${x[2]}" class="${st[i]?'on':
 upd()};
 const upd=()=>{const n=dcountK(today);$('rn').textContent=n+'/'+NG;try{$('dgn').textContent=n+'/'+NG;$('dgbi').style.width=Math.round(n/NG*100)+'%'}catch(_){}$('rp').style.strokeDashoffset=263.9*(1-n/NG);$('rp').style.stroke='url(#fg)';
 let s=0;try{s=dayStreak()}catch(_){}
-$('streak').textContent=s?s+'-day streak':'';$('hs1').textContent=s;try{remSoon()}catch(_){}};
+$('streak').textContent=s?s+'-day streak':'';$('hs1').textContent=s;briefSoon();try{remSoon()}catch(_){}};
 $('daily').addEventListener('change',e=>{const st=S.get('d_'+today,[]);st[e.target.dataset.i]=e.target.checked;e.target.closest('li')?.classList.toggle('on',e.target.checked);S.set('d_'+today,st);upd();if(e.target.checked&&st.slice(0,NG).filter(Boolean).length===NG)setTimeout(dayDone,350)});
 
 /* workouts */
@@ -3968,9 +3969,71 @@ const dlabel=(p,n,i)=>p&&p.sched?((p.sched[n]||[]).join(' · ')||'Not scheduled'
 const todaysWO=()=>{const d=DOW[new Date(today+'T12:00').getDay()];const s=schedule();const hit=s.find(x=>x.dow===d);
 if(hit)return{name:hit.name};const order=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],i=order.indexOf(d);
 for(let k=1;k<=7;k++){const dn=order[(i+k)%7],n=s.find(x=>x.dow===dn);if(n)return{rest:true,next:n.name,nextDow:k===1?'Tomorrow':dn}}return{rest:true}};
+/* ---- daily briefing: the five-second read at the top of Today. Built only from this user's own plan, logs and Health data. ---- */
+let _bfT=0;const briefSoon=()=>{clearTimeout(_bfT);_bfT=setTimeout(()=>{try{renderBrief()}catch(e){console.warn('brief',e)}},60)};
+const bfDay=(n)=>{const d=new Date(today+'T12:00');d.setDate(d.getDate()+n);return lday?lday(d):d.toISOString().slice(0,10)};
+const bfTrained=k=>{try{for(let i=0;i<localStorage.length;i++){const key=localStorage.key(i);if(key.startsWith('cut_w_'+k)){const v=JSON.parse(localStorage.getItem(key)||'{}');if(v&&Object.values(v).some(Boolean))return true}}}catch(_){}return false};
+const bfRecovery=(tw)=>{/* a plain read of recovery, not a medical score: last night's sleep (Apple Health) and how many days in a row you've trained */
+  let run=0;for(let i=1;i<=6;i++){if(bfTrained(bfDay(-i)))run++;else break}
+  const hk=S.get('hkToday',null),sl=hk&&hk.at&&lday(new Date(hk.at))===today&&+hk.sleepHours>0?Math.round(hk.sleepHours*10)/10:0,goal=sleepGoal();
+  let pts=0;const why=[];
+  if(sl){why.push(`${sl} h sleep`);if(sl>=goal)pts+=1;else if(sl<goal-1.5)pts-=2;else pts-=1}
+  if(run>=4){pts-=2;why.push(`${run} training days in a row`)}else if(run>=2){pts-=.5;why.push(`${run} training days in a row`)}else if(run===0){pts+=1;why.push('rested yesterday')}else why.push('trained yesterday');
+  const lv=pts>=1?'good':pts>=-1?'ok':'low';
+  const tip=lv==='low'?(tw&&!tw.rest&&tw.state!=='done'?'Keep the weight heavy, but drop one set per exercise today.':'Keep today easy: a walk and an early night.'):lv==='ok'?(sl&&sl<goal?`Aim for ${goal}+ hours tonight.`:''):'';
+  return{lv,label:lv==='good'?'Ready to train':lv==='ok'?'Steady':'Go easy today',why:why.join(' · '),tip,sleep:sl,noSleep:!sl}};
+const bfMilestone=()=>{const out=[];
+  try{const s=dayStreak(),M=[3,7,14,30,60,100,180,365],n=M.find(x=>x>s);if(n&&n-s<=7)out.push({p:(n-s)/n,t:n-s===1?`Hit your goals today for a ${n}-day streak`:`${n-s} days to a ${n}-day streak`})}catch(_){}
+  try{const L=myLevel();if(L&&L.toNext>0)out.push({p:L.toNext/(L.span||1),t:`${L.toNext.toLocaleString()} XP to Level ${L.lvl+1}`})}catch(_){}
+  try{const p=S.get('plan',{})||{},gw=+S.get('goal',0)||+p.gw||0,lg=S.get('log',[]),cw=lg.length?+lg[lg.length-1].w:0,st=+p.cw||0;if(gw&&cw&&st&&Math.abs(st-gw)>=1){const left=Math.round(Math.abs(cw-gw)*10)/10,dirOK=(st>gw&&cw>gw)||(st<gw&&cw<gw);if(dirOK&&left>0)out.push({p:left/Math.abs(st-gw),t:`${left} lb to your goal weight`})}}catch(_){}
+  return out.sort((a,b)=>a.p-b.p).slice(0,2)};
+const renderBrief=()=>{const el=$('brief');if(!el||!S.get('plan',null))return;
+  const now=new Date(),hr=now.getHours(),tw=window.__tw||{};let t;try{t=calc()}catch(_){return}
+  const nm=String(S.get('name','')||((S.get('plan',{})||{}).name)||'').trim().split(/\s+/)[0]||'';
+  const hi=hr<5?'Up late':hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  const TT=totals(today),calLeft=t.c-TT.cal,pLeft=Math.max(0,t.p-TT.p),meals=getMeals(today).length;
+  const steps=+S.get('st_'+today,0)||0,sg=stepGoal(),streak=(()=>{try{return dayStreak()}catch(_){return 0}})(),done=dcountK(today);
+  const rec=bfRecovery(tw),ms=bfMilestone();
+  /* the one thing to do next, in order of what matters most right now */
+  let lead,act='';
+  const woOpen=!tw.rest&&!tw.locked&&tw.name&&tw.state!=='done';
+  if(woOpen&&(tw.state==='live'))lead=`You're mid-workout. ${tw.tot-tw.dn} sets left on ${tw.name}.`,act='wo';
+  else if(woOpen&&(tw.state==='saved'||tw.state==='started'))lead=`${tw.name} is ${Math.round(tw.dn/tw.tot*100)}% done. ${tw.tot-tw.dn} sets left${tw.next?`, starting with ${tw.next}`:''}.`,act='wo';
+  else if(woOpen&&hr<21)lead=rec.lv==='low'?`${tw.name} today. Go a little lighter on volume: ${rec.why.toLowerCase()}.`:`${tw.name} today: ${tw.n} exercises, about ${tw.mins} minutes.`,act='wo';
+  else if(!meals&&hr>=10)lead=`Nothing logged yet today. Start with protein: you need ${t.p} g.`,act='food';
+  else if(pLeft>=25&&hr>=13)lead=`${pLeft} g protein to go${calLeft>0?` with ${calLeft.toLocaleString()} cal left`:''}. Make it the centre of your next meal.`,act='food';
+  else if(tw.locked)lead=`Your free workout is ${freeWO()}. The full plan unlocks ${tw.name} and every other day.`,act='lock';
+  else if(steps&&steps<sg&&hr>=15)lead=`${(sg-steps).toLocaleString()} steps to your goal. A 15-minute walk after dinner covers most of it.`;
+  else if(done>=NG)lead='Every goal is done today. Recover, eat well and sleep.';
+  else if(tw.rest)lead=`Rest day.${tw.next?` ${tw.next} is ${tw.nextDow==='Tomorrow'?'tomorrow':'on '+tw.nextDow}.`:''} An easy walk keeps you moving.`;
+  else if(tw.state==='done')lead=`${tw.name} is done. ${pLeft?`${pLeft} g protein left to hit today.`:'Protein is hit too. Great day.'}`,act=pLeft?'food':'';
+  else lead=`${NG-done} goal${NG-done===1?'':'s'} left today. Tap them off as you go.`,act='goals';
+  /* a short line that fits where this person actually is */
+  const mot=(()=>{const L=[];
+    if(streak>=30)L.push(`${streak} days straight. That's who you are now.`);else if(streak>=7)L.push(`${streak} days in a row. Keep the chain going.`);else if(streak>=2)L.push(`${streak} days in a row. Today makes it ${streak+1}.`);
+    else{let last=0;for(let i=1;i<=14;i++)if(dcountK(bfDay(-i))>=NG-1){last=i;break}if(last>=3)L.push('Welcome back. One good day restarts everything.');else if(!S.get('m_'+bfDay(-1),[]).length&&!bfTrained(bfDay(-1)))L.push('Day one energy. Make it count.');else L.push('Small wins, every day. That\'s the whole plan.')}
+    if(tw.state==='done')L.unshift('Workout done. The hard part is behind you.');
+    return L[0]})();
+  const D=now.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
+  const woV=tw.rest?'Rest':tw.locked?'Locked':tw.state==='done'?'Done':String(tw.name||'—').split(/[:·–-]/)[0].trim(),woS=tw.rest?(tw.next?`${tw.next} ${tw.nextDow==='Tomorrow'?'tomorrow':tw.nextDow}`:'Walk 20–30 min'):tw.locked?'Full plan':tw.state==='done'?esc(tw.name):tw.dn?`${tw.dn}/${tw.tot} sets`:`~${tw.mins||0} min`;
+  const tile=(k,lbl,v,sub,go)=>`<button class="bf-t" data-k="${k}" data-go="${go}"><span class="bf-l">${lbl}</span><b>${v}</b><small>${sub}</small></button>`;
+  el.dataset.rec=rec.lv;
+  el.innerHTML=`<div class="bf-k">${esc(D)}</div><h2 class="bf-h">${hi}${nm?', '+esc(nm):''}.</h2>
+  <p class="bf-lead">${esc(lead)}</p>
+  <div class="bf-row">${tile('wo','Workout',esc(woV),woS,'wo')}${tile('cal',calLeft<0?'Over by':'Calories left',Math.abs(calLeft).toLocaleString(),pLeft?`${pLeft} g protein to go`:'Protein hit','food')}${tile('st','Streak',streak+(streak===1?' day':' days'),`${done}/${NG} goals today`,'goals')}</div>
+  <div class="bf-rec"><i class="bf-dot" aria-hidden="true"></i><span><b>${rec.label}</b>${rec.why?` · ${esc(rec.why)}`:''}${rec.tip?`<em>${esc(rec.tip)}</em>`:''}${rec.noSleep&&!(typeof hkOn==='function'&&hkOn())?`<em>Connect Apple Health in Settings to include your sleep.</em>`:''}</span></div>
+  ${ms.length?`<div class="bf-ms"><span class="bf-l">Next milestone</span>${ms.map(m=>`<span>${esc(m.t)}</span>`).join('')}</div>`:''}
+  <p class="bf-mot">${esc(mot)}</p>`;
+  el.dataset.act=act;
+  (window.dtrack||function(){})('daily_briefing_viewed',{rec:rec.lv,act:act||'none',hr},{key:'brief_'+today});
+};
+document.addEventListener('click',e=>{const b=e.target.closest('#brief .bf-t');if(!b)return;const g=b.dataset.go;try{buzz&&buzz(8)}catch(_){}
+  if(g==='food'){vd=today;show('meals');try{renderMeals()}catch(_){}}
+  else if(g==='wo'){const w=$('todaywo');const pb=w&&w.querySelector('.playbtn,.btn.p,button');if(window.__tw&&window.__tw.locked){w&&w.scrollIntoView({behavior:'smooth',block:'center'})}else if(window.__tw&&window.__tw.rest){show('train')}else if(pb)pb.click();else w&&w.scrollIntoView({behavior:'smooth',block:'center'})}
+  else{const h=document.querySelector('#today .card.hero');h&&h.scrollIntoView({behavior:'smooth',block:'center'})}});
 const renderTodayWO=()=>{const el=$('todaywo');if(!el)return;const t=todaysWO(),dow=new Date(today+'T12:00').toLocaleDateString(undefined,{weekday:'long'});
-if(t.rest){el.innerHTML=`<div class="tw-k">${dow}</div><h2 class="tw-h">Rest day</h2><div class="tw-meta"><span>Easy 30-min walk</span>${t.next?`<span>Next: ${esc(t.next)} · ${t.nextDow}</span>`:''}</div>`;return}
-if(!isPro()&&t.name!==freeWO()){el.innerHTML=`<div class="tw-k">${dow}</div>`+lockHTML(t.name);return}
+if(t.rest){window.__tw={rest:true,next:t.next||'',nextDow:t.nextDow||''};briefSoon();el.innerHTML=`<div class="tw-k">${dow}</div><h2 class="tw-h">Rest day</h2><div class="tw-meta"><span>Easy 30-min walk</span>${t.next?`<span>Next: ${esc(t.next)} · ${t.nextDow}</span>`:''}</div>`;return}
+if(!isPro()&&t.name!==freeWO()){window.__tw={locked:true,name:t.name};briefSoon();el.innerHTML=`<div class="tw-k">${dow}</div>`+lockHTML(t.name);return}
 const ex=W[t.name]||[],done=S.get('w_'+today+t.name,{});let tot=0,dn=0;
 const rows=ex.map((e,i)=>{const n=+e[1]||0;let c=0;for(let s=0;s<n;s++)if(done[i+'-'+s])c++;tot+=n;dn+=c;const ok=n&&c>=n;
 return`<li class="${ok?'ok':''}"><span class="tw-d">${ok?'✓':c?c+'/'+n:''}</span><span class="tw-n">${esc(e[0])}</span><span class="tw-s">${e[1]} × ${esc(e[2])}</span></li>`}).join('');
@@ -3986,7 +4049,7 @@ else if(saved&&!live)mid=`<div class="tw-next">Saved after ${dn} of ${tot} sets.
 else if(dn)mid=`<div class="bar" style="margin:6px 0 12px"><i style="width:${pct}%"></i></div><div class="tw-next">Up next: <b>${esc(ex[nx][0])}</b> · ${ex[nx][1]} × ${esc(ex[nx][2])}</div>`;
 else mid=meta;
 {const i0=nx<0?0:nx,g=ex[i0]&&!isTimed(ex[i0])?suggest(ex[i0][0]):null;if(g&&g.w&&!fin&&false)mid+=`<div class="tw-next" style="margin-top:8px">${g.up?'↑ ':''}${esc(ex[i0][0])}: <b>${esc(g.t.replace(' today',''))}</b></div>`}
-el.dataset.state=state;el.innerHTML=`<div class="tw-k">${dow}${state==='done'?' · complete':state==='live'?' · in progress':state==='saved'?' · saved':''}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn&&!fin?`<div class="tw-p"><b>${dn}<small>/${tot}</small></b><span>sets</span></div>`:''}</div>${mid}
+window.__tw={state,name:t.name,dn,tot,mins,n:ex.length,next:nx>=0&&ex[nx]?ex[nx][0]:''};briefSoon();el.dataset.state=state;el.innerHTML=`<div class="tw-k">${dow}${state==='done'?' · complete':state==='live'?' · in progress':state==='saved'?' · saved':''}</div><div class="tw-top"><h2 class="tw-h">${esc(t.name)}</h2>${dn&&!fin?`<div class="tw-p"><b>${dn}<small>/${tot}</small></b><span>sets</span></div>`:''}</div>${mid}
 <button class="btn p playbtn" data-tw="${esc(t.name)}"${fin?' data-fin="1"':''} style="width:100%;margin-top:14px">${fin?'':'<span class="pbi" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8.6 5.9v12.2a1.1 1.1 0 0 0 1.68.93l9.3-6.1a1.1 1.1 0 0 0 0-1.86l-9.3-6.1A1.1 1.1 0 0 0 8.6 5.9z" transform="translate(-1.35 0)"/></svg></span>'}<span>${fin?'View workout':live?'Back to workout':saved?'Resume workout':dn?'Continue workout':'Start workout'}</span></button>`;
 if(fin)autoDaily(3,true,true)};
 $('todaywo').addEventListener('click',e=>{const b=e.target.closest('[data-tw]');if(!b)return;day=b.dataset.tw;S.set('day',day);renderTrain();show('train');scrollTo({top:0});play('up');buzz(12);if(!b.dataset.fin&&(isPro()||day===freeWO()))try{claimFree(day);openGuided(day)}catch(_){}});
@@ -4056,7 +4119,7 @@ $('mlsum').textContent=M.length?`${M.length} item${M.length===1?'':'s'} · ${T.c
 $('mlist').innerHTML=M.length?MT.filter(k=>grp[k]).map(k=>`<div class="mgh"><b>${k==='Snack'?'Snacks':k}</b><span>${grp[k].reduce((a,m)=>a+(m.status==='done'||!m.status?(m.cal||0):0),0).toLocaleString()} cal</span></div>`+grp[k].map(cardHTML).join('')).join(''):`<button class="empty" id="emptyadd"><b>Nothing logged yet</b><span>Snap a photo, search or type it in. One tap and it's logged.</span></button>`;
 const TT=totals(today),tl=t.c-TT.cal;$('hs2').textContent=Math.max(0,tl).toLocaleString();
 $('todayfood').innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><div><b>${TT.cal.toLocaleString()} / ${t.c.toLocaleString()} cal</b> · <b>${TT.p} / ${t.p} g protein</b><div class="note">${getMeals(today).length} meal${getMeals(today).length===1?'':'s'} logged today</div></div><button class="btn" id="gomeals">Log a meal</button></div>`;
-if(TT.p>=t.p)autoDaily(0);else autoDaily(0,false);if(TT.cal>=t.c*.9&&TT.cal<=t.c*1.05)autoDaily(1);else autoDaily(1,false);try{renderTodayPlan()}catch(_){}};
+briefSoon();if(TT.p>=t.p)autoDaily(0);else autoDaily(0,false);if(TT.cal>=t.c*.9&&TT.cal<=t.c*1.05)autoDaily(1);else autoDaily(1,false);try{renderTodayPlan()}catch(_){}};
 
 /* today's planned meals: tap the circle when you eat it */
 const WDI=()=>(new Date(today+'T12:00').getDay()+6)%7;
@@ -7522,7 +7585,7 @@ function refresh(){try{
   last=sig;var cc=$q('#meals .ca-cal');if(cc){cc.classList.add('flon');var f=$q('.flcalc',cc);var h=ring('flgF');if(f)f.outerHTML=h;else cc.insertAdjacentHTML('beforeend',h)}
   var m3=$q('#meals .mac3');if(m3)m3.classList.add('flon');
  }
- var fa=gear&&$q('.flav',gear);if(fa){var rd=function(k){try{var v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):''}catch(_){return ''}};var nm=String(rd('lbName')||''),ph=String(rd('myPhoto')||'');var h2;if(ph){h2='<img alt="" src="'+ph.replace(/"/g,'&quot;')+'">'}else{h2=(nm.trim().charAt(0)||'').toUpperCase().replace(/[<>&"]/g,'')}if(fa.getAttribute('data-k')!==ph+'|'+nm){fa.setAttribute('data-k',ph+'|'+nm);fa.innerHTML=h2}}
+ var fa=gear&&$q('.flav',gear);if(fa){var rd=function(k){try{var v=localStorage.getItem('cut_'+k);return v?JSON.parse(v):''}catch(_){return ''}};var nm=String(rd('lbName')||''),ph=String(rd('myPhoto')||'');var h2;if(ph){h2='<img alt="" src="'+ph.replace(/"/g,'&quot;')+'">'}else{h2=(nm.trim().charAt(0)||'').toUpperCase().replace(/[<>&"]/g,'');if(!h2)h2='<svg class="flav-p" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.8 20c.8-3.8 3.7-5.6 7.2-5.6s6.4 1.8 7.2 5.6"/></svg>'}if(fa.getAttribute('data-k')!==ph+'|'+nm){fa.setAttribute('data-k',ph+'|'+nm);fa.innerHTML=h2}}
 }catch(_){}}
 refresh();setInterval(refresh,1000);
 }catch(_){}})();
