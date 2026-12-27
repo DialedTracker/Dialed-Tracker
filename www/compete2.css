@@ -427,3 +427,6 @@ html:not(#cx0):not(#cx1):not(#cx2):not(#cx3):not(#cx4):not(#cx5):not(#cx6):not(#
 html:not(#cx0):not(#cx1):not(#cx2):not(#cx3):not(#cx4):not(#cx5):not(#cx6):not(#cx7):not(#cx8):not(#cx9):not(#cx10):not(#cx11):not(#cx12):not(#cx13):not(#cx14):not(#cx15) body :is(#cx2,.cxs) .cx-btn.cx-red{color:var(--down)!important;-webkit-text-fill-color:var(--down)!important;background:transparent!important}
 html[data-theme=light]:not(#cx0):not(#cx1):not(#cx2):not(#cx3):not(#cx4):not(#cx5):not(#cx6):not(#cx7):not(#cx8):not(#cx9):not(#cx10):not(#cx11):not(#cx12):not(#cx13):not(#cx14):not(#cx15) body :is(#cx2,.cxs) .cx-btn{color:#fff!important;-webkit-text-fill-color:#fff!important;background:linear-gradient(180deg,#2A2C33,#0B0C0E)!important}
 html[data-theme=light]:not(#cx0):not(#cx1):not(#cx2):not(#cx3):not(#cx4):not(#cx5):not(#cx6):not(#cx7):not(#cx8):not(#cx9):not(#cx10):not(#cx11):not(#cx12):not(#cx13):not(#cx14):not(#cx15) body :is(#cx2,.cxs) .cx-btn:is(.cx-ghost,.cx-on){color:var(--t1)!important;-webkit-text-fill-color:var(--t1)!important;background:rgba(0,0,0,.04)!important}
+
+/* Compete header buttons sit on the same row as every other tab's (level with the D, safe-area aware) */
+html body #cxhd{top:calc(env(safe-area-inset-top) + 27px)!important;right:calc(18px + env(safe-area-inset-right))!important}
