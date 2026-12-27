@@ -3602,8 +3602,19 @@ const fmt=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{weekday:'long',m
 let snd=S.get('snd',true),ac=null;
 
 const tone=(f,t0,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime+t0);g.gain.setValueAtTime(0.0001,ac.currentTime+t0);g.gain.exponentialRampToValueAtTime(v,ac.currentTime+t0+.01);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t0+d);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t0);o.stop(ac.currentTime+t0+d+.02)};
+/* DIALED sound set: short, soft, mechanical. A damped "tock" for taps and confirms (a filtered click plus a small low body),
+   a lower one for undo/back, and a quiet two-note bell for wins. No arcade chirps. */
+const dlSfx=(ac,k)=>{const T=ac.currentTime,out=ac.destination;
+ if(!ac.__nb){const n=Math.floor(ac.sampleRate*.04),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);ac.__nb=b}
+ const click=(t,v,f,q)=>{const s=ac.createBufferSource(),bp=ac.createBiquadFilter(),g=ac.createGain();s.buffer=ac.__nb;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q||1.1;g.gain.setValueAtTime(v,T+t);g.gain.exponentialRampToValueAtTime(.0001,T+t+.03);s.connect(bp).connect(g).connect(out);s.start(T+t);s.stop(T+t+.045)};
+ const body=(t,f0,f1,d,v,ty)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'sine';o.frequency.setValueAtTime(f0,T+t);o.frequency.exponentialRampToValueAtTime(f1,T+t+d);g.gain.setValueAtTime(.0001,T+t);g.gain.exponentialRampToValueAtTime(v,T+t+.003);g.gain.exponentialRampToValueAtTime(.0001,T+t+d);o.connect(g).connect(out);o.start(T+t);o.stop(T+t+d+.02)};
+ const bell=(t,f,d,v)=>{[[f,1],[f*2.756,.22],[f*5.404,.06]].forEach(([fr,a])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=fr;g.gain.setValueAtTime(.0001,T+t);g.gain.exponentialRampToValueAtTime(v*a,T+t+.008);g.gain.exponentialRampToValueAtTime(.0001,T+t+d*(a<1?.45:1));o.connect(g).connect(out);o.start(T+t);o.stop(T+t+d+.05)})};
+ if(k==='up'||k==='tap'){click(0,.42,3200,1.3);body(0,420,240,.06,.13)}
+ else if(k==='down'){click(0,.3,1700,1.1);body(0,260,160,.07,.12)}
+ else if(k==='win'){click(0,.26,2800,1.2);bell(.02,880,.9,.11);bell(.11,1318.5,1.1,.085)}};
+window.__dlSfx=dlSfx;
 const play=k=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
-if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(330,0,.1,.12)}else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.35,.22))}}catch(_){}};
+dlSfx(ac,k)}catch(_){}};
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 /* light tick for the circle buttons: native iOS haptic when available, vibration elsewhere */
 const csTick=()=>{if(!vib)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.impact){H.impact({style:'LIGHT'});return}}catch(_){}buzz(8)};window.__csTick=csTick;
