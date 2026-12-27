@@ -3605,6 +3605,8 @@ const tone=(f,t0,d,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type='
 const play=k=>{if(!snd)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();
 if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(330,0,.1,.12)}else if(k==='win'){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.35,.22))}}catch(_){}};
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
+/* light tick for the circle buttons: native iOS haptic when available, vibration elsewhere */
+const csTick=()=>{if(!vib)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.impact){H.impact({style:'LIGHT'});return}}catch(_){}buzz(8)};window.__csTick=csTick;
 const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
 for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.PI*2*i/n+Math.random()*.5,dist=36+Math.random()*(n>20?220:34);d.className='burst';d.style.left=(x-4)+'px';d.style.top=(y-4)+'px';d.style.background=colors[i%colors.length];d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.toggle('bad',/couldn|can.t|n.t |not |invalid|incomplete|failed|error|try again|enter |only |offline|tick the|pick a|pick at|add your|needs a/i.test(String(t)));e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
@@ -7394,7 +7396,7 @@ setTimeout(()=>hintFor('today'),400);
 try{const ftFix=()=>{const L=[...document.querySelectorAll('#exlist .sug.ft, #gw .sug.ft')];L.forEach((x,i)=>{x.style.display=i?'none':''})};new MutationObserver(ftFix).observe(document.getElementById('exlist'),{childList:true,subtree:true});ftFix()}catch(_){}
 
 /* Train tab: Workouts and Run tracker are separate views */
-const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');buzz(10)}};
+const setTM=(m,quiet)=>{m=m==='run'?'run':'lift';S.set('trMode',m);document.querySelectorAll('[data-tm]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tm===m));$('trlift').hidden=m!=='lift';$('trrun').hidden=m!=='run';if(m==='run'){try{renderRunCard()}catch(_){}}if(!quiet){play('up');csTick()}};
 document.querySelectorAll('[data-tm]').forEach(b=>b.addEventListener('click',()=>setTM(b.dataset.tm)));
 setTM(S.get('trMode','lift'),true);
 /* ---------- data for the Stats tab (stats2.js): the same rules the rest of the app uses ---------- */
@@ -7829,7 +7831,7 @@ function apply(){var m=mode(),f=F();if(!f)return;
  if(!m)view='choose';
  if(m==='track'&&view==='plan')view='tracker';
  var tabs=(m&&m!=='track'&&view!=='choose'&&!sub)?[['tracker','Tracker'],['plan','Meal Plan']]:[];
- var FDI={tracker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M12 7.5a4.5 4.5 0 1 1-4.2 2.9"/><circle cx="12" cy="12" r=".6"/></svg>',plan:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14h2M13.5 14h2M8.5 17h2"/></svg>'};top.innerHTML=tabs.length?'<div class="fdtabs cseg" role="tablist" aria-label="Food" style="--n:2">'+tabs.map(function(t){return '<button type="button" role="tab" data-fdv="'+t[0]+'" aria-selected="'+(t[0]===view)+'"><i>'+FDI[t[0]]+'</i><span>'+t[1]+'</span></button>'}).join('')+'</div>':'';
+ var FDI={tracker:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 1-7.4 4.3"/><path d="M12 7.5a4.5 4.5 0 1 1-4.2 2.9"/><circle cx="12" cy="12" r=".6"/></svg>',plan:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M8 3.5v4M16 3.5v4M4 10h16M8.5 14h2M13.5 14h2M8.5 17h2"/></svg>'};var th=tabs.length?'<div class="fdtabs cseg" role="tablist" aria-label="Food" style="--n:2">'+tabs.map(function(t){return '<button type="button" role="tab" data-fdv="'+t[0]+'" aria-selected="'+(t[0]===view)+'"><i>'+FDI[t[0]]+'</i><span>'+t[1]+'</span></button>'}).join('')+'</div>':'';var ot=top.querySelector('.fdtabs.cseg'),sig=tabs.map(function(t){return t[0]}).join();if(ot&&tabs.length&&ot.dataset.sig===sig){[].forEach.call(ot.querySelectorAll('[data-fdv]'),function(b){b.setAttribute('aria-selected',String(b.dataset.fdv===view))})}else{top.innerHTML=th;var nt=top.querySelector('.fdtabs');if(nt)nt.dataset.sig=sig}
  var trackerMain=view==='tracker'&&!sub;
  meals.classList.toggle('fd-nt',!trackerMain);var fu=$q('#fuel');if(fu)fu.classList.toggle('fd-hide',!trackerMain);
  if(view==='choose')vw.innerHTML=chooseHTML(m);
@@ -7995,7 +7997,7 @@ function syncSet(){var m=mode();$a('[data-fdm]').forEach(function(b){b.setAttrib
 /* ---------- events ---------- */
 function hidden(sel){return $q('#mlist '+sel)}
 document.addEventListener('click',function(e){var t=e.target,f=F(),x;if(!f)return;
- if(x=t.closest('[data-fdv]')){view=x.dataset.fdv;sub=null;pick=null;apply();scrollTo(0,0);return}
+ if(x=t.closest('[data-fdv]')){if(view!==x.dataset.fdv){window.__csTick?__csTick():(f.buzz&&f.buzz(8))}view=x.dataset.fdv;sub=null;pick=null;apply();scrollTo(0,0);return}
  if(x=t.closest('[data-fdsub]')){sub=x.dataset.fdsub||null;if(sub==='hist'){hm=null;hday=null}apply();scrollTo(0,0);return}
  if(t.closest('[data-fdhist]')){sub='hist';hm=null;hday=null;apply();scrollTo(0,0);return}
  if(x=t.closest('[data-fdhm]')){var n=+x.dataset.fdhm;hm=[hm[0],hm[1]+n];if(hm[1]<0)hm=[hm[0]-1,11];if(hm[1]>11)hm=[hm[0]+1,0];apply();return}
