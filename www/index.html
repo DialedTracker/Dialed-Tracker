@@ -5348,8 +5348,10 @@ function skinReveal3D(k,opts){
  return true}
 
 /* entry: the cinematic 3D reveal where the device can draw it, the 2D reveal otherwise */
+/* skin unlocks use the original reveal from 1.2; the 3D version stays in the code, switched off */
+const SU3D=false;
 function skinReveal(k,opts){opts=opts||{};if(suBusy)return;
- if(!reducedMotion()&&!opts.v2&&window.WebGL2RenderingContext){suBusy=true;try{if(skinReveal3D(k,opts))return}catch(e){console.warn('su3',e)}suBusy=false}
+ if(SU3D&&!reducedMotion()&&!opts.v2&&window.WebGL2RenderingContext){suBusy=true;try{if(skinReveal3D(k,opts))return}catch(e){console.warn('su3',e)}suBusy=false}
  skinRevealV2(k,opts)}
 function skinRevealV2(k,opts){opts=opts||{};if(suBusy)return;suBusy=true;
  /* Rebuilt for smoothness: every layer is drawn ONCE as a still image, then only moved / faded with the
