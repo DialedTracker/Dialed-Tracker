@@ -115,7 +115,7 @@
   window.DSound = { play, haptic, load, CAT, setVol: v => { SS('sndVol', v); if (out) out.gain.value = pref.vol; }, pref };
 
   /* ---------- automatic wiring (no per-button code) ---------- */
-  const PRIMARY = '.btn.p,.gwgo,.fdlogbtn,.fdlog.p,.fdgo.p,.fdacts button.p,.fdopt2.p,.mpgo2.p,.rn-go,.flpill.g,#runcard .rx-start,#trk .dl-b.pause,#trk .dl-b.go';
+  const PRIMARY = '.btn.p,.gwgo,.fdlogbtn,.fdlog.p,.fdgo.p,.fdacts button.p,.fdopt2.p,.mpgo2.p,.rn-go,.flpill.g,#runcard .rx-start,.tk-btn.p,#trk .dl-b.pause,#trk .dl-b.go';
   document.addEventListener('pointerdown', e => {
     const t = e.target; if (!t || !t.closest) return;
     const el = t.closest('button,[role=button],[role=tab],label.srow,a.btn'); if (!el || el.disabled || el.getAttribute('aria-disabled') === 'true') return;
