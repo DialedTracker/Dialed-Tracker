@@ -1567,7 +1567,7 @@ async function renderCard() {
         ${live ? '' : `<button class="rx-goal" id="tkGoal"><span>Goal</span><b>${esc(goalTxt)}</b>${CHEV}</button>`}
         <button class="rx-gear" id="tkOpt" aria-label="Run settings">${IC.gear}</button>
       </div>
-      <button class="rx-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'}<b>${live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${indoor ? 'indoor ' : ''}${T.verb.toLowerCase()}`}</b></button>
+      <button class="rx-start${live ? ' live' : ''}" id="tkGo">${live ? '<span class="rc-dot" aria-hidden="true"></span>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.8v14.4a1 1 0 0 0 1.5.86l11.6-7.2a1 1 0 0 0 0-1.72L8.5 3.94A1 1 0 0 0 7 4.8z"/></svg>'}<b>${live ? 'Back to your ' + TYPES[A.type].n.toLowerCase() : `Start ${T.verb.toLowerCase()}`}</b></button>
       <div class="rx-wk">
         <div class="rx-wh"><span>This week</span>${mine.length ? '<button id="tkAll">History</button>' : ''}</div>
         <div class="rx-wrow"><div class="rx-wbig"><b>${fmtD(dist)}</b><small>${UL()}</small></div><div class="rx-wmeta"><span><b>${wk.length}</b> ${wk.length === 1 ? nn.slice(0, -1) : nn}</span><span><b>${fmtT(mov)}</b> time</span></div></div>
