@@ -4947,18 +4947,50 @@ function applySkin(id,quiet){
 /* paint the header logo straight from its own gradient. iOS WebKit sometimes kept the old (silver) fill
    when the colour came from a CSS url() to a gradient in another svg, mostly around the unlock animation. */
 let hdrN=0;
+/* the header D after an unlock is the SAME solid-metal picture as the reveal (extrusion, lit edge, gloss), not a flat gradient */
+function skinLogoImg(k){
+ const stops=kk=>kk.m.map((c,i)=>`<stop offset="${(metalPos(kk)?metalPos(kk)[i]/100:i/(kk.m.length-1)).toFixed(3)}" stop-color="${c}"/>`).join('');
+ const VB='-17.9 15 92 70';
+ /* one logo picture, filled with a given finish (+ optional texture) */
+ /* one logo picture, filled with a given finish (+ optional texture). With depth, it is drawn as solid metal:
+    a short extrusion down and to the right, a lit top edge, a shaded bottom edge and a soft gloss on top. */
+ const R='<rect x="-30" y="-10" width="130" height="120"';
+ const logoImg=(fill,extra,depth)=>{let d3='',b3='',x3='';
+  if(depth){d3=`<linearGradient id="dp" x1="0" y1="0" x2="0" y2="1">${depth}</linearGradient><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".42"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>`
+   +`<mask id="hl" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><g mask="url(#mlg)">${R} fill="#fff"/></g><g mask="url(#mlg)" transform="translate(.25,1.05)">${R} fill="#000"/></g></mask>`
+   +`<mask id="sh" maskUnits="userSpaceOnUse" x="-30" y="-10" width="130" height="120"><g mask="url(#mlg)">${R} fill="#fff"/></g><g mask="url(#mlg)" transform="translate(-.2,-.9)">${R} fill="#000"/></g></mask>`;
+   for(let i=6;i>=1;i--)x3+=`<g mask="url(#mlg)" transform="translate(${(i*.2).toFixed(2)},${(i*.15).toFixed(2)})">${R} fill="url(#dp)"/></g>`;
+   b3=`${R} fill="url(#gl)"/><g mask="url(#sh)">${R} fill="#000" opacity=".38"/></g><g mask="url(#hl)">${R} fill="#fff" opacity=".85"/></g>`}
+  const s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VB}" width="920" height="700"><defs>${LOGO_MARK('m')}<linearGradient id="f" x1="0" y1="0" x2="0" y2="1">${fill}</linearGradient>${extra&&extra.defs||''}${d3}</defs>${x3}<g mask="url(#mlg)">${R} fill="url(#f)"/>${extra&&extra.body||''}${b3}</g></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
+ const deep=kk=>{const c=kk&&(kk.tl||kk.m);const a=kk&&kk.tl?[kk.tl[0],kk.tl[1]]:kk?[kk.m[3],kk.m[4]]:['#8E8E93','#4A4A50'];return `<stop offset="0" stop-color="${a[0]}"/><stop offset="1" stop-color="${a[1]}"/>`};
+ const WHITE='<stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#F2F2F4"/><stop offset="1" stop-color="#DADADF"/>';
+ const tex={defs:'',body:''};
+ if(k.brush){tex.defs+='<pattern id="bp" width="1.2" height="120" patternUnits="userSpaceOnUse"><rect width=".6" height="120" fill="#fff" opacity=".35"/></pattern>';tex.body+='<rect x="-30" y="-10" width="130" height="120" fill="url(#bp)" opacity=".5"/>'}
+ if(k.fx==='prism')tex.body+='<path d="M-30 -10 L20 40 L-30 90Z M20 40 L70 -10 L100 30Z M20 40 L60 110 L-10 110Z M70 -10 L100 -10 L100 30Z M100 30 L60 110 L100 110Z" fill="#fff" opacity=".42"/><path d="M-30 -10 L70 -10 L20 40Z M100 30 L20 40 L60 110Z" fill="#3E6E9A" opacity=".38"/><path d="M20 40 L-30 90 L-10 110Z M20 40 L100 30 L70 -10Z" fill="#C7B8FF" opacity=".3"/>';
+ if(k.fx==='anodized'){tex.defs+='<linearGradient id="pr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9EE7FF" stop-opacity="0"/><stop offset=".35" stop-color="#C7B8FF" stop-opacity=".55"/><stop offset=".5" stop-color="#FFC8EE" stop-opacity=".5"/><stop offset=".65" stop-color="#B4FFE9" stop-opacity=".5"/><stop offset="1" stop-color="#9EE7FF" stop-opacity="0"/></linearGradient>';tex.body+='<rect x="-30" y="-10" width="130" height="120" fill="url(#pr)" opacity=".35"/>'}
+ return logoImg(stops(k),tex,deep(k))}
 function paintHdr(){try{
  const hs=document.querySelector('header .wm2 svg');if(!hs)return;
  const id=window.__skinId,k=id&&SKIN_BY(id);
  const parts=hs.querySelectorAll(':scope>g path,:scope>g rect');
  let d=hs.querySelector('#hdrSkinDefs');
- if(!k){parts.forEach(e=>e.style.removeProperty('fill'));if(d)d.remove();if(hs.dataset.skin){hs.querySelectorAll(':scope>g').forEach(g=>g.replaceWith(g.cloneNode(true)));delete hs.dataset.skin}return}
+ if(!k){try{const im=hs.parentElement.querySelector('img.wm2-sk');if(im)im.remove();hs.style.opacity=''}catch(_){}parts.forEach(e=>e.style.removeProperty('fill'));if(d)d.remove();if(hs.dataset.skin){hs.querySelectorAll(':scope>g').forEach(g=>g.replaceWith(g.cloneNode(true)));delete hs.dataset.skin}return}
  const light=document.documentElement.dataset.theme==='light';
  const src=document.getElementById((light?'skmetalL_':'skmetal_')+k.id);if(!src)return;
  if(!d){d=document.createElementNS('http://www.w3.org/2000/svg','defs');d.id='hdrSkinDefs';hs.insertBefore(d,hs.firstChild)}
  const gid='hdrm'+(++hdrN);
  d.innerHTML=`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="16" x2="0" y2="84">${src.innerHTML}</linearGradient>`;
  parts.forEach(e=>e.style.setProperty('fill',`url(#${gid})`,'important'));
+ try{const host=hs.parentElement;let im=host.querySelector('img.wm2-sk');if(!im){im=document.createElement('img');im.className='wm2-sk';im.alt='';im.setAttribute('aria-hidden','true');host.appendChild(im)}
+  const snap=S.get('skinHdr_'+k.id,'');const url=snap||(window.__slc||(window.__slc={}))[k.id]||((window.__slc||(window.__slc={}))[k.id]=skinLogoImg(k));if(im.getAttribute('src')!==url)im.src=url;
+  const place=()=>{const vb=hs.viewBox.baseVal,r=hs.getBoundingClientRect(),hr=host.getBoundingClientRect();if(!r.width||!vb||!vb.width)return;
+   const sc=Math.min(r.width/vb.width,r.height/vb.height),ox=r.left+(r.width-vb.width*sc)/2,oy=r.top+(r.height-vb.height*sc)/2;
+   if(snap){const g=hs.querySelector(':scope>g');const gb=g&&g.getBoundingClientRect();if(gb&&gb.width){im.style.cssText=`position:absolute;pointer-events:none;left:${gb.left-hr.left}px;top:${gb.top-hr.top}px;width:${gb.width}px;height:${gb.height}px;object-fit:contain;z-index:2`;hs.style.opacity='0';return}}
+   /* reveal picture frame: viewBox -17.9 15 92 70 */
+   im.style.cssText=`position:absolute;pointer-events:none;left:${ox+(-17.9-vb.x)*sc-hr.left}px;top:${oy+(15-vb.y)*sc-hr.top}px;width:${92*sc}px;height:${70*sc}px;z-index:2`;
+   hs.style.opacity='0'};
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  place();requestAnimationFrame(place)}catch(_){}
  /* iPhone WebKit can keep drawing the old fill even after the gradient changes. Swapping the logo's shapes for
     fresh copies forces a real repaint, while the <svg> itself (which the unlock animation holds on to) stays. */
  hs.querySelectorAll(':scope>g').forEach(g=>{const c=g.cloneNode(true);g.replaceWith(c)});
@@ -4966,6 +4998,8 @@ function paintHdr(){try{
 }catch(_){}}
 /* after an unlock, paint again once the reveal has fully cleared (WebKit sometimes misses the first one) */
 const paintHdrSoon=()=>{[0,120,400,1200].forEach(t=>setTimeout(paintHdr,t))};
+/* the skin's header mark is a picture laid over the logo: paint it once the app is up, and keep it in place */
+setTimeout(paintHdr,300);setTimeout(paintHdr,1500);addEventListener('resize',()=>{clearTimeout(window.__phT);window.__phT=setTimeout(paintHdr,120)});
 try{new MutationObserver(()=>paintHdr()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']})}catch(_){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintHdr()});
 const equipSkin=(id,opts)=>{S.set('skin',id||'');applySkin(id||'');skinCloudSave();if(!(opts&&opts.silent)){try{buzz(12)}catch(_){}}};
@@ -5262,7 +5296,7 @@ function skinReveal3D(k,opts){
  const A=(el,kf,start,dur,ease,extra)=>{if(!el)return null;const late=(started&&!opts.manual&&t0)?(performance.now()-t0)/1000:0;const a=el.animate(kf,Object.assign({delay:ms(start-late),duration:ms(dur),easing:ease||'cubic-bezier(.4,0,.2,1)',fill:'both'},extra||{}));anims.push(a);if(opts.manual)a.pause();return a};
  const at=(s,fn)=>timers.push({s,fn,done:false});
  const applyNow=()=>{if(applied)return;applied=true;S.set('skinSeen',[...new Set([...skinSeen(),k.id])]);if(!opts.noEquip)equipSkin(k.id,{silent:true});else applySkin(S.get('skin',''));paintHdr()};
- const hideHdr=h=>{if(hdr)hdr.style.opacity=h?'0':''};
+ const hideHdr=h=>{if(hdr)hdr.style.opacity=h?'0':'';try{const im=document.querySelector('header img.wm2-sk');if(im)im.style.visibility=h?'hidden':''}catch(_){}};
  /* timeline (s) */
  const TL={dim:0,enter:0,form0:.75,form1:2.45,hit:2.5,wave:3.8,fly0:3.9,fly1:5.1,end:5.5};
  const forge=[1.05,1.5,1.9,2.25];
@@ -5329,7 +5363,9 @@ function skinReveal3D(k,opts){
   gl.drawArrays(gl.TRIANGLES,0,3)};
  let frozen=false;const step=(t)=>{tNow=t;timers.forEach(x=>{if(!x.done&&t>=x.s){x.done=true;try{x.fn()}catch(_){}}});
   if(W)W.render(t-wT);
-  if(frozen)return;draw(t);if(t>=TL.fly0-.08)frozen=true};
+  if(frozen)return;draw(t);if(t>=TL.fly0-.08){frozen=true;snapHdr()}};
+ /* keep the finished 3D logo (its lighting and glare) as the header mark for this skin */
+ const snapHdr=()=>{try{const w=cv.width,h=cv.height;if(!w||!h)return;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(cv,0,0);const d=x.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let yy=0;yy<h;yy+=2)for(let xx=0;xx<w;xx+=2){if(d[(yy*w+xx)*4+3]>40){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(yy<y0)y0=yy;if(yy>y1)y1=yy}}if(x1<0)return;x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(w-1,x1+2);y1=Math.min(h-1,y1+2);const bw=x1-x0+1,bh=y1-y0+1,H2=Math.min(bh,180),W2=Math.round(bw*H2/bh);const o2=document.createElement('canvas');o2.width=W2;o2.height=H2;const x2=o2.getContext('2d');x2.imageSmoothingQuality='high';x2.drawImage(c,x0,y0,bw,bh,0,0,W2,H2);const url=o2.toDataURL('image/png');if(url.length>2e5)return;S.set('skinHdr_'+k.id,url);(window.__slc||(window.__slc={}))[k.id]=url;(window.__slc||(window.__slc={}))['3d_'+k.id]=1}catch(_){}};
  const loop=()=>{const now=performance.now(),t=(now-t0)/1000;
   /* keep 60 fps: if frames run long, render the logo at a lower internal resolution */
   if(frames++>4&&t>.45&&t<TL.fly0-.1){const dt=now-(loop.last||now);if(dt>19)slow++;else slow=Math.max(0,slow-.5);if(slow>5&&scale>.9){scale*=.8;sizeCv();slow=0}}loop.last=now;
@@ -5348,8 +5384,8 @@ function skinReveal3D(k,opts){
  return true}
 
 /* entry: the cinematic 3D reveal where the device can draw it, the 2D reveal otherwise */
-/* skin unlocks use the original reveal from 1.2; the 3D version stays in the code, switched off */
-const SU3D=false;
+/* skin unlocks use the 3D reveal (the latest D-logo shine); the 2D reveal is the fallback */
+const SU3D=true;
 function skinReveal(k,opts){opts=opts||{};if(suBusy)return;
  if(SU3D&&!reducedMotion()&&!opts.v2&&window.WebGL2RenderingContext){suBusy=true;try{if(skinReveal3D(k,opts))return}catch(e){console.warn('su3',e)}suBusy=false}
  skinRevealV2(k,opts)}
