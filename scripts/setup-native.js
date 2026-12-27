@@ -58,7 +58,7 @@ if (platform === 'ios') {
   {
     // Off switch: the keys are in Codemagic, but the pixel stays out of builds until the privacy policy and
     // App Store privacy label say DIALED uses Meta to measure ads. Set to true in the 1.4.1 release commit.
-    const META_ENABLED = false;
+    const META_ENABLED = true;
     const id = (process.env.DIALED_META_APP_ID || '').trim(), tok = (process.env.DIALED_META_CLIENT_TOKEN || '').trim();
     if (!META_ENABLED && id) console.log('Meta ads measurement: keys found, but META_ENABLED is false in setup-native.js');
     if (META_ENABLED && id && tok && /^\d+$/.test(id)) {
