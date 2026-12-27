@@ -818,7 +818,7 @@ function renderPerf() {
   const el = shell(`<div class="pm dl v-${lview}">
     <div class="dl-map"><div class="pm-rt" id="pmRt" aria-hidden="true"></div><div class="tk-map pm-map" id="tkmap"></div>
       <button class="tk-recenter pm-rc" data-recenter aria-label="Re-center on my position" hidden>${IC.center}</button></div>
-    <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="dl-hr" id="dlHr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><b></b></span><span class="sp"></span>${sigHTML()}</div>
+    <div class="dl-top"><button class="dl-ic" data-close aria-label="Minimize">${IC.down}</button><span class="dl-st" id="pmState"></span><span class="dl-hr" id="dlHr" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z"/></svg><b></b></span><span class="sp"></span>${sigHTML()}${A.indoor ? '' : `<button class="dl-mx" data-tostats aria-label="Close map, back to stats">${IC.x}<span>Close map</span></button>`}</div>
     ${A.indoor ? '' : `<div class="dl-seg" role="tablist" aria-label="View"><button role="tab" data-seg="data" aria-selected="${lview === 'data'}">Stats</button><button role="tab" data-seg="map" aria-selected="${lview === 'map'}">Map</button><i aria-hidden="true"></i></div>`}
     <div class="dl-data rx-data">
       <div class="rx-hero" id="rxHero">
@@ -855,6 +855,8 @@ function renderPerf() {
   if (A.indoor) { lview = 'data'; q('.pm').classList.add('rx-indoor'); const sg = q('#tksig'); if (sg) sg.hidden = true; }
   const gb = q('.dl-grab'); if (gb) gb.onclick = () => { if (!swiped()) setView(lview === 'map' ? 'data' : 'map'); };
   el.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => setView(b.dataset.seg));
+  /* a big, always-on-top way off the full-screen map (never get stuck there) */
+  const mx = q('[data-tostats]'); if (mx) mx.onclick = e => { e.stopPropagation(); setView('data'); };
   /* on the map, tapping the stats strip at the bottom also takes you back to the full stats */
   const bar = q('.dl-bar'); if (bar) { bar.style.cursor = 'pointer'; bar.onclick = () => { if (lview === 'map' && !swiped() && !locked) setView('data'); }; }
   if (!A.indoor) bindSwipe(q('.pm'));

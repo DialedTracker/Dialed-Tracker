@@ -1059,3 +1059,11 @@ html:not(#_):not(#rx1):not(#rx2):not(#rx3) body #runcard .rx-start svg{width:19p
 #trk .dl .dl-top{z-index:20!important}
 #trk .dl .dl-seg{z-index:20}
 #trk .dl .dl-sheet{z-index:20!important}
+
+/* full-screen map: a clear Close map pill, top right, above every map layer */
+#trk .dl .dl-mx{display:none;pointer-events:auto;align-items:center;gap:6px;height:44px;padding:0 16px 0 12px;border-radius:22px;border:1px solid #ffffff2e;background:rgba(5,6,8,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;font:600 15px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 6px 18px #0007;position:relative;z-index:30}
+#trk .dl .dl-mx svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+#trk .dl .dl-mx:active{transform:scale(.96)}
+#trk .dl.v-map .dl-mx{display:inline-flex}
+#trk .dl.v-map .dl-top #tksig{display:none}
+#trk .dl .pm-map.leaflet-container{isolation:isolate;z-index:0}
