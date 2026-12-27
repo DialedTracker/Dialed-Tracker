@@ -2,7 +2,7 @@
   "appId": "com.dialedtracker.app",
   "appName": "DIALED",
   "webDir": "www",
-  "backgroundColor": "#07080f",
+  "backgroundColor": "#050608",
   "ios": {
     "contentInset": "never",
     "limitsNavigationsToAppBoundDomains": false
