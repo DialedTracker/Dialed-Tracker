@@ -7961,13 +7961,14 @@ function doSwap(ci,from,to){var f=F(),ms=f.getMpS();if(!(ms&&ms.plan))return;var
 /* ---------- groceries ---------- */
 function groHTML(){var f=F(),ms=f.getMpS();if(!(ms&&ms.plan)){sub=null;return planHTML()}
  pantryDefault(f,ms);var gs=groStats(f,ms),L=gs.L,bud=ms.budget||rd('mpbud',0),est=R(ms.plan.cost||gs.cost);
- var cats=f.GORD.map(function(g){var it=L.filter(function(i){return i.group===g&&gs.on(i)});if(!it.length)return '';return '<details class="fdcat" open><summary><b>'+g+'</b><span>'+it.length+'</span>'+CH+'</summary>'+it.map(function(i){return gi(i,false)}).join('')+'</details>'}).join('');
- var done=L.filter(function(i){return !gs.on(i)});
+ var cats=f.GORD.map(function(g){var it=L.filter(function(i){return i.group===g&&(gs.on(i)||!i.pantry)});if(!it.length)return '';var left=it.filter(function(i){return gs.on(i)}).length;return '<details class="fdcat" open><summary><b>'+g+'</b><span>'+(left?left:'✓')+'</span>'+CH+'</summary>'+it.map(function(i){return gi(i,!gs.on(i))}).join('')+'</details>'}).join('');
+ /* ticked items stay where they are (checked and crossed out); only pantry staples you already have sit in their own folder */
+ var done=L.filter(function(i){return !gs.on(i)}),home=done.filter(function(i){return i.pantry});
  var fit=bud?(est<=bud?'within your $'+bud+' budget':'$'+(est-bud)+' over your $'+bud+' budget'):'';
  return '<button type="button" class="fdback" data-fdsub="">'+BK+'Meal Plan</button><h2 class="fdh1">Grocery list</h2>'+
   '<div class="fdgsum"><b>About $'+est+'</b><span>'+fit+'</span></div><div class="fdprog g"><i style="width:'+(L.length?R(done.length/L.length*100):0)+'%"></i></div><div class="fdsub">'+gs.buy.length+' to buy'+(R(gs.cost)!==est?' · about $'+R(gs.cost)+' left':'')+'. Tick items as you shop.</div>'+
   (cats||'<div class="fdlist"><div class="fdempty0">Everything’s checked off.</div></div>')+
-  (done.length?'<details class="fdcat"><summary><b>Checked off</b><span>'+done.length+'</span>'+CH+'</summary>'+done.map(function(i){return gi(i,true)}).join('')+'</details>':'')+
+  (home.length?'<details class="fdcat"><summary><b>Already at home</b><span>'+home.length+'</span>'+CH+'</summary>'+home.map(function(i){return gi(i,true)}).join('')+'</details>':'')+
   '<div class="fdgfoot"><button type="button" class="btn p fdgo" data-fdorder'+(gs.buy.length?'':' disabled')+'>'+(gs.buy.length?'Order '+gs.buy.length+' items online':'All set')+'</button><button type="button" class="fdlink" data-fdnotes>Send list to Notes</button></div>'}
 function gi(i,c){return '<label class="fdgi'+(c?' done':'')+'"><input type="checkbox" data-fdhave="'+E(i.k)+'"'+(c?' checked':'')+'><span class="cb" aria-hidden="true">'+CK+'</span><span class="n">'+E(i.k)+'</span><span class="q">'+(i.pantry&&c?'Have it':E(i.label))+'</span></label>'}
 /* ---------- own plan ---------- */
