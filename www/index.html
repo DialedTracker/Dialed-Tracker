@@ -3319,7 +3319,7 @@ html:not(#s0):not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not
 html:not(#s0):not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not(#s9):not(#s10):not(#s11):not(#s12):not(#s13):not(#s14):not(#s15) body #finsheet .fdmcg button.s{background:var(--ink);color:var(--bg);font-weight:700}
 html:not(#s0):not(#s1):not(#s2):not(#s3):not(#s4):not(#s5):not(#s6):not(#s7):not(#s8):not(#s9):not(#s10):not(#s11):not(#s12):not(#s13):not(#s14):not(#s15) body #finsheet .fdmcg button.s::after{background:var(--bg)}
 </style>
-<link rel="stylesheet" href="cseg.css"></head>
+<link rel="stylesheet" href="cseg.css"><link rel="stylesheet" href="dlx.css"></head>
 <body><svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs><linearGradient id="csmetal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#e4e6ea"/><stop offset="1" stop-color="#9a9ea8"/></linearGradient><linearGradient id="csmetalL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d45"/><stop offset="1" stop-color="#0b0c0e"/></linearGradient></defs></svg>
 <script>
 (function(){
@@ -3607,6 +3607,8 @@ if(k==='up'){tone(660,0,.12,.25);tone(990,.07,.16,.2)}else if(k==='down'){tone(3
 let vib=S.get('vib',true);const buzz=p=>{if(!vib)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(_){}};
 /* light tick for the circle buttons: native iOS haptic when available, vibration elsewhere */
 const csTick=()=>{if(!vib)return;try{const H=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Haptics;if(H&&H.impact){H.impact({style:'LIGHT'});return}}catch(_){}buzz(8)};window.__csTick=csTick;
+/* primary (graphite) buttons: a light tap the moment they're pressed */
+{let lt=0;document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('.btn.p,.gwgo,.fdlogbtn,.fdlog.p,.fdgo.p,.fdacts button.p,.fdopt2.p,.mpgo2.p,.rn-go,.tx-go,.txf-cta,.flpill.g,#trk .dl-b.pause,#trk .dl-b.go,#trk .ps-start');if(!b||b.disabled)return;const n=Date.now();if(n-lt<250)return;lt=n;csTick()},{passive:true,capture:true})}
 const burst=(el,n=12,colors=['var(--ok)','var(--red)','var(--org)'])=>{return;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
 for(let i=0;i<n;i++){const d=document.createElement('i'),a=Math.PI*2*i/n+Math.random()*.5,dist=36+Math.random()*(n>20?220:34);d.className='burst';d.style.left=(x-4)+'px';d.style.top=(y-4)+'px';d.style.background=colors[i%colors.length];d.style.setProperty('--dx',Math.cos(a)*dist+'px');d.style.setProperty('--dy',Math.sin(a)*dist+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),700)}};
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.classList.toggle('bad',/couldn|can.t|n.t |not |invalid|incomplete|failed|error|try again|enter |only |offline|tick the|pick a|pick at|add your|needs a/i.test(String(t)));e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),Math.min(4200,1400+String(t).length*35))};
@@ -3676,10 +3678,11 @@ if(L.length<3||(new Date(L[L.length-1].d)-new Date(L[0].d))/864e5<7)return;
 const d=(()=>{try{return calc().d}catch(_){return +$('fs').value||0}})(),goal=-d*7/3500,act=slopeWk(L),diff=act-goal;let ch=-Math.round(diff*500/25)*25;ch=Math.max(-200,Math.min(200,ch));
 const old=CA.adj||0;let adj=Math.max(-600,Math.min(400,old+(Math.abs(ch)>=50?ch:0)));const changed=adj!==old;
 const r=x=>{const v=Math.round(Math.abs(x)*10)/10;return x<-0.05?`losing ${v} lb a week`:x>0.05?`gaining ${v} lb a week`:'holding steady'};
-CA.adj=adj;CA.last=today;CA.msg=changed?(ch<0?`You're ${r(act)}; your plan aims for ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories lowered by ${-ch} a day.`:`You're ${r(act)}, faster than your plan's ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories raised by ${ch} a day to protect muscle.`):`Right on track: ${r(act)}. Calories stay the same.`;
+CA.adj=adj;CA.last=today;CA.msg=changed?(ch<0?`You're ${r(act)}; your plan aims for ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories lowered by ${-ch} a day.`:`You're ${r(act)}, faster than your plan's ${r(goal).replace('losing','').replace('gaining','').trim()||'steady'}. Calories raised by ${ch} a day to protect muscle.`):`Right on track: ${r(act)}. Calories stay the same.`;CA.short=changed?(ch>0?`+${ch} cal a day · you're ${r(act)}, a little ahead of plan`:`−${-ch} cal a day · keeps you on pace`):`On track · ${r(act)}`;
 CA.at=today;CA.seen=false;S.set('cadj',CA);try{renderFuel()}catch(_){}try{renderMeals()}catch(_){}renderCadj();if(changed)toast('Weekly check-in: calories updated')};
+const cadjShort=m=>{m=String(m||'');let x=m.match(/raised by (\d+)/);if(x)return `+${x[1]} cal a day · a little ahead of plan`;x=m.match(/lowered by (\d+)/);if(x)return `−${x[1]} cal a day · keeps you on pace`;x=m.match(/^Right on track: ([^.]+)/);if(x)return `On track · ${x[1]}`;return m};
 const renderCadj=()=>{const el=$('cadjnote');if(!el)return;const CA=S.get('cadj',{});if(!isProSafe()||!CA.msg||CA.seen||(new Date(today)-new Date(CA.at))/864e5>4){el.hidden=true;return}
-el.hidden=false;el.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><div><b>Weekly check-in</b><span>${esc(CA.msg)}</span></div><button aria-label="Dismiss" data-cadjx>×</button>`};
+el.hidden=false;el.innerHTML=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:2px"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><div><b>Weekly check-in</b><span>${esc(CA.short||cadjShort(CA.msg))}</span></div><button aria-label="Dismiss" data-cadjx>×</button>`};
 document.addEventListener('click',e=>{if(e.target.closest('[data-cadjx]')){const CA=S.get('cadj',{});CA.seen=true;S.set('cadj',CA);renderCadj()}});
 setTimeout(()=>{try{refreshPro()}catch(_){}try{const c=$('cadjon');if(c)c.checked=S.get('cadj',{on:true}).on!==false;weeklyCheck();renderCadj()}catch(_){}},400);
 document.addEventListener('change',e=>{if(e.target.id==='cadjon'){const CA=S.get('cadj',{on:true,adj:0});CA.on=e.target.checked;if(!CA.on)CA.adj=0;S.set('cadj',CA);try{renderFuel()}catch(_){}try{renderMeals()}catch(_){}if(CA.on)weeklyCheck(true)}});
@@ -7839,7 +7842,10 @@ function apply(){var m=mode(),f=F();if(!f)return;
  else if(sub==='gro')vw.innerHTML=groHTML();
  else if(view==='plan')vw.innerHTML=(m==='own'?ownHTML():planHTML())+'<button type="button" class="fdhide" data-fdhide>'+SV('<path d="M3 3l18 18M10.6 6.1A9.9 9.9 0 0 1 12 6c5 0 8.6 4.4 9.5 6a12.4 12.4 0 0 1-2.6 3.2M6.6 7.6C4.6 8.9 3.2 10.8 2.5 12c.9 1.6 4.5 6 9.5 6 1.5 0 2.9-.4 4.1-1M9.9 9.9a3 3 0 0 0 4.2 4.2"/>')+'Hide meal plans</button>';
  else vw.innerHTML='';
+ var cn=document.getElementById('cadjnote');if(cn&&trk&&trk.contains(cn))trk.parentNode.insertBefore(cn,trk);
  if(trackerMain){placeTrk();trk.innerHTML=trackerHTML(m)+(m==='track'?'<button type="button" class="fdaddmp" data-fdaddmp><span class="ic">'+POT+'</span><span><b>Add a meal plan</b><small>Use your own plan or let DIALED make one</small></span>'+PL+'</button>':'')}
+ /* weekly check-in sits under the logging actions, above what you've logged */
+ var cs=trackerMain&&trk.querySelector('.cadjslot');if(cn&&cs)cs.appendChild(cn)
 }
 document.addEventListener('click',function(e){if(e.target.closest('[data-fdhide]')){e.preventDefault();hidePlans()}else if(e.target.closest('[data-fdaddmp]')){e.preventDefault();addPlans()}});
 document.addEventListener('change',function(e){var x=e.target.closest&&e.target.closest('[data-sf="m"]');if(!x)return;var m=mode();if(x.checked){if(m==='track'||!m){var p=rd('foodmode_prev',null);setMode(p==='own'||p==='dialed'?p:'dialed')}}else if(m!=='track')setMode('track')});
@@ -7858,7 +7864,7 @@ function mealRow(m){var id=E(m.id),open=String(openId)===String(m.id);
  return '<div class="fdm'+(open?' open':'')+'"><button type="button" class="h" data-fdopen="'+id+'" aria-expanded="'+open+'"><span class="n"><b>'+E(m.name)+'</b><small>'+E(m.t||'')+'</small></span><span class="k"><b>'+R(m.cal).toLocaleString()+' cal</b><small>'+R(m.p)+'g protein</small></span></button><div class="body"><div class="fdchips"><span><i style="background:var(--fdp)"></i>Protein '+R(m.p)+'g</span><span><i style="background:var(--fdc)"></i>Carbs '+R(m.c)+'g</span><span><i style="background:var(--fdf)"></i>Fat '+R(m.f)+'g</span></div><div class="fdacts"><button type="button" data-fdedit="'+id+'">Edit portion or details</button><button type="button" class="d" data-fddel="'+id+'">Delete</button></div></div></div>'}
 function trackerHTML(m){var f=F(),vd=f.getVd(),isT=vd===f.today,M=f.getMeals(vd),o='';
  var lbl=isT?'Today':new Date(vd+'T12:00').toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});
- o+='<button type="button" class="fdlogbtn" data-fdpickl="snap">'+CAM+'Snap a meal</button><div class="fdq3"><button type="button" data-fdpickl="search">'+SRCH+'Search</button><button type="button" data-fdpickl="describe">'+PEN+'Describe</button><button type="button" data-fdpickl="barcode">'+BAR+'Barcode</button></div>';
+ o+='<button type="button" class="fdlogbtn" data-fdpickl="snap">'+CAM+'Snap a meal</button><div class="fdq3"><button type="button" data-fdpickl="search">'+SRCH+'Search</button><button type="button" data-fdpickl="describe">'+PEN+'Describe</button><button type="button" data-fdpickl="barcode">'+BAR+'Barcode</button></div><div class="cadjslot"></div>';
  var grp={};M.forEach(function(x){var k=MT.indexOf(x.type)>=0?x.type:'Snack';(grp[k]=grp[k]||[]).push(x)});
  var tot=M.filter(function(x){return x.status!=='analyzing'&&x.status!=='error'}).reduce(function(a,x){return a+(+x.cal||0)},0);
  o+='<div class="fdsec"><b>'+(isT?'Logged today':'Logged')+'</b>'+(M.length?'<span>'+tot.toLocaleString()+' cal</span>':'')+'</div>';
