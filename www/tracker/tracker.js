@@ -1121,7 +1121,7 @@ function resumeActivity() {
   A.state = 'rec'; A.segStart = nowMs(); A.lastMove = nowMs();
   haptic('heavy'); persist(); say('Resumed.'); watchSay('resume'); render();
 }
-async function finishActivity() {
+async function finishActivity() {try{window.DSound&&DSound.play('run_done')}catch(_){}
   if (A.state === 'rec') A.movingMs += nowMs() - A.segStart;
   try { (window.dtrack || function () {})('run_completed', { type: A.type, indoor: !!A.indoor }); } catch (_) {}
   watchSay('end');
