@@ -61,7 +61,7 @@
     if (loaded || loading) return loading;
     const c = ctx(); if (!c) return null;
     loading = Promise.all(Object.keys(CAT).map(k =>
-      fetch('sfx/' + k + '.m4a').then(r => r.ok ? r.arrayBuffer() : Promise.reject())
+      fetch('sfx/' + k + '.m4a').then(r => r.ok ? r : fetch('sfx/' + k + '.mp3')).then(r => r.ok ? r.arrayBuffer() : Promise.reject())
         .then(a => new Promise((res, rej) => c.decodeAudioData(a, res, rej)))
         .then(b => { bufs[k] = b; }).catch(() => {})
     )).then(() => { loaded = true; });
