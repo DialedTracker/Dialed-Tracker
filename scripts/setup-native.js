@@ -171,6 +171,19 @@ if (platform === 'ios') {
 `);
     write(adPath, ad);
   }
+  // 4c. Meta SDK: start it in AppDelegate at launch, as Meta documents. Started any later (e.g. in a plugin),
+  //     it misses the launch and app-open events. DialedMetaPlugin only starts it if this patch didn't apply.
+  if (process.env.META_SDK === '1') {
+    let ad2 = read(adPath);
+    if (!ad2.includes('dialedMetaStartedEarly')) {
+      const before = ad2;
+      if (!/import FacebookCore/.test(ad2)) ad2 = ad2.replace(/import Capacitor\n/, 'import Capacitor\nimport FacebookCore\n');
+      ad2 = ad2.replace(/(didFinishLaunchingWithOptions launchOptions: \[UIApplication\.LaunchOptionsKey ?: ?Any\]\?\) -> Bool \{\n)/,
+        '$1        ApplicationDelegate.shared.application(application, didFinishLaunchingWithOptions: launchOptions)\n        dialedMetaStartedEarly = true\n');
+      if (ad2 === before || !ad2.includes('dialedMetaStartedEarly')) console.warn('WARNING: could not add Meta SDK start to AppDelegate; DialedMetaPlugin will start it instead');
+      else { write(adPath, ad2); console.log('Meta SDK starts in AppDelegate at launch'); }
+    }
+  }
   try { execSync('gem list -i xcodeproj', { stdio: 'ignore' }); } catch { run('gem install xcodeproj --user-install'); }
   run(`APP_VERSION=${VERSION} WATCH_APP=${process.env.WATCH_APP} ruby scripts/ios-project.rb`);
 }

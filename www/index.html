@@ -7106,8 +7106,8 @@ const metaCheck=async()=>{const M=metaP();const row=(k,ok,v)=>`<div class="srow"
  if(!M){openFin('Meta tracking check','<p class="note">The Meta plugin isn’t available in this build, so nothing is sent to Meta.</p>');return}
  openFin('Meta tracking check','<p class="note">Checking with Meta…</p>');
  try{const d=await M.diagnose();const yes=b=>b?'Yes':'No';
-  $('finbody').innerHTML=row('Meta SDK in this build',d.sdkInBuild,yes(d.sdkInBuild))+row('App ID in the app',d.appIdInApp,yes(d.appIdInApp))+(d.appIdMatches!==undefined?row('App ID is DIALED’s',d.appIdMatches,yes(d.appIdMatches)):'')+row('Client token in the app',d.clientTokenInApp,yes(d.clientTokenInApp))+row('Automatic events on',d.autoLog,yes(d.autoLog))+row('Meta accepts the keys',d.meta==='accepted',d.meta==='accepted'?'Yes':'No')+
-   (d.metaError?`<p class="note">Meta said: ${esc(d.metaError)}</p>`:'')+`<p class="note">Tracking permission: ${esc(d.tracking)}. A screenshot of this screen is enough to find the problem.</p>`}
+  $('finbody').innerHTML=row('Meta SDK in this build',d.sdkInBuild,yes(d.sdkInBuild))+row('App ID in the app',d.appIdInApp,yes(d.appIdInApp))+(d.appIdMatches!==undefined?row('App ID is DIALED’s',d.appIdMatches,yes(d.appIdMatches)):'')+row('Client token in the app',d.clientTokenInApp,yes(d.clientTokenInApp))+row('Automatic events on',d.autoLog,yes(d.autoLog))+(d.startedAtLaunch!==undefined?row('SDK starts at launch',d.startedAtLaunch,yes(d.startedAtLaunch)):'')+row('Meta accepts the keys',d.meta==='accepted',d.meta==='accepted'?'Yes':'No')+
+   (d.metaError?`<p class="note">Meta said: ${esc(d.metaError)}</p>`:'')+`<p class="note">Tracking permission: ${esc(d.tracking)}${d.sdkVersion?' · Meta SDK '+esc(d.sdkVersion):''}. A test event named hq_tracking_check was just sent; it shows in Meta Events Manager within about 20 minutes. A screenshot of this screen is enough to find the problem.</p>`}
  catch(e){$('finbody').innerHTML='<p class="note">This build doesn’t have the check yet. Update to the newest TestFlight build.</p>'}};
 const metaP=()=>{try{const C=window.Capacitor;return(C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.DialedMeta)||null}catch(_){return null}};
 const metaLink=async P=>{const M=metaP();if(!M||!P)return;try{const s=await M.status();if(!s||!s.enabled)return;if(P.collectDeviceIdentifiers)await P.collectDeviceIdentifiers();if(s.anonId&&P.setFBAnonymousID)await P.setFBAnonymousID({fbAnonymousID:s.anonId})}catch(_){}};
@@ -7115,9 +7115,8 @@ const metaLink=async P=>{const M=metaP();if(!M||!P)return;try{const s=await M.st
    Called from analytics.js, so the "Share usage analytics" switch turns these off too.
    Installs and opens come from the SDK, setup completion from metaAsk, trials and purchases from RevenueCat (not here, so nothing counts twice). */
 const META_MAP={paywall_viewed:['fb_mobile_content_view',p=>({fb_content_type:'paywall'})],
-  checkout_started:['fb_mobile_initiated_checkout',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})],
-  first_workout_logged:['fb_mobile_achievement_unlocked',()=>({fb_description:'first_workout'})],
-  first_meal_logged:['fb_mobile_achievement_unlocked',()=>({fb_description:'first_meal'})]};
+  checkout_started:['fb_mobile_initiated_checkout',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})]
+  /* workout and meal milestones stay out of Meta on purpose: they hint at health and nutrition */};
 window.__metaFwd=(name,props)=>{const m=META_MAP[name];if(!m)return;const M=metaP();if(!M)return;M.logEvent({name:m[0],params:m[1](props||{})}).catch(()=>{})};
 const metaAsk=async()=>{const M=metaP();if(!M)return;try{const s=await M.requestTracking();if(!s||!s.enabled)return;if(!S.get('metaReg',0)){S.set('metaReg',1);M.logEvent({name:'fb_mobile_complete_registration',params:{fb_registration_method:'setup'}}).catch(()=>{})}await metaLink(await iapInit())}catch(_){}};
 const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};

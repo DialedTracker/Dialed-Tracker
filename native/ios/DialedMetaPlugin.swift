@@ -16,6 +16,9 @@ import AppTrackingTransparency
 import FacebookCore
 #endif
 
+/// Set by AppDelegate (patched in by setup-native.js) when the Meta SDK started at launch.
+public var dialedMetaStartedEarly = false
+
 @objc(DialedMetaPlugin)
 public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "DialedMetaPlugin"
@@ -42,12 +45,11 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
 
     override public func load() {
         #if canImport(FacebookCore)
-        guard enabled else { return }
+        guard enabled, !dialedMetaStartedEarly else { return }
+        // Fallback only: AppDelegate normally starts the SDK at launch. Started here, the SDK has
+        // missed this launch's "app became active", so log that one open ourselves.
         DispatchQueue.main.async {
             ApplicationDelegate.shared.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
-            // The SDK starts here, after iOS has already sent "app became active", so the SDK's own
-            // automatic open event misses this launch. Log it once now; later returns to the app are
-            // caught by the SDK itself, since it is listening by then.
             if UIApplication.shared.applicationState == .active {
                 AppEvents.shared.activateApp()
             }
@@ -127,7 +129,11 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
             out["meta"] = "keys missing from the app"; call.resolve(out); return
         }
         out["appIdMatches"] = (appId == "1656653035513333")
+        out["startedAtLaunch"] = dialedMetaStartedEarly
+        out["sdkVersion"] = Settings.shared.sdkVersion
         DispatchQueue.main.async {
+            // A clearly named test event, so it can be found in Events Manager and never counts as a conversion.
+            AppEvents.shared.logEvent(AppEvents.Name("hq_tracking_check"))
             AppEvents.shared.flush()
             let req = GraphRequest(graphPath: appId, parameters: ["fields": "name"], tokenString: "\(appId)|\(token)", version: nil, httpMethod: .get)
             req.start { _, result, error in
