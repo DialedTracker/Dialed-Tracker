@@ -342,7 +342,7 @@ const share=async()=>{let code='';try{code=await C().myFriendCode()}catch(_){}co
   try{const Sh=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;if(Sh){await Sh.share({title:'Join me on DIALED',text:txt,url:link});return}}catch(_){return}
   try{if(navigator.share){await navigator.share({title:'Join me on DIALED',text:txt,url:link});return}}catch(_){return}
   try{await navigator.clipboard.writeText(txt+' '+link);toast('Invite copied')}catch(_){toast('Your code: '+code)}};
-const scan=async()=>{const pl=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.DialedScan;
+const scan=async()=>{const C=window.Capacitor;const pl=C&&C.isNativePlatform&&C.isNativePlatform()?((C.Plugins&&C.Plugins.DialedScan)||(C.registerPlugin?C.registerPlugin('DialedScan'):null)):null;
   if(!pl){openCodeEntry();return}
   try{const r=await pl.scan();if(r&&r.denied){toast('Allow camera access for DIALED in Settings');return}if(!r||!r.value)return;
     const m=String(r.value).toUpperCase().match(/DIAL[A-Z0-9]{5}/);if(!m){toast('That isn’t a DIALED code');haptic('heavy');return}await addByCode(m[0])}catch(_){openCodeEntry()}};

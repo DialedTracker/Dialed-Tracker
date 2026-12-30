@@ -229,7 +229,7 @@ if (platform === 'ios') {
   if (fs.existsSync(path.join(root, cfgPath))) {
     const cfg = JSON.parse(read(cfgPath));
     const list = Array.isArray(cfg.packageClassList) ? cfg.packageClassList : [];
-    for (const c of ['DialedLivePlugin', 'DialedHealthPlugin', 'DialedWatchPlugin']) if (!list.includes(c)) list.push(c);
+    for (const c of ['DialedLivePlugin', 'DialedHealthPlugin', 'DialedWatchPlugin', 'DialedMetaPlugin', 'DialedApplePlugin', 'DialedScanPlugin']) if (!list.includes(c)) list.push(c);
     cfg.packageClassList = list;
     write(cfgPath, JSON.stringify(cfg, null, '\t') + '\n');
     console.log('Dialed plugins listed in capacitor.config.json: ' + list.filter(c => c.startsWith('Dialed')).join(', '));
