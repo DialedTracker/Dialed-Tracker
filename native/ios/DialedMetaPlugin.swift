@@ -135,17 +135,42 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
             // A clearly named test event, so it can be found in Events Manager and never counts as a conversion.
             AppEvents.shared.logEvent(AppEvents.Name("hq_tracking_check"))
             AppEvents.shared.flush()
-            let req = GraphRequest(graphPath: appId, parameters: ["fields": "name"], tokenString: "\(appId)|\(token)", version: nil, httpMethod: .get)
-            req.start { _, result, error in
-                if let error = error {
-                    out["meta"] = "rejected"
-                    out["metaError"] = (error as NSError).userInfo["com.facebook.sdk:FBSDKGraphRequestErrorGraphErrorMessageKey"] as? String ?? error.localizedDescription
+            // 1) A plain connection to graph.facebook.com, not through the SDK. Tells a blocked network
+            //    apart from a blocked SDK address (iOS blocks the SDK's tracking address without permission).
+            var comps = URLComponents(string: "https://graph.facebook.com/v21.0/\(appId)")!
+            comps.queryItems = [URLQueryItem(name: "fields", value: "name"), URLQueryItem(name: "access_token", value: "\(appId)|\(token)")]
+            var plain = URLRequest(url: comps.url!); plain.timeoutInterval = 15
+            URLSession.shared.dataTask(with: plain) { data, resp, perr in
+                if let perr = perr as NSError? {
+                    out["plain"] = "failed"; out["plainError"] = "\(perr.localizedDescription) (code \(perr.code))"
                 } else {
-                    out["meta"] = "accepted"
-                    out["metaApp"] = (result as? [String: Any])?["name"] as? String ?? ""
+                    let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
+                    out["plain"] = code == 200 ? "accepted" : "rejected"
+                    if code != 200 {
+                        let msg = ((try? JSONSerialization.jsonObject(with: data ?? Data())) as? [String: Any]).flatMap { ($0["error"] as? [String: Any])?["message"] as? String } ?? "HTTP \(code)"
+                        out["plainError"] = msg
+                    }
                 }
-                call.resolve(out)
-            }
+                // 2) The same check through the SDK, reporting the address it used and the exact error code.
+                DispatchQueue.main.async {
+                    let req = GraphRequest(graphPath: appId, parameters: ["fields": "name"], tokenString: "\(appId)|\(token)", version: nil, httpMethod: .get)
+                    req.start { _, result, error in
+                        if let error = error as NSError? {
+                            out["meta"] = "rejected"
+                            let gm = error.userInfo["com.facebook.sdk:FBSDKGraphRequestErrorGraphErrorMessageKey"] as? String
+                            var under = error
+                            if let u = error.userInfo[NSUnderlyingErrorKey] as? NSError { under = u }
+                            let host = (under.userInfo[NSURLErrorFailingURLErrorKey] as? URL)?.host
+                                ?? (under.userInfo["NSErrorFailingURLStringKey"] as? String).flatMap { URL(string: $0)?.host } ?? "?"
+                            out["metaError"] = (gm ?? error.localizedDescription) + " (code \(under.code), \(host))"
+                        } else {
+                            out["meta"] = "accepted"
+                            out["metaApp"] = (result as? [String: Any])?["name"] as? String ?? ""
+                        }
+                        call.resolve(out)
+                    }
+                }
+            }.resume()
         }
         #else
         out["meta"] = "Meta SDK not in this build"
