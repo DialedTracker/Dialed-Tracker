@@ -6440,15 +6440,26 @@ const offerMsg=ofc=>ofc?(/1Y$/.test(ofc)?['Free year unlocked','DIALED Premium i
 const syncStore=async()=>{iapFreshAt=Date.now();const P=await iapInit();if(P){try{if(P.invalidateCustomerInfoCache)await P.invalidateCustomerInfoCache()}catch(_){}try{if(P.syncPurchases)await P.syncPurchases()}catch(_){}}await iapSync();return isPro()};
 const checkRedeem=async(ofc,tries)=>{for(let n=0;n<tries;n++){if(await syncStore())return true;await new Promise(r=>setTimeout(r,2500))}return false};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-S.get('friendRedeem',0)<30*60000){S.set('friendRedeem',0);const ofc=S.get('offerRedeem','');S.set('offerRedeem','');
+ const m0=S.get('membership',null)||{};
+ if(ofc&&m0.pending){checkRedeem(ofc,8).then(ok=>{if(ok){toast(/1Y$/.test(ofc)?'Free year confirmed by Apple':'Code confirmed by Apple');try{renderMember();refreshPro()}catch(_){}}else toast('Apple hasn’t confirmed your code yet. You’re all set for now; we’ll keep checking.')});return}
  const onb=!$('onb').hidden;if(onb){payPending=ofc||'friend';renderPay()}
  checkRedeem(ofc,6).then(ok=>{if(ok){payDone(offerMsg(ofc));return}if(!$('onb').hidden)renderPay()})}});
 /* Apple offer codes typed in the app: open Apple's own redeem sheet with the code filled in */
 const isAppleOffer=v=>((window.DIALED_CONFIG||{}).appleOfferCodes||[]).includes(v);
+/* Apple offer codes (e.g. the free year): let them straight into the app first, then open Apple's redeem
+   page with the code filled in. They keep access while Apple confirms it; when they come back we check with
+   the App Store, and once Apple confirms, it becomes a normal App Store membership. If it never goes through,
+   the temporary access ends after 48 hours and the plans screen comes back. */
+const OFFER_GRACE=48*3600e3;
 const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://apps.apple.com/redeem?ctx=offercodes&id=${C.appStoreId}&code=${encodeURIComponent(v)}`;
-S.set('friendRedeem',Date.now());S.set('offerRedeem',v);
-if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios'){window.open(url,'_system');toast('Opening the App Store to apply '+v)}
-else{toast(v+' works in the DIALED iPhone app');}
-return true};
+ const ios=window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios';if(!ios){toast(v+' works in the DIALED iPhone app');return false}
+ S.set('friendRedeem',Date.now());S.set('offerRedeem',v);
+ if(!isPro())S.set('membership',{plan:/1Y$/.test(v)?'yearly':'monthly',at:today,pending:v,until:Date.now()+OFFER_GRACE});
+ (window.dtrack||function(){})('offer_code_entered',{code:v});
+ const onPay=$('onb')&&!$('onb').hidden;
+ if(onPay){payPending='';ccOpen=false;payDone(offerMsg(v))}else{try{renderMember();refreshPro()}catch(_){}}
+ setTimeout(()=>{toast('Finish redeeming '+v+' in the App Store');window.open(url,'_system')},onPay?2200:600);
+ return true};
 /* creator code at checkout */
 let ccOpen=false,ccErr='';
 const codeBox=()=>{const c=S.get('creatorCode',''),f=S.get('friendCode','');
@@ -7197,6 +7208,7 @@ const rcErr=(e,d)=>{if(!e)return d;const u=e.underlyingErrorMessage||(e.userInfo
 const iapActive=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[RC.entitlement]);
 const iapSync=async()=>{const P=await iapInit();if(!P)return;try{const r=await P.getCustomerInfo();const ci=r&&r.customerInfo;const m=S.get('membership',null);
 if(iapActive(ci)){const pid=String(ci.entitlements.active[RC.entitlement].productIdentifier||'');S.set('membership',{plan:/year|annual/i.test(pid)?'yearly':'monthly',at:(m&&m.at)||today,store:true})}
+else if(m&&m.pending&&!S.get('owner',0)){if(Date.now()>(m.until||0))S.set('membership',null)}
 else if(m&&m.store&&!S.get('owner',0)){S.set('membership',{plan:'free',at:m.at,ends:today,lapsed:true})}
 renderMember();try{refreshPro()}catch(_){}}catch(_){}};
 const iapBuy=async plan=>{const P=await iapInit();if(!P){toast('The store isn\'t set up yet');return 'error'}
