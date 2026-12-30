@@ -7113,11 +7113,15 @@ let metaPl=null;const metaP=()=>{if(metaPl)return metaPl;try{const C=window.Capa
 const metaLink=async P=>{const M=metaP();if(!M||!P)return;try{const s=await M.status();if(!s||!s.enabled)return;if(P.collectDeviceIdentifiers)await P.collectDeviceIdentifiers();if(s.anonId&&P.setFBAnonymousID)await P.setFBAnonymousID({fbAnonymousID:s.anonId})}catch(_){}};
 /* Meta funnel events (only in builds with the Meta SDK, only event names and plan, never health, food, weight or photos).
    Called from analytics.js, so the "Share usage analytics" switch turns these off too.
-   Installs and opens come from the SDK, setup completion from metaAsk, trials and purchases from RevenueCat (not here, so nothing counts twice). */
+   Installs and opens come from the SDK, setup completion from metaAsk, trials and purchases from RevenueCat and, for SKAdNetwork, also from here. */
 const META_MAP={paywall_viewed:['fb_mobile_content_view',p=>({fb_content_type:'paywall'})],
-  checkout_started:['fb_mobile_initiated_checkout',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})]
+  checkout_started:['fb_mobile_initiated_checkout',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})],
+  /* trials and paid starts are also logged on the device so SKAdNetwork can credit ads for people who decline tracking.
+     RevenueCat still reports them server-side; Meta may show both in Events Manager. Plan name only, no price or health data. */
+  trial_started:['StartTrial',p=>({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})],
+  subscription_activated:['Subscribe',p=>p&&p.trial?null:({fb_content_type:'subscription',fb_content_id:String(p&&p.plan||'')})]
   /* workout and meal milestones stay out of Meta on purpose: they hint at health and nutrition */};
-window.__metaFwd=(name,props)=>{const m=META_MAP[name];if(!m)return;const M=metaP();if(!M)return;M.logEvent({name:m[0],params:m[1](props||{})}).catch(()=>{})};
+window.__metaFwd=(name,props)=>{const m=META_MAP[name];if(!m)return;const M=metaP();if(!M)return;const pr=m[1](props||{});if(!pr)return;M.logEvent({name:m[0],params:pr}).catch(()=>{})};
 const metaAsk=async()=>{const M=metaP();if(!M)return;try{const s=await M.requestTracking();if(!s||!s.enabled)return;if(!S.get('metaReg',0)){S.set('metaReg',1);M.logEvent({name:'fb_mobile_complete_registration',params:{fb_registration_method:'setup'}}).catch(()=>{})}await metaLink(await iapInit())}catch(_){}};
 const rcAttr=v=>{iapInit().then(P=>{if(P&&P.setAttributes)return P.setAttributes({attributes:{creator_code:v}})}).catch(()=>{})};
 const rcErr=(e,d)=>{if(!e)return d;const u=e.underlyingErrorMessage||(e.userInfo&&(e.userInfo.underlyingErrorMessage||e.userInfo.NSUnderlyingError))||'';const c=e.readableErrorCode||e.code||'';return [e.message||d,u&&String(u)!==e.message?String(u):'',c?'('+c+')':''].filter(Boolean).join(' — ').slice(0,220)};
