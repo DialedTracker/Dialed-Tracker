@@ -44,6 +44,12 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
         guard enabled else { return }
         DispatchQueue.main.async {
             ApplicationDelegate.shared.application(UIApplication.shared, didFinishLaunchingWithOptions: nil)
+            // The SDK starts here, after iOS has already sent "app became active", so the SDK's own
+            // automatic open event misses this launch. Log it once now; later returns to the app are
+            // caught by the SDK itself, since it is listening by then.
+            if UIApplication.shared.applicationState == .active {
+                AppEvents.shared.activateApp()
+            }
         }
         #endif
     }
