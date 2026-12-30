@@ -3283,7 +3283,7 @@ html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc
 html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc7):not(#cc8):not(#cc9):not(#cc10) body #onb .ck .assure span::before{content:none!important;display:none!important}
 html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc7):not(#cc8):not(#cc9):not(#cc10) body #onb .ck .assure span+span::before{content:'·'!important;display:inline!important;margin:0 8px!important;background:none!important;width:auto!important;height:auto!important;-webkit-mask:none!important;mask:none!important}
 html:not(#_):not(#cc1):not(#cc2):not(#cc3):not(#cc4):not(#cc5):not(#cc6):not(#cc7):not(#cc8):not(#cc9):not(#cc10) body #onb .ck .assure{gap:0!important;justify-content:center!important;flex-wrap:wrap!important}
-</style>
+.obor{display:flex;align-items:center;gap:12px;margin:18px 0 16px;color:#71717A;font:600 13px -apple-system,system-ui,sans-serif;letter-spacing:.02em}.obor:before,.obor:after{content:'';flex:1;height:1px;background:#ffffff1f}.obpw{position:relative;display:block}.obpw input{padding-right:54px!important}.obeye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:#A1A1AA;display:grid;place-items:center}.obeye svg{width:22px;height:22px}.obhave{text-align:center;margin:4px 0 0;color:#A1A1AA;font:500 15px -apple-system,system-ui,sans-serif}.obhave.obright{text-align:right;margin-top:-4px}.obhave.obgap{margin-top:24px}.oblink{background:none;border:0;padding:0;color:#fff!important;-webkit-text-fill-color:#fff!important;font:700 15px -apple-system,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer}</style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" onerror="this.remove()">
 <link rel="stylesheet" href="tracker/tracker.css"><link rel="stylesheet" href="workouts.css"><link rel="stylesheet" href="welcome/welcome.css"><script src="welcome/welcome.js" defer></script><link rel="stylesheet" href="ds.css"><script src="ds.js" defer></script><link rel="stylesheet" href="live.css"><script src="live.js" defer></script><link rel="stylesheet" href="compete2.css"><script src="qr.js" defer></script><script src="compete2.js" defer></script><link rel="stylesheet" href="stats2.css"><script src="stats2.js" defer></script><link rel="stylesheet" href="train2.css"><script src="train2.js" defer></script>
@@ -6708,26 +6708,92 @@ const acE164=ph=>{const d=String(ph||'').replace(/\D/g,'');if(!d)return '';if(d.
 let applePl=null;const appleP=()=>{if(applePl)return applePl;try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;applePl=(C.Plugins&&C.Plugins.DialedApple)||(C.registerPlugin?C.registerPlugin('DialedApple'):null);return applePl}catch(_){return null}};
 const APPLE_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.03-1.5-2.62-1.7-3.19-1.73-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.1 8.79.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.52-.71 2.85-.71 1.33 0 1.71.71 2.87.69 1.19-.02 1.94-1.08 2.66-2.14.84-1.23 1.19-2.42 1.2-2.48-.03-.01-2.3-.88-2.32-3.5zM14.18 6.15c.61-.74 1.02-1.76.91-2.78-.88.04-1.94.59-2.57 1.32-.56.65-1.06 1.69-.93 2.69.98.08 1.98-.5 2.59-1.23z"/></svg>';
 const acSignedIn=()=>!!S.get('acctEmail','');
-const acFields=()=>{const a=ob.acct||(ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone',''),mk:false});const on=acSignedIn();
- return`<p class="lead">Sign in so you can get everything back on a new iPhone or after reinstalling. No password needed.</p>
- ${on?`<div class="obx-ok"><span aria-hidden="true"></span><div><b>Signed in with Apple</b><small>Your progress is saved to your account.</small></div></div>`:`<button class="obx-apple" data-apple="setup">${APPLE_SVG}Sign in with Apple</button>`}
- <div class="obq">How can we reach you?</div>
+/* The account step (right after the intro): create an account with Apple or email + password,
+   log in with email or phone + password, or reset a forgotten password with a 6-digit code from email.
+   Email and phone are only used for the account itself. Nothing here signs anyone up for marketing. */
+const PW_EYE='<button type="button" class="obeye" data-pweye aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>';
+const acView=()=>ob.acView||'create';
+const acFields=()=>{const a=ob.acct||(ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone','')});const on=acSignedIn(),v=acView(),who=S.get('acctEmail','');
+ if(on&&v==='create')return`<p class="lead">You’re signed in${who&&who!=='Apple ID'?' as <b>'+esc(who)+'</b>':' with Apple'}. Your progress is saved to your account.</p>
+ <label class="obf"><span>Phone number <i>optional</i></span><input type="tel" id="acph" autocomplete="tel" inputmode="tel" placeholder="(403) 555-0123" value="${esc(a.phone)}"></label>`;
+ if(v==='login')return`<p class="lead">Log in to get your plan, progress and membership back.</p>
+ <button class="obx-apple" data-apple="setup">${APPLE_SVG}Continue with Apple</button>
+ <div class="obor"><span>or</span></div>
+ <label class="obf"><span>Email or phone number</span><input type="text" id="acid" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="you@example.com or (403) 555-0123" value="${esc(ob.acId||'')}"></label>
+ <label class="obf"><span>Password</span><span class="obpw"><input type="password" id="acpw" autocomplete="current-password" placeholder="Your password">${PW_EYE}</span></label>
+ <p class="obhave obright"><button type="button" class="oblink" data-acview="forgot">Forgot password?</button></p>
+ <p class="obhave obgap">New to DIALED? <button type="button" class="oblink" data-acview="create">Create an account</button></p>`;
+ if(v==='forgot')return`<p class="lead">Enter the email on your account and we’ll send you a 6-digit code to set a new password.</p>
+ <label class="obf"><span>Email</span><input type="email" id="acfe" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(ob.acId&&ob.acId.includes('@')?ob.acId:'')}"></label>
+ <p class="obhave obgap">Remembered it? <button type="button" class="oblink" data-acview="login">Log in</button></p>`;
+ if(v==='reset')return`<p class="lead">If <b>${esc(ob.acReset||'')}</b> has an account, we sent it a 6-digit code. It can take a minute to arrive.</p>
+ <label class="obf"><span>6-digit code</span><input type="text" id="accode" autocomplete="one-time-code" inputmode="numeric" maxlength="8" placeholder="123456"></label>
+ <label class="obf"><span>New password</span><span class="obpw"><input type="password" id="acnpw" autocomplete="new-password" placeholder="At least 8 characters">${PW_EYE}</span></label>
+ <p class="obhave obgap"><button type="button" class="oblink" data-acview="forgot">Send a new code</button></p>`;
+ return`<p class="lead">So you can sign in on any iPhone and get everything back.</p>
+ <button class="obx-apple" data-apple="setup">${APPLE_SVG}Continue with Apple</button>
+ <div class="obor"><span>or use email</span></div>
  <label class="obf"><span>Email</span><input type="email" id="acem" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com" value="${esc(a.email)}"></label>
+ <label class="obf"><span>Password</span><span class="obpw"><input type="password" id="acpw" autocomplete="new-password" placeholder="At least 8 characters">${PW_EYE}</span></label>
  <label class="obf"><span>Phone number <i>optional</i></span><input type="tel" id="acph" autocomplete="tel" inputmode="tel" placeholder="(403) 555-0123" value="${esc(a.phone)}"></label>
- <label class="agree"><input type="checkbox" id="acmk"${a.mk?' checked':''}><span>Send me training tips and offers by email and text. You can stop anytime.</span></label>
- ${on?'':'<button class="obx-skip" data-acskip>Not now</button>'}`};
+ <p class="obhave">Already have an account? <button type="button" class="oblink" data-acview="login">Log in</button></p>
+ <button class="obx-skip" data-acskip>Not now</button>`};
+const acNextLabel=()=>{const v=acView();if(acSignedIn()&&v==='create')return'Next';return v==='login'?'Log in':v==='forgot'?'Send code':v==='reset'?'Set new password':'Create account'};
 const acAdvance=()=>{if(ob.acctOnly){ob.acctOnly=0;$('onb').hidden=true;toast('Saved');return}const nx=stepFrom(step,1);if(nx<STEPS.length){step=nx;renderOb()}else finishOb()};
 const acBusy=on=>{const b=$('obnext');if(b){b.disabled=on;b.style.opacity=on?.6:''}};
 /* email + phone go to your account's contact details (shown in DIALED HQ) */
 const acSaveContact=async()=>{const a=ob.acct||{};if(a.email)S.set('acctContact',a.email);if(a.phone)S.set('acctPhone',a.phone);if(!window.DialedSB)return;
- try{const sb=await window.DialedSB();await sb.rpc('set_my_contact',{p_email:a.email||null,p_phone:a.phone||null});
-  if(a.mk){const{data}=await sb.auth.getUser();const id=data&&data.user&&data.user.id;const w='Send me training tips and offers by email and text. You can stop anytime.';
-   if(id)await sb.from('consents').insert(['email','sms'].filter(c=>c==='email'?a.email:a.phone).map(ch=>({user_id:id,channel:ch,purpose:'marketing',granted:true,wording:w,source:'setup'})))}}catch(_){}};
-const acNext=async()=>{const em=$('acem').value.trim().toLowerCase(),phr=$('acph').value.trim(),mk=$('acmk').checked;
- if(em&&!acValidEmail(em)){toast('Check your email');buzz([30,40,30]);$('acem').focus();return}
- if(!em&&!acSignedIn()){toast('Add your email, or tap Not now');buzz([30,40,30]);$('acem').focus();return}
- const ph=acE164(phr);if(ph===null){toast('Check your phone number');buzz([30,40,30]);$('acph').focus();return}
- ob.acct={email:em,phone:ph,mk};(window.dtrack||function(){})('account_creation_started',{method:'email'});acBusy(true);try{await acSaveContact();(window.dtrack||function(){})('account_creation_completed',{method:'email'},{once:true})}finally{acBusy(false)}acAdvance()};
+ try{const sb=await window.DialedSB();await sb.rpc('set_my_contact',{p_email:a.email||null,p_phone:a.phone||null})}catch(_){}};
+const acErr=(msg,el)=>{toast(msg);buzz([30,40,30]);if(el)el.focus()};
+/* after a log in or password reset: link the purchase account, then bring back their saved data */
+const acAfterLogin=async(sb,u,email)=>{try{const P=await iapInit();if(P&&P.logIn)await P.logIn({appUserID:u.id})}catch(_){}
+ let row=null;try{const q=await sb.from('backups').select('data').eq('user_id',u.id).maybeSingle();row=q.data}catch(_){}
+ if(row&&row.data&&Object.keys(row.data).length){acRestore(row.data,email);S.set('acctContact',email);play('win');toast('Welcome back. Restoring your data…');setTimeout(()=>location.reload(),700);return true}
+ S.set('acctEmail',email);S.set('acctContact',email);cloudBackup(true);play('win');toast('Logged in');return false};
+const acNext=async()=>{const v=acView();
+ if(!window.DialedSB){toast('Accounts work in the DIALED iPhone app');return}
+ if(acSignedIn()&&v==='create'){const ph=acE164($('acph')?$('acph').value.trim():'');if(ph===null)return acErr('Check your phone number',$('acph'));ob.acct={email:S.get('acctContact',''),phone:ph};acSaveContact();acAdvance();return}
+ acBusy(true);
+ try{const sb=await window.DialedSB();
+  if(v==='create'){
+   const em=$('acem').value.trim().toLowerCase(),pw=$('acpw').value,ph=acE164($('acph').value.trim());
+   if(!acValidEmail(em))return acErr('Enter a valid email',$('acem'));
+   if(pw.length<8)return acErr('Use at least 8 characters for your password',$('acpw'));
+   if(ph===null)return acErr('Check your phone number',$('acph'));
+   (window.dtrack||function(){})('account_creation_started',{method:'email'});
+   /* turns this phone's anonymous account into a real one, so nothing they've done so far is lost */
+   const{data,error}=await sb.auth.updateUser({email:em,password:pw});
+   if(error){if(/already|registered|exists|taken/i.test(error.message||'')){ob.acId=em;ob.acView='login';renderOb();return acErr('That email already has an account. Log in instead.')}
+    return acErr(/password/i.test(error.message||'')?'Pick a stronger password':'Couldn’t create your account. Check your connection and try again.')}
+   const u=data&&data.user;S.set('acctEmail',em);S.set('acctMethod','password');ob.acct={email:em,phone:ph||''};await acSaveContact();
+   try{const P=await iapInit();if(P&&P.logIn&&u)await P.logIn({appUserID:u.id})}catch(_){}
+   try{const nm=S.get('lbName','');if(nm){S.set('lbNameSynced',0);await sb.rpc('set_display_name',{p_name:nm})}}catch(_){}
+   cloudBackup(true);(window.dtrack||function(){})('account_creation_completed',{method:'email'},{once:true});play('win');buzz(20);toast('Account created');acAdvance();return}
+  if(v==='login'){
+   const id=$('acid').value.trim(),pw=$('acpw').value;ob.acId=id;
+   if(!id)return acErr('Enter your email or phone number',$('acid'));if(!pw)return acErr('Enter your password',$('acpw'));
+   const wrong=()=>acErr('Email, phone or password is incorrect',$('acpw'));
+   let em=null;
+   if(id.includes('@')){em=id.toLowerCase();if(!acValidEmail(em))return acErr('Check your email',$('acid'))}
+   else{const ph=acE164(id);if(!ph)return acErr('Check your phone number',$('acid'));try{const r=await sb.rpc('login_email_for_phone',{p_phone:ph,p_password:pw});em=(r&&r.data)||null}catch(_){}}
+   if(!em)return wrong();
+   const{data,error}=await sb.auth.signInWithPassword({email:em,password:pw});
+   if(error||!data||!data.user)return /network|fetch/i.test((error&&error.message)||'')?acErr('Couldn’t reach DIALED. Check your connection.'):wrong();
+   (window.dtrack||function(){})('account_login',{method:id.includes('@')?'email':'phone'});
+   const restoring=await acAfterLogin(sb,data.user,em);if(!restoring){ob.acView='create';acAdvance()}return}
+  if(v==='forgot'){
+   const em=$('acfe').value.trim().toLowerCase();if(!acValidEmail(em))return acErr('Enter the email on your account',$('acfe'));
+   const{error}=await sb.auth.resetPasswordForEmail(em);
+   if(error&&/rate|limit|seconds/i.test(error.message||''))return acErr('Please wait a minute before asking for another code.');
+   ob.acReset=em;ob.acView='reset';renderOb();return}
+  if(v==='reset'){
+   const code=$('accode').value.replace(/\D/g,''),pw=$('acnpw').value;
+   if(code.length<6)return acErr('Enter the 6-digit code from the email',$('accode'));if(pw.length<8)return acErr('Use at least 8 characters for your new password',$('acnpw'));
+   const{data,error}=await sb.auth.verifyOtp({email:ob.acReset,token:code,type:'recovery'});
+   if(error||!data||!data.user)return acErr('That code didn’t work. Check it or send a new one.',$('accode'));
+   const up=await sb.auth.updateUser({password:pw});if(up.error)return acErr('Couldn’t save the new password. Try again.');
+   toast('Password updated');const restoring=await acAfterLogin(sb,data.user,ob.acReset);if(!restoring){ob.acView='create';acAdvance()}return}
+ }catch(_){acErr('Something went wrong. Check your connection and try again.')}finally{acBusy(false)}};
 /* Apple sign-in → Supabase. Returns {user,row,sb} or null. */
 const rndNonce=()=>{const a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a,b=>b.toString(16).padStart(2,'0')).join('')};
 const appleSignIn=async()=>{const A=appleP();if(!A||!window.DialedSB){toast('Sign in with Apple works in the DIALED iPhone app');return null}
@@ -6749,10 +6815,12 @@ const appleFlow=async where=>{const btn=document.querySelector('[data-apple]');i
  if(where==='settings'){closeFinSafe();toast('Signed in with Apple');return}
  renderOb()};
 const closeFinSafe=()=>{try{$('finsheet').hidden=true}catch(_){}};
-$('obbody').addEventListener('click',e=>{const b=e.target.closest('[data-acskip],[data-apple]');if(!b)return;
- if(b.hasAttribute('data-acskip')){S.set('acctSkipped',1);const em=$('acem')?$('acem').value.trim().toLowerCase():'';if(em&&acValidEmail(em)){ob.acct={email:em,phone:acE164($('acph').value)||'',mk:$('acmk').checked};acSaveContact()}acAdvance();return}
+$('obbody').addEventListener('click',e=>{const eye=e.target.closest('[data-pweye]');if(eye){const i=eye.parentElement.querySelector('input');if(i){i.type=i.type==='password'?'text':'password';eye.setAttribute('aria-label',i.type==='password'?'Show password':'Hide password')}return}
+ const sw=e.target.closest('[data-acview]');if(sw){const id=$('acid')||$('acem');if(id&&id.value)ob.acId=id.value.trim();ob.acView=sw.dataset.acview;renderOb();return}
+ const b=e.target.closest('[data-acskip],[data-apple]');if(!b)return;
+ if(b.hasAttribute('data-acskip')){S.set('acctSkipped',1);acAdvance();return}
  appleFlow('setup')});
-document.addEventListener('click',e=>{const s=e.target.closest('[data-signin]');if(s){e.preventDefault();appleFlow(s.dataset.where||(S.get('plan',null)?'settings':'welcome'))}});
+document.addEventListener('click',e=>{const s=e.target.closest('[data-signin]');if(s){e.preventDefault();if(s.dataset.where==='settings'||S.get('plan',null)){openAcctForm('login');return}ob.acView='login';const i=acStepIndex();if(i>=0){step=i;renderOb()}}});
 /* cloud copy of your data, only once you have an email on the account */
 const BK_SKIP=/^cut_(owner|pushToken|metaReg|myFriendCode)$/;let bkLast='';
 const cloudBackup=async force=>{try{if(!window.DialedSB||!S.get('acctEmail',''))return;const d={};let tot=0;
@@ -6762,19 +6830,20 @@ const cloudBackup=async force=>{try{if(!window.DialedSB||!S.get('acctEmail',''))
 document.addEventListener('visibilitychange',()=>{if(document.hidden)cloudBackup()});setInterval(()=>cloudBackup(),180000);setTimeout(()=>cloudBackup(),9000);
 /* Settings › Account (Apple sign-in, email & phone) and Sign out */
 const acStepIndex=()=>{let i=-1;STEPS.forEach((f,j)=>{if(/Save your progress/.test(f.toString()))i=j});return i};
-const openAcctForm=()=>{const i=acStepIndex();if(i<0)return;closeFinSafe();ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone',''),mk:false};ob.acctOnly=1;step=i;$('onb').hidden=false;renderOb()};
+const openAcctForm=view=>{const i=acStepIndex();if(i<0)return;closeFinSafe();ob.acct={email:S.get('acctContact',''),phone:S.get('acctPhone','')};ob.acView=view||'create';ob.acctOnly=1;step=i;$('onb').hidden=false;renderOb()};
 const openAcctSheet=()=>{const em=S.get('acctEmail',''),ce=S.get('acctContact',''),ph=S.get('acctPhone','');
- openFin('Account',(em?`<p class="lead" style="margin-top:0"><b>Signed in with Apple</b>. Your plan, logs and settings are saved to your account, so you can sign back in on any iPhone.</p>`
-  :`<p class="lead" style="margin-top:0">Sign in with Apple so you can get everything back on a new iPhone or after reinstalling.</p><button class="btn p" data-signin data-where="settings" style="width:100%">Sign in with Apple</button>`)
- +`<p class="note" style="margin-top:16px">Email: ${ce?esc(ce):'not added'}<br>Phone: ${ph?esc(ph):'not added'}</p><button class="btn" data-go2="addemail" style="width:100%;margin-top:10px">Edit email &amp; phone</button>${em?'<button class="btn" data-go2="signout" style="width:100%;margin-top:10px">Sign out</button>':''}`)};
-const openSignOut=()=>{const em=S.get('acctEmail','');if(!em){openFin('Sign in first',`<p class="lead" style="margin-top:0">You’re not signed in, so signing out would erase your data from this iPhone with no way to get it back. Sign in with Apple first.</p><button class="btn p" data-signin data-where="settings" style="width:100%">Sign in with Apple</button>`);return}
- openFin('Sign out?',`<p class="lead" style="margin-top:0">Your data is saved to your Apple sign-in. Sign in with Apple again to get everything back.</p><button class="btn p" data-go2="signoutgo" style="width:100%">Sign out</button>`)};
+ openFin('Account',(em?`<p class="lead" style="margin-top:0">${em==='Apple ID'?'<b>Signed in with Apple</b>':'Signed in as <b>'+esc(em)+'</b>'}. Your plan, logs and settings are saved to your account, so you can log back in on any iPhone.</p>`
+  :`<p class="lead" style="margin-top:0">Create an account so you can get everything back on a new iPhone or after reinstalling.</p><button class="btn p" data-go2="create" style="width:100%">Create account</button><button class="btn" data-go2="login" style="width:100%;margin-top:10px">Log in</button>`)
+ +(em?`<p class="note" style="margin-top:16px">Email: ${ce?esc(ce):'not added'}<br>Phone: ${ph?esc(ph):'not added'}</p><button class="btn" data-go2="addemail" style="width:100%;margin-top:10px">Edit phone number</button><button class="btn" data-go2="signout" style="width:100%;margin-top:10px">Sign out</button>`:''))};
+const openSignOut=()=>{const em=S.get('acctEmail','');if(!em){openFin('Create an account first',`<p class="lead" style="margin-top:0">You’re not signed in, so signing out would erase your data from this iPhone with no way to get it back. Create an account first.</p><button class="btn p" data-go2="create" style="width:100%">Create account</button>`);return}
+ openFin('Sign out?',`<p class="lead" style="margin-top:0">Your data is saved to your account. Log in again with Apple, or your email or phone and password, to get everything back.</p><button class="btn p" data-go2="signoutgo" style="width:100%">Sign out</button>`)};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-go2]');if(!b)return;const k=b.dataset.go2;
- if(k==='addemail'){openAcctForm();return}if(k==='signout'){openSignOut();return}
+ if(k==='addemail'){openAcctForm('create');return}if(k==='create'||k==='login'){openAcctForm(k);return}if(k==='signout'){openSignOut();return}
  if(k==='signoutgo'){b.disabled=true;b.textContent='Signing out…';await cloudBackup(true);try{if(window.DialedSB){const sb=await window.DialedSB();await sb.auth.signOut()}}catch(_){}
   try{const ks=[];for(let i=0;i<localStorage.length;i++){const x=localStorage.key(i);if(x&&(x.startsWith('cut_')||x==='dialed-auth'))ks.push(x)}ks.forEach(x=>localStorage.removeItem(x))}catch(_){}location.reload()}});
 const STEPS=[
 ()=>`${obRings()}<h2>Your all-in-one fitness tracker</h2><p class="lead">Stop juggling apps. Your training, food, runs and meal plans live in one place.</p><button class="obx-signin" data-signin>Already have an account? <b>Sign in</b></button><div class="feats6"><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12"/></svg></span><b>Workouts</b><span>Built for your goal, with rest timers</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg></span><b>AI food scan</b><span>Snap a meal, get calories and macros</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19c4 0 4-6 8-6s4-6 8-6"/><circle cx="4" cy="19" r="1.6"/><circle cx="20" cy="7" r="1.6"/></svg></span><b>GPS runs</b><span>Live map, pace and splits</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11"/></svg></span><b>Meal prep</b><span>Weekly plan and grocery list</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H10l-5 4v-4H4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/></svg></span><b>AI coach</b><span>Ask anything, anytime</span></div><div class="f6"><span class="fi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 6H5c0 3 1.5 4.5 3.5 4.5M16 6h3c0 3-1.5 4.5-3.5 4.5M12 12v4M9 20h6M10 16h4"/></svg></span><b>Challenges</b><span>Streaks and points with friends</span></div></div>`,
+()=>/*Save your progress*/`<h2>${acView()==='login'?'Welcome back':acView()==='forgot'||acView()==='reset'?'Reset your password':'Create your account'}</h2>${acFields()}`,
 ()=>`<h2>What should we call you?</h2><p class="lead">Your name shows on leaderboards, the feed and DIALED Live. Use a nickname if you like.</p>${(ob.profStep=1,'')}${profFields()}`,
 ()=>`<h2>What do you want help with?</h2><p class="lead">Pick one or more. You can change this anytime in Settings.</p><div class="opts">${[['w','Workouts','A training plan that picks what to do each day'],['f','AI food tracking','Snap a photo, get calories and macros'],['m','Meal plans','Meal prep recipes and a grocery list']].map(([k,t,s])=>`<button class="opt" data-feat="${k}" aria-pressed="${!!FEAT[k]}"><div><b>${t}</b><span>${s}</span></div><span class="tick"></span></button>`).join('')}</div>`,
 ()=>`<h2>Do you have a workout plan?</h2><div class="opts">${opt('mode','build','Build one for me','A plan for your goal and sport, scheduled for you')}${opt('mode','own','I have my own plan','Enter your routine. We schedule it and track it')}</div>`,
@@ -6786,12 +6855,11 @@ const STEPS=[
 <div class="obq">Are you male or female?</div><div class="opts seg3 seg2">${opt('sex','m','Male','')}${opt('sex','f','Female','')}</div><p class="note" style="margin:8px 2px 0">Only used to calculate your calories. Men and women burn energy differently.</p>`,
 ()=>`<h2>Any injuries or physical limits?</h2><p class="lead">Describe them in your own words. Your workouts will be built around them.</p><textarea id="injtxt" rows="5" maxlength="400" placeholder="e.g. Torn ACL in my left knee last year, lower back gets sore with deadlifts, bad right shoulder">${esc(ob.injury||'')}</textarea><p class="note" style="margin-top:10px">Leave blank if you have none.</p>`,
 ()=>`<h2>Your training</h2><p class="lead">So your plan fits your level, schedule and equipment.</p><div class="obq">Experience</div><div class="opts seg3">${opt('lvl','beg','Beginner','Under 1 year')}${opt('lvl','int','Intermediate','1–3 years')}${opt('lvl','adv','Advanced','3+ years')}</div><div class="obq">Days per week</div><div class="opts row3 tight">${[2,3,4,5,6,7].map(d=>opt('days',d,d,'')).join('')}</div><div class="obq">Where you train</div><div class="opts seg3 seg4">${opt('eq','gym','Full gym','All equipment')}${opt('eq','db','Dumbbells','At home')}${opt('eq','bw','Bodyweight','No equipment')}${opt('eq','cali','Calisthenics','Bar and dip bars')}</div>${ob.days===7?'<p class="note" style="margin-top:10px">Day 7 is built in as active recovery.</p>':''}`,
-()=>`<h2>Save your progress</h2>${acFields()}`,
 ()=>`<h2>Before you start</h2><div class="disc">${DISC}</div>${(needsDoc(ob)||/surgery|torn|tear|fracture|heart|pregnan|blood pressure/i.test(ob.injury||''))?'<div class="docwarn">Because of the condition you selected, get your doctor\'s OK before your first workout.</div>':''}<label class="agree"><input type="checkbox" id="agree" ${S.get('agree',null)?'checked':''}><span>I've read this and agree. I'll check with my doctor before starting.</span></label>`];
 const NEEDP=new Set(),NEEDB=new Set(),NEEDF=new Set(),NEEDS=new Set();STEPS.forEach((f,i)=>{const s=f.toString();if(/Save your progress/.test(s))NEEDA.add(i);if(/What should we call you/.test(s))NEEDP.add(i);if(/dietary needs/.test(s))NEEDF.add(i);if(/AI food scanner/.test(s))NEEDS.add(i);if(/physical limits/.test(s)){NEEDW.add(i);NEEDB.add(i)}if(/training for\?|lifted\?|Days per week|Where do you train|have a workout plan/.test(s))NEEDW.add(i);if(/training for\?|lifted\?|Days per week|Where do you train/.test(s))NEEDB.add(i)});
 const renderOb=()=>{try{obSeen()}catch(_){}const vis=STEPS.map((_,i)=>i).filter(i=>i===0||okStep(i)),vi=Math.max(0,vis.indexOf(step));$('obbar').style.width=((vi+1)/(vis.length+1)*100)+'%';
 const tone=obTone(STEPS[step]),R=obRC();const tot=vis.length;
-$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${vi} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
+$('obbody').innerHTML=`<div class="obx" data-tone="${tone}" style="--t1:${R[tone][0]};--t2:${R[tone][2]};--rc1:${R.c[1]};--rp1:${R.p[0]};--rl1:${R.l[0]};--rc2:${R.c[2]};--rp2:${R.p[1]};--rl2:${R.l[2]}">${step?`<div class="obx-step">Step ${vi} of ${tot-1}</div>`:''}${STEPS[step]()}<div class="ob-nav obx-nav">${step?'<button class="btn" data-nav="back">Back</button>':''}<button class="btn p" data-nav="next" id="obnext">${NEEDA.has(step)?acNextLabel():stepFrom(step,1)>=STEPS.length?'Build my plan':step===0?'Get started':(NEEDS.has(step)&&!obScan.r)?'Skip':'Next'}</button></div></div>`;$('onb').scrollTop=0};
 let obSkipName=false;const openOb=()=>{step=0;obMax=0;obSkipName=!!S.get('lbName','');profPending=null;$('onb').hidden=false;renderOb();(window.dtrack||function(){})('onboarding_started',{again:!!S.get('plan',null)},{session:true})};
 /* analytics: which setup screen someone is on, by its question (never their answers) */
 let obMax=0;const obKey=i=>{try{const m=String(STEPS[i]).match(/<h2[^>]*>([^<$]+)/);return (m?m[1]:'step'+i).trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)}catch(_){return 'step'+i}};
@@ -6809,7 +6877,8 @@ if($('lbn')&&n.dataset.nav==='next'){const[v,err]=profCheck($('lbn').value);if(!
 if($('obcw')&&n.dataset.nav==='next'){const hf0=+$('obhf').value||0,ag0=+$('obage').value||0;const miss=[!(ob.sex==='m'||ob.sex==='f')&&'male or female',!(hf0>=4&&hf0<=7)&&'your height',!(ag0>=13&&ag0<=90)&&'your age'].filter(Boolean);if(miss.length){toast('Add '+miss.join(', ').replace(/, ([^,]*)$/,' and $1'));buzz([30,40,30]);return}}
 if($('obcw')){ob.cw=+$('obcw').value||ob.cw;ob.gw=+$('obgw').value||ob.gw;const hf=+$('obhf').value||0,hi=+$('obhi').value||0,ag=+$('obage').value||0;ob.ht=hf>=4&&hf<=7?hf*12+Math.min(11,Math.max(0,hi)):(ob.ht||0);ob.age=ag>=13&&ag<=90?ag:(ob.age||0)}
 if($('injtxt'))ob.injury=$('injtxt').value.trim().slice(0,400);if($('dietx'))ob.dietOther=$('dietx').value.trim().slice(0,120);
-if(n.dataset.nav==='next'&&$('acem')){acNext();return}
+if(n.dataset.nav==='next'&&NEEDA.has(step)){acNext();return}
+if(n.dataset.nav==='back'&&NEEDA.has(step)&&acView()!=='create'){ob.acView=acView()==='reset'?'forgot':acView()==='forgot'?'login':'create';renderOb();return}
 if(n.dataset.nav==='next'&&$('agree')){if(!$('agree').checked){toast('Tick the box to continue');$('agree').closest('.agree').classList.add('shake');setTimeout(()=>$('agree')?.closest('.agree')?.classList.remove('shake'),500);return}S.set('agree',{at:today,v:1})}
 if(n.dataset.nav==='back'){step=Math.max(0,stepFrom(step,-1));return renderOb()}
 if(stepFrom(step,1)<STEPS.length){step=stepFrom(step,1);return renderOb()}
@@ -7268,8 +7337,8 @@ const SUPPORT_EMAIL=(window.DIALED_CONFIG||{}).supportEmail||'support@yourdomain
 const LEGAL={
 privacy:{t:'Privacy Policy',h:`<p>Last updated ${LEGAL_UPDATED}. This policy explains what ${COMPANY} collects, why, and the choices you have. ${COMPANY} is made by Ayden and Greyson Cook in Canada.</p>
 <h3>What we collect</h3><ul>
-<li><b>Account:</b> the app creates an anonymous account ID on your phone, so you never need a password. You can also sign in with Apple, which gives us an Apple account ID and, if you choose to share it, your email (Apple may give us a private relay address instead).</li>
-<li><b>Contact details:</b> during setup we ask for your email and, optionally, your phone number, so we can help you get back into your account and reach you about your membership. If you tick “Send me training tips and offers”, we may also send you tips and offers by email or text. You can stop these anytime.</li>
+<li><b>Account:</b> the app creates an anonymous account ID on your phone so you can start right away. You can create an account with Apple, which gives us an Apple account ID and, if you choose to share it, your email (Apple may give us a private relay address instead), or with your email and a password. Passwords are stored encrypted by our account provider and we can never see them.</li>
+<li><b>Email and phone:</b> your email and, if you add it, your phone number are used only for your account: to log in, to reset your password, and for messages about your account and membership. We don’t use them to send marketing.</li>
 <li><b>Cloud backup:</b> once you've added an email or signed in with Apple, a copy of your ${COMPANY} data (plan, workouts, meals, weigh-ins and settings) is saved to your account, so you can get it back on a new phone or after reinstalling. Run routes stay on your phone and aren't backed up.</li>
 <li><b>Your profile:</b> your goal, sex, age, height, weight, activity level, training days, equipment and food preferences, used to set your calories and build your plan.</li>
 <li><b>Fitness and food data:</b> workouts, sets, personal records, meals, weigh-ins, streaks and progress.</li>
