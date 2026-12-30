@@ -6466,7 +6466,7 @@ const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://a
  if(!isPro())S.set('membership',{plan:/1Y$/.test(v)?'yearly':'monthly',at:today,pending:v,until:Date.now()+OFFER_GRACE});
  (window.dtrack||function(){})('offer_code_entered',{code:v});
  const onPay=$('onb')&&!$('onb').hidden;
- if(onPay){payPending='';ccOpen=false;payDone(offerMsg(v))}else{try{renderMember();refreshPro()}catch(_){}}
+ if(onPay){payPending='';ccOpen=false;S.set('welcomeV1',S.get('welcomeV1',0)||today);payDone(offerMsg(v))}/* the welcome film already plays when the app starts, so go straight to Today */else{try{renderMember();refreshPro()}catch(_){}}
  /* wait until they're settled in the app (the welcome film, if it plays, has finished) before Apple's window opens */
  const t0=Date.now();const openApple=()=>{const busy=window.__dwOn||document.getElementById('dw')||document.querySelector('.di')||($('onb')&&!$('onb').hidden);if(busy&&Date.now()-t0<600000){setTimeout(openApple,500);return}
   toast('Confirm your free year with Apple');setTimeout(()=>window.open(url,'_system'),900)};
