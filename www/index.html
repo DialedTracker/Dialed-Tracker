@@ -7087,7 +7087,7 @@ $('redo').addEventListener('click',openOb);
 {const tw=todaysWO();if(tw.name&&W[tw.name]){day=tw.name;S.set('day',day)}}
 applyFeat();
 renderFuel();renderTrain();renderLog();renderSetup();renderMeals();renderPrep();renderMember();checkMS(true);renderTodayWO();
-if(PLAN0&&PLAN0.W){planText(PLAN0);setTimeout(()=>{try{const M=metaP();if(M)M.status().then(s=>{if(s&&s.enabled&&s.tracking==='notDetermined')return M.requestTracking().then(()=>iapInit()).then(P=>metaLink(P))}).catch(()=>{})}catch(_){}},2500);if(!S.get('membership',null))setTimeout(()=>{if(!S.get('membership',null))openPay()},0)}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb();firstFilm()}
+if(PLAN0&&PLAN0.W){planText(PLAN0);if(!S.get('membership',null))setTimeout(()=>{if(!S.get('membership',null))openPay()},0)}else{$('wk').textContent='Suggested week: Mon Upper A · Tue Lower A · Thu Upper B · Fri Lower B.';openOb();firstFilm()}
 
 /* ===== Store payments (RevenueCat) — real purchases in the iPhone/Android app; the claude.ai preview keeps the demo checkout ===== */
 const RC={ios:(window.DIALED_CONFIG||{}).revenuecatIos||'appl_YOUR_REVENUECAT_IOS_KEY',android:(window.DIALED_CONFIG||{}).revenuecatAndroid||'goog_YOUR_REVENUECAT_ANDROID_KEY',entitlement:'pro'};
