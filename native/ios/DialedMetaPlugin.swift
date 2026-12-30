@@ -23,7 +23,8 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
     public let pluginMethods: [CAPPluginMethod] = [
         CAPPluginMethod(name: "status", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestTracking", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "logEvent", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "logEvent", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "diagnose", returnType: CAPPluginReturnPromise)
     ]
 
     private var enabled: Bool {
@@ -105,6 +106,44 @@ public class DialedMetaPlugin: CAPPlugin, CAPBridgedPlugin {
         }
         #else
         call.resolve(["logged": false])
+        #endif
+    }
+
+    // Owner-only check: is the SDK in this build, are the keys present, and does Meta accept them?
+    // Asks Meta for the app's own public name using the same app ID + client token the SDK uses for events.
+    // Returns no keys or identifiers, only yes/no answers and Meta's error text.
+    @objc func diagnose(_ call: CAPPluginCall) {
+        var out: [String: Any] = [
+            "sdkInBuild": false,
+            "appIdInApp": Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") != nil,
+            "clientTokenInApp": Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") != nil,
+            "autoLog": (Bundle.main.object(forInfoDictionaryKey: "FacebookAutoLogAppEventsEnabled") as? Bool) ?? false,
+            "tracking": trackingName()
+        ]
+        #if canImport(FacebookCore)
+        out["sdkInBuild"] = true
+        guard let appId = Bundle.main.object(forInfoDictionaryKey: "FacebookAppID") as? String,
+              let token = Bundle.main.object(forInfoDictionaryKey: "FacebookClientToken") as? String else {
+            out["meta"] = "keys missing from the app"; call.resolve(out); return
+        }
+        out["appIdMatches"] = (appId == "1656653035513333")
+        DispatchQueue.main.async {
+            AppEvents.shared.flush()
+            let req = GraphRequest(graphPath: appId, parameters: ["fields": "name"], tokenString: "\(appId)|\(token)", version: nil, httpMethod: .get)
+            req.start { _, result, error in
+                if let error = error {
+                    out["meta"] = "rejected"
+                    out["metaError"] = (error as NSError).userInfo["com.facebook.sdk:FBSDKGraphRequestErrorGraphErrorMessageKey"] as? String ?? error.localizedDescription
+                } else {
+                    out["meta"] = "accepted"
+                    out["metaApp"] = (result as? [String: Any])?["name"] as? String ?? ""
+                }
+                call.resolve(out)
+            }
+        }
+        #else
+        out["meta"] = "Meta SDK not in this build"
+        call.resolve(out)
         #endif
     }
 }
