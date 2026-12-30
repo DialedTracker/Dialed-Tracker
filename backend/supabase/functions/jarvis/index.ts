@@ -24,7 +24,7 @@ import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
 const env = (k: string, d = "") => (Deno.env.get(k) ?? d).trim();
 const admin = createClient(env("SUPABASE_URL"), env("SUPABASE_SERVICE_ROLE_KEY"), { auth: { persistSession: false } });
 
-const ORIGINS = ["https://getdialed.app", "https://www.getdialed.app", "https://dialedtracker.github.io", "http://localhost:8765"];
+const ORIGINS = ["https://getdialed.app", "https://www.getdialed.app", "https://dialedtracker.github.io", "https://raw.githack.com", "https://rawcdn.githack.com", "http://localhost:8765"];
 const cors = (req: Request) => {
   const o = req.headers.get("Origin") || "";
   return {
@@ -228,7 +228,7 @@ Deno.serve(async (req) => {
     if (!TOOLS.some((t) => t.name === name)) return reply({ error: "Unknown tool" }, 400);
     const args = (body.args && typeof body.args === "object" ? body.args : {}) as Record<string, unknown>;
     // Read with the founder's own sign-in so the database's owner/admin rules apply.
-    const db = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY"), { global: { headers: { Authorization: "Bearer " + jwt } }, auth: { persistSession: false } });
+    const db = createClient(env("SUPABASE_URL"), env("SUPABASE_ANON_KEY") || env("SUPABASE_PUBLISHABLE_KEY"), { global: { headers: { Authorization: "Bearer " + jwt } }, auth: { persistSession: false } });
     try { return reply(await runTool(db, name, args)); }
     catch (e) { return reply(fail(name, e)); }
   }
