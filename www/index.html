@@ -6467,7 +6467,10 @@ const redeemAppleOffer=v=>{const C=window.DIALED_CONFIG||{};const url=`https://a
  (window.dtrack||function(){})('offer_code_entered',{code:v});
  const onPay=$('onb')&&!$('onb').hidden;
  if(onPay){payPending='';ccOpen=false;payDone(offerMsg(v))}else{try{renderMember();refreshPro()}catch(_){}}
- setTimeout(()=>{toast('Finish redeeming '+v+' in the App Store');window.open(url,'_system')},onPay?2200:600);
+ /* wait until they're settled in the app (the welcome film, if it plays, has finished) before Apple's window opens */
+ const t0=Date.now();const openApple=()=>{const busy=window.__dwOn||document.getElementById('dw')||document.querySelector('.di')||($('onb')&&!$('onb').hidden);if(busy&&Date.now()-t0<600000){setTimeout(openApple,500);return}
+  toast('Confirm your free year with Apple');setTimeout(()=>window.open(url,'_system'),900)};
+ setTimeout(openApple,onPay?1500:400);
  return true};
 /* creator code at checkout */
 let ccOpen=false,ccErr='';
@@ -7148,7 +7151,7 @@ const firstFilm=()=>{if(S.get('welcomeV1',0))return;let done=false;
  if(window.DialedWelcome)run();else{document.addEventListener('DOMContentLoaded',run,{once:true});setTimeout(run,2500)}};
 const welcomeOnce=(next,force)=>{next=next||(()=>{});let ok=false;try{ok=isPro()&&(force||!S.get('welcomeV1',0))&&!!window.DialedWelcome}catch(_){}
  if(!ok){next();return false}S.set('welcomeV1',today);
- try{const p=S.get('plan',null)||{},t=calc();let fin=false;const go=()=>{if(fin)return;fin=true;try{next()}catch(_){}};
+ try{const p=S.get('plan',null)||{},t=calc();let fin=false;window.__dwOn=1;const go=()=>{if(fin)return;fin=true;window.__dwOn=0;try{next()}catch(_){}};
   DialedWelcome.play({name:S.get('name','')||p.name||'',goal:goalLabel(p)||'',kcal:t.c,protein:t.p,steps:stepGoal(),plan:p,haptics:vib,onDone:go});setTimeout(go,120000)}catch(_){next()}
  return true};
 const getDialed=()=>{try{window.DSound&&DSound.play('enter')}catch(_){};try{show('today')}catch(e){window.__dlErr&&__dlErr('show today: '+e.message)}document.getElementById('getd')?.remove();document.querySelectorAll('.di').forEach(e=>e.remove());
